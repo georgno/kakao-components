@@ -12,6 +12,10 @@ upgrade is safe; the entries below them give the detail.
 
 ## [Unreleased]
 
+**Upgrade:** none.
+
+## [0.12.0] - 2026-12-01
+
 **Upgrade:**
 
 - Number input: the −/+ (and ▲▼) buttons send `change` once when the press ends, and the
@@ -1339,7 +1343,8 @@ demo page and a construction page.
   `index.html` (the hero page).
 - Specs and change history in `openspec/`.
 
-[Unreleased]: https://github.com/georgno/kakao-components/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/georgno/kakao-components/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/georgno/kakao-components/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/georgno/kakao-components/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/georgno/kakao-components/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/georgno/kakao-components/compare/v0.8.0...v0.9.0
