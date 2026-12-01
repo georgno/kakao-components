@@ -63,6 +63,12 @@ pages (landing page, settings, demos), not the components.
 
 ### Changed
 
+- `<kakao-theme-switch>`: other windows show a theme change the way the window
+  it came from did (ripple or fade, saved under `<storage-key>-motion`), where
+  they switched at once; a background tab still does. A ripple travels on across
+  the screen into them; where the browser reports no window position (as under
+  Wayland), each window ripples from its own control.
+
 - `<kakao-toast>` extends `KakaoStack`; behaviour, API, events and its
   `--kakao-toast-*` settings are unchanged. **Load `stack.js` before
   `toast.js`.** The card state attribute is now `data-stack-state` (was
@@ -77,6 +83,10 @@ pages (landing page, settings, demos), not the components.
 
 ### Fixed
 
+- `<kakao-theme-switch>`: a theme picked in another window or tab is now
+  followed on every page that loads `theme-switch.js`, also one whose only
+  theme control is a `theme-picker` (the landing page). The listener is
+  page-level now; `theme-change` (source `"storage"`) fires once on `document`.
 - Components with a screen-reader-only `.sr` / `.visually-hidden` span no longer
   grow the page's scrollable height when they sit in a scroll container. The span is out of
   flow (`position: absolute`, 1×1, clipped), and nothing in the component was

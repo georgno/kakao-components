@@ -35,7 +35,14 @@
  *               containing "dark", else "light"; icon follows the scheme.
  *               (data-bs-theme always gets the colour-scheme the theme's CSS sets.)
  *  storage-key  localStorage key for the choice. Default "kakao-theme".
- *               Empty ("") = don't remember.
+ *               Empty ("") = don't remember. Other windows and tabs follow
+ *               a change, shown the way it was shown here (ripple, fade or
+ *               at once); "<key>-motion" holds which (none saved, e.g. from
+ *               an older version: a ripple). A ripple goes on across
+ *               the screen into the other windows where the browser reports
+ *               their positions (not under Wayland, for one: there each
+ *               window ripples from its own theme control). A background
+ *               tab changes at once.
  *  show-label   Also show the current theme's name next to the icon.
  *  disabled     Blocks switching.
  *
@@ -196,6 +203,91 @@
       try { if (key) localStorage.setItem(key, value); } catch { /* storage blocked */ }
     },
   };
+
+  /** Where a window notes how it showed the last switch saved under key. */
+  function motionKey(key) {
+    return `${key}-motion`;
+  }
+
+  /*
+   * Across windows a ripple is one circle on the screen: the window that
+   * switched saves where it starts and how far it grows in screen pixels, and
+   * every other window draws the same circle in its own viewport, so the edge
+   * travels on from one window into the next. That needs the window's place on
+   * the screen. Under Wayland browsers are never told it (screenX and screenY
+   * stay 0), so there each window ripples from its own theme control instead.
+   * The viewport's offset inside the window (borders, toolbars) is estimated
+   * from the outer and inner sizes, so it can be a few pixels off.
+   */
+
+  /** The viewport's top left in screen px, or null where it is not known. */
+  function viewportOnScreen() {
+    if (!window.screenX && !window.screenY) return null;
+    const side = Math.max(0, (window.outerWidth - window.innerWidth) / 2);
+    return {
+      left: window.screenX + side,
+      top: window.screenY + Math.max(0, window.outerHeight - window.innerHeight - side),
+    };
+  }
+
+  /** A ripple from (x, y), viewport px (the middle by default), and the radius that covers the viewport. */
+  function rippleGeometry(x, y) {
+    const cx = Math.round(Number.isFinite(x) ? x : window.innerWidth / 2);
+    const cy = Math.round(Number.isFinite(y) ? y : window.innerHeight / 2);
+    const radius = Math.ceil(Math.hypot(
+      Math.max(cx, window.innerWidth - cx),
+      Math.max(cy, window.innerHeight - cy),
+    ));
+    return { cx, cy, radius };
+  }
+
+  /** What other windows need to show this switch as it is shown here. */
+  function motionRecord(options) {
+    if (options.fade) return { kind: 'fade' };
+    if (options.animate === false) return { kind: 'none' };
+    const { cx, cy, radius } = rippleGeometry(options.x, options.y);
+    const { duration } = options.timing || rippleTiming(document.querySelector(TAG_NAME));
+    const record = { kind: 'ripple', radius, duration };
+    const view = viewportOnScreen();
+    if (view) Object.assign(record, { sx: Math.round(view.left + cx), sy: Math.round(view.top + cy) });
+    return record;
+  }
+
+  /**
+   * How to show a theme that arrived from another window: the way that window
+   * showed it, or at once while this one cannot be seen (a background tab, a
+   * minimised window), where an animation is only work. A ripple carries x, y,
+   * radius and timing when both windows know where they are; without x / y the
+   * caller starts it at its own theme control.
+   */
+  function motionFromStorage(key, el) {
+    if (document.hidden) return { animate: false };
+    const raw = storage.get(motionKey(key));
+    let record;
+    try { record = JSON.parse(raw); } catch { record = null; }
+    if (!record || typeof record !== 'object') record = { kind: raw };
+    if (record.kind === 'fade') return { fade: true };
+    if (record.kind === 'none') return { animate: false };
+    const view = viewportOnScreen();
+    if (!view || !Number.isFinite(record.sx) || !Number.isFinite(record.sy)) return { animate: true };
+
+    // The same circle as the other window's, at the same speed: it grows to its
+    // own radius in its duration, and on for longer if this viewport needs more.
+    const x = record.sx - view.left;
+    const y = record.sy - view.top;
+    const own = rippleTiming(el || document.querySelector(TAG_NAME));
+    const theirs = Number.isFinite(record.radius) && record.radius > 0 ? record.radius : 0;
+    const duration = Number.isFinite(record.duration) ? record.duration : own.duration;
+    const needed = rippleGeometry(x, y).radius;
+    const radius = Math.max(needed, theirs);
+    return {
+      animate: true,
+      x,
+      y,
+      radius,
+      timing: { ...own, duration: theirs ? duration * (radius / theirs) : duration },
+    };
+  }
 
   // Apply a saved theme right away, so a page loading this script in <head>
   // paints in the right theme from the start (no flash).
@@ -441,7 +533,11 @@
    * remembers it. Resolves once that theme (or a later request) is applied.
    */
   function switchTheme(value, options = {}) {
-    storage.set(options.storageKey === undefined ? DEFAULT_KEY : options.storageKey, value);
+    const key = options.storageKey === undefined ? DEFAULT_KEY : options.storageKey;
+    // How this window shows the switch, saved first, so other windows can show
+    // it the same way when the theme reaches them (see motionFromStorage).
+    if (key && value !== targetTheme()) storage.set(motionKey(key), JSON.stringify(motionRecord(options)));
+    storage.set(key, value);
     if (options.fade) return fadeTheme(value, options);
     queue.target = value;
     // Switches show the target at once (icon, label), even while a ripple runs.
@@ -473,7 +569,7 @@
     return Promise.resolve();
   }
 
-  function runSwitch(value, { animate = true, x, y, timing } = {}) {
+  function runSwitch(value, { animate = true, x, y, timing, radius: minRadius } = {}) {
     queue.running = true;
     const applied = () => {
       const waiters = queue.waiters.splice(0);
@@ -507,13 +603,11 @@
     }
 
     // Ripple: the new theme is revealed as a growing circle from (x, y). Whole
-    // pixels, so the revealed text never sits on a half-pixel edge.
-    const cx = Math.round(Number.isFinite(x) ? x : window.innerWidth / 2);
-    const cy = Math.round(Number.isFinite(y) ? y : window.innerHeight / 2);
-    const radius = Math.ceil(Math.hypot(
-      Math.max(cx, window.innerWidth - cx),
-      Math.max(cy, window.innerHeight - cy),
-    ));
+    // pixels, so the revealed text never sits on a half-pixel edge. A ripple
+    // from another window may start outside this viewport and grow further
+    // than it needs here (minRadius), to keep that window's speed.
+    const { cx, cy, radius: cover } = rippleGeometry(x, y);
+    const radius = Number.isFinite(minRadius) ? Math.max(cover, Math.ceil(minRadius)) : cover;
     const { duration, easing, feather } = timing || rippleTiming(document.querySelector(TAG_NAME));
 
     // The mask image is a circle that fills its box, so a box of 2r × 2r shows
@@ -895,7 +989,7 @@
       applyTheme(theme.value);
     }
 
-    _switchTo(theme, { animate, fade, x, y, source }) {
+    _switchTo(theme, { animate, fade, x, y, radius, timing, source }) {
       const previous = this._current();
       if (theme.value === targetTheme()) return;
       const request = (this._request = (this._request || 0) + 1);
@@ -905,8 +999,9 @@
         fade,
         x: Number.isFinite(x) ? x : r.left + r.width / 2,
         y: Number.isFinite(y) ? y : r.top + r.height / 2,
+        radius,
         storageKey: this._storageKey(),
-        timing: fade ? fadeTiming(this) : rippleTiming(this),
+        timing: timing || (fade ? fadeTiming(this) : rippleTiming(this)),
       }).then(() => {
         this._sync();
         // Only the latest request reports, and only if its theme is the one shown.
@@ -961,9 +1056,12 @@
     }
 
     _onStorage(e) {
-      if (e.key !== this._storageKey() || !e.newValue) return;
+      // The default key is followed page-wide (followOtherWindows); a switch
+      // only follows a storage-key of its own.
+      const key = this._storageKey();
+      if (key === DEFAULT_KEY || e.key !== key || !e.newValue) return;
       const theme = this._find(e.newValue);
-      if (theme) this._switchTo(theme, { animate: false, source: 'storage' });
+      if (theme) this._switchTo(theme, { ...motionFromStorage(key, this), source: 'storage' });
     }
   }
 
@@ -1080,6 +1178,40 @@
     });
   }
 
+  /*
+   * Other windows and tabs: a theme chosen there (saved under the default key)
+   * is applied here too. Page-level, not per switch, so a page whose only
+   * theme control is a picker (or that has no control at all) follows too, and
+   * theme-change fires once however many switches the page has. It is shown
+   * the way the other window showed it (motionFromStorage): a ripple goes on
+   * from that window's circle on the screen, or, where window positions are
+   * unknown (Wayland), starts at this page's own theme control, mid-window
+   * without one. Nothing is saved again: the other window already did.
+   */
+  function followOtherWindows() {
+    window.addEventListener('storage', (e) => {
+      if (e.key !== DEFAULT_KEY || !e.newValue) return;
+      if (e.storageArea && e.storageArea !== localStorage) return;
+      const options = { ...motionFromStorage(DEFAULT_KEY), storageKey: '', source: 'storage' };
+      const origin = themeControlCenter();
+      if (origin && options.animate && !Number.isFinite(options.x)) Object.assign(options, origin);
+      KakaoThemeSwitch.setTheme(e.newValue, options);
+    });
+  }
+
+  /** The centre of the first theme control on screen (a switch, then a picker). */
+  function themeControlCenter() {
+    const controls = [...document.querySelectorAll(`${TAG_NAME}, [${PICKER_ATTR}]`)];
+    for (const el of controls) {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      if (r.bottom < 0 || r.right < 0 || r.top > window.innerHeight || r.left > window.innerWidth) continue;
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }
+    return null;
+  }
+
   customElements.define(TAG_NAME, KakaoThemeSwitch);
   wireThemePickers();
+  followOtherWindows();
 })();
