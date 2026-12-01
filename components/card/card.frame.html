@@ -1,0 +1,88 @@
+<template shadowrootmode="open"><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-card- (written by construction.html, edit there) */
+        --_bg: var(--kakao-card-bg, var(--kakao-color-bg, #ffffff));
+        --_border: var(--kakao-card-border, var(--kakao-color-line, #e5e7eb));
+        --_text: var(--kakao-card-text, var(--kakao-color-text, #18181b));
+        --_radius: var(--kakao-card-radius, var(--kakao-radius-lg, 14px));
+        --_padding: var(--kakao-card-padding, 1.25rem);
+        --_gap: var(--kakao-card-gap, 0.75rem);
+        --_footer-gap: var(--kakao-card-footer-gap, 0.5rem);
+        --_footer-spacing: var(--kakao-card-footer-spacing, 1.25rem);
+        --_glow-strength: var(--kakao-card-glow-strength, 8%);
+        --_glow-size: var(--kakao-card-glow-size, 320px);
+        --_glow-blur: var(--kakao-card-glow-blur, 28px);
+        --_glow-x: var(--kakao-card-glow-x, calc(var(--_padding) + 3rem));
+        --_glow-y: var(--kakao-card-glow-y, calc(var(--_padding) + 22px));
+        --_resize-duration: var(--kakao-card-resize-duration, 280ms);
+        --_resize-easing: var(--kakao-card-resize-easing, cubic-bezier(.25, 1, .5, 1));
+        /* @kakao-settings:end */
+        display: block;
+        min-width: 0;
+      }
+      :host([hidden]) { display: none; }
+
+      .card {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        gap: var(--_gap);
+        box-sizing: border-box;
+        height: 100%;
+        padding: var(--_padding);
+        background: var(--_bg);
+        color: var(--_text);
+        border: 1px solid var(--_border);
+        border-radius: var(--_radius);
+      }
+
+      /* ---- glow: behind the content, bottom left, coloured by the page rules ---- */
+      .glow {
+        position: absolute;
+        z-index: -1;
+        inset: calc(var(--_glow-blur) * -2);
+        pointer-events: none;
+        background: radial-gradient(
+          circle var(--_glow-size) at
+            calc(var(--_glow-x) + var(--_glow-blur) * 2)
+            calc(100% - var(--_glow-y) - var(--_glow-blur) * 2),
+          color-mix(in srgb, var(--kakao-card-glow-color, transparent) var(--_glow-strength), transparent),
+          transparent 70%
+        );
+        filter: blur(var(--_glow-blur));
+      }
+
+      .header-box[hidden], .footer-box[hidden] { display: none; }
+      /* First frame, before the script runs (data-frame): the header and footer
+         boxes step aside, so a filled slot shows at once and an empty one takes
+         no room; the footer keeps its spacing. */
+      .card[data-frame] :is(.header-box, .footer-box)[hidden] { display: contents; }
+      .card[data-frame] ::slotted([slot="header"]) { flex-shrink: 0; }
+      .card[data-frame] ::slotted([slot="footer"]) { flex-shrink: 0; margin-top: calc(var(--_footer-spacing) - var(--_gap)); }
+      /* Content keeps its natural height while the card's height animates */
+      .header-box, .body, .footer-box { flex-shrink: 0; }
+      .footer-box {
+        margin-top: auto;
+        padding-top: calc(var(--_footer-spacing) - var(--_gap));
+      }
+      ::slotted([slot="header"]) { margin: 0; }
+      ::slotted([slot="footer"]) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--_footer-gap);
+      }
+      ::slotted(kakao-button[slot="footer"]) { display: inline-flex; }
+
+      /* Body children are spaced by the card's gap, not by their own margins */
+      .body { min-width: 0; display: flex; flex-direction: column; gap: var(--_gap); }
+      .body ::slotted(*) { margin-block: 0; }
+    </style>
+    <div class="card" part="card" data-frame>
+      <div class="glow" part="glow" aria-hidden="true"></div>
+      <div class="header-box" part="header" hidden><slot name="header"></slot></div>
+      <div class="body" part="body"><slot></slot></div>
+      <div class="footer-box" part="footer" hidden><slot name="footer"></slot></div>
+    </div></template>

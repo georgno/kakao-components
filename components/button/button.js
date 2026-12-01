@@ -71,6 +71,23 @@
  *   run(promiseOrFactory, { successHold? }) - loading → success/fail animation
  *   openMenu(), closeMenu()                 - menu buttons only
  *
+ * SERVER-RENDERED (no shift on load): the server may write the inner <button>
+ * itself; the component adopts it on upgrade instead of building a new one,
+ * and adds the parts it left out (hidden icon spans, spinner, check, menu).
+ * The least that shows the button at its final size before the script runs:
+ *   <kakao-button label="Save" variant="primary"><button type="button"
+ *     class="kakao-button-inner"><span class="kakao-button-content"><span
+ *     class="kakao-button-label">Save</span></span></button></kakao-button>
+ * With an icon, write only the icon span in use, holding the slotted icon:
+ *   <span class="kakao-button-content"><span class="kakao-button-icon
+ *     kakao-button-icon-left"><svg slot="icon" …></svg></span><span
+ *     class="kakao-button-label">Add</span></span>
+ * An icon-only button also needs icon-position="only" on the host (and its
+ * aria-label on the inner <button>); a menu button needs data-menu on the host,
+ * the selected label (with show-selected) and, after the content,
+ * <span class="kakao-button-chevron">(the chevron svg)</span>. Everything else
+ * (data-* mirroring, title, aria) is set on upgrade.
+ *
  * force: a boolean attribute read only by the style checker
  * (tools/style-check.js). It marks this placement as a deliberate exception
  * to the style rules and has no effect in the browser.
@@ -204,52 +221,62 @@
 
     // ---- internal DOM (light DOM only) ----
     _buildDom() {
-      const btn = document.createElement('button');
-      btn.type = 'button';
+      // Server-written markup (see SERVER-RENDERED above): adopt its inner
+      // <button> and the parts it has, add the ones it left out.
+      const own = this.querySelector(':scope > button.kakao-button-inner');
+      const part = (cls) => (own ? own.querySelector(`.${cls}`) : null);
+      const make = (cls, tag = 'span') => {
+        const el = document.createElement(tag);
+        el.className = cls;
+        return el;
+      };
+
+      const btn = own || document.createElement('button');
+      if (!own) btn.type = 'button';
       btn.className = 'kakao-button-inner';
 
-      const content = document.createElement('span');
-      content.className = 'kakao-button-content';
+      const content = part('kakao-button-content') || make('kakao-button-content');
 
-      const iconLeft = document.createElement('span');
-      iconLeft.className = 'kakao-button-icon kakao-button-icon-left';
-      const iconLeftGlyph = document.createElement('i');
-      iconLeft.appendChild(iconLeftGlyph);
+      // The icon spans start hidden; _syncFromAttributes() shows the one in use.
+      const icon = (side) => {
+        const found = part(`kakao-button-icon-${side}`);
+        const el = found || make(`kakao-button-icon kakao-button-icon-${side}`);
+        if (!found) el.style.display = 'none';
+        const glyph = el.querySelector(':scope > i:not([slot])') || document.createElement('i');
+        if (!found) el.appendChild(glyph);
+        return [el, glyph];
+      };
+      const [iconLeft, iconLeftGlyph] = icon('left');
+      const label = part('kakao-button-label') || make('kakao-button-label');
+      const [iconRight, iconRightGlyph] = icon('right');
+      content.prepend(iconLeft);
+      if (label.parentNode !== content) iconLeft.after(label);
+      content.append(iconRight);
 
-      const label = document.createElement('span');
-      label.className = 'kakao-button-label';
-
-      const iconRight = document.createElement('span');
-      iconRight.className = 'kakao-button-icon kakao-button-icon-right';
-      const iconRightGlyph = document.createElement('i');
-      iconRight.appendChild(iconRightGlyph);
-
-      content.append(iconLeft, label, iconRight);
-
-      const spinner = document.createElement('span');
-      spinner.className = 'kakao-button-spinner';
+      const spinner = part('kakao-button-spinner') || make('kakao-button-spinner');
       spinner.setAttribute('aria-hidden', 'true');
-      spinner.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>';
+      if (!spinner.firstElementChild) spinner.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>';
 
-      const check = document.createElement('span');
-      check.className = 'kakao-button-check';
+      const check = part('kakao-button-check') || make('kakao-button-check');
       check.setAttribute('aria-hidden', 'true');
-      check.innerHTML = CHECK;
+      if (!check.firstElementChild) check.innerHTML = CHECK;
 
-      const chevron = document.createElement('span');
-      chevron.className = 'kakao-button-chevron';
-      chevron.innerHTML = CHEVRON;
+      const chevron = part('kakao-button-chevron') || make('kakao-button-chevron');
+      if (!chevron.firstElementChild) chevron.innerHTML = CHEVRON;
 
-      btn.append(content, chevron, spinner, check);
-      this.appendChild(btn);
+      btn.prepend(content);
+      content.after(chevron);
+      chevron.after(spinner);
+      spinner.after(check);
+      if (!own) this.appendChild(btn);
 
       // Menu (only shown with list-data)
-      const menu = document.createElement('div');
+      const menu = this.querySelector(':scope > .kakao-button-menu') || document.createElement('div');
       menu.className = 'kakao-button-menu';
       menu.setAttribute('role', 'menu');
-      menu.id = `kakao-button-menu-${++menuSeq}`;
+      if (!menu.id) menu.id = `kakao-button-menu-${++menuSeq}`;
       menu.hidden = true;
-      this.appendChild(menu);
+      if (!menu.parentNode) this.appendChild(menu);
       this._menu = menu;
 
       this._btn = btn;
@@ -264,7 +291,8 @@
 
       // A child given as slot="icon" (there before the upgrade). It is placed by
       // _placeIcon(); later additions are picked up by _observeDataAttrs().
-      this._slottedIcon = this.querySelector(':scope > [slot="icon"]');
+      this._slottedIcon = this.querySelector(':scope > [slot="icon"]')
+        || (own && own.querySelector('.kakao-button-icon > [slot="icon"]'));
       if (this._slottedIcon) this._placeIcon(this.getAttribute('icon-position') === 'right' ? 'right' : 'left');
 
       // After the refs above: _readItems → _syncMenu marks the host as a menu

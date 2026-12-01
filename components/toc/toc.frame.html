@@ -1,0 +1,184 @@
+<template shadowrootmode="open"><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-toc- (written by construction.html, edit there) */
+        --_text: var(--kakao-toc-text, var(--kakao-color-muted, #62626c));
+        --_hover: var(--kakao-toc-hover, var(--kakao-color-text, #18181b));
+        --_hover-bg: var(--kakao-toc-hover-bg, var(--kakao-color-subtle, #f0f0f1));
+        --_active: var(--kakao-toc-active, var(--kakao-color-text, #18181b));
+        --_marker: var(--kakao-toc-marker, var(--kakao-color-primary, #4f46e5));
+        --_track: var(--kakao-toc-track, var(--kakao-color-line, #e5e7eb));
+        --_title: var(--kakao-toc-title, var(--kakao-color-text, #18181b));
+        --_bg: var(--kakao-toc-bg, var(--kakao-color-page, #f6f7f9));
+        --_focus: var(--kakao-toc-focus, var(--kakao-color-focus, #2563eb));
+        --_font-size: var(--kakao-toc-font-size, 0.875rem);
+        --_title-size: var(--kakao-toc-title-size, 0.875rem);
+        --_active-weight: var(--kakao-toc-active-weight, 600);
+        --_indent: var(--kakao-toc-indent, 0.875rem);
+        --_gap: var(--kakao-toc-gap, 0.125rem);
+        --_padding-x: var(--kakao-toc-padding-x, 0.75rem);
+        --_padding-y: var(--kakao-toc-padding-y, 0.3125rem);
+        --_radius: var(--kakao-toc-radius, var(--kakao-radius-sm, 6px));
+        --_marker-width: var(--kakao-toc-marker-width, 5px);
+        --_marker-radius: var(--kakao-toc-marker-radius, var(--kakao-radius-pill, 999px));
+        --_marker-stretch-width: var(--kakao-toc-marker-stretch-width, 3px);
+        --_anim-duration: var(--kakao-toc-anim-duration, 200ms);
+        --_anim-easing: var(--kakao-toc-anim-easing, var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)));
+        --_sticky-gap: var(--kakao-toc-sticky-gap, 1rem);
+        --_panel-max-height: var(--kakao-toc-panel-max-height, 60vh);
+        /* @kakao-settings:end */
+        --_top: calc(var(--kakao-header-bar-rendered-height, 0px) + var(--_sticky-gap));
+        display: block;
+        min-width: 0;
+        font-size: var(--_font-size);
+        line-height: 1.4;
+        box-sizing: border-box;
+      }
+      :host([hidden]) { display: none; }
+      :host([sticky]) {
+        position: sticky;
+        top: var(--_top);
+        z-index: 2;
+        max-height: calc(100vh - var(--_top) - var(--_sticky-gap));
+        overflow: auto;
+        overscroll-behavior: contain;
+      }
+      :host([sticky][data-folded]) {
+        top: var(--kakao-header-bar-rendered-height, 0px);
+        max-height: none;
+        overflow: visible;
+      }
+
+      nav { display: block; }
+      .title {
+        margin: 0 0 0.5rem;
+        padding-inline-start: calc(var(--_padding-x) + var(--_marker-width));
+        font-size: var(--_title-size);
+        font-weight: 600;
+        color: var(--_title);
+      }
+      .title[hidden] { display: none; }
+
+      ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      /* Room for the part of the marker left of the track, so a scrolling
+         (sticky) toc does not clip it. The marker overhangs the 1px track by
+         (width - 1px) / 2 on each side: keep the width odd (3px, 5px) so that is
+         whole pixels and the bar sits exactly centred on the line. */
+      .rail { position: relative; padding-inline-start: calc((var(--_marker-width) - 1px) / 2); }
+      .list { border-inline-start: 1px solid var(--_track); }
+
+      /* The current-entry marker: one rounded bar on the track. On a move it
+         stretches: the leading edge reaches the new entry first, the trailing
+         edge follows, so for a moment it spans both (and thins to
+         --kakao-toc-marker-stretch-width), then it is the new entry's size
+         again (no overshoot, no bounce). Place, height and the move are set
+         from script. */
+      .marker {
+        position: absolute;
+        top: 0;
+        inset-inline-start: 0;
+        z-index: 1;
+        width: var(--_marker-width);
+        height: var(--_marker-h, 0px);
+        border-radius: var(--_marker-radius);
+        background: var(--_marker);
+        transform: translateY(var(--_marker-y, 0px));
+        opacity: 0;
+        pointer-events: none;
+      }
+      .marker.is-on { opacity: 1; }
+      .marker.is-moving { transition: opacity 150ms var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)); }
+      li { margin: 0; }
+      li + li, ol ol { margin-top: var(--_gap); }
+      ol[hidden] { display: none; }
+
+      .link {
+        display: block;
+        margin-inline-start: -1px;
+        padding: var(--_padding-y) var(--_padding-x);
+        padding-inline-start: calc(var(--_padding-x) + (var(--_marker-width) + 1px) / 2 + var(--depth, 0) * var(--_indent));
+        border-start-end-radius: var(--_radius);
+        border-end-end-radius: var(--_radius);
+        color: var(--_text);
+        text-decoration: none;
+        overflow-wrap: anywhere;
+        transition: color 150ms var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)),
+                    background-color 150ms var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1));
+      }
+      .link:hover { color: var(--_hover); background: var(--_hover-bg); }
+      .link:focus-visible { outline: 2px solid var(--_focus); outline-offset: -2px; }
+      .link[aria-current="location"] {
+        color: var(--_active);
+        font-weight: var(--_active-weight);
+      }
+
+      /* Folded: a toggle that shows the title and the current section. */
+      .toggle {
+        display: none;
+        width: 100%;
+        min-height: 2.75rem;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem var(--_padding-x);
+        border: 0;
+        border-radius: var(--_radius);
+        background: transparent;
+        color: var(--_title);
+        font: inherit;
+        text-align: start;
+        cursor: pointer;
+      }
+      .toggle:hover { background: var(--_hover-bg); }
+      .toggle:focus-visible { outline: 2px solid var(--_focus); outline-offset: -2px; }
+      .toggle-title { flex: none; font-weight: 600; }
+      .toggle-current {
+        flex: 1 1 auto;
+        min-width: 0;
+        color: var(--_text);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .toggle-current:not(:empty)::before { content: "· "; }
+      .toggle svg {
+        flex: none;
+        width: 1rem;
+        height: 1rem;
+        color: var(--_text);
+        transition: transform 150ms var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1));
+      }
+      .toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+      .is-folded .toggle { display: flex; }
+      .is-folded .title { display: none; }
+      :host([data-folded]) {
+        background: var(--_bg);
+        border-bottom: 1px solid var(--_track);
+      }
+      .is-folded .panel {
+        max-height: var(--_panel-max-height);
+        overflow: auto;
+        overscroll-behavior: contain;
+        padding: 0.25rem 0 0.75rem;
+      }
+      .is-folded .panel[hidden] { display: none; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .link, .toggle svg, .marker.is-moving { transition: none; }
+      }
+      @media (forced-colors: active) {
+        .marker { background: Highlight; }
+        .link:focus-visible, .toggle:focus-visible { outline-color: Highlight; }
+        .list { border-inline-start-color: CanvasText; }
+      }
+    </style>
+    <nav part="nav">
+      <div class="title" part="title" role="heading" aria-level="2" hidden></div>
+      <button class="toggle" part="toggle" type="button" aria-expanded="false" aria-controls="panel">
+        <span class="toggle-title"></span><span class="toggle-current"></span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3.5 6 4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="panel" id="panel"><div class="rail"><span class="marker" part="marker" aria-hidden="true"></span><ol class="list" part="list"></ol></div></div>
+    </nav></template>
