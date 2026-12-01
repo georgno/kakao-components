@@ -22,6 +22,11 @@
  *
  *   KakaoBreadcrumb.startText = 'Home';   // the start text for every breadcrumb
  *
+ *   Server-rendered (no shift on load): paste breadcrumb.frame.html (generated,
+ *   node tools/export-first-frames.js) inside the element. It is a declarative
+ *   shadow root that reserves one row; the items appear when the script runs.
+ *   <kakao-breadcrumb list-data='…'><template shadowrootmode="open">…</template></kakao-breadcrumb>
+ *
  * ----------------------------------------------------------------------------
  * ATTRIBUTES
  * ----------------------------------------------------------------------------
@@ -71,8 +76,14 @@
   const HOUSE = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 7.2 8 2.5l5.5 4.7V13a.9.9 0 0 1-.9.9H10V10H6v3.9H3.4a.9.9 0 0 1-.9-.9z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
   const CHEVRON = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-  const TEMPLATE = document.createElement('template');
-  TEMPLATE.innerHTML = `
+  /*
+   * The first frame: the initial shadow markup, before any item is drawn. It is
+   * the one render source for the browser (TEMPLATE below) and for the server:
+   * tools/export-first-frames.js writes it to breadcrumb.frame.html, which a
+   * server pastes into the element as a declarative shadow root. The empty
+   * list carries data-frame, which reserves one row until the items are drawn.
+   */
+  const FIRST_FRAME = `
     <style>
       :host {
         /* @kakao-settings:start prefix=--kakao-breadcrumb- (written by construction.html, edit there) */
@@ -90,6 +101,7 @@
         --_icon-size: var(--kakao-breadcrumb-icon-size, 1rem);
         --_max-item-width: var(--kakao-breadcrumb-max-item-width, 16rem);
         /* @kakao-settings:end */
+        --_row: 1.75rem; /* one item's height: the links, and the row the first frame reserves */
         display: block;
         min-width: 0;
         font-size: var(--_font-size);
@@ -106,6 +118,8 @@
         padding: 0;
         list-style: none;
       }
+      /* First frame, before the items are drawn: one row, as high as an item. */
+      ol[data-frame] { min-height: var(--_row); }
       li {
         display: inline-flex;
         align-items: center;
@@ -117,7 +131,7 @@
       .link, .current {
         display: inline-flex;
         align-items: center;
-        min-height: 1.75rem;
+        min-height: var(--_row);
         max-width: var(--_max-item-width);
         min-width: 0;
         flex: 0 1 auto;
@@ -161,8 +175,11 @@
         .link:focus-visible { outline-color: Highlight; }
       }
     </style>
-    <nav part="nav"><ol part="list"></ol></nav>
+    <nav part="nav" aria-label="Breadcrumb"><ol part="list" data-frame></ol></nav>
   `;
+
+  const TEMPLATE = document.createElement('template');
+  TEMPLATE.innerHTML = FIRST_FRAME;
 
   /** Normalises one item: { title, url } or ["Title", "/url"] (or a plain string). */
   function toItem(raw) {
@@ -188,8 +205,13 @@
 
     constructor() {
       super();
-      const shadow = this.attachShadow({ mode: 'open' });
-      shadow.appendChild(TEMPLATE.content.cloneNode(true));
+      // A declarative shadow root (the server pasted breadcrumb.frame.html) is
+      // already attached: adopt it. Otherwise, or if it is not our frame, build it.
+      let shadow = this.shadowRoot;
+      if (!shadow || !shadow.querySelector('nav > ol')) {
+        shadow = shadow || this.attachShadow({ mode: 'open' });
+        shadow.replaceChildren(TEMPLATE.content.cloneNode(true));
+      }
       this._nav = shadow.querySelector('nav');
       this._list = shadow.querySelector('ol');
       this._items = [];
@@ -250,6 +272,7 @@
       this._nav.setAttribute('aria-label', this.getAttribute('label') || 'Breadcrumb');
       this._trailCache = this._trail();
       const last = this._trailCache.length - 1;
+      this._list.removeAttribute('data-frame');
       this._list.replaceChildren(...this._trailCache.map((item, index) => {
         const li = document.createElement('li');
         li.setAttribute('part', 'item');
@@ -319,6 +342,8 @@
   }
 
   KakaoBreadcrumb.START_TEXT = START_TEXT; // the built-in default, read-only by convention
+  /** The first frame (see FIRST_FRAME), for tools/export-first-frames.js. */
+  KakaoBreadcrumb.firstFrame = () => FIRST_FRAME.trim();
 
   window.KakaoBreadcrumb = KakaoBreadcrumb;
   customElements.define(TAG_NAME, KakaoBreadcrumb);

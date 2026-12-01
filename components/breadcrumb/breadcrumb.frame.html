@@ -1,0 +1,92 @@
+<template shadowrootmode="open"><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-breadcrumb- (written by construction.html, edit there) */
+        --_text: var(--kakao-breadcrumb-text, var(--kakao-color-muted, #62626c));
+        --_current: var(--kakao-breadcrumb-current, var(--kakao-color-text, #18181b));
+        --_hover: var(--kakao-breadcrumb-hover, var(--kakao-color-text, #18181b));
+        --_hover-bg: var(--kakao-breadcrumb-hover-bg, var(--kakao-color-subtle, #f0f0f1));
+        --_separator: var(--kakao-breadcrumb-separator, var(--kakao-color-border, #82828b));
+        --_focus: var(--kakao-breadcrumb-focus, var(--kakao-color-focus, #2563eb));
+        --_font-size: var(--kakao-breadcrumb-font-size, 0.875rem);
+        --_current-weight: var(--kakao-breadcrumb-current-weight, 600);
+        --_gap: var(--kakao-breadcrumb-gap, 0.125rem);
+        --_padding-x: var(--kakao-breadcrumb-padding-x, 0.375rem);
+        --_radius: var(--kakao-breadcrumb-radius, var(--kakao-radius-sm, 6px));
+        --_icon-size: var(--kakao-breadcrumb-icon-size, 1rem);
+        --_max-item-width: var(--kakao-breadcrumb-max-item-width, 16rem);
+        /* @kakao-settings:end */
+        --_row: 1.75rem; /* one item's height: the links, and the row the first frame reserves */
+        display: block;
+        min-width: 0;
+        font-size: var(--_font-size);
+        line-height: 1.4;
+      }
+      :host([hidden]) { display: none; }
+
+      ol {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--_gap);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      /* First frame, before the items are drawn: one row, as high as an item. */
+      ol[data-frame] { min-height: var(--_row); }
+      li {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--_gap);
+        min-width: 0;
+        max-width: 100%; /* a long title shrinks to its row instead of overflowing */
+      }
+
+      .link, .current {
+        display: inline-flex;
+        align-items: center;
+        min-height: var(--_row);
+        max-width: var(--_max-item-width);
+        min-width: 0;
+        flex: 0 1 auto;
+        padding: 0 var(--_padding-x);
+        border-radius: var(--_radius);
+        box-sizing: border-box;
+      }
+      .text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .link {
+        color: var(--_text);
+        text-decoration: none;
+        transition: color 150ms var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)),
+                    background-color 150ms var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1));
+      }
+      .link:hover { color: var(--_hover); background: var(--_hover-bg); }
+      .link:focus-visible { outline: 2px solid var(--_focus); outline-offset: 2px; }
+      .plain { color: var(--_text); }
+      .current { color: var(--_current); font-weight: var(--_current-weight); }
+
+      .start svg {
+        display: block;
+        width: var(--_icon-size);
+        height: var(--_icon-size);
+      }
+      .start.is-icon { padding: 0 calc(var(--_padding-x) * 0.75); }
+
+      .separator {
+        display: inline-flex;
+        color: var(--_separator);
+      }
+      .separator svg { width: 0.85em; height: 0.85em; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .link { transition: none; }
+      }
+      @media (forced-colors: active) {
+        .link:focus-visible { outline-color: Highlight; }
+      }
+    </style>
+    <nav part="nav" aria-label="Breadcrumb"><ol part="list" data-frame></ol></nav></template>

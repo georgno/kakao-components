@@ -10,6 +10,13 @@ pages (landing page, settings, demos), not the components.
 
 ### Added
 
+- `<kakao-breadcrumb>`: server-rendered first frame. Paste the generated
+  `components/breadcrumb/breadcrumb.frame.html` (a declarative shadow root,
+  written by `node tools/export-first-frames.js`, `--check` in the deploy)
+  inside the element: the breadcrumb takes its row before any script runs and
+  adopts the root on upgrade, so a single-row trail no longer shifts the page
+  when it draws.
+
 - `<kakao-stack>`: the toast's pile of cards as a component of its own. The
   newest child is in front, older ones smaller, paler (desaturated) and
   tilted back behind it, fanned out into a list on hover or focus (tap on

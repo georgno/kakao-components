@@ -41,3 +41,18 @@ if ! cmp -s "$tmp/tokens.json" "$tokens"; then
   git add "$tokens"
   echo "pre-commit: tokens.json updated from the staged sources."
 fi
+
+# ---- first frames -------------------------------------------------------------
+# components/<name>/<name>.frame.html (tools/export-first-frames.js), from the
+# same staged copy: a settings block saved on construction.html changes them.
+node "$root/tools/export-first-frames.js" --root "$tmp" >/dev/null
+for f in $(cd "$tmp" && ls components/*/*.frame.html 2>/dev/null); do
+  if cmp -s "$tmp/$f" "$root/$f"; then continue; fi
+  if [ -f "$root/$f" ] && ! git diff --quiet -- "$root/$f"; then
+    echo "pre-commit: $f has unstaged edits; it is generated (node tools/export-first-frames.js). Stage or discard them, then commit again."
+    exit 1
+  fi
+  cp "$tmp/$f" "$root/$f"
+  git add "$root/$f"
+  echo "pre-commit: $f updated from the staged sources."
+done

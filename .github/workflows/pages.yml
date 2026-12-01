@@ -38,6 +38,11 @@ jobs:
       - name: Token export up to date
         run: node tools/export-tokens.js --check
 
+      # The first frames (components/<name>/<name>.frame.html, declarative
+      # shadow roots for servers) must match their components' source.
+      - name: First frames up to date
+        run: node tools/export-first-frames.js --check
+
       # Only publish the demo pages and what they load; archive/, openspec/
       # and tools/ stay in the repo but off the site.
       - name: Assemble site
