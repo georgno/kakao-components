@@ -13,7 +13,8 @@
  *    theme-switch.js does when it is loaded early: no flash of the wrong
  *    theme. Without a saved choice the page follows the OS;
  *  - watches the page, while it is parsed and afterwards, for kakao tags and
- *    for theme-picker controls (they need theme-switch.js);
+ *    for theme-picker controls (they need theme-switch.js), loading visible
+ *    tags ahead of tags that only appear inside [hidden] subtrees;
  *  - loads, for each tag it finds: shared/component-api.js (once, first), the
  *    components it requires and the ones it is enhanced by, its light-DOM CSS
  *    and its script, each script after those it depends on (toast after stack
@@ -282,26 +283,40 @@
   // ---- finding tags ---------------------------------------------------------
   const SELECTOR = [...TAGS, `[${PICKER}]`].join(',');
 
-  function collect(node, found) {
+  function collect(node, visible, deferred) {
     if (node.nodeType !== 1) return;
     const take = (el) => {
-      if (MAP[el.localName]) found.add(el.localName);
-      if (el.hasAttribute(PICKER)) found.add(THEME_SWITCH);
+      const bucket = deferred && el.closest('[hidden]') ? deferred : visible;
+      if (MAP[el.localName]) bucket.add(el.localName);
+      if (el.hasAttribute(PICKER)) bucket.add(THEME_SWITCH);
     };
     take(node);
     if (node.firstElementChild) node.querySelectorAll(SELECTOR).forEach(take);
   }
 
+  function merge(visible, deferred) {
+    const ordered = [...visible];
+    for (const t of deferred) if (!visible.has(t)) ordered.push(t);
+    return ordered;
+  }
+
   function scan() {
-    const found = new Set();
-    collect(root, found);
-    return request([...found]);
+    const visible = new Set();
+    const deferred = new Set();
+    collect(root, visible, deferred);
+    return request(merge(visible, deferred));
   }
 
   new MutationObserver((records) => {
-    const found = new Set();
-    for (const r of records) r.addedNodes.forEach((n) => collect(n, found));
-    if (found.size) request([...found]);
+    const visible = new Set();
+    const deferred = new Set();
+    for (const r of records) r.addedNodes.forEach((n) => collect(n, visible, deferred));
+    if (document.readyState === 'loading') {
+      if (visible.size) request([...visible]);
+    } else {
+      const ordered = merge(visible, deferred);
+      if (ordered.length) request(ordered);
+    }
   }).observe(root, { childList: true, subtree: true });
   scan();
 

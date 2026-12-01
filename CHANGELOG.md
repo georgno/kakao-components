@@ -77,6 +77,14 @@ upgrade is safe; the entries below them give the detail.
 - CATALOG.md and `tools/vendor.js` say what the counts mean: 70 components define 73 tags
   (kakao-tabs also defines kakao-tab, settings-group kakao-setting, avatar kakao-avatar-group).
 
+### Changed
+
+- `shared/kakao.js`: visible components are requested ahead of components that only
+  appear inside `[hidden]` subtrees (such as inactive tab panels). During initial HTML
+  parsing, `[hidden]`-subtree tags are picked up at `DOMContentLoaded` after visible tags;
+  dynamically inserted subtrees still load immediately, visible tags first.
+  `kakaoLoader.ready` still resolves once every component the parsed page uses has loaded.
+
 ### Removed
 
 - `shared/page-transition.js` (added in 0.11.0), with its `page-transition-start`, `-swap`
@@ -102,6 +110,17 @@ upgrade is safe; the entries below them give the detail.
 
 ### Site only
 
+- Heavy pages reveal once their visible screen is ready: `shared/page-cloak.js` takes
+  a `data-viewport` attribute on its script tag (set on `components.html` and
+  `kitchen-sink.html`) so the cloak waits for the visible, undrawn `kakao-*` tags from
+  the top of the page down through the viewport (raced with `kakaoLoader.ready` so a
+  failed script never stalls it), falling back to full `kakaoLoader.ready` when a
+  `#fragment` hash is set. When a page hands async rendering to `kakaoCloak.wait()`
+  (such as `changelog.html`), newly inserted viewport tags are waited for too. Throttled
+  to slow mobile with brotli, `components.html` paints 1.6 s sooner on a first visit
+  (3.7 → 2.1 s) and 2.7 s sooner on a repeat visit (4.4 → 1.7 s), and `kitchen-sink.html`
+  paints 0.8 s sooner cold (3.0 → 2.1 s) and 0.24 s sooner warm (1.1 → 0.87 s); neither
+  hits the 2.5 s safety timer, with 0 CLS and no undefined visible elements at reveal.
 - Long pages skip the parts the reader has not scrolled to: the styleguide's
   sections (from the third), the changelog's releases (from the second) and the demo
   pages' example cards get `content-visibility: auto`, so the browser lays out and
@@ -515,6 +534,14 @@ upgrade is safe; the entries below them give the detail.
   1 → 4px; code-input caret and separator 1 → 4px; chip and colour-code
   swatch 2 → 4px; error-summary link focus 2 → 4px. The popover's 4px is
   now the xs step (`--kakao-radius-xs`), no longer an exception.
+
+### Changed
+
+- `shared/kakao.js`: visible components are requested ahead of components that only
+  appear inside `[hidden]` subtrees (such as inactive tab panels). During initial HTML
+  parsing, `[hidden]`-subtree tags are picked up at `DOMContentLoaded` after visible tags;
+  dynamically inserted subtrees still load immediately, visible tags first.
+  `kakaoLoader.ready` still resolves once every component the parsed page uses has loaded.
 
 ### Removed
 

@@ -39,11 +39,17 @@
  * always run before DOMContentLoaded. So at DOMContentLoaded every component
  * is defined and has rendered: the page is revealed in one piece instead of
  * components popping in one by one (no flicker, no layout jumps on reload).
- * With the loader, the cloak also waits for kakaoLoader.ready (every
- * component the parsed page uses has loaded). It also waits for the web fonts (Inter Tight and the Font Awesome icons,
- * both served from shared/): otherwise the text redraws in the new font and
- * the icons appear a moment after the reveal, which reads as popping too.
- * That wait is capped at 1.5 s, and never runs past the 2.5 s safety reveal.
+ * With the loader, the cloak waits for kakaoLoader.ready (every component the
+ * parsed page uses has loaded). Heavy pages that load dozens of components
+ * (components.html, kitchen-sink.html) can pass `data-viewport` on this script
+ * tag so the cloak waits only for the visible, undrawn kakao-* tags from the
+ * top of the page down through the viewport (raced with kakaoLoader.ready so a
+ * failed script never stalls it), falling back to full kakaoLoader.ready when
+ * location.hash is set so fragment jumps land at final height. It also waits
+ * for the web fonts (Inter Tight and the Font Awesome icons, both served from
+ * shared/): otherwise the text redraws in the new font and the icons appear a
+ * moment after the reveal, which reads as popping too. That wait is capped at
+ * 1.5 s, and never runs past the 2.5 s safety reveal.
  *
  * Safety net: the page is revealed after 2.5 s whatever happens, so a slow or
  * failing script or font can never leave it blank. Hidden with opacity, so
@@ -79,15 +85,28 @@
     return any;
   }
 
+  /** Undrawn, visible kakao-* tag names from the top of the page down through limit. */
+  function viewportTags(elements, limit) {
+    const tags = new Set();
+    for (const el of elements) {
+      const tag = el.localName;
+      if (!tag.startsWith('kakao-') || tags.has(tag)) continue;
+      if (drawn(el) || (el.closest && el.closest('[hidden]'))) continue;
+      if (el.getBoundingClientRect().top < limit) tags.add(tag);
+    }
+    return [...tags];
+  }
+
   if (typeof document === 'undefined') {
     // Node (tools' tests): only the checks above.
-    module.exports = { drawn, allDrawn };
+    module.exports = { drawn, allDrawn, viewportTags };
     return;
   }
 
   const root = document.documentElement;
   if (root.hasAttribute('data-kakao-cloak')) return;
   root.setAttribute('data-kakao-cloak', '');
+  const viewportOnly = !!(document.currentScript && document.currentScript.hasAttribute('data-viewport'));
 
   const style = document.createElement('style');
   style.textContent = 'html[data-kakao-cloak] body { opacity: 0; pointer-events: none; }';
@@ -124,9 +143,29 @@
   document.addEventListener('DOMContentLoaded', () => {
     if (revealed) return;
     if (document.hidden) return reveal();
-    if (window.kakaoLoader) window.kakaoCloak.wait(window.kakaoLoader.ready);
+    const hadCustomWait = pending.length > 0;
+    const limit = (window.innerHeight || 800) * 1.25;
+    if (window.kakaoLoader) {
+      const tags = viewportOnly && !location.hash
+        ? viewportTags(document.body.getElementsByTagName('*'), limit)
+        : null;
+      const ready = tags
+        ? (tags.length ? Promise.race([Promise.all(tags.map((t) => customElements.whenDefined(t))), window.kakaoLoader.ready]) : Promise.resolve())
+        : window.kakaoLoader.ready;
+      window.kakaoCloak.wait(ready);
+    }
     const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
-    Promise.all([Promise.race([fonts, wait(1500)]), ...pending]).then(() => requestAnimationFrame(reveal));
+    Promise.all([Promise.race([fonts, wait(1500)]), ...pending]).then(() => {
+      if (revealed) return;
+      if (hadCustomWait && window.kakaoLoader) {
+        const added = viewportTags(document.body.getElementsByTagName('*'), limit);
+        if (added.length) {
+          Promise.all(added.map((t) => customElements.whenDefined(t))).then(() => requestAnimationFrame(reveal));
+          return;
+        }
+      }
+      requestAnimationFrame(reveal);
+    });
   }, { once: true });
   setTimeout(reveal, 2500);
 })();

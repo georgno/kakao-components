@@ -6,16 +6,21 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('path');
 
-const { drawn, allDrawn } = require(path.join(__dirname, '../../../shared/page-cloak.js'));
+const { drawn, allDrawn, viewportTags } = require(path.join(__dirname, '../../../shared/page-cloak.js'));
 
 // Just enough of an element for the checks: a name, a shadow root or not,
-// :defined or not, and a server-written inner button or not.
-function el(localName, { shadow = false, defined = false, inner = false } = {}) {
+// :defined or not, a server-written inner button or not, hidden ancestor, and top.
+function el(localName, { shadow = false, defined = false, inner = false, hidden = false, top = 0, onRect = null } = {}) {
   return {
     localName,
     shadowRoot: shadow ? {} : null,
     matches: (sel) => sel === ':defined' && defined,
     querySelector: (sel) => (sel === ':scope > button.kakao-button-inner' && inner ? {} : null),
+    closest: (sel) => (sel === '[hidden]' && hidden ? {} : null),
+    getBoundingClientRect: () => {
+      if (onRect) onRect();
+      return { top };
+    },
   };
 }
 
@@ -43,4 +48,23 @@ test('the page counts as drawn only when every kakao-* element is', () => {
   assert.equal(allDrawn([...framed, el('kakao-avatar-group')]), false);
   assert.equal(allDrawn([p, el('div')]), false); // no components: the fallback (fonts) as before
   assert.equal(allDrawn([]), false);
+});
+
+test('viewportTags picks visible undrawn tags down through limit, skipping hidden and off-screen', () => {
+  let rectCalls = 0;
+  const count = () => { rectCalls++; };
+  const elements = [
+    el('header'),
+    el('kakao-header-bar', { top: 0, onRect: count }),
+    el('kakao-button', { defined: true, top: 10, onRect: count }), // already defined: skipped before rect
+    el('kakao-badge', { shadow: true, top: 20, onRect: count }), // declarative shadow root: skipped before rect
+    el('kakao-card', { hidden: true, top: 30, onRect: count }), // inside [hidden]: skipped
+    el('kakao-card', { top: 400, onRect: count }), // visible copy of same tag: included
+    el('kakao-card', { top: 500, onRect: count }), // duplicate tag: skipped before rect
+    el('kakao-tree-view', { top: 1500, onRect: count }), // below limit: excluded
+    el('kakao-accordion', { top: -200, onRect: count }), // above scrolled viewport: included
+  ];
+  assert.deepEqual(viewportTags(elements, 1000), ['kakao-header-bar', 'kakao-card', 'kakao-accordion']);
+  // Only header-bar, visible card, tree-view, and accordion needed getBoundingClientRect
+  assert.equal(rectCalls, 4);
 });
