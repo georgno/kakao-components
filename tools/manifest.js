@@ -35,7 +35,9 @@
  *    (tools/catalog.js).
  *
  * Each declaration carries the library's own fields under "kakao":
- *   { script, css: [], lightDom, requires: [tags], enhancedBy: [tags], notFor }.
+ *   { script, css: [], frames: [], lightDom, requires: [tags], enhancedBy: [tags], notFor }.
+ * frames are the generated first frames in the folder (<name>.frame.html,
+ * tools/export-first-frames.js), declarative shadow roots for servers.
  * A header that doesn't follow the format is fixed in the header, never
  * special-cased here: unknown section titles in a tag's API are an error.
  * ============================================================================
@@ -333,6 +335,9 @@ function build(root = ROOT) {
     const kakao = {
       script: `components/${name}/${files.script[0]}`,
       css: files.css.map((c) => `components/${name}/${c}`),
+      frames: fs.readdirSync(path.join(root, 'components', name))
+        .filter((f) => f.endsWith('.frame.html')).sort()
+        .map((f) => `components/${name}/${f}`),
       lightDom: !/attachShadow\(/.test(src),
       requires: files.requires.map(toTag),
       enhancedBy: files.enhanced.map(toTag),

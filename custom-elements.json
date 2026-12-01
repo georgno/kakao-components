@@ -224,6 +224,9 @@
           "kakao": {
             "script": "components/accordion/accordion.js",
             "css": [],
+            "frames": [
+              "components/accordion/accordion.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -405,6 +408,9 @@
           "kakao": {
             "script": "components/action-bar/action-bar.js",
             "css": [],
+            "frames": [
+              "components/action-bar/action-bar.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -610,6 +616,9 @@
           "kakao": {
             "script": "components/alert/alert.js",
             "css": [],
+            "frames": [
+              "components/alert/alert.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -702,6 +711,9 @@
           "kakao": {
             "script": "components/animated-number/animated-number.js",
             "css": [],
+            "frames": [
+              "components/animated-number/animated-number.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -916,6 +928,7 @@
             "css": [
               "components/aside-menu/aside-menu.css"
             ],
+            "frames": [],
             "lightDom": true,
             "requires": [
               "kakao-button"
@@ -1164,6 +1177,9 @@
           "kakao": {
             "script": "components/aside-sheet/aside-sheet.js",
             "css": [],
+            "frames": [
+              "components/aside-sheet/aside-sheet.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -1408,6 +1424,9 @@
           "kakao": {
             "script": "components/avatar/avatar.js",
             "css": [],
+            "frames": [
+              "components/avatar/avatar.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -1456,6 +1475,9 @@
           "kakao": {
             "script": "components/avatar/avatar.js",
             "css": [],
+            "frames": [
+              "components/avatar/avatar.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -1599,6 +1621,9 @@
           "kakao": {
             "script": "components/badge/badge.js",
             "css": [],
+            "frames": [
+              "components/badge/badge.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -1740,6 +1765,9 @@
           "kakao": {
             "script": "components/breadcrumb/breadcrumb.js",
             "css": [],
+            "frames": [
+              "components/breadcrumb/breadcrumb.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -2179,6 +2207,7 @@
             "css": [
               "components/button/button.css"
             ],
+            "frames": [],
             "lightDom": true,
             "requires": [],
             "enhancedBy": [
@@ -2320,6 +2349,9 @@
           "kakao": {
             "script": "components/card/card.js",
             "css": [],
+            "frames": [
+              "components/card/card.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -2507,6 +2539,9 @@
           "kakao": {
             "script": "components/checkbox/checkbox.js",
             "css": [],
+            "frames": [
+              "components/checkbox/checkbox.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -2706,6 +2741,9 @@
           "kakao": {
             "script": "components/chip/chip.js",
             "css": [],
+            "frames": [
+              "components/chip/chip.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -2780,6 +2818,7 @@
             "css": [
               "components/chip-list/chip-list.css"
             ],
+            "frames": [],
             "lightDom": true,
             "requires": [],
             "enhancedBy": [],
@@ -2846,6 +2885,7 @@
             "css": [
               "components/code/code.css"
             ],
+            "frames": [],
             "lightDom": true,
             "requires": [],
             "enhancedBy": [],
@@ -3088,6 +3128,9 @@
           "kakao": {
             "script": "components/code-block/code-block.js",
             "css": [],
+            "frames": [
+              "components/code-block/code-block.frame.html"
+            ],
             "lightDom": false,
             "requires": [
               "kakao-copy-button"
@@ -3356,6 +3399,9 @@
           "kakao": {
             "script": "components/code-input/code-input.js",
             "css": [],
+            "frames": [
+              "components/code-input/code-input.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -3487,6 +3533,9 @@
           "kakao": {
             "script": "components/color-code/color-code.js",
             "css": [],
+            "frames": [
+              "components/color-code/color-code.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -3674,6 +3723,9 @@
           "kakao": {
             "script": "components/color-picker/color-picker.js",
             "css": [],
+            "frames": [
+              "components/color-picker/color-picker.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -3979,6 +4031,9 @@
           "kakao": {
             "script": "components/combobox/combobox.js",
             "css": [],
+            "frames": [
+              "components/combobox/combobox.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -4253,6 +4308,9 @@
           "kakao": {
             "script": "components/command-palette/command-palette.js",
             "css": [],
+            "frames": [
+              "components/command-palette/command-palette.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [
@@ -4523,6 +4581,9 @@
           "kakao": {
             "script": "components/copy-button/copy-button.js",
             "css": [],
+            "frames": [
+              "components/copy-button/copy-button.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -4784,6 +4845,9 @@
           "kakao": {
             "script": "components/date-input/date-input.js",
             "css": [],
+            "frames": [
+              "components/date-input/date-input.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -4951,6 +5015,7 @@
           "kakao": {
             "script": "components/description-list/description-list.js",
             "css": [],
+            "frames": [],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -5154,6 +5219,9 @@
           "kakao": {
             "script": "components/dialog/dialog.js",
             "css": [],
+            "frames": [
+              "components/dialog/dialog.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -5333,6 +5401,9 @@
           "kakao": {
             "script": "components/empty-state/empty-state.js",
             "css": [],
+            "frames": [
+              "components/empty-state/empty-state.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -5553,6 +5624,9 @@
           "kakao": {
             "script": "components/error-page/error-page.js",
             "css": [],
+            "frames": [
+              "components/error-page/error-page.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -5727,6 +5801,9 @@
           "kakao": {
             "script": "components/error-summary/error-summary.js",
             "css": [],
+            "frames": [
+              "components/error-summary/error-summary.frame.html"
+            ],
             "lightDom": false,
             "requires": [
               "kakao-alert"
@@ -5996,6 +6073,9 @@
           "kakao": {
             "script": "components/file-upload/file-upload.js",
             "css": [],
+            "frames": [
+              "components/file-upload/file-upload.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [
@@ -6060,6 +6140,7 @@
             "css": [
               "components/flow/flow.css"
             ],
+            "frames": [],
             "lightDom": true,
             "requires": [],
             "enhancedBy": [],
@@ -6149,6 +6230,7 @@
             "css": [
               "components/grid/grid.css"
             ],
+            "frames": [],
             "lightDom": true,
             "requires": [],
             "enhancedBy": [],
@@ -6444,6 +6526,7 @@
             "css": [
               "components/grid-view/grid-view.css"
             ],
+            "frames": [],
             "lightDom": true,
             "requires": [
               "kakao-table"
@@ -6611,6 +6694,9 @@
           "kakao": {
             "script": "components/header-bar/header-bar.js",
             "css": [],
+            "frames": [
+              "components/header-bar/header-bar.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -6803,6 +6889,9 @@
           "kakao": {
             "script": "components/image/image.js",
             "css": [],
+            "frames": [
+              "components/image/image.frame.html"
+            ],
             "lightDom": false,
             "requires": [
               "kakao-skeleton"
@@ -6949,6 +7038,9 @@
           "kakao": {
             "script": "components/kbd/kbd.js",
             "css": [],
+            "frames": [
+              "components/kbd/kbd.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -7154,6 +7246,9 @@
           "kakao": {
             "script": "components/list/list.js",
             "css": [],
+            "frames": [
+              "components/list/list.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -7424,6 +7519,9 @@
           "kakao": {
             "script": "components/menu/menu.js",
             "css": [],
+            "frames": [
+              "components/menu/menu.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [
@@ -7633,6 +7731,9 @@
           "kakao": {
             "script": "components/meter/meter.js",
             "css": [],
+            "frames": [
+              "components/meter/meter.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -7873,6 +7974,9 @@
           "kakao": {
             "script": "components/multi-dropdown/multi-dropdown.js",
             "css": [],
+            "frames": [
+              "components/multi-dropdown/multi-dropdown.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -8089,6 +8193,7 @@
             "css": [
               "components/number-input/number-input.css"
             ],
+            "frames": [],
             "lightDom": true,
             "requires": [],
             "enhancedBy": [],
@@ -8163,6 +8268,7 @@
             "css": [
               "components/page/page.css"
             ],
+            "frames": [],
             "lightDom": true,
             "requires": [],
             "enhancedBy": [],
@@ -8436,6 +8542,9 @@
           "kakao": {
             "script": "components/pagination/pagination.js",
             "css": [],
+            "frames": [
+              "components/pagination/pagination.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [
@@ -8754,6 +8863,9 @@
           "kakao": {
             "script": "components/password-input/password-input.js",
             "css": [],
+            "frames": [
+              "components/password-input/password-input.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [
@@ -8834,6 +8946,7 @@
             "css": [
               "components/plain-list/plain-list.css"
             ],
+            "frames": [],
             "lightDom": true,
             "requires": [],
             "enhancedBy": [],
@@ -9042,6 +9155,9 @@
           "kakao": {
             "script": "components/popover/popover.js",
             "css": [],
+            "frames": [
+              "components/popover/popover.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -9259,6 +9375,9 @@
           "kakao": {
             "script": "components/progress/progress.js",
             "css": [],
+            "frames": [
+              "components/progress/progress.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -9480,6 +9599,9 @@
           "kakao": {
             "script": "components/radio-group/radio-group.js",
             "css": [],
+            "frames": [
+              "components/radio-group/radio-group.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -9768,6 +9890,9 @@
           "kakao": {
             "script": "components/range-slider/range-slider.js",
             "css": [],
+            "frames": [
+              "components/range-slider/range-slider.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [
@@ -10016,6 +10141,9 @@
           "kakao": {
             "script": "components/rating/rating.js",
             "css": [],
+            "frames": [
+              "components/rating/rating.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -10147,6 +10275,7 @@
             "css": [
               "components/section-header/section-header.css"
             ],
+            "frames": [],
             "lightDom": true,
             "requires": [],
             "enhancedBy": [
@@ -10460,6 +10589,9 @@
           "kakao": {
             "script": "components/select/select.js",
             "css": [],
+            "frames": [
+              "components/select/select.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -10668,6 +10800,10 @@
           "kakao": {
             "script": "components/settings-group/settings-group.js",
             "css": [],
+            "frames": [
+              "components/settings-group/setting.frame.html",
+              "components/settings-group/settings-group.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -10738,6 +10874,10 @@
           "kakao": {
             "script": "components/settings-group/settings-group.js",
             "css": [],
+            "frames": [
+              "components/settings-group/setting.frame.html",
+              "components/settings-group/settings-group.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -10938,6 +11078,9 @@
           "kakao": {
             "script": "components/skeleton/skeleton.js",
             "css": [],
+            "frames": [
+              "components/skeleton/skeleton.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -11174,6 +11317,9 @@
           "kakao": {
             "script": "components/slider/slider.js",
             "css": [],
+            "frames": [
+              "components/slider/slider.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [
@@ -11339,6 +11485,9 @@
           "kakao": {
             "script": "components/spinner/spinner.js",
             "css": [],
+            "frames": [
+              "components/spinner/spinner.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -11506,6 +11655,9 @@
           "kakao": {
             "script": "components/stack/stack.js",
             "css": [],
+            "frames": [
+              "components/stack/stack.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -11850,6 +12002,9 @@
           "kakao": {
             "script": "components/step-switch/step-switch.js",
             "css": [],
+            "frames": [
+              "components/step-switch/step-switch.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -12092,6 +12247,9 @@
           "kakao": {
             "script": "components/stepper/stepper.js",
             "css": [],
+            "frames": [
+              "components/stepper/stepper.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -12364,6 +12522,9 @@
           "kakao": {
             "script": "components/switch-group/switch-group.js",
             "css": [],
+            "frames": [
+              "components/switch-group/switch-group.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -12734,6 +12895,7 @@
             "css": [
               "components/table/table.css"
             ],
+            "frames": [],
             "lightDom": true,
             "requires": [],
             "enhancedBy": [
@@ -12791,6 +12953,7 @@
             "css": [
               "components/tabs/tabs.css"
             ],
+            "frames": [],
             "lightDom": true,
             "requires": [],
             "enhancedBy": [],
@@ -12912,6 +13075,7 @@
             "css": [
               "components/tabs/tabs.css"
             ],
+            "frames": [],
             "lightDom": true,
             "requires": [],
             "enhancedBy": [],
@@ -13231,6 +13395,9 @@
           "kakao": {
             "script": "components/tag-input/tag-input.js",
             "css": [],
+            "frames": [
+              "components/tag-input/tag-input.frame.html"
+            ],
             "lightDom": false,
             "requires": [
               "kakao-chip"
@@ -13497,6 +13664,9 @@
           "kakao": {
             "script": "components/text-input/text-input.js",
             "css": [],
+            "frames": [
+              "components/text-input/text-input.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -13712,6 +13882,9 @@
           "kakao": {
             "script": "components/textarea/textarea.js",
             "css": [],
+            "frames": [
+              "components/textarea/textarea.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -13888,6 +14061,9 @@
           "kakao": {
             "script": "components/theme-switch/theme-switch.js",
             "css": [],
+            "frames": [
+              "components/theme-switch/theme-switch.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -14176,6 +14352,9 @@
           "kakao": {
             "script": "components/time-input/time-input.js",
             "css": [],
+            "frames": [
+              "components/time-input/time-input.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -14296,6 +14475,7 @@
           "kakao": {
             "script": "components/toast/toast.js",
             "css": [],
+            "frames": [],
             "lightDom": true,
             "requires": [
               "kakao-stack",
@@ -14528,6 +14708,9 @@
           "kakao": {
             "script": "components/toc/toc.js",
             "css": [],
+            "frames": [
+              "components/toc/toc.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -14662,6 +14845,9 @@
           "kakao": {
             "script": "components/tooltip/tooltip.js",
             "css": [],
+            "frames": [
+              "components/tooltip/tooltip.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
@@ -14899,6 +15085,9 @@
           "kakao": {
             "script": "components/tree-view/tree-view.js",
             "css": [],
+            "frames": [
+              "components/tree-view/tree-view.frame.html"
+            ],
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],

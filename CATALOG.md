@@ -50,6 +50,9 @@ Or load single files (the loader skips what a page loads itself):
   `kakao-number-input`'s own `<input>` works (arrows need JS); `kakao-chip-list` wraps by
   CSS; `kakao-code` is drawn by `code.css` alone, the layout primitives `kakao-page`, `kakao-grid`,
   `kakao-flow` and the `<ul>` / `<ol>` in `kakao-plain-list` by their CSS. All other components need their script.
+- Server-rendered first frame: a shadow component's `components/<name>/<name>.frame.html`
+  (custom-elements.json `kakao.frames`) is a declarative shadow root; paste it inside the
+  element and it paints before any script runs, then is adopted on upgrade. Generated: never edit it.
 - `node tools/style-check.js <pages>` (`kakao/tools/` in a vendored copy) checks attribute
   values, names, list-data and, on pages without the loader, missing or misordered files.
 

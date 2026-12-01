@@ -50,6 +50,9 @@ test('every component is in the manifest with its files and dependencies', () =>
   assert.deepEqual(decl('kakao-tabs').kakao.css, ['components/tabs/tabs.css']);
   assert.equal(decl('kakao-table').kakao.lightDom, true);
   assert.equal(decl('kakao-badge').kakao.lightDom, false);
+  assert.deepEqual(decl('kakao-badge').kakao.frames, ['components/badge/badge.frame.html']);
+  assert.deepEqual(decl('kakao-table').kakao.frames, []);
+  assert.deepEqual(decl('kakao-setting').kakao.frames, ['components/settings-group/setting.frame.html', 'components/settings-group/settings-group.frame.html']);
   assert.ok(decl('kakao-tab'), 'second tags of a file are declared too');
 });
 

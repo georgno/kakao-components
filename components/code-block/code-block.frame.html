@@ -1,0 +1,196 @@
+<template shadowrootmode="open"><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-code-block- (written by construction.html, edit there) */
+        --_font: var(--kakao-code-block-font, var(--kakao-font-mono, ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace));
+        --_font-size: var(--kakao-code-block-font-size, 0.875rem);
+        --_line-height: var(--kakao-code-block-line-height, 1.6);
+        --_tab-size: var(--kakao-code-block-tab-size, 4);
+        --_bg: var(--kakao-code-block-bg, var(--kakao-color-subtle, #f0f0f1));
+        --_text: var(--kakao-code-block-text, var(--kakao-color-text, #18181b));
+        --_border: var(--kakao-code-block-border, var(--kakao-color-line, #e5e7eb));
+        --_radius: var(--kakao-code-block-radius, var(--kakao-radius-md, 10px));
+        --_padding-x: var(--kakao-code-block-padding-x, 1rem);
+        --_padding-y: var(--kakao-code-block-padding-y, 0.75rem);
+        --_max-height: var(--kakao-code-block-max-height, 24rem);
+        --_head-text: var(--kakao-code-block-head-text, var(--kakao-color-text-soft, #3f3f46));
+        --_head-size: var(--kakao-code-block-head-size, 0.8125rem);
+        --_head-weight: var(--kakao-code-block-head-weight, 550);
+        --_language: var(--kakao-code-block-language, var(--kakao-color-muted, #62626c));
+        --_divider: var(--kakao-code-block-divider, var(--kakao-color-line, #e5e7eb));
+        --_copy-inset: var(--kakao-code-block-copy-inset, 4px);
+        --_latest-bg: var(--kakao-code-block-latest-bg, var(--kakao-color-ink, #18181b));
+        --_latest-text: var(--kakao-code-block-latest-text, var(--kakao-color-on-ink, #fafafa));
+        --_latest-shadow: var(--kakao-code-block-latest-shadow, 0 4px 12px rgb(0 0 0 / .14), 0 0 0 1px color-mix(in srgb, var(--kakao-color-text, #18181b) 10%, transparent));
+        --_focus: var(--kakao-code-block-focus, var(--kakao-color-focus, #2563eb));
+        --_duration: var(--kakao-code-block-duration, 150ms);
+        /* @kakao-settings:end */
+        /* The copy button is kakao-copy-button at size sm: room is kept for it. */
+        --_copy-size: var(--kakao-copy-button-sm-height, 36px);
+        --_scrollbar: 0px;
+        display: block;
+        min-width: 0;
+      }
+      :host([hidden]) { display: none; }
+
+      .box {
+        position: relative;
+        box-sizing: border-box;
+        border: 1px solid var(--_border);
+        border-radius: var(--_radius);
+        background: var(--_bg);
+        color: var(--_text);
+      }
+
+      .head {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        box-sizing: border-box;
+        min-height: calc(var(--_copy-size) + 2 * var(--_copy-inset));
+        padding: 0.25rem var(--_padding-x);
+        border-bottom: 1px solid var(--_divider);
+        font-family: var(--kakao-font-family, system-ui, -apple-system, "Segoe UI", sans-serif);
+        font-size: var(--_head-size);
+        line-height: 1.35;
+      }
+      .head[hidden] { display: none; }
+      .box.copy-on .head { padding-inline-end: calc(var(--_copy-size) + 2 * var(--_copy-inset)); }
+      .label {
+        flex: 1 1 auto;
+        min-width: 0;
+        color: var(--_head-text);
+        font-weight: var(--_head-weight);
+        overflow-wrap: anywhere;
+      }
+      .language {
+        flex: none;
+        margin-inline-start: auto;
+        color: var(--_language);
+      }
+      .label:empty, .language:empty { display: none; }
+
+      .scroller {
+        overflow: auto;
+        max-height: var(--_max-height);
+        border-radius: inherit;
+        /* The script keeps a scrolled-up reader's place when old lines go;
+           the browser's own scroll anchoring would move it a second time. */
+        overflow-anchor: none;
+        /* The keyboard can scroll it; the outline marks where. */
+        outline: none;
+      }
+      .box.has-head .scroller { border-start-start-radius: 0; border-start-end-radius: 0; }
+      .scroller:focus-visible { outline: 2px solid var(--_focus); outline-offset: -2px; }
+
+      pre {
+        box-sizing: border-box;
+        width: max-content;
+        min-width: 100%;
+        margin: 0;
+        padding: var(--_padding-y) var(--_padding-x);
+        font-family: var(--_font);
+        font-size: var(--_font-size);
+        line-height: var(--_line-height);
+        letter-spacing: normal;
+        tab-size: var(--_tab-size);
+        white-space: pre;
+        color: inherit;
+      }
+      /* Without a label row the copy button sits in the corner: keep the text clear of it. */
+      .box.copy-on:not(.has-head) pre {
+        padding-inline-end: calc(var(--_copy-size) + 2 * var(--_copy-inset));
+      }
+      :host([wrap]) pre {
+        width: auto;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      code { font: inherit; }
+
+      .copy {
+        position: absolute;
+        top: 0;
+        right: var(--_scrollbar);
+        display: flex;
+        padding: var(--_copy-inset);
+        border-start-end-radius: var(--_radius);
+        /* Lines scrolled sideways pass under it: the block's fill, fading in
+           from the left, keeps them from showing through around the button. */
+        background: var(--_bg);
+      }
+      .copy::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        right: 100%;
+        width: 0.75rem;
+        background: linear-gradient(to right, transparent, var(--_bg));
+        pointer-events: none;
+      }
+      .copy[hidden], kakao-copy-button:not(:defined) { display: none; }
+      .box.has-head .copy { right: 0; background: none; }
+      .box.has-head .copy::before { display: none; }
+
+      .latest {
+        position: absolute;
+        left: 50%;
+        bottom: 0.75rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        height: 32px;
+        margin: 0;
+        padding: 0 0.875rem 0 0.75rem;
+        border: 0;
+        border-radius: var(--kakao-radius-pill, 999px);
+        background: var(--_latest-bg);
+        color: var(--_latest-text);
+        box-shadow: var(--_latest-shadow);
+        font-family: var(--kakao-font-family, system-ui, -apple-system, "Segoe UI", sans-serif);
+        font-size: 0.8125rem;
+        font-weight: 550;
+        line-height: 1;
+        white-space: nowrap;
+        cursor: pointer;
+        transform: translateX(-50%);
+        animation: latest-in var(--_duration) var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1));
+      }
+      .latest[hidden] { display: none; }
+      .latest:focus { outline: none; }
+      .latest:focus-visible { outline: 2px solid var(--_focus); outline-offset: 2px; }
+      .latest svg {
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      @keyframes latest-in {
+        from { opacity: 0; transform: translate(-50%, 6px); }
+      }
+      @keyframes latest-fade {
+        from { opacity: 0; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .latest { animation-name: latest-fade; }
+      }
+      @media (forced-colors: active) {
+        .box { border-color: CanvasText; }
+        .latest { border: 1px solid ButtonText; }
+      }
+    </style>
+    <div class="box" part="box">
+      <div class="head" part="head" hidden>
+        <span class="label" part="label"></span>
+        <span class="language" part="language"></span>
+      </div>
+      <div class="scroller" part="scroller">
+        <pre part="pre"><code part="code"></code></pre>
+      </div>
+      <span class="copy" hidden><kakao-copy-button part="copy" variant="ghost" size="sm"></kakao-copy-button></span>
+      <button class="latest" part="latest" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 3v10M4 9l4 4 4-4"/></svg><span></span></button>
+    </div></template>

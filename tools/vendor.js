@@ -11,7 +11,7 @@
  *
  * Components are named by folder (toast, tabs) or tag (kakao-toast, kakao-tab).
  * Copied, in the repo's layout so the paths in CATALOG.md hold:
- *  - each named component's script and light-DOM CSS, and those of the
+ *  - each named component's script, light-DOM CSS and first frames, and those of the
  *    components it requires or is enhanced by, transitively (custom-elements.json's
  *    `kakao` field; the same order shared/kakao.js loads them in);
  *  - shared/kakao.js, kakao.css, tokens.css, themes.css, font.css and the font
@@ -89,11 +89,16 @@ function resolveNames(map, names) {
 function filesFor(manifest, names) {
   const map = tagMap(manifest);
   const tags = closure(map, resolveNames(map, names));
+  const frames = new Map();
+  for (const mod of manifest.modules || []) {
+    for (const d of mod.declarations || []) if (d.tagName && d.kakao) frames.set(d.tagName, d.kakao.frames || []);
+  }
   const files = new Set(SHARED);
   for (const t of tags) {
     const k = map.get(t);
     files.add(k.script);
     k.css.forEach((c) => files.add(c));
+    (frames.get(t) || []).forEach((f) => files.add(f));
   }
   return { tags, files: [...files] };
 }

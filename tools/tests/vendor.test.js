@@ -15,11 +15,14 @@ test('toast brings stack, alert and its enhancers, nothing else', () => {
   const { files } = filesFor(manifest, ['toast']);
   const components = files.filter((f) => f.startsWith('components/')).sort();
   assert.deepEqual(components, [
+    'components/alert/alert.frame.html',
     'components/alert/alert.js',
     'components/button/button.css',
     'components/button/button.js',
+    'components/stack/stack.frame.html',
     'components/stack/stack.js',
     'components/toast/toast.js',
+    'components/tooltip/tooltip.frame.html',
     'components/tooltip/tooltip.js',
   ]);
   assert.ok(files.includes('shared/kakao.js') && files.includes('shared/fonts') && files.includes('CATALOG.md'));

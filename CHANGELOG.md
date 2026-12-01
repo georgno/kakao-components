@@ -45,6 +45,9 @@ upgrade is safe; the entries below them give the detail.
 - `<kakao-button>`: adopts markup the server wrote itself (the inner
   `<button>`, see the header of `button.js`) instead of building a new one, so
   a server-written button keeps its size when the script runs.
+- `custom-elements.json` lists each component's frames (`kakao.frames`), and
+  `tools/vendor.js` copies them with the component. CATALOG.md says how to use
+  them.
 - Theme switch: other windows and tabs follow a theme change the way it happened
   (BroadcastChannel). A ripple continues across the screen: a window beside the sender
   plays its part of the same circle, from the side facing the click, when the circle gets
