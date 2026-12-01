@@ -10,12 +10,30 @@ pages (landing page, settings, demos), not the components.
 
 ### Added
 
-- `<kakao-breadcrumb>`: server-rendered first frame. Paste the generated
-  `components/breadcrumb/breadcrumb.frame.html` (a declarative shadow root,
-  written by `node tools/export-first-frames.js`, `--check` in the deploy)
-  inside the element: the breadcrumb takes its row before any script runs and
-  adopts the root on upgrade, so a single-row trail no longer shifts the page
-  when it draws.
+- Server-rendered first frames: every shadow component except
+  `<kakao-description-list>` and `<kakao-avatar-group>` (their slots are
+  assigned by hand, which a declarative shadow root cannot declare) ships a
+  generated `components/<name>/<name>.frame.html`, a declarative shadow root
+  with its styles, structure and slots for the default attributes. Paste it
+  inside the element: the browser paints the component before any script runs,
+  and the component adopts the root on upgrade instead of building it again.
+  Slotted content shows at once at its final size; content built from
+  attributes (`list-data`, generated icons) appears on upgrade, and the frame
+  reserves the row or box it can (a single-row breadcrumb no longer shifts the
+  page; field labels and hints keep their rows). Without a frame nothing
+  changes. Each frame keeps its own `<style>`: brotli makes the repeats nearly
+  free and browsers reuse identical style text; send pages with brotli where
+  possible.
+
+- `tools/export-first-frames.js` writes the frames from each component's
+  `static firstFrame()`, the same string its template is built from, so server
+  and browser never drift apart. The pre-commit hook regenerates them from the
+  staged sources and the deploy runs `--check`; never edit a `.frame.html` by
+  hand.
+
+- `<kakao-button>`: adopts markup the server wrote itself (the inner
+  `<button>`, see the header of `button.js`) instead of building a new one, so
+  a server-written button keeps its size when the script runs.
 
 - `<kakao-stack>`: the toast's pile of cards as a component of its own. The
   newest child is in front, older ones smaller, paler (desaturated) and
@@ -58,6 +76,14 @@ pages (landing page, settings, demos), not the components.
 
 ### Site only
 
+- `shared/page-cloak.js` is a fallback only: when every `kakao-*` element on a
+  page came drawn (a pasted first frame, a server-written button), the page
+  shows as soon as parsing ends, without waiting for scripts or fonts. A page
+  with any undrawn component stays hidden until the scripts have drawn, as
+  before.
+- Styleguide: a "Server-rendered first frame" section (pasting a frame, what
+  it shows, generated never edited, light DOM and the page cloak, one style
+  per frame).
 - Landing page: the headline and lede name what the library has grown into -
   "The parts of the app people actually touch", components for forms,
   navigation, overlays and feedback - instead of forms, settings screens,

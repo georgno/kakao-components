@@ -26,6 +26,10 @@ render into a shadow root (with slots where they take content).
   `tools/export-tokens/parse.js` (with a test), don't work around it.
 - A new component is added to `components.html` (the list page), to the styleguide's
   component audit and, if it fits, to `kitchen-sink.html`. `index.html` is the hero page.
+- A new shadow component defines `static firstFrame()` from the same string as its
+  template (or says in its header why not). Its `<name>.frame.html` is generated
+  (`node tools/export-first-frames.js`): the pre-commit hook regenerates it and the
+  deploy runs `--check`; never edit `*.frame.html` by hand.
 - Every page loads `shared/page-cloak.js` synchronously right after `shared/component-api.js`:
   a fallback for components the server did not render. When every `kakao-*` element
   came drawn (a pasted first frame, a server-written button) it shows the page as soon

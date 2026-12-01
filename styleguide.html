@@ -217,6 +217,7 @@
     <a href="#focus">Focus &amp; states</a>
     <a href="#motion">Motion</a>
     <a href="#triggers">Trigger API</a>
+    <a href="#first-frame">First frame</a>
     <a href="#component-rules">Component rules</a>
     <a href="#audit">Component audit</a>
     <a href="#tokens">Proposed tokens</a>
@@ -705,6 +706,39 @@ KakaoComponents.meta('kakao-card');</pre>
     </div>
 
     <p class="small muted" style="margin-top:.75rem">Live wiring: <code>&lt;kakao-theme-switch&gt;</code> emits <code>theme-change</code> with the new theme's primary colour. <code>&lt;kakao-card theme-glow&gt;</code> reacts with it: such a card without a footer button glows in that colour after a theme change (opt-in; plain cards ignore it). Its <code>theme-change</code> event carries the same <code>color</code>, so plain page listeners get it too. Around an animated switch it also emits <code>theme-transition-start</code> and <code>theme-transition-end</code>; <code>&lt;kakao-header-bar&gt;</code> reacts by showing its solid scrolled background in between.</p>
+  </section>
+
+  <!-- ================================================================ -->
+  <section id="first-frame">
+    <h2>Server-rendered first frame</h2>
+    <p>A shadow component draws itself only when its script runs. Until then it is empty, and when it draws it pushes the page around. A first frame closes that gap: the server sends the component already drawn, and the browser paints it before any script runs.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Pasting a frame <kakao-badge>Now</kakao-badge></h3>
+        <p class="small">Each shadow component ships <code>components/&lt;name&gt;/&lt;name&gt;.frame.html</code>: a declarative shadow root (<code>&lt;template shadowrootmode="open"&gt;</code>) with its styles, structure and slots. The server pastes it inside the element, as its first child; the attributes stay on the element. On upgrade the component adopts that root instead of building a new one. Without a frame it builds its root as before.</p>
+        <pre>&lt;kakao-breadcrumb list-data='…'&gt;
+  <span class="c">&lt;!-- breadcrumb.frame.html --&gt;</span>
+  &lt;template shadowrootmode="open"&gt;…&lt;/template&gt;
+&lt;/kakao-breadcrumb&gt;</pre>
+      </div>
+      <div class="card">
+        <h3>What a frame shows <kakao-badge tone="ink">Rule</kakao-badge></h3>
+        <p class="small">A frame is drawn for the default attributes. Slotted content (card text, a chip's label) is light DOM, so it shows at once at its final size. Content the component builds from attributes (<code>list-data</code>, generated icons and separators) appears on upgrade. Until then the frame reserves the row or box it can: the breadcrumb keeps one row. A frame never shows broken or half-built pieces, at most empty space.</p>
+      </div>
+      <div class="card">
+        <h3>Generated, never edited <kakao-badge tone="ink">Rule</kakao-badge></h3>
+        <p class="small">Frames are written by <code>node tools/export-first-frames.js</code>, like <code>tokens.json</code>. The pre-commit hook regenerates them and the deploy runs <code>--check</code>. Never edit a <code>.frame.html</code> by hand. A new shadow component defines <code>static firstFrame()</code>, returning the same string its template is built from, so server and browser never drift apart. If it can't, its header says why: description list and avatar group assign their slots by hand, which a declarative root cannot declare, so they have no frame.</p>
+      </div>
+      <div class="card">
+        <h3>Light DOM and the page cloak <kakao-badge>Now</kakao-badge></h3>
+        <p class="small">Light DOM components have no shadow root to send. The button adopts markup the server wrote itself (its inner <code>&lt;button&gt;</code>; see the header of <code>button.js</code>). <code>shared/page-cloak.js</code> is only a fallback: when every component on a page came drawn, the page shows as soon as parsing ends; only a page with an undrawn component stays hidden until the scripts have drawn.</p>
+      </div>
+      <div class="card">
+        <h3>One style per frame <kakao-badge>Now</kakao-badge></h3>
+        <p class="small">Every frame carries its component's whole <code>&lt;style&gt;</code>, so a page repeats it for each instance. That is deliberate. Brotli makes the repeats almost free, and browsers reuse identical style text, so the cost is each component's first copy. Every way of sharing the style today brings a request, a flash of unstyled content or script. Send pages with brotli where you can.</p>
+      </div>
+    </div>
   </section>
 
   <!-- ================================================================ -->
