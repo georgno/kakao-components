@@ -27,8 +27,11 @@ render into a shadow root (with slots where they take content).
 - A new component is added to `components.html` (the list page), to the styleguide's
   component audit and, if it fits, to `kitchen-sink.html`. `index.html` is the hero page.
 - Every page loads `shared/page-cloak.js` synchronously right after `shared/component-api.js`:
-  it keeps the page hidden until the deferred component scripts have drawn, so
-  reloads don't flicker. It's for this project's pages only, not part of any component.
+  a fallback for components the server did not render. When every `kakao-*` element
+  came drawn (a pasted first frame, a server-written button) it shows the page as soon
+  as parsing ends; otherwise it keeps the page hidden until the deferred component
+  scripts have drawn, so reloads don't flicker. A page with any unframed component
+  takes that fallback. It's for this project's pages only, not part of any component.
 - Demo pages (`<body class="demo-page">`) show every example as a `<kakao-card>`, title in
   `<h3 slot="header">`, one card per row (a `.grid` of them is one column there). A layout
   the example needs inside the card (a row of buttons, a form) goes in a `data-demo-wrap`
