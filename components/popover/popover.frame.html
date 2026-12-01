@@ -1,0 +1,228 @@
+<template shadowrootmode="open"><style>
+      /* ---- full reset, scoped to this shadow root only ---- */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :host {
+        /* @kakao-settings:start prefix=--kakao-popover- (written by construction.html, edit there) */
+        --_bg: var(--kakao-popover-bg, var(--kakao-color-bg, #fff));
+        --_text-color: var(--kakao-popover-text-color, var(--kakao-color-text, #111));
+        --_label-color: var(--kakao-popover-label-color, var(--kakao-color-muted, #666));
+        --_border-color: var(--kakao-popover-border-color, var(--kakao-color-line, #eee));
+        --_header-bg: var(--kakao-popover-header-bg, var(--kakao-color-subtle, #f7f7f7));
+        --_hover-bg: var(--kakao-popover-hover-bg, var(--kakao-color-subtle, #f5f5f5));
+        --_active-bg: var(--kakao-popover-active-bg, var(--kakao-color-subtle-strong, #ebebeb));
+        --_font-family: var(--kakao-popover-font-family, var(--kakao-font-family, system-ui, -apple-system, BlinkMacSystemFont, sans-serif));
+        --_font-size: var(--kakao-popover-font-size, 14px);
+        --_label-font-size: var(--kakao-popover-label-font-size, 12px);
+        --_radius: var(--kakao-popover-radius, var(--kakao-radius-xs, 4px));
+        --_spacing: var(--kakao-popover-spacing, 8px);
+        --_max-width: var(--kakao-popover-max-width, 280px);
+        --_z-index: var(--kakao-popover-z-index, 1000);
+        --_transition-speed: var(--kakao-popover-transition-speed, 150ms);
+        --_focus-ring-color: var(--kakao-popover-focus-ring-color, var(--kakao-color-focus, #111));
+        --_min-width: var(--kakao-popover-min-width, 120px);
+        --_shadow: var(--kakao-popover-shadow, none);
+        /* @kakao-settings:end */
+
+        display: contents;
+      }
+
+      :host([disabled]) {
+        pointer-events: none;
+      }
+
+      .surface {
+        /* Position (left/top, written directly as px by JS on every
+           scroll/resize/reposition tick) is NEVER transitioned - only
+           opacity is. This keeps tracking instant during scroll while
+           still allowing a fade-in on open. */
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: var(--_z-index);
+        background: var(--_bg);
+        color: var(--_text-color);
+        border: 1px solid var(--_border-color);
+        border-radius: var(--_radius);
+        font-family: var(--_font-family);
+        font-size: var(--_font-size);
+        font-weight: 400;
+        line-height: 1.5;
+        max-width: var(--_max-width);
+        min-width: var(--_min-width);
+        box-shadow: var(--_shadow);
+        margin: 0;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity var(--_transition-speed) ease;
+        will-change: opacity;
+      }
+
+      .surface[data-state='open'] {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .surface {
+          transition: none;
+        }
+      }
+
+      .surface::before,
+      .surface::after {
+        content: none;
+      }
+
+      /* ---- arrow ---- */
+      .arrow {
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        background: var(--_bg);
+        border: 1px solid var(--_border-color);
+        transform: rotate(45deg);
+      }
+      .surface[data-placement='top'] .arrow {
+        bottom: -5px;
+        left: calc(50% - 4px);
+        border-top: none;
+        border-left: none;
+      }
+      .surface[data-placement='bottom'] .arrow {
+        top: -5px;
+        left: calc(50% - 4px);
+        border-bottom: none;
+        border-right: none;
+      }
+      .surface[data-placement='left'] .arrow {
+        right: -5px;
+        top: calc(50% - 4px);
+        border-bottom: none;
+        border-left: none;
+      }
+      .surface[data-placement='right'] .arrow {
+        left: -5px;
+        top: calc(50% - 4px);
+        border-top: none;
+        border-right: none;
+      }
+
+      /* ---- header (shown only if a slot="header" is provided) ---- */
+      .header {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--_spacing);
+        background: var(--_header-bg);
+        border-bottom: 1px solid var(--_border-color);
+        padding: var(--_spacing) calc(var(--_spacing) * 1.5);
+        font-weight: 600;
+        font-size: var(--_font-size);
+        border-radius: var(--_radius) var(--_radius) 0 0;
+      }
+      .header.has-content {
+        display: flex;
+      }
+
+      .close-btn {
+        appearance: none;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--_radius);
+        color: var(--_label-color);
+        cursor: pointer;
+        font-family: inherit;
+        font-size: 14px;
+        line-height: 1;
+        padding: 2px 6px;
+      }
+      .close-btn:hover {
+        background: var(--_hover-bg);
+      }
+      .close-btn:active {
+        background: var(--_active-bg);
+      }
+      .close-btn:focus-visible {
+        outline: 2px solid var(--_focus-ring-color);
+        outline-offset: 1px;
+      }
+
+      /* ---- body ---- */
+      .body {
+        padding: calc(var(--_spacing) * 1.5);
+      }
+      .body.no-pad {
+        padding: 0;
+      }
+
+      ::slotted([slot='content']) {
+        font-size: var(--_font-size);
+        color: var(--_text-color);
+      }
+
+      /* ---- generated list-data rows ---- */
+      .rows {
+        list-style: none;
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: calc(var(--_spacing) * 1.5);
+        padding: var(--_spacing) calc(var(--_spacing) * 1.5);
+        border-bottom: 1px solid var(--_border-color);
+        cursor: pointer;
+        outline-offset: -2px;
+      }
+      .rows .row:last-child {
+        border-bottom: none;
+      }
+      .row:hover {
+        background: var(--_hover-bg);
+      }
+      .row:active {
+        background: var(--_active-bg);
+      }
+      .row:focus-visible {
+        outline: 2px solid var(--_focus-ring-color);
+      }
+      .row .label {
+        font-size: var(--_label-font-size);
+        font-weight: 600;
+        color: var(--_label-color);
+        white-space: nowrap;
+      }
+      .row .value {
+        font-size: var(--_font-size);
+        font-weight: 400;
+        color: var(--_text-color);
+        text-align: right;
+        word-break: break-word;
+      }
+
+      .empty {
+        padding: calc(var(--_spacing) * 1.5);
+        color: var(--_label-color);
+        font-size: var(--_font-size);
+        text-align: center;
+      }
+    </style>
+
+    <div class="surface" part="surface" role="dialog" aria-hidden="true" data-state="closed">
+      <div class="arrow" part="arrow"></div>
+      <div class="header" part="header">
+        <slot name="header"></slot>
+        <button type="button" class="close-btn" part="close-button" aria-label="Close">&#10005;</button>
+      </div>
+      <div class="body" part="body">
+        <slot name="content"></slot>
+        <div class="generated" hidden></div>
+      </div>
+    </div></template>

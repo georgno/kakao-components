@@ -70,6 +70,9 @@
  * Parts: list, row, term, value (the parts of rows from list-data; style
  * your own <dt> and <dd> from the page).
  *
+ * No first frame (not server-rendered): its slots are assigned by hand
+ * (slotAssignment: 'manual'), which a declarative shadow root cannot declare.
+ *
  * force: a boolean attribute read only by the style checker
  * (tools/style-check.js). It marks this placement as a deliberate exception
  * to the style rules and has no effect in the browser.

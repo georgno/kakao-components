@@ -1,0 +1,289 @@
+<template shadowrootmode="open"><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-aside-sheet- (written by construction.html, edit there) */
+        --_scrim: var(--kakao-aside-sheet-scrim, rgb(0 0 0 / .45));
+        --_bg: var(--kakao-aside-sheet-bg, var(--kakao-color-raised, #ffffff));
+        --_text: var(--kakao-aside-sheet-text, var(--kakao-color-text, #18181b));
+        --_line: var(--kakao-aside-sheet-line, var(--kakao-color-line, #e5e7eb));
+        --_handle-color: var(--kakao-aside-sheet-handle-color, var(--kakao-color-border, #82828b));
+        --_focus: var(--kakao-aside-sheet-focus, var(--kakao-color-focus, #2563eb));
+        --_radius: var(--kakao-aside-sheet-radius, var(--kakao-radius-lg, 14px));
+        --_padding: var(--kakao-aside-sheet-padding, 1.25rem);
+        --_gap: var(--kakao-aside-sheet-gap, 0.75rem);
+        --_footer-gap: var(--kakao-aside-sheet-footer-gap, 0.5rem);
+        --_footer-spacing: var(--kakao-aside-sheet-footer-spacing, 1.25rem);
+        --_width: var(--kakao-aside-sheet-width, 24rem);
+        --_max-width: var(--kakao-aside-sheet-max-width, 42rem);
+        --_max-height: var(--kakao-aside-sheet-max-height, 85dvh);
+        --_handle-width: var(--kakao-aside-sheet-handle-width, 2.25rem);
+        --_handle-height: var(--kakao-aside-sheet-handle-height, 4px);
+        --_close-size: var(--kakao-aside-sheet-close-size, 2rem);
+        --_close-radius: var(--kakao-aside-sheet-close-radius, var(--kakao-radius-sm, 6px));
+        --_shadow: var(--kakao-aside-sheet-shadow, 0 8px 24px rgb(0 0 0 / .08), 0 0 0 1px color-mix(in srgb, var(--kakao-color-text, #18181b) 10%, transparent));
+        --_z: var(--kakao-aside-sheet-z, 50);
+        --_title-size: var(--kakao-aside-sheet-title-size, 1.125rem);
+        --_title-weight: var(--kakao-aside-sheet-title-weight, 600);
+        --_duration: var(--kakao-aside-sheet-duration, var(--kakao-motion-duration, 320ms));
+        --_easing: var(--kakao-aside-sheet-easing, var(--kakao-ease-spring, cubic-bezier(.5, 1.8, .4, 1)));
+        --_exit-duration: var(--kakao-aside-sheet-exit-duration, 200ms);
+        --_exit-easing: var(--kakao-aside-sheet-exit-easing, var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)));
+        /* @kakao-settings:end */
+
+        /* Padding per edge; the edges the sheet touches keep the safe area. */
+        --_pt: var(--_padding);
+        --_pr: var(--_padding);
+        --_pb: var(--_padding);
+        --_pl: var(--_padding);
+
+        /* The host is the covered page: fixed, so it takes no room in the flow.
+           Late for visibility, so the panel can finish sliding out first. */
+        position: fixed;
+        inset: 0;
+        /* A page margin on the host (a card's "> * + * { margin-top }") would
+           shift the fixed box and leave a strip of the page uncovered at the
+           top. Normal page declarations beat :host, so only !important holds. */
+        margin: 0 !important;
+        z-index: var(--_z);
+        display: block;
+        visibility: hidden;
+        pointer-events: none;
+        transition: visibility 0s linear var(--_exit-duration);
+      }
+      :host([contained]) { position: absolute; }
+      :host([open]) {
+        visibility: visible;
+        transition: visibility 0s;
+      }
+      :host([open]:not([modal="false"])) { pointer-events: auto; }
+
+      .scrim {
+        position: absolute;
+        inset: 0;
+        background: var(--_scrim);
+        opacity: 0;
+        transition: opacity var(--_exit-duration) var(--_exit-easing);
+      }
+      :host([open]) .scrim {
+        opacity: 1;
+        transition: opacity var(--_duration) var(--_exit-easing);
+      }
+      :host([modal="false"]) .scrim { display: none; }
+
+      .panel {
+        position: absolute;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        padding-block: var(--_pt) var(--_pb);
+        background: var(--_bg);
+        color: var(--_text);
+        box-shadow: var(--_shadow);
+        pointer-events: auto;
+        transition: transform var(--_exit-duration) var(--_exit-easing);
+      }
+      /* [data-edge] lifts it above the per-edge closed transforms below. */
+      :host([open][data-edge]) .panel {
+        transform: none;
+        transition: transform var(--_duration) var(--_easing);
+      }
+      .panel.dragging { transition: none !important; }
+
+      /* The skirt: the panel colour continues past the outer edge, so the
+         spring's overshoot never lifts the sheet off its edge. */
+      .panel::before {
+        content: "";
+        position: absolute;
+        background: inherit;
+      }
+
+      /* ---- edges (data-edge is the physical side, set by the script) ---- */
+      :host([data-edge="bottom"]) .panel,
+      :host([data-edge="top"]) .panel {
+        left: 0;
+        right: 0;
+        margin-inline: auto;
+        width: 100%;
+        max-width: var(--_max-width);
+        max-height: var(--_max-height);
+        --_pl: calc(var(--_padding) + env(safe-area-inset-left, 0px));
+        --_pr: calc(var(--_padding) + env(safe-area-inset-right, 0px));
+      }
+      :host([data-edge="bottom"]) .panel {
+        bottom: 0;
+        border-radius: var(--_radius) var(--_radius) 0 0;
+        transform: translateY(100%);
+        --_pb: calc(var(--_padding) + env(safe-area-inset-bottom, 0px));
+      }
+      :host([data-edge="bottom"]) .panel::before { left: 0; right: 0; top: 100%; height: 100%; }
+      :host([data-edge="top"]) .panel {
+        top: 0;
+        border-radius: 0 0 var(--_radius) var(--_radius);
+        transform: translateY(-100%);
+        --_pt: calc(var(--_padding) + env(safe-area-inset-top, 0px));
+      }
+      :host([data-edge="top"]) .panel::before { left: 0; right: 0; bottom: 100%; height: 100%; }
+
+      :host([data-edge="left"]) .panel,
+      :host([data-edge="right"]) .panel {
+        top: 0;
+        bottom: 0;
+        width: min(var(--_width), 100%);
+        --_pt: calc(var(--_padding) + env(safe-area-inset-top, 0px));
+        --_pb: calc(var(--_padding) + env(safe-area-inset-bottom, 0px));
+      }
+      :host([data-edge="left"]) .panel {
+        left: 0;
+        border-radius: 0 var(--_radius) var(--_radius) 0;
+        transform: translateX(-100%);
+        --_pl: calc(var(--_padding) + env(safe-area-inset-left, 0px));
+      }
+      :host([data-edge="left"]) .panel::before { top: 0; bottom: 0; right: 100%; width: 100%; }
+      :host([data-edge="right"]) .panel {
+        right: 0;
+        border-radius: var(--_radius) 0 0 var(--_radius);
+        transform: translateX(100%);
+        --_pr: calc(var(--_padding) + env(safe-area-inset-right, 0px));
+      }
+      :host([data-edge="right"]) .panel::before { top: 0; bottom: 0; left: 100%; width: 100%; }
+
+      /* The panel takes focus itself when it opens, so Tab starts here. Its
+         outer edge is off screen, so the ring sits inside. */
+      .panel:focus { outline: none; }
+      .panel:focus-visible {
+        outline: 2px solid var(--_focus);
+        outline-offset: -4px;
+      }
+
+      /* ---- handle ---- */
+      .handle { display: none; }
+      :host([handle][data-edge="bottom"]) .panel { padding-top: 0; }
+      :host([handle][data-edge="bottom"]) .handle {
+        display: flex;
+        flex-shrink: 0;
+        justify-content: center;
+        align-items: center;
+        height: calc(var(--_padding) + var(--_handle-height));
+        cursor: grab;
+        touch-action: none;
+      }
+      .handle::after {
+        content: "";
+        width: var(--_handle-width);
+        height: var(--_handle-height);
+        border-radius: var(--kakao-radius-pill, 999px);
+        background: var(--_handle-color);
+      }
+      :host([handle][data-edge="bottom"]) .header-box { touch-action: none; user-select: none; }
+
+      /* ---- header ---- */
+      .header-box {
+        display: flex;
+        align-items: center;
+        gap: var(--_gap);
+        flex-shrink: 0;
+        padding: 0 var(--_pr) calc(var(--_gap) - 4px) var(--_pl);
+        border-bottom: 1px solid transparent;
+        transition: border-color var(--_exit-duration) var(--_exit-easing);
+      }
+      .header-box[hidden] { display: none; }
+      .title { flex: 1 1 auto; min-width: 0; }
+      /* Normal page declarations beat ::slotted, so only !important keeps a
+         page rule like "h2 { margin-top: 2.75rem }" off the title. */
+      ::slotted([slot="header"]) {
+        margin: 0 !important;
+        font-size: var(--_title-size);
+        font-weight: var(--_title-weight);
+        letter-spacing: -0.01em;
+        line-height: 1.3;
+      }
+      .close {
+        position: relative;
+        flex: none;
+        display: inline-grid;
+        place-items: center;
+        width: var(--_close-size);
+        height: var(--_close-size);
+        margin: calc(var(--_close-size) / -8) calc(var(--_close-size) / -4) calc(var(--_close-size) / -8) auto;
+        padding: 0;
+        border: 0;
+        border-radius: var(--_close-radius);
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        opacity: 0.7;
+      }
+      .close:hover { opacity: 1; background: color-mix(in srgb, currentColor 12%, transparent); }
+      .close:focus-visible { opacity: 1; outline: 2px solid var(--_focus); outline-offset: 2px; }
+      .close svg { width: 0.85rem; height: 0.85rem; }
+      .close[hidden] { display: none; }
+
+      /* ---- body: the only part that scrolls ---- */
+      .body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        display: flex;
+        flex-direction: column;
+        gap: var(--_gap);
+        /* room for the focus rings of the first and last controls */
+        padding: 4px var(--_pr) 4px var(--_pl);
+      }
+      .body ::slotted(*) { margin-block: 0 !important; }
+
+      /* ---- footer ---- */
+      .footer-box {
+        display: flex;
+        flex-wrap: wrap;
+        flex-shrink: 0;
+        justify-content: flex-end;
+        align-items: center;
+        gap: var(--_footer-gap);
+        padding: calc(var(--_footer-spacing) - 4px) var(--_pr) 0 var(--_pl);
+        border-top: 1px solid transparent;
+        transition: border-color var(--_exit-duration) var(--_exit-easing);
+      }
+      .footer-box[hidden] { display: none; }
+      ::slotted([slot="footer"]) { margin-block: 0 !important; }
+      ::slotted(kakao-button[slot="footer"]) { display: inline-flex; }
+      /* A wrapper (<div slot="footer">, a <form>) is a row across the footer. */
+      ::slotted([slot="footer"]:not(kakao-button)) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: var(--_footer-gap);
+        flex: 1 1 100%;
+        min-width: 0;
+      }
+
+      /* Hairlines while the body has content scrolled past header or footer. */
+      .panel[data-scrolled] .header-box { border-bottom-color: var(--_line); }
+      .panel[data-more] .footer-box { border-top-color: var(--_line); }
+
+      @media (prefers-reduced-motion: reduce) {
+        /* No slide: the sheet fades in and out where it rests. */
+        :host([data-edge]) .panel, :host([open][data-edge]) .panel {
+          transform: none;
+          opacity: 0;
+          transition: opacity var(--_exit-duration) var(--_exit-easing);
+        }
+        :host([open][data-edge]) .panel { opacity: 1; }
+        .panel.dragging { opacity: 1; }
+        .scrim, :host([open]) .scrim { transition-duration: var(--_exit-duration); }
+      }
+      @media (forced-colors: active) {
+        .panel { border: 1px solid CanvasText; }
+      }
+    </style>
+    <div class="scrim" part="scrim"></div>
+    <div class="panel" part="panel" role="dialog" tabindex="-1">
+      <div class="handle" part="handle" aria-hidden="true"></div>
+      <div class="header-box" part="header" hidden>
+        <div class="title"><slot name="header"></slot></div>
+        <button class="close" part="close" type="button"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="body" part="body"><slot></slot></div>
+      <div class="footer-box" part="footer" hidden><slot name="footer"></slot></div>
+    </div></template>

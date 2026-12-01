@@ -1,0 +1,285 @@
+<template shadowrootmode="open" shadowrootdelegatesfocus><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-color-picker- (written by construction.html, edit there) */
+        --_bg: var(--kakao-color-picker-bg, var(--kakao-color-bg, #ffffff));
+        --_text: var(--kakao-color-picker-text, var(--kakao-color-text, #18181b));
+        --_muted: var(--kakao-color-picker-muted, var(--kakao-color-muted, #62626c));
+        --_border: var(--kakao-color-picker-border, var(--kakao-color-field-border, #ececef));
+        --_line: var(--kakao-color-picker-line, var(--kakao-color-line, #e5e7eb));
+        --_hover-bg: var(--kakao-color-picker-hover-bg, var(--kakao-color-subtle, #f0f0f1));
+        --_focus: var(--kakao-color-picker-focus, var(--kakao-color-focus, #2563eb));
+        --_font: var(--kakao-color-picker-font, 0.95rem/1.4 var(--kakao-font-family, system-ui, -apple-system, sans-serif));
+        --_height: var(--kakao-color-picker-height, 44px);
+        --_radius: var(--kakao-color-picker-radius, var(--kakao-radius-md, 10px));
+        --_swatch-size: var(--kakao-color-picker-swatch-size, 28px);
+        --_swatch-radius: var(--kakao-color-picker-swatch-radius, var(--kakao-radius-sm, 6px));
+        --_popup-width: var(--kakao-color-picker-popup-width, 248px);
+        --_popup-radius: var(--kakao-color-picker-popup-radius, var(--kakao-radius-lg, 14px));
+        --_popup-padding: var(--kakao-color-picker-popup-padding, 12px);
+        --_popup-shadow: var(--kakao-color-picker-popup-shadow, 0 8px 24px rgba(0, 0, 0, 0.12));
+        --_area-height: var(--kakao-color-picker-area-height, 160px);
+        --_area-radius: var(--kakao-color-picker-area-radius, var(--kakao-radius-md, 10px));
+        --_slider-height: var(--kakao-color-picker-slider-height, 14px);
+        --_thumb-size: var(--kakao-color-picker-thumb-size, 18px);
+        --_preset-size: var(--kakao-color-picker-preset-size, 24px);
+        --_disabled-opacity: var(--kakao-color-picker-disabled-opacity, 0.45);
+        /* @kakao-settings:end */
+        display: inline-block;
+        position: relative;
+        max-width: 100%;
+        font: var(--_font);
+        color: var(--_text);
+      }
+      :host([hidden]) { display: none; }
+      :host([disabled]) { opacity: var(--_disabled-opacity); }
+
+      .label { display: block; margin-bottom: 0.4rem; font-weight: 600; }
+      .label:empty { display: none; }
+      /* First frame, before the script runs: a label from the attributes
+         keeps its row (one line) until the script writes it. */
+      :host(:not(:defined)[label]) .label:empty { display: block; }
+      :host(:not(:defined)[label]) .label:empty::before { content: "\a0"; }
+
+      /* ---- field: | swatch | #hex | ---- */
+      .field {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-sizing: border-box;
+        height: var(--_height);
+        padding: 0 10px 0 calc((var(--_height) - var(--_swatch-size)) / 2 - 1px);
+        background: var(--_bg);
+        border: 1px solid var(--_border);
+        border-radius: var(--_radius);
+      }
+      .field:focus-within { outline: 2px solid var(--_focus); outline-offset: 2px; }
+      :host([compact]) .field {
+        padding: 0;
+        border: 0;
+        background: none;
+        height: auto;
+      }
+      :host([compact]) .field:focus-within { outline: none; }
+      :host([compact]) .hex { display: none; }
+
+      .swatch-btn {
+        position: relative;
+        flex: none;
+        width: var(--_swatch-size);
+        height: var(--_swatch-size);
+        padding: 0;
+        border: 0;
+        border-radius: var(--_swatch-radius);
+        background: repeating-conic-gradient(#c8c8c8 0 25%, #ffffff 0 50%) 0 0 / 10px 10px;
+        cursor: pointer;
+        overflow: hidden;
+        outline: none;
+      }
+      .swatch-btn::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: var(--_current, transparent);
+        box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
+      }
+      :host([compact]) .swatch-btn:focus-visible { outline: 2px solid var(--_focus); outline-offset: 2px; }
+      :host([disabled]) .swatch-btn { cursor: not-allowed; }
+
+      .hex {
+        width: 7.5ch;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        font-size: 0.9em;
+        text-transform: none;
+        outline: none;
+      }
+      :host([alpha]) .hex { width: 9.5ch; }
+
+      /* ---- popover ---- */
+      .popup {
+        position: absolute;
+        z-index: 40;
+        top: calc(100% + 6px);
+        left: 0;
+        box-sizing: border-box;
+        width: var(--_popup-width);
+        padding: var(--_popup-padding);
+        display: grid;
+        gap: 10px;
+        background: var(--_bg);
+        border: 1px solid var(--_line);
+        border-radius: var(--_popup-radius);
+        box-shadow: var(--_popup-shadow);
+        transform-origin: top left;
+        animation: kakao-cp-pop 160ms cubic-bezier(.34, 1.3, .64, 1);
+      }
+      .popup[hidden] { display: none; }
+      :host([data-up]) .popup { top: auto; bottom: calc(100% + 6px); transform-origin: bottom left; }
+      @keyframes kakao-cp-pop { from { opacity: 0; transform: translateY(-4px) scale(0.97); } }
+
+      .area {
+        position: relative;
+        height: var(--_area-height);
+        border-radius: var(--_area-radius);
+        background:
+          linear-gradient(to top, #000, transparent),
+          linear-gradient(to right, #fff, hsl(var(--_hue, 0) 100% 50%));
+        cursor: crosshair;
+        touch-action: none;
+        outline: none;
+      }
+      .track {
+        position: relative;
+        height: var(--_slider-height);
+        border-radius: var(--kakao-radius-pill, 999px);
+        cursor: pointer;
+        touch-action: none;
+        outline: none;
+      }
+      .hue {
+        background: linear-gradient(to right, #f00 0%, #ff0 16.67%, #0f0 33.33%, #0ff 50%, #00f 66.67%, #f0f 83.33%, #f00 100%);
+      }
+      .alpha {
+        background:
+          linear-gradient(to right, transparent, var(--_opaque, #000)),
+          repeating-conic-gradient(#c8c8c8 0 25%, #ffffff 0 50%) 0 0 / 10px 10px;
+      }
+      .alpha[hidden] { display: none; }
+
+      /* Thumbs: white ring + dark halo, visible on any colour */
+      .thumb {
+        position: absolute;
+        width: var(--_thumb-size);
+        height: var(--_thumb-size);
+        box-sizing: border-box;
+        border: 3px solid #fff;
+        border-radius: 50%;
+        box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35), 0 1px 4px rgb(0 0 0 / 0.3);
+        background: var(--_thumb-color, transparent);
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+      }
+      .track .thumb { top: 50%; }
+      .area:focus-visible .thumb,
+      .track:focus-visible .thumb {
+        box-shadow: 0 0 0 2px var(--_focus), 0 0 0 4px #fff, 0 1px 4px rgb(0 0 0 / 0.3);
+      }
+
+      .tools { display: flex; align-items: center; gap: 8px; }
+      .preview {
+        flex: none;
+        width: 32px;
+        height: 32px;
+        border-radius: var(--kakao-radius-md, 10px);
+        background: repeating-conic-gradient(#c8c8c8 0 25%, #ffffff 0 50%) 0 0 / 10px 10px;
+        position: relative;
+        overflow: hidden;
+      }
+      .preview::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--_current, transparent);
+        box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
+        border-radius: inherit;
+      }
+      .readout {
+        flex: 1;
+        min-width: 0;
+        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        font-size: 0.82em;
+        color: var(--_muted);
+        line-height: 1.35;
+      }
+      .readout b { display: block; color: var(--_text); font-weight: 600; font-size: 1.1em; }
+      .icon-btn {
+        flex: none;
+        width: 32px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: 0;
+        border-radius: var(--kakao-radius-md, 10px);
+        background: var(--_hover-bg);
+        color: var(--_text);
+        cursor: pointer;
+      }
+      .icon-btn[hidden] { display: none; }
+      .icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .icon-btn:focus-visible { outline: 2px solid var(--_focus); outline-offset: 2px; }
+
+      .presets {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, var(--_preset-size));
+        gap: 6px;
+        padding-top: 10px;
+        border-top: 1px solid var(--_line);
+      }
+      .presets:empty { display: none; }
+      .preset {
+        position: relative;
+        width: var(--_preset-size);
+        height: var(--_preset-size);
+        padding: 0;
+        border: 0;
+        border-radius: var(--kakao-radius-sm, 6px);
+        background: repeating-conic-gradient(#c8c8c8 0 25%, #ffffff 0 50%) 0 0 / 10px 10px;
+        cursor: pointer;
+        overflow: hidden;
+      }
+      .preset::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--_c);
+        box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
+        border-radius: inherit;
+      }
+      .preset[aria-pressed="true"]::before {
+        content: "";
+        position: absolute;
+        z-index: 1;
+        left: 50%;
+        top: 46%;
+        width: 5px;
+        height: 9px;
+        border: solid var(--_mark, #fff);
+        border-width: 0 2px 2px 0;
+        transform: translate(-50%, -50%) rotate(45deg);
+      }
+      .preset:focus-visible { outline: 2px solid var(--_focus); outline-offset: 2px; }
+
+      .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .popup { animation: none; }
+      }
+    </style>
+    <span class="label" id="label" part="label"></span>
+    <div class="field" part="field">
+      <button type="button" class="swatch-btn" part="swatch" aria-haspopup="dialog" aria-expanded="false"></button>
+      <input class="hex" part="input" type="text" spellcheck="false" autocomplete="off" />
+    </div>
+    <div class="popup" part="popup" role="dialog" aria-label="Color picker" hidden>
+      <div class="area" role="slider" tabindex="0" aria-label="Saturation and brightness"
+        aria-valuemin="0" aria-valuemax="100"><div class="thumb"></div></div>
+      <div class="track hue" role="slider" tabindex="0" aria-label="Hue"
+        aria-valuemin="0" aria-valuemax="360"><div class="thumb"></div></div>
+      <div class="track alpha" role="slider" tabindex="0" aria-label="Opacity"
+        aria-valuemin="0" aria-valuemax="100" hidden><div class="thumb"></div></div>
+      <div class="tools">
+        <span class="preview" aria-hidden="true"></span>
+        <span class="readout" aria-hidden="true"><b></b><span></span></span>
+        <button type="button" class="icon-btn eyedropper" title="Pick a colour from the screen" aria-label="Pick a colour from the screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l4 4M13.5 6.5l4 4L9 19H5v-4z"/><path d="M14 4l6 6"/></svg></button>
+      </div>
+      <div class="presets" role="group" aria-label="Presets"></div>
+    </div>
+    <span class="sr" role="status" aria-live="polite"></span></template>

@@ -27,7 +27,13 @@
  * initial shadow markup, the same string its TEMPLATE is built from (one
  * source, so server and browser never drift). The component file is run in a
  * sandbox with just enough of a DOM for its top level (a template element,
- * customElements, HTMLElement); firstFrame() must not need more.
+ * customElements, HTMLElement, and document / window listeners that never
+ * fire); firstFrame() must not need more.
+ *
+ * Each element with a firstFrame() gets its own file, named after its tag
+ * without "kakao-" (a file defining two elements writes two frames). A root
+ * created with delegatesFocus declares it as a static shadowRootOptions
+ * ({ delegatesFocus: true }); the frame then carries shadowrootdelegatesfocus.
  * ============================================================================
  */
 'use strict';
@@ -38,8 +44,10 @@ const vm = require('vm');
 
 class FrameError extends Error {}
 
-const frameFile = (name) => `components/${name}/${name}.frame.html`;
-const wrap = (markup) => `<template shadowrootmode="open">${markup}</template>\n`;
+const frameFile = (name, base = name) => `components/${name}/${base}.frame.html`;
+/** The declarative root; a component whose root delegates focus says so in shadowRootOptions. */
+const wrap = (markup, options = {}) =>
+  `<template shadowrootmode="open"${options.delegatesFocus ? ' shadowrootdelegatesfocus' : ''}>${markup}</template>\n`;
 
 /** The component classes a component file defines, run in a minimal DOM sandbox. */
 function loadClasses(file) {
@@ -52,7 +60,14 @@ function loadClasses(file) {
     customElements: { get: () => undefined, define: (tag, cls) => defined.push({ tag, cls }) },
     document: {
       createElement: () => ({ innerHTML: '', content: { cloneNode: () => ({}) } }),
+      // Page-level wiring at the top level (a theme picker, the tooltip's
+      // controller) registers listeners that never fire here.
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      readyState: 'loading', // work that waits for the page waits forever
     },
+    addEventListener: () => {},
+    removeEventListener: () => {},
   };
   sandbox.window = sandbox;
   sandbox.globalThis = sandbox;
@@ -74,12 +89,17 @@ function frames(root) {
     } catch (err) {
       throw new FrameError(`components/${name}/${name}.js cannot run in the frame sandbox: ${err.message}`);
     }
-    const entry = defined.find((d) => typeof d.cls.firstFrame === 'function');
-    if (!entry) throw new FrameError(`components/${name}/${name}.js mentions firstFrame but defines no static firstFrame()`);
-    const markup = entry.cls.firstFrame();
-    if (typeof markup !== 'string' || !markup.trim()) throw new FrameError(`${entry.tag}.firstFrame() returned no markup`);
-    if (/<\/template>/i.test(markup)) throw new FrameError(`${entry.tag}.firstFrame() must not contain </template>`);
-    out.push({ name, file: frameFile(name), text: wrap(markup) });
+    const entries = defined.filter((d) => typeof d.cls.firstFrame === 'function');
+    if (!entries.length) throw new FrameError(`components/${name}/${name}.js mentions firstFrame but defines no static firstFrame()`);
+    for (const entry of entries) {
+      const markup = entry.cls.firstFrame();
+      if (typeof markup !== 'string' || !markup.trim()) throw new FrameError(`${entry.tag}.firstFrame() returned no markup`);
+      if (/<\/template>/i.test(markup)) throw new FrameError(`${entry.tag}.firstFrame() must not contain </template>`);
+      // One file per element, named after its tag: <kakao-setting> in
+      // settings-group/ writes setting.frame.html.
+      const base = entry.tag.replace(/^kakao-/, '');
+      out.push({ name, file: frameFile(name, base), text: wrap(markup, entry.cls.shadowRootOptions) });
+    }
   }
   return out;
 }

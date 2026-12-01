@@ -1,0 +1,291 @@
+<template shadowrootmode="open"><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-select- (written by construction.html, edit there) */
+        --_bg: var(--kakao-select-bg, var(--kakao-color-bg, #ffffff));
+        --_text: var(--kakao-select-text, var(--kakao-color-text, #18181b));
+        --_muted: var(--kakao-select-muted, var(--kakao-color-muted, #62626c));
+        --_border: var(--kakao-select-border, var(--kakao-color-field-border, #ececef));
+        --_hover-bg: var(--kakao-select-hover-bg, var(--kakao-color-subtle, #f0f0f1));
+        --_focus: var(--kakao-select-focus, var(--kakao-color-focus, #2563eb));
+        --_danger: var(--kakao-select-danger, var(--kakao-color-danger, #dc2626));
+        --_panel-bg: var(--kakao-select-panel-bg, var(--kakao-color-bg, #ffffff));
+        --_line: var(--kakao-select-line, var(--kakao-color-line, #e5e7eb));
+        --_check: var(--kakao-select-check, var(--kakao-color-primary, #4f46e5));
+        --_box-bg: var(--kakao-select-box-bg, var(--kakao-color-bg, #ffffff));
+        --_box-border: var(--kakao-select-box-border, var(--kakao-color-border, #82828b));
+        --_box-checked-bg: var(--kakao-select-box-checked-bg, var(--kakao-color-ink, #18181b));
+        --_mark: var(--kakao-select-mark, var(--kakao-color-on-ink, #fafafa));
+        --_font: var(--kakao-select-font, 0.95rem/1.4 var(--kakao-font-family, system-ui, -apple-system, sans-serif));
+        --_label-weight: var(--kakao-select-label-weight, 600);
+        --_height: var(--kakao-select-height, 44px);
+        --_padding-x: var(--kakao-select-padding-x, 12px);
+        --_label-gap: var(--kakao-select-label-gap, 6px);
+        --_message-gap: var(--kakao-select-message-gap, 5px);
+        --_chevron-size: var(--kakao-select-chevron-size, 0.9em);
+        --_radius: var(--kakao-select-radius, var(--kakao-radius-md, 10px));
+        --_focus-width: var(--kakao-select-focus-width, 2px);
+        --_focus-offset: var(--kakao-select-focus-offset, 2px);
+        --_disabled-opacity: var(--kakao-select-disabled-opacity, 0.55);
+        --_panel-radius: var(--kakao-select-panel-radius, var(--kakao-radius-md, 10px));
+        --_panel-padding: var(--kakao-select-panel-padding, 4px);
+        --_panel-offset: var(--kakao-select-panel-offset, 6px);
+        --_panel-height: var(--kakao-select-panel-height, 20rem);
+        --_panel-min-width: var(--kakao-select-panel-min-width, 12rem);
+        --_panel-shadow: var(--kakao-select-panel-shadow, 0 8px 24px rgb(0 0 0 / .08), 0 0 0 1px color-mix(in srgb, var(--kakao-color-text, #18181b) 10%, transparent));
+        --_z: var(--kakao-select-z, 70);
+        --_option-height: var(--kakao-select-option-height, 36px);
+        --_option-radius: var(--kakao-select-option-radius, var(--kakao-radius-sm, 6px));
+        --_search-height: var(--kakao-select-search-height, 36px);
+        --_box-size: var(--kakao-select-box-size, 18px);
+        --_box-radius: var(--kakao-select-box-radius, var(--kakao-radius-sm, 6px));
+        --_duration: var(--kakao-select-duration, 150ms);
+        --_ease: var(--kakao-select-ease, var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)));
+        /* @kakao-settings:end */
+        display: block;
+        font: var(--_font);
+        color: var(--_text);
+      }
+      :host([hidden]) { display: none; }
+      :host([size="sm"]) { --_height: var(--kakao-select-sm-height, 36px); --_padding-x: var(--kakao-select-sm-padding-x, 10px); }
+      :host([size="lg"]) { --_height: var(--kakao-select-lg-height, 52px); --_padding-x: var(--kakao-select-lg-padding-x, 14px); }
+      :host([disabled]) { opacity: var(--_disabled-opacity); }
+
+      .label {
+        display: block;
+        margin: 0 0 var(--_label-gap);
+        font-weight: var(--_label-weight);
+        font-size: 0.82rem;
+        cursor: pointer;
+      }
+      .label:empty { display: none; }
+      /* First frame, before the script runs: a label from the attributes
+         keeps its row (one line) until the script writes it. */
+      :host(:not(:defined)[label]) .label:empty { display: block; }
+      :host(:not(:defined)[label]) .label:empty::before { content: "\a0"; }
+
+      /* ---- Trigger: the text input's field ---- */
+      .trigger {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--_padding-x) * 0.6);
+        box-sizing: border-box;
+        width: 100%;
+        min-height: var(--_height);
+        margin: 0;
+        padding: 0 var(--_padding-x);
+        background: var(--_bg);
+        color: var(--_text);
+        font: inherit;
+        text-align: left;
+        border: 1px solid var(--_border);
+        border-radius: var(--_radius);
+        outline: none;
+        cursor: pointer;
+        transition: border-color var(--_duration) var(--_ease), background-color var(--_duration) var(--_ease);
+      }
+      :host([size="sm"]) .trigger { font-size: 0.875rem; }
+      :host([size="lg"]) .trigger { font-size: 1rem; }
+      .trigger:disabled { cursor: not-allowed; }
+      .trigger:focus-visible,
+      .trigger[aria-expanded="true"] { border-color: var(--_focus); }
+      .trigger:focus-visible { outline: var(--_focus-width) solid var(--_focus); outline-offset: var(--_focus-offset); }
+      :host([error]) .trigger { border-color: var(--_danger); }
+      :host([error]) .trigger:focus-visible { outline-color: var(--_danger); }
+
+      .text { display: flex; flex: 1; min-width: 0; align-items: baseline; gap: 0.4em; }
+      .current { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .trigger[data-empty] .current { color: var(--_muted); }
+      .more { flex: none; color: var(--_muted); font-variant-numeric: tabular-nums; }
+      .more:empty { display: none; }
+
+      .chevron {
+        flex: none;
+        width: var(--_chevron-size);
+        height: var(--_chevron-size);
+        fill: none;
+        stroke: var(--_muted);
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        transition: transform 200ms var(--_ease);
+      }
+      .trigger[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+
+      .hint, .error { margin: var(--_message-gap) 0 0; font-size: 0.78rem; color: var(--_muted); }
+      .hint:empty, .error:empty { display: none; }
+      /* First frame: a hint or error from the attributes keeps its row too. */
+      :host(:not(:defined)[hint]:not([error])) .hint:empty,
+      :host(:not(:defined)[error]) .error:empty { display: block; }
+      :host(:not(:defined)[hint]:not([error])) .hint:empty::before,
+      :host(:not(:defined)[error]) .error:empty::before { content: "\a0"; }
+      .error { color: var(--_danger); }
+      :host([error]) .hint { display: none; }
+
+      .sr {
+        position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+        overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+      }
+
+      /* ---- Panel: the dropdown surface (overlay, elevation level 3) ----
+         Keep in step with combobox.js: same panel, rows and groups. */
+      .panel {
+        position: fixed;
+        inset: auto;
+        z-index: var(--_z);
+        box-sizing: border-box;
+        display: none;
+        flex-direction: column;
+        margin: 0;
+        padding: var(--_panel-padding);
+        max-width: calc(100vw - 16px);
+        max-height: min(var(--_panel-height), var(--_room, 100vh));
+        overflow: hidden;
+        background: var(--_panel-bg);
+        color: var(--_text);
+        font: var(--_font);
+        border: 0;
+        border-radius: var(--_panel-radius);
+        box-shadow: var(--_panel-shadow);
+      }
+      .panel.is-open { display: flex; animation: kakao-select-in var(--_duration) var(--_ease); }
+      .panel[data-up] { --_from: 4px; }
+      @keyframes kakao-select-in {
+        from { opacity: 0; transform: translateY(var(--_from, -4px)); }
+      }
+
+      /* Search: a small field, radius 6 inside the panel's 4px padding (10 - 4). */
+      .search {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        box-sizing: border-box;
+        height: var(--_search-height);
+        margin-bottom: var(--_panel-padding);
+        padding: 0 0.6rem;
+        background: var(--_bg);
+        border: 1px solid var(--_border);
+        border-radius: var(--_option-radius);
+      }
+      .search:has(input:focus-visible) {
+        border-color: var(--_focus);
+        outline: var(--_focus-width) solid var(--_focus);
+        outline-offset: var(--_focus-offset);
+      }
+      .search svg {
+        flex: none; width: 1em; height: 1em; fill: none;
+        stroke: var(--_muted); stroke-width: 2.2; stroke-linecap: round;
+      }
+      .search input {
+        flex: 1; min-width: 0; height: 100%;
+        margin: 0; padding: 0; border: 0; outline: none;
+        background: none; color: inherit; font: inherit; font-size: 0.92em;
+      }
+      .search input::placeholder { color: var(--_muted); opacity: 1; }
+      .search input::-webkit-search-cancel-button { display: none; }
+
+      .list {
+        position: relative;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        outline: none;
+      }
+
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        box-sizing: border-box;
+        min-height: var(--_option-height);
+        padding: 0.4rem 0.6rem;
+        border-radius: var(--_option-radius);
+        line-height: 1.3;
+        cursor: pointer;
+        user-select: none;
+        transition: background-color var(--_duration) var(--_ease);
+      }
+      .row[hidden] { display: none; }
+      .row[data-active] { background: var(--_hover-bg); }
+      .row[aria-disabled="true"] { color: var(--_muted); cursor: not-allowed; }
+      .row .lbl { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+      /* Single: the button menu's check mark. */
+      .check { flex: none; display: inline-flex; width: 1.1em; color: var(--_check); visibility: hidden; }
+      .check svg, .box svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+      .check svg { width: 1.1em; height: 1.1em; stroke-width: 2.6; }
+      .row[aria-selected="true"] { font-weight: 600; }
+      .row[aria-selected="true"] .check { visibility: visible; }
+      :host([multiple]) .row[aria-selected="true"] { font-weight: inherit; }
+
+      /* Multiple: the checkbox's box. */
+      .box {
+        flex: none;
+        display: inline-grid;
+        place-items: center;
+        box-sizing: border-box;
+        width: var(--_box-size);
+        height: var(--_box-size);
+        border: 1px solid var(--_box-border);
+        border-radius: var(--_box-radius);
+        background: var(--_box-bg);
+        color: var(--_mark);
+        transition: background-color var(--_duration) var(--_ease), border-color var(--_duration) var(--_ease);
+      }
+      .box svg { display: none; width: 72%; height: 72%; stroke-width: 3.2; }
+      .row[aria-selected="true"] .box,
+      .row.all[aria-checked="true"] .box,
+      .row.all[aria-checked="mixed"] .box { background: var(--_box-checked-bg); border-color: var(--_box-checked-bg); }
+      .row[aria-selected="true"] .box .tick,
+      .row.all[aria-checked="true"] .box .tick,
+      .row.all[aria-checked="mixed"] .box .dash { display: block; }
+      .row.all[aria-checked="mixed"] .box .tick { display: none; }
+      .row.all[aria-checked="true"] .box .dash { display: none; }
+
+      /* Select all stays at the top while the list scrolls. */
+      .row.all {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        margin-bottom: 1px;
+        background: var(--_panel-bg);
+        box-shadow: 0 1px 0 var(--_line);
+        border-radius: var(--_option-radius) var(--_option-radius) 0 0;
+      }
+      .row.all[data-active] { background: var(--_hover-bg); }
+      .row.all .count { color: var(--_muted); font-variant-numeric: tabular-nums; }
+
+      .group[hidden] { display: none; }
+      .group-label {
+        padding: 0.55rem 0.6rem 0.25rem;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--_muted);
+      }
+
+      .empty { padding: 0.75rem 0.6rem; text-align: center; color: var(--_muted); font-size: 0.9em; }
+      .empty[hidden] { display: none; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .panel.is-open { animation: none; }
+        .trigger, .chevron, .row, .box { transition: none; }
+      }
+    </style>
+    <label class="label" part="label" id="label"></label>
+    <button class="trigger" part="field trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="panel">
+      <span class="text"><span class="current" part="value"></span><span class="more" aria-hidden="true"></span></span>
+      <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <p class="hint" part="hint" id="hint"></p>
+    <p class="error" part="error" id="error"></p>
+    <div class="panel" part="panel" id="panel">
+      <div class="search" part="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        <input type="search" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="listbox"
+          autocomplete="off" spellcheck="false" enterkeyhint="done" />
+      </div>
+      <div class="list" part="list" id="listbox" role="listbox" tabindex="-1"></div>
+      <div class="empty" part="empty"></div>
+      <span class="sr" id="status" role="status" aria-live="polite"></span>
+    </div></template>

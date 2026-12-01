@@ -1,0 +1,145 @@
+<template shadowrootmode="open"><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-text-input- (written by construction.html, edit there) */
+        --_bg: var(--kakao-text-input-bg, var(--kakao-color-bg, #ffffff));
+        --_text: var(--kakao-text-input-text, var(--kakao-color-text, #18181b));
+        --_muted: var(--kakao-text-input-muted, var(--kakao-color-muted, #62626c));
+        --_border: var(--kakao-text-input-border, var(--kakao-color-field-border, #ececef));
+        --_line: var(--kakao-text-input-line, var(--kakao-color-line, #e5e7eb));
+        --_hover-bg: var(--kakao-text-input-hover-bg, var(--kakao-color-subtle, #f0f0f1));
+        --_focus: var(--kakao-text-input-focus, var(--kakao-color-focus, #2563eb));
+        --_danger: var(--kakao-text-input-danger, var(--kakao-color-danger, #dc2626));
+        --_font: var(--kakao-text-input-font, 0.95rem/1.4 var(--kakao-font-family, system-ui, -apple-system, sans-serif));
+        --_height: var(--kakao-text-input-height, 44px);
+        --_padding-x: var(--kakao-text-input-padding-x, 12px);
+        --_radius: var(--kakao-text-input-radius, var(--kakao-radius-md, 10px));
+        --_icon-size: var(--kakao-text-input-icon-size, 15px);
+        --_clear-size: var(--kakao-text-input-clear-size, 22px);
+        --_label-gap: var(--kakao-text-input-label-gap, 6px);
+        --_message-gap: var(--kakao-text-input-message-gap, 5px);
+        --_label-weight: var(--kakao-text-input-label-weight, 600);
+        --_focus-width: var(--kakao-text-input-focus-width, 2px);
+        --_focus-offset: var(--kakao-text-input-focus-offset, 2px);
+        --_disabled-opacity: var(--kakao-text-input-disabled-opacity, 0.55);
+        /* @kakao-settings:end */
+        display: block;
+        font: var(--_font);
+        color: var(--_text);
+      }
+      :host([hidden]) { display: none; }
+      :host([size="sm"]) { --_height: var(--kakao-text-input-sm-height, 36px); --_padding-x: var(--kakao-text-input-sm-padding-x, 10px); }
+      :host([size="lg"]) { --_height: var(--kakao-text-input-lg-height, 52px); --_padding-x: var(--kakao-text-input-lg-padding-x, 14px); }
+
+      .label {
+        display: block;
+        margin: 0 0 var(--_label-gap);
+        font-weight: var(--_label-weight);
+        font-size: 0.82rem;
+        color: var(--_text);
+        cursor: pointer;
+      }
+      .label:empty { display: none; }
+      /* First frame, before the script runs: a label from the attributes
+         keeps its row (one line) until the script writes it. */
+      :host(:not(:defined)[label]) .label:empty { display: block; }
+      :host(:not(:defined)[label]) .label:empty::before { content: "\a0"; }
+
+      .field {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--_padding-x) * 0.6);
+        box-sizing: border-box;
+        min-height: var(--_height);
+        padding: 0 var(--_padding-x);
+        background: var(--_bg);
+        color: var(--_text);
+        border: 1px solid var(--_border);
+        border-radius: var(--_radius);
+        transition: border-color 150ms ease, background-color 150ms ease;
+      }
+      :host([error]) .field { border-color: var(--_danger); }
+      :host([disabled]) { opacity: var(--_disabled-opacity); }
+
+      input {
+        flex: 1;
+        min-width: 0;
+        height: calc(var(--_height) - 2px);
+        margin: 0;
+        padding: 0;
+        border: 0;
+        outline: none;
+        background: none;
+        color: inherit;
+        font: inherit;
+      }
+      input::placeholder { color: var(--_muted); opacity: 1; }
+      input:disabled { cursor: not-allowed; }
+      :host([size="sm"]) input { font-size: 0.875rem; }
+      :host([size="lg"]) input { font-size: 1rem; }
+
+      .field:has(input:focus-visible) {
+        border-color: var(--_focus);
+        outline: var(--_focus-width) solid var(--_focus);
+        outline-offset: var(--_focus-offset);
+      }
+      :host([error]) .field:has(input:focus-visible) { border-color: var(--_danger); outline-color: var(--_danger); }
+
+      .icon {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.2em;
+        color: var(--_muted);
+        font-size: var(--_icon-size);
+      }
+      .icon:not(.has-icon) { display: none; }
+      ::slotted(svg) { width: 1em; height: 1em; flex: none; }
+
+      .clear {
+        flex: none;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        width: var(--_clear-size);
+        height: var(--_clear-size);
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: var(--_hover-bg);
+        color: var(--_muted);
+        cursor: pointer;
+        font-size: 0.78rem;
+        line-height: 1;
+      }
+      .clear:hover { color: var(--_text); }
+      .clear:focus-visible { outline: var(--_focus-width) solid var(--_focus); outline-offset: var(--_focus-offset); }
+      :host([clearable]) .clear.has-value { display: inline-flex; }
+
+      .hint, .error {
+        margin: var(--_message-gap) 0 0;
+        font-size: 0.78rem;
+        color: var(--_muted);
+      }
+      .hint:empty, .error:empty { display: none; }
+      /* First frame: a hint or error from the attributes keeps its row too. */
+      :host(:not(:defined)[hint]:not([error])) .hint:empty,
+      :host(:not(:defined)[error]) .error:empty { display: block; }
+      :host(:not(:defined)[hint]:not([error])) .hint:empty::before,
+      :host(:not(:defined)[error]) .error:empty::before { content: "\a0"; }
+      .error { color: var(--_danger); }
+      :host([error]) .hint { display: none; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .field { transition: none; }
+      }
+    </style>
+    <label class="label" part="label"></label>
+    <div class="field" part="field">
+      <span class="icon" part="icon" aria-hidden="true"><slot name="icon"></slot></span>
+      <input part="input" />
+      <button class="clear" part="clear" type="button" tabindex="-1" aria-label="Clear">✕</button>
+    </div>
+    <p class="hint" part="hint" id="hint"></p>
+    <p class="error" part="error" id="error" role="alert"></p></template>

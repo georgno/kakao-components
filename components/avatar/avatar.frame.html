@@ -1,0 +1,173 @@
+<template shadowrootmode="open"><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-avatar- (written by construction.html, edit there) */
+        --_size: var(--kakao-avatar-size, 2.5rem);
+        --_xs-size: var(--kakao-avatar-xs-size, 1.5rem);
+        --_sm-size: var(--kakao-avatar-sm-size, 2rem);
+        --_lg-size: var(--kakao-avatar-lg-size, 3rem);
+        --_xl-size: var(--kakao-avatar-xl-size, 4rem);
+        --_square-radius: var(--kakao-avatar-square-radius, 25%);
+        --_font-scale: var(--kakao-avatar-font-scale, 0.4);
+        --_font-weight: var(--kakao-avatar-font-weight, 600);
+        --_icon-scale: var(--kakao-avatar-icon-scale, 0.6);
+        --_tint: var(--kakao-avatar-tint, 16%);
+        --_text-mix: var(--kakao-avatar-text-mix, 72%);
+        --_surface: var(--kakao-avatar-surface, var(--kakao-color-bg, #ffffff));
+        --_text: var(--kakao-avatar-text, var(--kakao-color-text, #18181b));
+        --_neutral-bg: var(--kakao-avatar-neutral-bg, var(--kakao-color-subtle-strong, #e6e6e8));
+        --_neutral-text: var(--kakao-avatar-neutral-text, var(--kakao-color-text, #18181b));
+        --_primary: var(--kakao-avatar-primary, var(--kakao-color-primary, #4f46e5));
+        --_success: var(--kakao-avatar-success, var(--kakao-color-success, #15803d));
+        --_warning: var(--kakao-avatar-warning, var(--kakao-color-warning, #b45309));
+        --_danger: var(--kakao-avatar-danger, var(--kakao-color-danger, #dc2626));
+        --_ring-width: var(--kakao-avatar-ring-width, 2px);
+        --_ring-color: var(--kakao-avatar-ring-color, var(--kakao-color-bg, #ffffff));
+        --_dot-scale: var(--kakao-avatar-dot-scale, 0.28);
+        --_dot-min-size: var(--kakao-avatar-dot-min-size, 8px);
+        --_online: var(--kakao-avatar-online, var(--kakao-color-success, #15803d));
+        --_away: var(--kakao-avatar-away, var(--kakao-color-warning, #b45309));
+        --_busy: var(--kakao-avatar-busy, var(--kakao-color-danger, #dc2626));
+        --_offline: var(--kakao-avatar-offline, var(--kakao-color-border, #82828b));
+        --_group-overlap: var(--kakao-avatar-group-overlap, 0.16);
+        --_more-font-scale: var(--kakao-avatar-more-font-scale, 0.36);
+        --_fade-duration: var(--kakao-avatar-fade-duration, 180ms);
+        /* @kakao-settings:end */
+        /* Private switches. A group sets them from outside through ::slotted,
+           which wins over this rule. */
+        --_ring-on: 0;
+        --_radius: 50%;
+        --_dot: max(var(--_dot-min-size), calc(var(--_size) * var(--_dot-scale)));
+        /* Circle: the dot's centre sits on the edge, at 45 degrees. */
+        --_dot-inset-circle: calc(var(--_size) * 0.1464 - var(--_dot) / 2);
+        --_dot-inset-square: calc(var(--_dot) * -0.2);
+        --_dot-inset: var(--_dot-inset-circle);
+        display: inline-block;
+        vertical-align: middle;
+        line-height: 0;
+      }
+      :host([hidden]) { display: none; }
+      
+      :host([size="xs"]) { --_size: var(--_xs-size); }
+      :host([size="sm"]) { --_size: var(--_sm-size); }
+      :host([size="lg"]) { --_size: var(--_lg-size); }
+      :host([size="xl"]) { --_size: var(--_xl-size); }
+      :host([shape="square"]) {
+        --_radius: var(--_square-radius);
+        --_dot-inset: var(--_dot-inset-square);
+      }
+      :host([ring]) { --_ring-on: 1; }
+
+      .avatar {
+        position: relative;
+        display: block;
+        width: var(--_size);
+        height: var(--_size);
+      }
+
+      .face {
+        position: relative;
+        display: grid;
+        place-items: center;
+        box-sizing: border-box;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        border-radius: var(--_radius);
+        background: var(--_neutral-bg);
+        color: var(--_neutral-text);
+        box-shadow: 0 0 0 calc(var(--_ring-width) * var(--_ring-on)) var(--_ring-color);
+        font-family: inherit;
+        font-size: calc(var(--_size) * var(--_font-scale));
+        font-weight: var(--_font-weight);
+        line-height: 1;
+        letter-spacing: 0.01em;
+        white-space: nowrap;
+        user-select: none;
+      }
+      .face[data-tone="primary"] { --_tone: var(--_primary); }
+      .face[data-tone="success"] { --_tone: var(--_success); }
+      .face[data-tone="warning"] { --_tone: var(--_warning); }
+      .face[data-tone="danger"]  { --_tone: var(--_danger); }
+      .face:is([data-tone="primary"], [data-tone="success"], [data-tone="warning"], [data-tone="danger"]) {
+        background: color-mix(in srgb, var(--_tone) var(--_tint), var(--_surface));
+        color: color-mix(in srgb, var(--_tone) var(--_text-mix), var(--_text));
+      }
+
+      .initials[hidden], .icon[hidden] { display: none; }
+      .icon { display: grid; place-items: center; line-height: 0; }
+      .icon svg, .icon ::slotted(*) {
+        display: block;
+        width: calc(var(--_size) * var(--_icon-scale));
+        height: calc(var(--_size) * var(--_icon-scale));
+      }
+
+      /* The image lies over the fallback and fades in once it has loaded. It
+         stays in the layout meanwhile: a lazy image that is not rendered
+         never loads. */
+      img {
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0;
+        transition: opacity var(--_fade-duration) ease-out;
+      }
+      img[hidden] { display: none; }
+      .face[data-loaded] img { opacity: 1; }
+      /* A picture with transparent parts: no fallback showing through. */
+      .face[data-loaded] { background: var(--_surface); }
+      .face[data-loaded] :is(.initials, .icon) { visibility: hidden; }
+
+      .dot {
+        position: absolute;
+        inset-inline-end: var(--_dot-inset);
+        inset-block-end: var(--_dot-inset);
+        box-sizing: border-box;
+        width: var(--_dot);
+        height: var(--_dot);
+        border-radius: 50%;
+        border: calc(var(--_dot) * 0.22) solid var(--_status);
+        background: var(--_status);
+        box-shadow: 0 0 0 var(--_ring-width) var(--_ring-color);
+      }
+      .dot[hidden] { display: none; }
+      .dot[data-status="online"]  { --_status: var(--_online); }
+      .dot[data-status="away"]    { --_status: var(--_away); }
+      .dot[data-status="busy"]    { --_status: var(--_busy); }
+      .dot[data-status="offline"] { --_status: var(--_offline); }
+      /* Not by colour alone: online is filled, away is half filled, busy
+         carries a bar, offline is an empty ring. */
+      .dot[data-status="away"] {
+        background: linear-gradient(to top, var(--_status) 50%, var(--_ring-color) 50%);
+      }
+      .dot[data-status="busy"] {
+        background: linear-gradient(var(--_ring-color), var(--_ring-color)) center / 100% 28% no-repeat var(--_status);
+      }
+      .dot[data-status="offline"] { background: var(--_ring-color); }
+
+      @media (prefers-reduced-motion: reduce) {
+        img { transition: none; }
+      }
+
+      @media (forced-colors: active) {
+        .face { border: 1px solid CanvasText; box-shadow: none; }
+        .dot { forced-color-adjust: none; --_status: CanvasText; --_ring-color: Canvas; }
+      }
+    </style>
+    <span class="avatar" part="avatar">
+      <span class="face" part="face" data-tone="neutral">
+        <span class="initials" part="initials" aria-hidden="true" hidden></span>
+        <span class="icon" part="icon" aria-hidden="true">
+          <slot name="icon">
+            <svg viewBox="0 0 24 24" fill="currentColor" focusable="false">
+              <circle cx="12" cy="8.2" r="4.2"/>
+              <path d="M3.8 21a8.2 8.2 0 0 1 16.4 0c0 .55-.45 1-1 1H4.8c-.55 0-1-.45-1-1Z"/>
+            </svg>
+          </slot>
+        </span>
+        <img part="image" alt="" loading="lazy" decoding="async" draggable="false" hidden />
+      </span>
+      <span class="dot" part="status" aria-hidden="true" hidden></span>
+    </span></template>

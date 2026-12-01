@@ -1,0 +1,87 @@
+<template shadowrootmode="open"><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-settings-group- (written by construction.html, edit there) */
+        --_bg: var(--kakao-settings-group-bg, var(--kakao-color-bg, #ffffff));
+        --_border: var(--kakao-settings-group-border, var(--kakao-color-line, #e5e7eb));
+        --_text: var(--kakao-settings-group-text, var(--kakao-color-text, #18181b));
+        --_muted: var(--kakao-settings-group-muted, var(--kakao-color-muted, #62626c));
+        --_danger: var(--kakao-settings-group-danger, var(--kakao-color-danger, #dc2626));
+        --_focus: var(--kakao-settings-group-focus, var(--kakao-color-focus, #2563eb));
+        --_line: var(--kakao-settings-group-line, color-mix(in srgb, var(--kakao-color-text, #18181b) 12%, transparent));
+        --_hover: var(--kakao-settings-group-hover, color-mix(in srgb, var(--kakao-color-text, #18181b) 4.5%, transparent));
+        --_radius: var(--kakao-settings-group-radius, var(--kakao-radius-lg, 14px));
+        --_padding: var(--kakao-settings-group-padding, 4px);
+        --_header-gap: var(--kakao-settings-group-header-gap, 0.625rem);
+        --_title-size: var(--kakao-settings-group-title-size, 1rem);
+        --_title-weight: var(--kakao-settings-group-title-weight, 600);
+        --_description-size: var(--kakao-settings-group-description-size, 0.875rem);
+        --_row-padding-x: var(--kakao-settings-group-row-padding-x, 1rem);
+        --_row-padding-y: var(--kakao-settings-group-row-padding-y, 0.75rem);
+        --_row-min-height: var(--kakao-settings-group-row-min-height, 3.25rem);
+        --_row-radius: var(--kakao-settings-group-row-radius, var(--kakao-radius-md, 10px));
+        --_gap: var(--kakao-settings-group-gap, 1rem);
+        --_label-size: var(--kakao-settings-group-label-size, 0.9375rem);
+        --_label-weight: var(--kakao-settings-group-label-weight, 500);
+        --_hint-size: var(--kakao-settings-group-hint-size, 0.8125rem);
+        --_field-width: var(--kakao-settings-group-field-width, 15rem);
+        --_icon-size: var(--kakao-settings-group-icon-size, 1.25rem);
+        --_chevron-size: var(--kakao-settings-group-chevron-size, 1rem);
+        --_disabled-opacity: var(--kakao-settings-group-disabled-opacity, 0.45);
+        --_duration: var(--kakao-settings-group-duration, 150ms);
+        --_ease: var(--kakao-settings-group-ease, var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)));
+        /* @kakao-settings:end */
+        display: block;
+        min-width: 0;
+        color: var(--_text);
+        line-height: 1.5;
+      }
+      :host([hidden]) { display: none; }
+      .group { display: flex; flex-direction: column; gap: var(--_header-gap); min-width: 0; }
+      .head { display: grid; gap: 0.125rem; }
+      .head[hidden], .description[hidden], .footer[hidden] { display: none; }
+      .title { margin: 0; font-size: var(--_title-size); font-weight: var(--_title-weight); overflow-wrap: anywhere; }
+      .description { font-size: var(--_description-size); color: var(--_muted); overflow-wrap: anywhere; }
+      ::slotted([slot="title"]), ::slotted([slot="description"]), ::slotted([slot="footer"]) {
+        margin: 0; font: inherit; color: inherit;
+      }
+      .rows {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        box-sizing: border-box;
+        padding: var(--_padding);
+        background: var(--_bg);
+        border: 1px solid var(--_border);
+        border-radius: var(--_radius);
+      }
+      .footer { font-size: var(--_description-size); color: var(--_muted); overflow-wrap: anywhere; }
+      /* Every row after the first draws a hairline above itself. */
+      .rows ::slotted(:not(:first-child)) { --_kakao-setting-line: var(--_line); }
+      /* Rows join up: only the first row rounds its top corners and only the
+         last its bottom ones, so hover and focus shapes of neighbouring rows
+         meet flush and the outer corners follow the box. */
+      .rows ::slotted(:not(:first-child)) { --_kakao-setting-radius-top: 0px; }
+      .rows ::slotted(:not(:last-child)) { --_kakao-setting-radius-bottom: 0px; }
+      .rows ::slotted(*) { margin-block: 0; }
+
+      .group[data-look="plain"] .rows { padding: 0; background: transparent; border: 0; border-radius: 0; }
+      .group[data-look="plain"] .rows ::slotted(*) {
+        --_kakao-setting-px: 0px;
+        --_kakao-setting-line-inset: 0px;
+        --_kakao-setting-bleed: 0.5rem;
+      }
+
+      @media (forced-colors: active) {
+        .rows { border-color: CanvasText; }
+        .group[data-look="plain"] .rows { border: 0; }
+        .rows ::slotted(:not(:first-child)) { --_kakao-setting-line: CanvasText; }
+      }
+    </style>
+    <div class="group" part="group" data-look="box">
+      <div class="head" part="head" hidden>
+        <div class="title" id="title" part="title"><slot name="title"><span class="heading"></span></slot></div>
+        <div class="description" id="description" part="description" hidden><slot name="description"><span class="description-text"></span></slot></div>
+      </div>
+      <div class="rows" part="rows"><slot></slot></div>
+      <div class="footer" part="footer" hidden><slot name="footer"></slot></div>
+    </div></template>

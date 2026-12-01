@@ -1,0 +1,177 @@
+<template shadowrootmode="open"><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-skeleton- (written by construction.html, edit there) */
+        --_color: var(--kakao-skeleton-color, var(--kakao-color-subtle-strong, #e6e6e8));
+        --_highlight: var(--kakao-skeleton-highlight, var(--kakao-color-subtle, #f0f0f1));
+        --_radius: var(--kakao-skeleton-radius, var(--kakao-radius-md, 10px));
+        --_block-height: var(--kakao-skeleton-block-height, 6rem);
+        --_circle-size: var(--kakao-skeleton-circle-size, 2.5rem);
+        --_line-height: var(--kakao-skeleton-line-height, 0.8em);
+        --_line-gap: var(--kakao-skeleton-line-gap, 0.65em);
+        --_line-radius: var(--kakao-skeleton-line-radius, var(--kakao-radius-xs, 4px));
+        --_last-line-width: var(--kakao-skeleton-last-line-width, 60%);
+        --_title-height: var(--kakao-skeleton-title-height, 1em);
+        --_title-width: var(--kakao-skeleton-title-width, 45%);
+        --_row-gap: var(--kakao-skeleton-row-gap, 0.75rem);
+        --_row-padding-y: var(--kakao-skeleton-row-padding-y, 0.7rem);
+        --_row-line: var(--kakao-skeleton-row-line, var(--kakao-color-line, #e5e7eb));
+        --_card-background: var(--kakao-skeleton-card-background, var(--kakao-color-bg, #ffffff));
+        --_card-border: var(--kakao-skeleton-card-border, var(--kakao-color-line, #e5e7eb));
+        --_card-radius: var(--kakao-skeleton-card-radius, var(--kakao-radius-lg, 14px));
+        --_card-padding: var(--kakao-skeleton-card-padding, 1.25rem);
+        --_card-gap: var(--kakao-skeleton-card-gap, 1rem);
+        --_media-ratio: var(--kakao-skeleton-media-ratio, 16 / 9);
+        --_duration: var(--kakao-skeleton-duration, 1.6s);
+        --_pulse-duration: var(--kakao-skeleton-pulse-duration, 1.4s);
+        --_pulse-opacity: var(--kakao-skeleton-pulse-opacity, 0.45);
+        /* @kakao-settings:end */
+        display: block;
+        position: relative;
+        min-width: 0;
+        max-width: 100%;
+      }
+      :host([hidden]) { display: none; }
+      :host([shape="circle"]) { display: inline-block; vertical-align: middle; }
+
+      span { display: block; box-sizing: border-box; }
+
+      .skeleton { max-width: 100%; }
+
+      /* ---- the grey shape ---- */
+      .bone {
+        background-color: var(--_color);
+        background-repeat: no-repeat;
+        background-size: 200% 100%;
+      }
+      .skeleton[data-animation="shimmer"] .bone {
+        background-image: linear-gradient(100deg, transparent 30%, var(--_highlight) 50%, transparent 70%);
+        animation: shimmer var(--_duration) linear infinite;
+      }
+      .skeleton[data-animation="pulse"] .bone {
+        animation: pulse var(--_pulse-duration) ease-in-out infinite;
+      }
+
+      /* ---- text ---- */
+      .lines {
+        display: grid;
+        gap: var(--_line-gap);
+        width: 100%;
+        min-width: 0;
+      }
+      .line {
+        width: 100%;
+        height: var(--_line-height);
+        border-radius: var(--_line-radius);
+      }
+      .lines[data-many] > .line:last-child { width: var(--_last-line-width); }
+      .lines > .title {
+        width: var(--_title-width);
+        height: var(--_title-height);
+      }
+      /* On its own a line takes the room of a line of text: bar plus gap. */
+      .skeleton[data-shape="text"] {
+        width: var(--_w, 100%);
+        padding-block: calc(var(--_line-gap) / 2);
+      }
+
+      /* ---- circle ---- */
+      .circle {
+        flex: none;
+        width: var(--_circle-size);
+        height: var(--_circle-size);
+        border-radius: 50%;
+      }
+      .skeleton[data-shape="circle"] > .circle {
+        width: var(--_w, var(--_circle-size));
+        height: auto;
+        aspect-ratio: 1;
+      }
+
+      /* ---- block ---- */
+      .block {
+        width: var(--_w, 100%);
+        max-width: 100%;
+        height: var(--_h, var(--_block-height));
+        border-radius: var(--_r, var(--_radius));
+      }
+      .skeleton[data-ratio] > .block {
+        height: var(--_h, auto);
+        aspect-ratio: var(--_ratio);
+      }
+
+      /* ---- list row ---- */
+      .skeleton[data-shape="row"] { width: var(--_w, 100%); }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: var(--_row-gap);
+        padding-block: var(--_row-padding-y);
+      }
+      .row + .row { border-top: 1px solid var(--_row-line); }
+
+      /* ---- card ---- */
+      .card {
+        display: grid;
+        gap: var(--_card-gap);
+        width: var(--_w, 100%);
+        max-width: 100%;
+        padding: var(--_card-padding);
+        background: var(--_card-background);
+        border: 1px solid var(--_card-border);
+        border-radius: var(--_r, var(--_card-radius));
+      }
+      /* Nesting rule: inner radius = outer radius − padding. */
+      .media {
+        width: 100%;
+        aspect-ratio: var(--_ratio, var(--_media-ratio));
+        border-radius: max(var(--_line-radius), calc(var(--_r, var(--_card-radius)) - var(--_card-padding)));
+      }
+      .head {
+        display: flex;
+        align-items: center;
+        gap: var(--_row-gap);
+      }
+
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      /* The band starts left of the shape and leaves on the right. */
+      @keyframes shimmer {
+        from { background-position: 150% 0; }
+        to { background-position: -50% 0; }
+      }
+      :host(:dir(rtl)) .skeleton[data-animation="shimmer"] .bone { animation-direction: reverse; }
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: var(--_pulse-opacity); }
+      }
+
+      /* Reduced motion: the shapes stand still. */
+      @media (prefers-reduced-motion: reduce) {
+        .skeleton .bone { animation: none !important; background-image: none !important; }
+      }
+
+      /* Forced colours drop fills: the shapes are drawn in a system colour. */
+      @media (forced-colors: active) {
+        .skeleton .bone {
+          forced-color-adjust: none;
+          background-color: GrayText;
+          background-image: none !important;
+          animation: none !important;
+          opacity: 0.5;
+        }
+        .card { border-color: CanvasText; }
+      }
+      /* First frame, before the script runs: the default line only stands
+         for the default shape; any other shape is drawn on upgrade. */
+      :host(:not(:defined)[shape]:not([shape="text"])) .skeleton > .lines { display: none; }
+    </style>
+    <span class="skeleton" part="skeleton" aria-hidden="true" data-shape="text" data-animation="shimmer"><span class="lines"><span class="bone line" part="bone"></span></span></span>
+    <span class="sr" role="status"></span></template>

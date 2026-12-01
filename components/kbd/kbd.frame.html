@@ -1,0 +1,110 @@
+<template shadowrootmode="open"><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-kbd- (written by construction.html, edit there) */
+        --_height: var(--kakao-kbd-height, 1.5rem);
+        --_padding-x: var(--kakao-kbd-padding-x, 0.4rem);
+        --_font-size: var(--kakao-kbd-font-size, 0.75rem);
+        --_radius: var(--kakao-kbd-radius, var(--kakao-radius-sm, 6px));
+        --_sm-height: var(--kakao-kbd-sm-height, 1.25rem);
+        --_sm-padding-x: var(--kakao-kbd-sm-padding-x, 0.3rem);
+        --_sm-font-size: var(--kakao-kbd-sm-font-size, 0.6875rem);
+        --_sm-radius: var(--kakao-kbd-sm-radius, var(--kakao-radius-xs, 4px));
+        --_font-family: var(--kakao-kbd-font-family, inherit);
+        --_font-weight: var(--kakao-kbd-font-weight, 600);
+        --_glyph-size: var(--kakao-kbd-glyph-size, 1.1em);
+        --_gap: var(--kakao-kbd-gap, 0.2rem);
+        --_fill: var(--kakao-kbd-fill, var(--kakao-color-subtle, #f0f0f1));
+        --_text: var(--kakao-kbd-text, var(--kakao-color-text, #18181b));
+        --_border: var(--kakao-kbd-border, var(--kakao-color-line, #e5e7eb));
+        --_edge: var(--kakao-kbd-edge, var(--kakao-color-line, #e5e7eb));
+        --_edge-width: var(--kakao-kbd-edge-width, 1px);
+        --_separator: var(--kakao-kbd-separator, var(--kakao-color-muted, #62626c));
+        --_outline-mix: var(--kakao-kbd-outline-mix, 45%);
+        /* @kakao-settings:end */
+        display: inline-block;
+        vertical-align: middle;
+        max-width: 100%;
+        /* The keycap's lower edge is a shadow: leave it room in a line of text. */
+        margin-block: 0 var(--_edge-width);
+      }
+      :host([hidden]) { display: none; }
+      :host([size="sm"]) {
+        --_height: var(--_sm-height);
+        --_padding-x: var(--_sm-padding-x);
+        --_font-size: var(--_sm-font-size);
+        --_radius: var(--_sm-radius);
+      }
+
+      kbd { font: inherit; }
+
+      .kbd {
+        /* Keeps the out-of-flow .sr span from escaping a page's scroller. */
+        position: relative;
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--_gap);
+        max-width: 100%;
+        font-family: var(--_font-family);
+        font-size: var(--_font-size);
+        font-weight: var(--_font-weight);
+        font-style: normal;
+        line-height: 1;
+        letter-spacing: normal;
+        white-space: nowrap;
+      }
+
+      .key {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        box-sizing: border-box;
+        min-width: var(--_height);
+        height: var(--_height);
+        padding: 0 var(--_padding-x);
+        border: 1px solid var(--_border);
+        border-radius: var(--_radius);
+        background: var(--_fill);
+        box-shadow: 0 var(--_edge-width) 0 var(--_edge);
+        color: var(--_text);
+      }
+      .key svg {
+        display: block;
+        width: var(--_glyph-size);
+        height: var(--_glyph-size);
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .sep {
+        color: var(--_separator);
+        font-weight: 400;
+      }
+
+      :host([outline]) .key {
+        background: transparent;
+        border-color: color-mix(in srgb, currentColor var(--_outline-mix), transparent);
+        box-shadow: 0 var(--_edge-width) 0 color-mix(in srgb, currentColor var(--_outline-mix), transparent);
+        color: inherit;
+      }
+      :host([outline]) .sep { color: inherit; opacity: 0.75; }
+
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      @media (forced-colors: active) {
+        .key, :host([outline]) .key { border-color: CanvasText; box-shadow: none; }
+      }
+    </style>
+    <kbd class="kbd" part="kbd"></kbd></template>

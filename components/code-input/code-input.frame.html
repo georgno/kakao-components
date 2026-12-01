@@ -1,0 +1,201 @@
+<template shadowrootmode="open"><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-code-input- (written by construction.html, edit there) */
+        --_bg: var(--kakao-code-input-bg, var(--kakao-color-bg, #ffffff));
+        --_text: var(--kakao-code-input-text, var(--kakao-color-text, #18181b));
+        --_muted: var(--kakao-code-input-muted, var(--kakao-color-muted, #62626c));
+        --_border: var(--kakao-code-input-border, var(--kakao-color-field-border, #ececef));
+        --_focus: var(--kakao-code-input-focus, var(--kakao-color-focus, #2563eb));
+        --_danger: var(--kakao-code-input-danger, var(--kakao-color-danger, #dc2626));
+        --_selected-bg: var(--kakao-code-input-selected-bg, var(--kakao-color-subtle, #f0f0f1));
+        --_font: var(--kakao-code-input-font, 0.95rem/1.4 var(--kakao-font-family, system-ui, -apple-system, sans-serif));
+        --_char-weight: var(--kakao-code-input-char-weight, 600);
+        --_label-weight: var(--kakao-code-input-label-weight, 600);
+        --_height: var(--kakao-code-input-height, 44px);
+        --_box-width: var(--kakao-code-input-box-width, 40px);
+        --_char-size: var(--kakao-code-input-char-size, 1.15rem);
+        --_gap: var(--kakao-code-input-gap, 8px);
+        --_group-gap: var(--kakao-code-input-group-gap, 10px);
+        --_radius: var(--kakao-code-input-radius, var(--kakao-radius-md, 10px));
+        --_label-gap: var(--kakao-code-input-label-gap, 6px);
+        --_message-gap: var(--kakao-code-input-message-gap, 5px);
+        --_focus-width: var(--kakao-code-input-focus-width, 2px);
+        --_focus-offset: var(--kakao-code-input-focus-offset, 2px);
+        --_disabled-opacity: var(--kakao-code-input-disabled-opacity, 0.55);
+        --_duration: var(--kakao-code-input-duration, 150ms);
+        --_ease: var(--kakao-code-input-ease, var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)));
+        /* @kakao-settings:end */
+        display: block;
+        /* Keeps the out-of-flow .sr span from escaping a page's scroller. */
+        position: relative;
+        font: var(--_font);
+        color: var(--_text);
+      }
+      :host([hidden]) { display: none; }
+      :host([size="sm"]) {
+        --_height: var(--kakao-code-input-sm-height, 36px);
+        --_box-width: var(--kakao-code-input-sm-box-width, 32px);
+        --_char-size: var(--kakao-code-input-sm-char-size, 1rem);
+        --_gap: var(--kakao-code-input-sm-gap, 6px);
+      }
+      :host([size="lg"]) {
+        --_height: var(--kakao-code-input-lg-height, 52px);
+        --_box-width: var(--kakao-code-input-lg-box-width, 48px);
+        --_char-size: var(--kakao-code-input-lg-char-size, 1.35rem);
+        --_gap: var(--kakao-code-input-lg-gap, 10px);
+      }
+      :host([disabled]), :host(:disabled) { opacity: var(--_disabled-opacity); }
+
+      .label {
+        display: block;
+        margin: 0 0 var(--_label-gap);
+        font-weight: var(--_label-weight);
+        font-size: 0.82rem;
+        cursor: pointer;
+      }
+      .label:empty { display: none; }
+      /* First frame, before the script runs: a label from the attributes
+         keeps its row (one line) until the script writes it. */
+      :host(:not(:defined)[label]) .label:empty { display: block; }
+      :host(:not(:defined)[label]) .label:empty::before { content: "\a0"; }
+
+      /* The row: drawn boxes, the real field on top of them. */
+      .row {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: var(--_gap);
+        max-width: 100%;
+        width: max-content;
+      }
+      .boxes { display: contents; }
+      .box {
+        position: relative;
+        flex: 0 1 var(--_box-width);
+        min-width: 0;
+        width: var(--_box-width);
+        box-sizing: border-box;
+        height: var(--_height);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--_bg);
+        color: var(--_text);
+        border: 1px solid var(--_border);
+        border-radius: var(--_radius);
+        font-size: var(--_char-size);
+        font-weight: var(--_char-weight);
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+        transition: border-color var(--_duration) var(--_ease), background-color var(--_duration) var(--_ease);
+      }
+      .box.selected { background: var(--_selected-bg); }
+      :host([error]) .box { border-color: var(--_danger); }
+      .box.active {
+        border-color: var(--_focus);
+        outline: var(--_focus-width) solid var(--_focus);
+        outline-offset: var(--_focus-offset);
+      }
+      :host([error]) .box.active { border-color: var(--_danger); outline-color: var(--_danger); }
+      /* The mask dot. */
+      .box.dot::after {
+        content: "";
+        width: 0.5em;
+        height: 0.5em;
+        border-radius: 50%;
+        background: currentColor;
+      }
+      /* The caret in an empty current box. */
+      .box.active.empty::after {
+        content: "";
+        width: 2px;
+        height: 1.1em;
+        border-radius: var(--kakao-radius-xs, 4px);
+        background: var(--_text);
+        animation: blink 1.06s steps(1, end) infinite;
+      }
+      @keyframes blink { 50% { opacity: 0; } }
+
+      .sep {
+        flex: none;
+        width: 0.6em;
+        height: 2px;
+        margin: 0 max(0px, calc(var(--_group-gap) - var(--_gap)));
+        border-radius: var(--kakao-radius-xs, 4px);
+        background: var(--_muted);
+        font-size: var(--_char-size);
+      }
+
+      /* The real field: on top of the boxes, invisible but not hidden (SMS
+         autofill and long-press paste need a normal, reachable field). */
+      input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        outline: none;
+        background: transparent;
+        color: transparent;
+        caret-color: transparent;
+        -webkit-text-fill-color: transparent;
+        font-size: 16px; /* no zoom-on-focus in iOS Safari */
+        letter-spacing: 0;
+        text-indent: 0;
+        appearance: none;
+        cursor: text;
+        forced-color-adjust: none;
+      }
+      input::selection { background: transparent; color: transparent; }
+      input:-webkit-autofill,
+      input:-webkit-autofill:focus {
+        -webkit-text-fill-color: transparent;
+        -webkit-box-shadow: 0 0 0 100px transparent inset;
+        transition: background-color 600000s 0s;
+      }
+      input:disabled { cursor: not-allowed; }
+
+      .hint, .error { margin: var(--_message-gap) 0 0; font-size: 0.78rem; color: var(--_muted); }
+      .hint:empty, .error:empty { display: none; }
+      /* First frame: a hint or error from the attributes keeps its row too. */
+      :host(:not(:defined)[hint]:not([error])) .hint:empty,
+      :host(:not(:defined)[error]) .error:empty { display: block; }
+      :host(:not(:defined)[hint]:not([error])) .hint:empty::before,
+      :host(:not(:defined)[error]) .error:empty::before { content: "\a0"; }
+      .error { color: var(--_danger); }
+      :host([error]) .hint { display: none; }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0,0,0,0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      @media (forced-colors: active) {
+        .box { border-color: CanvasText; background: Canvas; color: CanvasText; }
+        .box.active { border-color: Highlight; outline-color: Highlight; }
+        .box.selected { background: Highlight; color: HighlightText; }
+        .box.active.empty::after, .sep { background: CanvasText; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .box { transition: none; }
+        .box.active.empty::after { animation: none; }
+      }
+    </style>
+    <label class="label" part="label" id="label" for="input"></label>
+    <div class="row" part="row">
+      <div class="boxes" aria-hidden="true"></div>
+      <input id="input" part="input" type="text" spellcheck="false" autocorrect="off" autocapitalize="off" />
+    </div>
+    <p class="hint" part="hint" id="hint"></p>
+    <p class="error" part="error" id="error"></p>
+    <span class="sr" id="count"></span></template>

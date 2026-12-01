@@ -1,0 +1,163 @@
+<template shadowrootmode="open"><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-dialog- (written by construction.html, edit there) */
+        --_scrim: var(--kakao-dialog-scrim, rgb(0 0 0 / .45));
+        --_bg: var(--kakao-dialog-bg, var(--kakao-color-raised, #ffffff));
+        --_text: var(--kakao-dialog-text, var(--kakao-color-text, #18181b));
+        --_radius: var(--kakao-dialog-radius, var(--kakao-radius-lg, 14px));
+        --_padding: var(--kakao-dialog-padding, 1.25rem);
+        --_gap: var(--kakao-dialog-gap, 0.75rem);
+        --_footer-gap: var(--kakao-dialog-footer-gap, 0.5rem);
+        --_footer-spacing: var(--kakao-dialog-footer-spacing, 1.25rem);
+        --_shadow: var(--kakao-dialog-shadow, 0 8px 24px rgb(0 0 0 / .08), 0 0 0 1px color-mix(in srgb, var(--kakao-color-text, #18181b) 10%, transparent));
+        --_focus: var(--kakao-dialog-focus, var(--kakao-color-focus, #2563eb));
+        --_z: var(--kakao-dialog-z, 60);
+        --_width-sm: var(--kakao-dialog-width-sm, 22rem);
+        --_width-md: var(--kakao-dialog-width-md, 30rem);
+        --_width-lg: var(--kakao-dialog-width-lg, 42rem);
+        --_max-height: var(--kakao-dialog-max-height, 85vh);
+        --_title-size: var(--kakao-dialog-title-size, 1.125rem);
+        --_title-weight: var(--kakao-dialog-title-weight, 600);
+        --_duration: var(--kakao-dialog-duration, 200ms);
+        --_easing: var(--kakao-dialog-easing, var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)));
+        /* @kakao-settings:end */
+
+        /* The host is the covered page: fixed, so it takes no room in the flow
+           and is immune to the page's stacking. Late for visibility, so the
+           panel can finish its exit animation before everything disappears. */
+        position: fixed;
+        inset: 0;
+        /* A page margin on the host (a card's "> * + * { margin-top }") would
+           shift the fixed box and leave a strip of the page uncovered at the
+           top. Normal page declarations beat :host, so only !important holds. */
+        margin: 0 !important;
+        z-index: var(--_z);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        box-sizing: border-box;
+        visibility: hidden;
+        pointer-events: none;
+        transition: visibility 0s linear var(--_duration);
+      }
+      :host([contained]) {
+        /* Scoped to a positioned ancestor: the page owns the size. */
+        position: absolute;
+      }
+      :host([open]) {
+        visibility: visible;
+        pointer-events: auto;
+        transition: visibility 0s;
+      }
+
+      .scrim {
+        position: absolute;
+        inset: 0;
+        background: var(--_scrim);
+        opacity: 0;
+        transition: opacity var(--_duration) var(--_easing);
+      }
+      :host([open]) .scrim { opacity: 1; }
+
+      .panel {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: var(--_gap);
+        box-sizing: border-box;
+        width: 100%;
+        max-width: var(--_width-md);
+        max-height: var(--_max-height);
+        padding: var(--_padding);
+        overflow: hidden;
+        background: var(--_bg);
+        color: var(--_text);
+        /* A bottom corner with a footer button in it follows the nesting rule:
+           that button's radius + the padding, so they sit concentric. The script
+           measures which corners hold a button and sets --_corner-bl / -br. */
+        border-radius: var(--_radius);
+        /* Elliptical when the padding differs per side ("r+padX r+padY"). */
+        border-bottom-right-radius: var(--_corner-br, var(--_radius));
+        border-bottom-left-radius: var(--_corner-bl, var(--_radius));
+        box-shadow: var(--_shadow);
+        opacity: 0;
+        transform: translateY(8px) scale(.98);
+        transition:
+          opacity var(--_duration) var(--_easing),
+          transform var(--_duration) var(--_easing);
+      }
+      :host([open]) .panel { opacity: 1; transform: none; }
+      :host([size="sm"]) .panel { max-width: var(--_width-sm); }
+      :host([size="lg"]) .panel { max-width: var(--_width-lg); }
+
+      /* The panel takes focus itself when it opens, so Tab starts here. */
+      .panel:focus { outline: none; }
+      .panel:focus-visible {
+        outline: 2px solid var(--_focus);
+        outline-offset: 2px;
+      }
+
+      .header-box, .footer-box { flex-shrink: 0; }
+      .header-box[hidden], .footer-box[hidden] { display: none; }
+      /* Normal page declarations beat ::slotted, so a page rule like
+         "h2 { margin-top: 2.75rem }" would push the title down. Only !important
+         from the shadow tree wins over them: the panel's spacing comes from its
+         gap and padding alone. */
+      ::slotted([slot="header"]) {
+        margin: 0 !important;
+        font-size: var(--_title-size);
+        font-weight: var(--_title-weight);
+        letter-spacing: -0.01em;
+        line-height: 1.3;
+      }
+
+      /* The body is the only part that scrolls, so header and footer stay put. */
+      .body {
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        display: flex;
+        flex-direction: column;
+        gap: var(--_gap);
+      }
+      .body ::slotted(*) { margin-block: 0 !important; }
+
+      :host { --_justify: flex-end; }
+      :host([button-position="left"]) { --_justify: flex-start; }
+      :host([button-position="center"]) { --_justify: center; }
+      .footer-box {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: var(--_justify);
+        align-items: center;
+        gap: var(--_footer-gap);
+        padding-top: calc(var(--_footer-spacing) - var(--_gap));
+      }
+      ::slotted([slot="footer"]) { margin-block: 0 !important; }
+      ::slotted(kakao-button[slot="footer"]) { display: inline-flex; }
+      /* A wrapper (<div slot="footer">) is a row of its own across the footer, so
+         its buttons follow button-position and the footer gap too. */
+      ::slotted([slot="footer"]:not(kakao-button)) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: var(--_justify);
+        gap: var(--_footer-gap);
+        flex: 1 1 100%;
+        min-width: 0;
+      }
+      :host([full-width]) ::slotted(kakao-button[slot="footer"]) { flex: 1 1 0; min-width: 0; }
+      :host([full-width]) ::slotted([slot="footer"]:not(kakao-button)) { flex-wrap: nowrap; }
+
+      @media (prefers-reduced-motion: reduce) {
+        :host, .scrim, .panel { transition: none; }
+        .panel { transform: none; }
+      }
+    </style>
+    <div class="scrim" part="scrim"></div>
+    <div class="panel" part="panel" role="dialog" aria-modal="true" tabindex="-1">
+      <div class="header-box" part="header" hidden><slot name="header"></slot></div>
+      <div class="body" part="body"><slot></slot></div>
+      <div class="footer-box" part="footer" hidden><slot name="footer"></slot></div>
+    </div></template>

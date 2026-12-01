@@ -1,0 +1,234 @@
+<template shadowrootmode="open"><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-tag-input- (written by construction.html, edit there) */
+        --_bg: var(--kakao-tag-input-bg, var(--kakao-color-bg, #ffffff));
+        --_text: var(--kakao-tag-input-text, var(--kakao-color-text, #18181b));
+        --_muted: var(--kakao-tag-input-muted, var(--kakao-color-muted, #62626c));
+        --_border: var(--kakao-tag-input-border, var(--kakao-color-field-border, #ececef));
+        --_hover-bg: var(--kakao-tag-input-hover-bg, var(--kakao-color-subtle, #f0f0f1));
+        --_focus: var(--kakao-tag-input-focus, var(--kakao-color-focus, #2563eb));
+        --_danger: var(--kakao-tag-input-danger, var(--kakao-color-danger, #dc2626));
+        --_selected-bg: var(--kakao-tag-input-selected-bg, var(--kakao-color-ink, #18181b));
+        --_selected-text: var(--kakao-tag-input-selected-text, var(--kakao-color-on-ink, #fafafa));
+        --_panel-bg: var(--kakao-tag-input-panel-bg, var(--kakao-color-bg, #ffffff));
+        --_font: var(--kakao-tag-input-font, 0.95rem/1.4 var(--kakao-font-family, system-ui, -apple-system, sans-serif));
+        --_label-weight: var(--kakao-tag-input-label-weight, 600);
+        --_height: var(--kakao-tag-input-height, 44px);
+        --_padding-x: var(--kakao-tag-input-padding-x, 12px);
+        --_padding-y: var(--kakao-tag-input-padding-y, 5px);
+        --_gap: var(--kakao-tag-input-gap, 6px);
+        --_row-gap: var(--kakao-tag-input-row-gap, 4px);
+        --_text-min-width: var(--kakao-tag-input-text-min-width, 6rem);
+        --_label-gap: var(--kakao-tag-input-label-gap, 6px);
+        --_message-gap: var(--kakao-tag-input-message-gap, 5px);
+        --_radius: var(--kakao-tag-input-radius, var(--kakao-radius-md, 10px));
+        --_focus-width: var(--kakao-tag-input-focus-width, 2px);
+        --_focus-offset: var(--kakao-tag-input-focus-offset, 2px);
+        --_disabled-opacity: var(--kakao-tag-input-disabled-opacity, 0.55);
+        --_panel-radius: var(--kakao-tag-input-panel-radius, var(--kakao-radius-md, 10px));
+        --_panel-padding: var(--kakao-tag-input-panel-padding, 4px);
+        --_panel-offset: var(--kakao-tag-input-panel-offset, 6px);
+        --_panel-height: var(--kakao-tag-input-panel-height, 20rem);
+        --_panel-min-width: var(--kakao-tag-input-panel-min-width, 12rem);
+        --_panel-shadow: var(--kakao-tag-input-panel-shadow, 0 8px 24px rgb(0 0 0 / .08), 0 0 0 1px color-mix(in srgb, var(--kakao-color-text, #18181b) 10%, transparent));
+        --_z: var(--kakao-tag-input-z, 70);
+        --_option-height: var(--kakao-tag-input-option-height, 36px);
+        --_option-radius: var(--kakao-tag-input-option-radius, var(--kakao-radius-sm, 6px));
+        --_duration: var(--kakao-tag-input-duration, 150ms);
+        --_ease: var(--kakao-tag-input-ease, var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)));
+        /* @kakao-settings:end */
+        /* The chips' own height, so they sit centred in a line of the field. */
+        --_chip-height: var(--kakao-chip-height, 1.5rem);
+        --_line: calc(var(--_height) - 2px - 2 * var(--_padding-y));
+        --_inset: max(var(--_padding-y), calc((var(--_height) - 2px - var(--_chip-height)) / 2));
+        display: block;
+        /* Keeps the out-of-flow .sr span from escaping a page's scroller. */
+        position: relative;
+        font: var(--_font);
+        color: var(--_text);
+      }
+      :host([hidden]) { display: none; }
+      :host([size="sm"]) {
+        --_height: var(--kakao-tag-input-sm-height, 36px);
+        --_padding-x: var(--kakao-tag-input-sm-padding-x, 10px);
+        --_padding-y: var(--kakao-tag-input-sm-padding-y, 3px);
+      }
+      :host([size="lg"]) {
+        --_height: var(--kakao-tag-input-lg-height, 52px);
+        --_padding-x: var(--kakao-tag-input-lg-padding-x, 14px);
+        --_padding-y: var(--kakao-tag-input-lg-padding-y, 7px);
+      }
+      :host([disabled]) { opacity: var(--_disabled-opacity); }
+
+      .label {
+        display: block;
+        margin: 0 0 var(--_label-gap);
+        font-weight: var(--_label-weight);
+        font-size: 0.82rem;
+        cursor: pointer;
+      }
+      .label:empty { display: none; }
+      /* First frame, before the script runs: a label from the attributes
+         keeps its row (one line) until the script writes it. */
+      :host(:not(:defined)[label]) .label:empty { display: block; }
+      :host(:not(:defined)[label]) .label:empty::before { content: "\a0"; }
+
+      /* ---- Field: the text input's field; chips and text wrap inside ---- */
+      .field {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        column-gap: var(--_gap);
+        row-gap: var(--_row-gap);
+        box-sizing: border-box;
+        min-height: var(--_height);
+        padding: var(--_padding-y) var(--_padding-x) var(--_padding-y) var(--_inset);
+        background: var(--_bg);
+        color: var(--_text);
+        border: 1px solid var(--_border);
+        border-radius: var(--_radius);
+        cursor: text;
+        transition: border-color var(--_duration) var(--_ease), background-color var(--_duration) var(--_ease);
+      }
+      .field[data-open] { border-color: var(--_focus); }
+      .field:has(input:focus-visible) {
+        border-color: var(--_focus);
+        outline: var(--_focus-width) solid var(--_focus);
+        outline-offset: var(--_focus-offset);
+      }
+      :host([error]) .field { border-color: var(--_danger); }
+      :host([error]) .field:has(input:focus-visible) { outline-color: var(--_danger); }
+      :host([disabled]) .field { cursor: not-allowed; }
+
+      .tags { display: contents; }
+
+      kakao-chip { outline: none; }
+      /* The selected tag (keyboard focus on its ×, or a click on it) turns ink. */
+      kakao-chip:focus-within {
+        --kakao-chip-bg: var(--_selected-bg);
+        --kakao-chip-text: var(--_selected-text);
+        --kakao-chip-meta-text: var(--_selected-text);
+      }
+      kakao-chip.is-new { animation: kakao-tag-input-in var(--_duration) var(--_ease); }
+      @keyframes kakao-tag-input-in {
+        from { opacity: 0; transform: scale(0.85); }
+      }
+      /* Until chip.js has loaded: a plain grey label. */
+      kakao-chip:not(:defined) {
+        display: inline-flex;
+        align-items: center;
+        height: var(--_chip-height);
+        padding: 0 0.45rem;
+        border-radius: var(--kakao-radius-xs, 4px);
+        background: var(--kakao-color-subtle-strong, #e6e6e8);
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+
+      input {
+        flex: 1 1 var(--_text-min-width);
+        min-width: var(--_text-min-width);
+        box-sizing: border-box;
+        height: var(--_line);
+        margin: 0;
+        padding: 0;
+        border: 0;
+        outline: none;
+        background: none;
+        color: inherit;
+        font: inherit;
+      }
+      /* Without tags the text starts where the text input's does. */
+      .field:not([data-has-tags]) input { padding-left: max(0px, calc(var(--_padding-x) - var(--_inset))); }
+      input::placeholder { color: var(--_muted); opacity: 1; }
+      input:disabled { cursor: not-allowed; }
+      :host([size="sm"]) .field { font-size: 0.875rem; }
+      :host([size="lg"]) .field { font-size: 1rem; }
+
+      .hint, .error { margin: var(--_message-gap) 0 0; font-size: 0.78rem; color: var(--_muted); }
+      .hint:empty, .error:empty { display: none; }
+      /* First frame: a hint or error from the attributes keeps its row too. */
+      :host(:not(:defined)[hint]:not([error])) .hint:empty,
+      :host(:not(:defined)[error]) .error:empty { display: block; }
+      :host(:not(:defined)[hint]:not([error])) .hint:empty::before,
+      :host(:not(:defined)[error]) .error:empty::before { content: "\a0"; }
+      .error { color: var(--_danger); }
+      :host([error]) .hint { display: none; }
+
+      .sr {
+        position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+        overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+      }
+
+      /* ---- Panel: the combobox's dropdown surface (overlay, elevation level 3) ----
+         Keep in step with combobox.js. */
+      .panel {
+        position: fixed;
+        inset: auto;
+        z-index: var(--_z);
+        box-sizing: border-box;
+        display: none;
+        flex-direction: column;
+        margin: 0;
+        padding: var(--_panel-padding);
+        max-width: calc(100vw - 16px);
+        max-height: min(var(--_panel-height), var(--_room, 100vh));
+        overflow: hidden;
+        background: var(--_panel-bg);
+        color: var(--_text);
+        font: var(--_font);
+        border: 0;
+        border-radius: var(--_panel-radius);
+        box-shadow: var(--_panel-shadow);
+      }
+      .panel.is-open { display: flex; animation: kakao-tag-input-panel-in var(--_duration) var(--_ease); }
+      .panel[data-up] { --_from: 4px; }
+      @keyframes kakao-tag-input-panel-in {
+        from { opacity: 0; transform: translateY(var(--_from, -4px)); }
+      }
+
+      .list {
+        position: relative;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        outline: none;
+      }
+
+      .row {
+        display: flex;
+        align-items: center;
+        box-sizing: border-box;
+        min-height: var(--_option-height);
+        padding: 0.4rem 0.6rem;
+        border-radius: var(--_option-radius);
+        line-height: 1.3;
+        cursor: pointer;
+        user-select: none;
+        overflow-wrap: anywhere;
+        transition: background-color var(--_duration) var(--_ease);
+      }
+      .row[data-active] { background: var(--_hover-bg); }
+
+      @media (prefers-reduced-motion: reduce) {
+        .panel.is-open, kakao-chip.is-new { animation: none; }
+        .field, .row { transition: none; }
+      }
+      @media (forced-colors: active) {
+        kakao-chip:focus-within { outline: 2px solid Highlight; outline-offset: 2px; }
+        .row[data-active] { outline: 2px solid Highlight; outline-offset: -2px; }
+        .panel { border: 1px solid CanvasText; }
+      }
+    </style>
+    <label class="label" part="label" id="label" for="input"></label>
+    <div class="field" part="field">
+      <span class="tags" part="tags" role="list"></span>
+      <input id="input" part="input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" />
+    </div>
+    <p class="hint" part="hint" id="hint"></p>
+    <p class="error" part="error" id="error"></p>
+    <span class="sr" id="status" role="status" aria-live="polite"></span>
+    <div class="panel" part="panel" id="panel">
+      <div class="list" part="list" id="listbox" role="listbox" tabindex="-1"></div>
+    </div></template>

@@ -1,0 +1,63 @@
+<template shadowrootmode="open"><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-animated-number- (written by construction.html, edit there) */
+        --_font-family: var(--kakao-animated-number-font-family, ui-monospace, SFMono-Regular, Menlo, monospace);
+        --_font-size: var(--kakao-animated-number-font-size, 1em);
+        --_font-weight: var(--kakao-animated-number-font-weight, inherit);
+        --_color: var(--kakao-animated-number-color, currentColor);
+        --_duration: var(--kakao-animated-number-duration, 600ms);
+        /* @kakao-settings:end */
+        display: inline-block;
+        /* Keeps the out-of-flow .sr span from escaping a page's scroller. */
+        position: relative;
+        vertical-align: baseline;
+        font-family: var(--_font-family);
+        font-size: var(--_font-size);
+        font-weight: var(--_font-weight);
+        color: var(--_color);
+        font-variant-numeric: tabular-nums;
+        line-height: 1.1;
+      }
+      .row {
+        display: inline-flex;
+        align-items: baseline;
+        overflow: hidden;
+      }
+      .char {
+        display: inline-block;
+        overflow: hidden;
+        height: 1.1em;
+        line-height: 1.1em;
+      }
+      .char.sep {
+        text-align: center;
+        min-width: 0.35em;
+      }
+      .strip {
+        display: flex;
+        flex-direction: column;
+        will-change: transform;
+      }
+      .strip span {
+        height: 1.1em;
+        line-height: 1.1em;
+        display: block;
+        text-align: center;
+      }
+      .digit-col {
+        min-width: 0.55em;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0,0,0,0);
+        white-space: nowrap;
+        border: 0;
+      }
+    </style>
+    <span class="row" part="display" aria-hidden="true"></span>
+    <span class="sr" part="sr"></span></template>

@@ -1,0 +1,188 @@
+<template shadowrootmode="open"><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-copy-button- (written by construction.html, edit there) */
+        --_font: var(--kakao-copy-button-font, var(--kakao-font-family, inherit));
+        --_label-weight: var(--kakao-copy-button-label-weight, 550);
+        --_ink: var(--kakao-copy-button-ink, var(--kakao-color-ink, #18181b));
+        --_secondary-bg: var(--kakao-copy-button-secondary-bg, var(--kakao-color-subtle, #f0f0f1));
+        --_secondary-text: var(--kakao-copy-button-secondary-text, var(--kakao-color-ink, #18181b));
+        --_secondary-hover-bg: var(--kakao-copy-button-secondary-hover-bg, var(--kakao-color-subtle-strong, #e6e6e8));
+        --_ghost-text: var(--kakao-copy-button-ghost-text, var(--kakao-color-text-soft, #3f3f46));
+        --_ghost-hover-mix: var(--kakao-copy-button-ghost-hover-mix, 4.5%);
+        --_copied: var(--kakao-copy-button-copied, var(--kakao-color-success, #15803d));
+        --_error: var(--kakao-copy-button-error, var(--kakao-color-danger, #dc2626));
+        --_focus: var(--kakao-copy-button-focus, var(--kakao-color-focus, #2563eb));
+        --_sm-height: var(--kakao-copy-button-sm-height, 36px);
+        --_sm-padding-x: var(--kakao-copy-button-sm-padding-x, 16px);
+        --_sm-font-size: var(--kakao-copy-button-sm-font-size, 13px);
+        --_sm-radius: var(--kakao-copy-button-sm-radius, var(--kakao-radius-md, 10px));
+        --_sm-gap: var(--kakao-copy-button-sm-gap, 6px);
+        --_md-height: var(--kakao-copy-button-md-height, 44px);
+        --_md-padding-x: var(--kakao-copy-button-md-padding-x, 22px);
+        --_md-font-size: var(--kakao-copy-button-md-font-size, 14.5px);
+        --_md-radius: var(--kakao-copy-button-md-radius, var(--kakao-radius-lg, 14px));
+        --_md-gap: var(--kakao-copy-button-md-gap, 8px);
+        --_lg-height: var(--kakao-copy-button-lg-height, 52px);
+        --_lg-padding-x: var(--kakao-copy-button-lg-padding-x, 28px);
+        --_lg-font-size: var(--kakao-copy-button-lg-font-size, 16px);
+        --_lg-radius: var(--kakao-copy-button-lg-radius, var(--kakao-radius-lg, 14px));
+        --_lg-gap: var(--kakao-copy-button-lg-gap, 10px);
+        --_icon-size: var(--kakao-copy-button-icon-size, 1.15em);
+        --_disabled-opacity: var(--kakao-copy-button-disabled-opacity, 0.45);
+        --_transition: var(--kakao-copy-button-transition, 0.2s);
+        /* @kakao-settings:end */
+        --_height: var(--_md-height);
+        --_padding-x: var(--_md-padding-x);
+        --_font-size: var(--_md-font-size);
+        --_radius: var(--_md-radius);
+        --_gap: var(--_md-gap);
+        display: inline-flex;
+        /* Keeps the out-of-flow .sr span from escaping a page's scroller. */
+        position: relative;
+        vertical-align: middle;
+        max-width: 100%;
+      }
+      :host([hidden]) { display: none; }
+      :host([size="sm"]) {
+        --_height: var(--_sm-height);
+        --_padding-x: var(--_sm-padding-x);
+        --_font-size: var(--_sm-font-size);
+        --_radius: var(--_sm-radius);
+        --_gap: var(--_sm-gap);
+      }
+      :host([size="lg"]) {
+        --_height: var(--_lg-height);
+        --_padding-x: var(--_lg-padding-x);
+        --_font-size: var(--_lg-font-size);
+        --_radius: var(--_lg-radius);
+        --_gap: var(--_lg-gap);
+      }
+
+      .button {
+        box-sizing: border-box;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--_gap);
+        max-width: 100%;
+        height: var(--_height);
+        margin: 0;
+        padding: 0 var(--_padding-x);
+        border: 0;
+        border-radius: var(--_radius);
+        background: var(--_secondary-bg);
+        color: var(--_secondary-text);
+        font-family: var(--_font);
+        font-size: var(--_font-size);
+        line-height: 1;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+        cursor: pointer;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        transition: background-color var(--_transition) ease, color var(--_transition) ease, opacity var(--_transition) ease;
+      }
+      .button:hover { background: var(--_secondary-hover-bg); }
+      .button:focus { outline: none; }
+      .button:focus-visible { outline: 2px solid var(--_focus); outline-offset: 2px; }
+
+      :host([variant="ghost"]) .button {
+        background: transparent;
+        color: var(--_ghost-text);
+      }
+      :host([variant="ghost"]) .button:hover {
+        background: color-mix(in srgb, var(--_ink) var(--_ghost-hover-mix), transparent);
+      }
+
+      /* icon only: a circle, as an icon-only kakao-button */
+      .button.icon-only {
+        width: var(--_height);
+        padding: 0;
+        border-radius: 50%;
+      }
+
+      .button:disabled {
+        opacity: var(--_disabled-opacity);
+        cursor: not-allowed;
+        pointer-events: none;
+      }
+
+      /* The icons share one cell and the labels another, so the button keeps
+         its width when it confirms. The failure label only takes room while
+         it shows: a rare state should not widen every button. */
+      .icon, .label {
+        display: inline-grid;
+        align-items: center;
+        justify-items: center;
+      }
+      .icon > *, .label > * { grid-area: 1 / 1; }
+
+      .icon { flex: none; }
+      .icon svg, ::slotted([slot="icon"]) {
+        display: block;
+        width: var(--_icon-size);
+        height: var(--_icon-size);
+      }
+      .icon svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .glyph {
+        display: inline-flex;
+        transition: opacity var(--_transition) ease, transform var(--_transition) cubic-bezier(0.34, 1.3, 0.64, 1);
+      }
+      .glyph.copied { color: var(--_copied); }
+      .glyph.error { color: var(--_error); }
+
+      .label { min-width: 0; font-weight: var(--_label-weight); }
+      .label[hidden] { display: none; }
+      .text { transition: opacity var(--_transition) ease; }
+
+      /* which of the three shows */
+      .glyph.copied, .glyph.error { opacity: 0; transform: scale(0.5); }
+      .text.copied { opacity: 0; visibility: hidden; }
+      .text.error { display: none; }
+      .button[data-state] .glyph.idle { opacity: 0; transform: scale(0.5); }
+      .button[data-state] .text.idle { opacity: 0; visibility: hidden; }
+      .button[data-state="copied"] .glyph.copied,
+      .button[data-state="error"] .glyph.error { opacity: 1; transform: none; }
+      .button[data-state="copied"] .text.copied { opacity: 1; visibility: visible; }
+      .button[data-state="error"] .text.error { display: block; }
+
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .button, .glyph, .text { transition: none; }
+        .glyph.copied, .glyph.error, .button[data-state] .glyph.idle { transform: none; }
+      }
+
+      @media (forced-colors: active) {
+        .button { border: 1px solid ButtonText; }
+        .button:disabled { border-color: GrayText; color: GrayText; opacity: 1; }
+        .glyph.copied, .glyph.error { color: inherit; }
+      }
+    </style>
+    <button class="button" part="button" type="button">
+      <span class="icon" part="icon" aria-hidden="true">
+        <span class="glyph idle"><slot name="icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></slot></span>
+        <span class="glyph copied"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg></span>
+        <span class="glyph error"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg></span>
+      </span>
+      <span class="label" part="label" aria-hidden="true">
+        <span class="text idle"></span>
+        <span class="text copied"></span>
+        <span class="text error"></span>
+      </span>
+    </button>
+    <span class="sr" part="status" role="status"></span></template>

@@ -1,0 +1,158 @@
+<template shadowrootmode="open"><style>
+    :host {
+      /* @kakao-settings:start prefix=--kakao-list- (written by construction.html, edit there) */
+      --_bg: var(--kakao-list-bg, var(--kakao-color-bg, #fff));
+      --_border-color: var(--kakao-list-border-color, var(--kakao-color-line, #eee));
+      --_item-color: var(--kakao-list-item-color, var(--kakao-color-text, #111));
+      --_item-font: var(--kakao-list-item-font, var(--kakao-font-family, system-ui, -apple-system, BlinkMacSystemFont, sans-serif));
+      --_item-font-size: var(--kakao-list-item-font-size, 14px);
+      --_item-padding-x: var(--kakao-list-item-padding-x, 12px);
+      --_item-hover-bg: var(--kakao-list-item-hover-bg, var(--kakao-color-subtle, #f5f5f5));
+      --_item-active-bg: var(--kakao-list-item-active-bg, var(--kakao-color-subtle-strong, #ebebeb));
+      --_item-selected-bg: var(--kakao-list-item-selected-bg, var(--kakao-color-subtle-strong, #e8e8e8));
+      --_group-bg: var(--kakao-list-group-bg, var(--kakao-color-subtle, #f7f7f7));
+      --_group-color: var(--kakao-list-group-color, var(--kakao-color-muted, #999));
+      --_group-height: var(--kakao-list-group-height, 28px);
+      --_group-font-size: var(--kakao-list-group-font-size, 12px);
+      --_action-color: var(--kakao-list-action-color, var(--kakao-color-muted, #aaa));
+      --_action-hover-color: var(--kakao-list-action-hover-color, var(--kakao-color-text, #555));
+      --_focus-color: var(--kakao-list-focus-color, var(--kakao-color-focus, #555));
+      --_scrollbar-track: var(--kakao-list-scrollbar-track, var(--kakao-color-subtle, #f0f0f0));
+      --_scrollbar-thumb: var(--kakao-list-scrollbar-thumb, var(--kakao-color-border, #bbb));
+      --_scrollbar-thumb-hover: var(--kakao-list-scrollbar-thumb-hover, var(--kakao-color-muted, #999));
+      --_scrollbar-thumb-active: var(--kakao-list-scrollbar-thumb-active, var(--kakao-color-text-soft, #888));
+      --_fade-color: var(--kakao-list-fade-color, var(--kakao-color-bg, #ffffff));
+      --_fade-height: var(--kakao-list-fade-height, 90px);
+      --_disabled-opacity: var(--kakao-list-disabled-opacity, 0.5);
+      /* @kakao-settings:end */
+      /* Sizes from width, height and item-height (set on .wrap); these are the defaults. */
+      --_w: 260px;
+      --_h: 360px;
+      --_ih: 44px;
+      --_sb: 12px;
+      display: block;
+    }
+    :host([disabled]) { pointer-events: none; opacity: var(--_disabled-opacity); }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    .wrap { position: relative; width: calc(var(--_w) + var(--_sb)); height: var(--_h); }
+
+    /* Clip - visual boundary, hides tilt overflow */
+    .clip {
+      position: absolute; top: 0; left: 0;
+      width: var(--_w); height: var(--_h);
+      overflow: hidden;
+      background: var(--_bg);
+    }
+
+    /* Fade masks */
+    .clip::before, .clip::after {
+      content: ""; position: absolute; left: 0; right: 0; height: var(--_fade-height);
+      z-index: 2; pointer-events: none; opacity: 0; transition: opacity 0.25s ease;
+    }
+    .clip::before { top: 0;
+      background: linear-gradient(to bottom,
+        color-mix(in srgb, var(--_fade-color) 95%, transparent) 0%,
+        color-mix(in srgb, var(--_fade-color) 50%, transparent) 40%,
+        transparent 100%); }
+    .clip::after { bottom: 0;
+      background: linear-gradient(to top,
+        color-mix(in srgb, var(--_fade-color) 95%, transparent) 0%,
+        color-mix(in srgb, var(--_fade-color) 50%, transparent) 40%,
+        transparent 100%); }
+    .clip.can-scroll-up::before  { opacity: 1; }
+    .clip.can-scroll-down::after { opacity: 1; }
+
+    /* Scroll box - wider than clip so scrollbar renders in the gap */
+    .scroll-box {
+      position: absolute; top: 0; left: 0;
+      width: calc(var(--_w) + var(--_sb)); height: var(--_h);
+      overflow-y: scroll; overflow-x: hidden;
+      overscroll-behavior-y: contain;
+      scrollbar-width: none;
+      background: transparent;
+    }
+    .scroll-box::-webkit-scrollbar { display: none; }
+
+    /* Custom scrollbar */
+    .scrollbar-track {
+      position: absolute; top: 0; right: 0;
+      width: var(--_sb); height: 100%;
+      background: var(--_scrollbar-track);
+      border-radius: var(--kakao-radius-sm, 6px);
+    }
+    .scrollbar-thumb {
+      position: absolute; right: 2px;
+      width: calc(var(--_sb) - 4px);
+      background: var(--_scrollbar-thumb);
+      border-radius: var(--kakao-radius-xs, 4px);
+      cursor: pointer;
+      transition: background 0.15s;
+      user-select: none;
+    }
+    .scrollbar-thumb:hover { background: var(--_scrollbar-thumb-hover); }
+    .scrollbar-thumb.dragging { background: var(--_scrollbar-thumb-active); }
+
+    /* Bounce animation */
+    .bounce-inner { --peek: 16px; list-style: none; }
+    @keyframes peek-top {
+      0%   { transform: translateY(0); }
+      30%  { transform: translateY(var(--peek)); }
+      62%  { transform: translateY(calc(var(--peek) * -0.35)); }
+      82%  { transform: translateY(calc(var(--peek) * 0.12)); }
+      100% { transform: translateY(0); }
+    }
+    @keyframes peek-bottom {
+      0%   { transform: translateY(0); }
+      30%  { transform: translateY(calc(var(--peek) * -1)); }
+      62%  { transform: translateY(calc(var(--peek) * 0.35)); }
+      82%  { transform: translateY(calc(var(--peek) * -0.12)); }
+      100% { transform: translateY(0); }
+    }
+    .bounce-inner.hit-top    { animation: peek-top    0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .bounce-inner.hit-bottom { animation: peek-bottom 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    /* Item entrance */
+    @keyframes item-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* List items */
+    .scroll-item {
+      height: var(--_ih);
+      border-bottom: 1px solid var(--_border-color);
+      display: flex; align-items: center; padding: 0 var(--_item-padding-x);
+      font-size: var(--_item-font-size);
+      color: var(--_item-color);
+      font-family: var(--_item-font);
+      transform-origin: center center;
+      cursor: pointer; user-select: none;
+      animation: item-in 0.3s ease backwards;
+      width: var(--_w);
+    }
+    .scroll-item:last-child { border-bottom: none; }
+    .scroll-item:hover  { background: var(--_item-hover-bg); }
+    .scroll-item:active { background: var(--_item-active-bg); }
+    .scroll-item[aria-selected="true"] { background: var(--_item-selected-bg); font-weight: 600; }
+    .scroll-item:focus-visible { outline: 2px solid var(--_focus-color); outline-offset: -2px; }
+
+    /* Chevron button */
+    .item-action {
+      margin-left: auto; color: var(--_action-color); font-size: 16px;
+      padding: 8px; line-height: 1; background: none; border: none;
+      cursor: pointer; border-radius: var(--kakao-radius-xs, 4px); font-family: inherit;
+    }
+    .item-action:hover { color: var(--_action-hover-color); }
+    .item-action:focus-visible { outline: 2px solid var(--_focus-color); outline-offset: 2px; }
+    .scroll-item[aria-selected="true"] .item-action { color: var(--_action-hover-color); }
+
+    /* Group headers */
+    .scroll-group {
+      height: var(--_group-height); padding: 0 var(--_item-padding-x);
+      font-size: var(--_group-font-size); font-weight: 600;
+      color: var(--_group-color);
+      display: flex; align-items: center;
+      background: var(--_group-bg);
+      border-bottom: 1px solid var(--_border-color);
+      font-family: var(--_item-font);
+      width: var(--_w);
+    }
+  </style>
+  <div class="wrap"><div class="clip" id="clip"></div><div class="scrollbar-track"><div class="scrollbar-thumb" id="sb-thumb"></div></div><div class="scroll-box" id="scroller" role="region" aria-label="Scrollable item list" tabindex="0"><ul class="bounce-inner" id="inner" role="list" aria-label="Items"></ul></div></div></template>

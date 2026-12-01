@@ -1,0 +1,128 @@
+<template shadowrootmode="open"><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-alert- (written by construction.html, edit there) */
+        --_radius: var(--kakao-alert-radius, var(--kakao-radius-md, 10px));
+        --_padding-y: var(--kakao-alert-padding-y, 0.75rem);
+        --_padding-x: var(--kakao-alert-padding-x, 0.875rem);
+        --_gap: var(--kakao-alert-gap, 0.625rem);
+        --_font-size: var(--kakao-alert-font-size, var(--kakao-font-size, 0.95rem));
+        --_title-weight: var(--kakao-alert-title-weight, 600);
+        --_icon-size: var(--kakao-alert-icon-size, 1.125rem);
+        --_surface: var(--kakao-alert-surface, var(--kakao-color-bg, #ffffff));
+        --_text: var(--kakao-alert-text, var(--kakao-color-text, #18181b));
+        --_info: var(--kakao-alert-info, var(--kakao-color-primary, #4f46e5));
+        --_success: var(--kakao-alert-success, var(--kakao-color-success, #15803d));
+        --_warning: var(--kakao-alert-warning, var(--kakao-color-warning, #b45309));
+        --_danger: var(--kakao-alert-danger, var(--kakao-color-danger, #dc2626));
+        --_focus: var(--kakao-alert-focus, var(--kakao-color-focus, #2563eb));
+        --_tint: var(--kakao-alert-tint, 10%);
+        --_icon-mix: var(--kakao-alert-icon-mix, 72%);
+        --_duration: var(--kakao-alert-duration, 8000ms);
+        --_fade-duration: var(--kakao-alert-fade-duration, var(--kakao-motion-duration, 320ms));
+        --_ease: var(--kakao-alert-ease, var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)));
+        /* @kakao-settings:end */
+        display: block;
+        font-size: var(--_font-size);
+      }
+      :host([hidden]) { display: none; }
+
+      /* Hiding fades and collapses together: the row shrinks to 0fr. */
+      .frame {
+        display: grid;
+        grid-template-rows: 1fr;
+        opacity: 1;
+        transition: grid-template-rows var(--_fade-duration) var(--_ease), opacity var(--_fade-duration) var(--_ease);
+      }
+      .frame.out { grid-template-rows: 0fr; opacity: 0; }
+      .frame.out .clip { overflow: hidden; }
+      .clip { min-height: 0; }
+
+      .alert {
+        --_tone: var(--_info);
+        display: flex;
+        align-items: flex-start;
+        gap: var(--_gap);
+        box-sizing: border-box;
+        padding: var(--_padding-y) var(--_padding-x);
+        border: 0;
+        border-radius: var(--_radius);
+        background: color-mix(in srgb, var(--_tone) var(--_tint), var(--_surface));
+        color: var(--_text);
+        font-family: inherit;
+        line-height: 1.5;
+      }
+      .alert[data-tone="success"] { --_tone: var(--_success); }
+      .alert[data-tone="warning"] { --_tone: var(--_warning); }
+      .alert[data-tone="danger"]  { --_tone: var(--_danger); }
+
+      /* One line box high, so the icon centres on the first line of text. */
+      .icon {
+        flex: none;
+        display: inline-grid;
+        place-items: center;
+        height: 1.5em;
+        color: color-mix(in srgb, var(--_tone) var(--_icon-mix), var(--_text));
+      }
+      .icon svg, ::slotted([slot="icon"]) { width: var(--_icon-size); height: var(--_icon-size); }
+      ::slotted([slot="icon"]) { display: inline-grid; place-items: center; font-size: var(--_icon-size); }
+      .icon[hidden] { display: none; }
+
+      .body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+      .title { font-weight: var(--_title-weight); }
+      .title[hidden] { display: none; }
+      ::slotted([slot="title"]) { margin: 0; font: inherit; font-weight: var(--_title-weight); }
+      .message ::slotted(*) { margin-block: 0; }
+      .message ::slotted(* + *) { margin-top: 0.4em; }
+      .message ::slotted(a) { color: inherit; }
+
+      .close {
+        position: relative;
+        flex: none;
+        display: inline-grid;
+        place-items: center;
+        width: 1.5em;
+        height: 1.5em;
+        margin: 0 calc(var(--_padding-x) * -0.35) 0 0;
+        padding: 0;
+        border: 0;
+        border-radius: var(--kakao-radius-sm, 6px);
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        opacity: 0.7;
+      }
+      .close:hover { opacity: 1; background: color-mix(in srgb, currentColor 12%, transparent); }
+      .close:focus-visible { opacity: 1; outline: 2px solid var(--_focus); outline-offset: 1px; }
+      /* The tap target is at least 24 × 24px (WCAG 2.5.8). */
+      .close::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: max(100%, 24px);
+        height: max(100%, 24px);
+        transform: translate(-50%, -50%);
+      }
+      .close svg { width: 0.7em; height: 0.7em; }
+      .close[hidden] { display: none; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .frame { transition: none; }
+      }
+      @media (forced-colors: active) {
+        /* Forced colours drop the tint, so a line marks the box there only. */
+        .alert { outline: 1px solid CanvasText; outline-offset: -1px; }
+        .icon { color: CanvasText; }
+      }
+    </style>
+    <div class="frame"><div class="clip">
+      <div class="alert" part="alert">
+        <span class="icon" part="icon"><slot name="icon"><span class="default-icon"></span></slot></span>
+        <div class="body">
+          <div class="title" part="title" hidden><slot name="title"><span class="heading"></span></slot></div>
+          <div class="message" part="message"><slot></slot></div>
+        </div>
+        <button class="close" part="close" type="button" hidden><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      </div>
+    </div></div></template>

@@ -1,0 +1,174 @@
+<template shadowrootmode="open"><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-settings-group- (written by construction.html, edit there) */
+        --_bg: var(--kakao-settings-group-bg, var(--kakao-color-bg, #ffffff));
+        --_border: var(--kakao-settings-group-border, var(--kakao-color-line, #e5e7eb));
+        --_text: var(--kakao-settings-group-text, var(--kakao-color-text, #18181b));
+        --_muted: var(--kakao-settings-group-muted, var(--kakao-color-muted, #62626c));
+        --_danger: var(--kakao-settings-group-danger, var(--kakao-color-danger, #dc2626));
+        --_focus: var(--kakao-settings-group-focus, var(--kakao-color-focus, #2563eb));
+        --_line: var(--kakao-settings-group-line, color-mix(in srgb, var(--kakao-color-text, #18181b) 12%, transparent));
+        --_hover: var(--kakao-settings-group-hover, color-mix(in srgb, var(--kakao-color-text, #18181b) 4.5%, transparent));
+        --_radius: var(--kakao-settings-group-radius, var(--kakao-radius-lg, 14px));
+        --_padding: var(--kakao-settings-group-padding, 4px);
+        --_header-gap: var(--kakao-settings-group-header-gap, 0.625rem);
+        --_title-size: var(--kakao-settings-group-title-size, 1rem);
+        --_title-weight: var(--kakao-settings-group-title-weight, 600);
+        --_description-size: var(--kakao-settings-group-description-size, 0.875rem);
+        --_row-padding-x: var(--kakao-settings-group-row-padding-x, 1rem);
+        --_row-padding-y: var(--kakao-settings-group-row-padding-y, 0.75rem);
+        --_row-min-height: var(--kakao-settings-group-row-min-height, 3.25rem);
+        --_row-radius: var(--kakao-settings-group-row-radius, var(--kakao-radius-md, 10px));
+        --_gap: var(--kakao-settings-group-gap, 1rem);
+        --_label-size: var(--kakao-settings-group-label-size, 0.9375rem);
+        --_label-weight: var(--kakao-settings-group-label-weight, 500);
+        --_hint-size: var(--kakao-settings-group-hint-size, 0.8125rem);
+        --_field-width: var(--kakao-settings-group-field-width, 15rem);
+        --_icon-size: var(--kakao-settings-group-icon-size, 1.25rem);
+        --_chevron-size: var(--kakao-settings-group-chevron-size, 1rem);
+        --_disabled-opacity: var(--kakao-settings-group-disabled-opacity, 0.45);
+        --_duration: var(--kakao-settings-group-duration, 150ms);
+        --_ease: var(--kakao-settings-group-ease, var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)));
+        /* @kakao-settings:end */
+        --_px: var(--_kakao-setting-px, var(--_row-padding-x));
+        --_bleed: var(--_kakao-setting-bleed, 0px);
+        container: kakao-setting / inline-size;
+        position: relative;
+        display: block;
+        min-width: 0;
+        color: var(--_text);
+        line-height: 1.5;
+      }
+      :host([hidden]) { display: none; }
+      /* Hairline above every row but the first (the group sets the colour). */
+      :host::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        inset-inline: var(--_kakao-setting-line-inset, var(--_px));
+        height: 1px;
+        background: var(--_kakao-setting-line, transparent);
+        pointer-events: none;
+      }
+
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem var(--_gap);
+        box-sizing: border-box;
+        width: 100%;
+        min-height: var(--_row-min-height);
+        margin: 0;
+        padding: var(--_row-padding-y) var(--_px);
+        border: 0;
+        border-start-start-radius: var(--_kakao-setting-radius-top, var(--_row-radius));
+        border-start-end-radius: var(--_kakao-setting-radius-top, var(--_row-radius));
+        border-end-start-radius: var(--_kakao-setting-radius-bottom, var(--_row-radius));
+        border-end-end-radius: var(--_kakao-setting-radius-bottom, var(--_row-radius));
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        text-align: start;
+        text-decoration: none;
+      }
+      /* Link and action rows: the whole row is the target. In the plain look
+         they bleed out a little, so the hover wash doesn't hug the text. */
+      .row:is(a, button) {
+        width: calc(100% + 2 * var(--_bleed));
+        margin-inline: calc(-1 * var(--_bleed));
+        padding-inline: calc(var(--_px) + var(--_bleed));
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition: background-color var(--_duration) var(--_ease);
+      }
+      .row:is(a[href], button:not(:disabled)):hover { background: var(--_hover); }
+      .row:is(a, button):focus-visible {
+        outline: 2px solid var(--_focus);
+        outline-offset: 2px;
+      }
+      .row:is(a, button):focus:not(:focus-visible) { outline: none; }
+      .row[aria-disabled="true"], .row:disabled { cursor: default; }
+
+      .icon {
+        flex: none;
+        display: inline-grid;
+        place-items: center;
+        width: var(--_icon-size);
+        height: var(--_icon-size);
+        color: var(--_muted);
+      }
+      .icon[hidden], .hint[hidden], .value[hidden], .chevron[hidden], .end[hidden] { display: none; }
+      ::slotted([slot="icon"]) { width: 100%; height: 100%; font-size: var(--_icon-size); line-height: 1; }
+
+      .text { flex: 1 1 auto; min-width: 0; display: grid; gap: 0.0625rem; }
+      .label {
+        font-size: var(--_label-size);
+        font-weight: var(--_label-weight);
+        overflow-wrap: anywhere;
+      }
+      .hint { font-size: var(--_hint-size); color: var(--_muted); overflow-wrap: anywhere; }
+      ::slotted([slot="label"]), ::slotted([slot="hint"]) { margin: 0; font: inherit; color: inherit; }
+
+      .end {
+        flex: 0 1 auto;
+        min-width: 0;
+        max-width: 60%;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.5rem;
+      }
+      .end ::slotted(*) { margin: 0; max-width: 100%; }
+      .row[data-mode] .end ::slotted(:is(kakao-text-input, kakao-select, kakao-combobox, kakao-date-input, kakao-slider, kakao-multi-dropdown, kakao-textarea, input:not([type="checkbox"]):not([type="radio"]), select, textarea)) { width: var(--_field-width); }
+      .value { color: var(--_muted); font-size: var(--_hint-size); white-space: nowrap; }
+      .chevron {
+        flex: none;
+        display: inline-grid;
+        place-items: center;
+        width: var(--_chevron-size);
+        height: var(--_chevron-size);
+        color: var(--_muted);
+      }
+      .chevron svg { width: 100%; height: 100%; }
+      :host(:dir(rtl)) .chevron svg { transform: scaleX(-1); }
+
+      /* ---- danger and disabled ---- */
+      :host([variant="danger"]) .label,
+      :host([variant="danger"]) .chevron { color: var(--_danger); }
+      /* The control dims itself through its own disabled state. */
+      :host([disabled]) :is(.icon, .text, .value, .chevron) { opacity: var(--_disabled-opacity); }
+
+      /* ---- narrow rows: the control drops below the label ---- */
+      .row[data-mode="stack"] { flex-wrap: wrap; }
+      .row[data-mode="stack"] .end { flex: 1 1 100%; max-width: none; justify-content: flex-start; }
+      .row[data-mode="stack"] .end ::slotted(:is(kakao-text-input, kakao-select, kakao-combobox, kakao-date-input, kakao-slider, kakao-multi-dropdown, kakao-textarea, input:not([type="checkbox"]):not([type="radio"]), select, textarea)) { width: 100%; }
+      .row[data-mode="stack"][data-icon] .end { padding-inline-start: calc(var(--_icon-size) + var(--_gap)); }
+      @container kakao-setting (max-width: 30rem) {
+        .row[data-mode="auto"] { flex-wrap: wrap; }
+        .row[data-mode="auto"] .end { flex: 1 1 100%; max-width: none; justify-content: flex-start; }
+        .row[data-mode="auto"] .end ::slotted(:is(kakao-text-input, kakao-select, kakao-combobox, kakao-date-input, kakao-slider, kakao-multi-dropdown, kakao-textarea, input:not([type="checkbox"]):not([type="radio"]), select, textarea)) { width: 100%; }
+        .row[data-mode="auto"][data-icon] .end { padding-inline-start: calc(var(--_icon-size) + var(--_gap)); }
+        .row[data-mode="inline"] .end { max-width: 100%; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .row { transition: none !important; }
+      }
+      @media (forced-colors: active) {
+        .row:is(a, button) { forced-color-adjust: none; color: LinkText; background: Canvas; }
+        .row:is(a, button) :is(.hint, .value, .chevron) { color: LinkText; }
+        .row:is(a, button):hover { background: Canvas; text-decoration: underline; }
+        .row:is(a, button):focus-visible { outline-color: Highlight; }
+        .row[aria-disabled="true"], .row:disabled { color: GrayText; }
+        .row[aria-disabled="true"] :is(.hint, .value, .chevron), .row:disabled :is(.hint, .value, .chevron) { color: GrayText; }
+      }
+    </style>
+    <div class="row" part="row" data-mode="auto">
+      <span class="icon" part="icon" aria-hidden="true" hidden><slot name="icon"></slot></span>
+      <span class="text" part="text">
+        <span class="label" id="label" part="label"><slot name="label"><span class="label-text"></span></slot></span>
+        <span class="hint" id="hint" part="hint" hidden><slot name="hint"><span class="hint-text"></span></slot></span>
+      </span>
+      <span class="end" id="end" part="end"><span class="value" part="value" hidden></span><slot></slot></span>
+      <span class="chevron" part="chevron" aria-hidden="true" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg></span>
+    </div></template>

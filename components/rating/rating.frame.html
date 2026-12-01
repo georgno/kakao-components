@@ -1,0 +1,160 @@
+<template shadowrootmode="open"><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-rating- (written by construction.html, edit there) */
+        --_text: var(--kakao-rating-text, var(--kakao-color-text, #18181b));
+        --_muted: var(--kakao-rating-muted, var(--kakao-color-muted, #62626c));
+        --_fill: var(--kakao-rating-fill, var(--kakao-color-warning, #b45309));
+        --_empty: var(--kakao-rating-empty, var(--kakao-color-border, #82828b));
+        --_empty-fill: var(--kakao-rating-empty-fill, transparent);
+        --_focus: var(--kakao-rating-focus, var(--kakao-color-focus, #2563eb));
+        --_danger: var(--kakao-rating-danger, var(--kakao-color-danger, #dc2626));
+        --_font: var(--kakao-rating-font, 0.95rem/1.4 var(--kakao-font-family, system-ui, -apple-system, sans-serif));
+        --_label-weight: var(--kakao-rating-label-weight, 600);
+        --_size: var(--kakao-rating-size, 24px);
+        --_sm-size: var(--kakao-rating-sm-size, 20px);
+        --_lg-size: var(--kakao-rating-lg-size, 32px);
+        --_gap: var(--kakao-rating-gap, 4px);
+        --_value-gap: var(--kakao-rating-value-gap, 10px);
+        --_radius: var(--kakao-rating-radius, var(--kakao-radius-sm, 6px));
+        --_hover-scale: var(--kakao-rating-hover-scale, 1.12);
+        --_symbol-empty-opacity: var(--kakao-rating-symbol-empty-opacity, 1);
+        --_focus-width: var(--kakao-rating-focus-width, 2px);
+        --_focus-offset: var(--kakao-rating-focus-offset, 0px);
+        --_disabled-opacity: var(--kakao-rating-disabled-opacity, 0.55);
+        /* @kakao-settings:end */
+        display: block;
+        font: var(--_font);
+        color: var(--_text);
+      }
+      :host([hidden]) { display: none; }
+      :host([size="sm"]) { --_size: var(--_sm-size); font-size: 0.875rem; }
+      :host([size="lg"]) { --_size: var(--_lg-size); font-size: 1rem; }
+
+      .label {
+        display: block;
+        margin: 0 0 6px;
+        font-weight: var(--_label-weight);
+        font-size: 0.82rem;
+      }
+      .label:empty { display: none; }
+      /* First frame, before the script runs: a label from the attributes
+         keeps its row (one line) until the script writes it. */
+      :host(:not(:defined)[label]) .label:empty { display: block; }
+      :host(:not(:defined)[label]) .label:empty::before { content: "\a0"; }
+
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 2px var(--_value-gap);
+      }
+
+      /* The gap between two symbols is padding of the cells, so the pointer
+         never falls into a dead zone on its way along the row. */
+      .stars {
+        display: inline-flex;
+        flex-wrap: wrap;
+        margin-inline: calc(var(--_gap) / -2);
+        border-radius: var(--_radius);
+      }
+      :host([disabled]) .stars, .stars.is-disabled { opacity: var(--_disabled-opacity); }
+
+      .star {
+        position: relative;
+        flex: none;
+        box-sizing: content-box;
+        width: var(--_size);
+        height: var(--_size);
+        padding: 2px calc(var(--_gap) / 2);
+        border-radius: var(--_radius);
+      }
+      .glyphs {
+        position: relative;
+        display: block;
+        width: 100%;
+        height: 100%;
+        transition: transform 120ms ease;
+      }
+      .layer {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        overflow: hidden;
+      }
+      .layer.empty { width: 100%; color: var(--_empty); }
+      .layer.full { width: var(--_part, 0%); color: var(--_fill); }
+      .glyph {
+        display: grid;
+        place-items: center;
+        width: var(--_size);
+        height: var(--_size);
+        font-size: calc(var(--_size) * 0.9);
+        line-height: 1;
+      }
+      .glyph > * { max-width: 100%; max-height: 100%; }
+      .glyph > svg { display: block; width: 100%; height: 100%; }
+      .glyph > svg.outline { fill: var(--_empty-fill); }
+      .layer.empty .glyph.is-copy { opacity: var(--_symbol-empty-opacity); filter: grayscale(1); }
+      :host([error]) .layer.empty { color: var(--_danger); }
+
+      input {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+      .star.is-half input { width: 50%; }
+      .star.is-half input + input { inset-inline-start: 50%; }
+      input:disabled { cursor: not-allowed; }
+
+      .star:has(input:focus-visible) {
+        outline: var(--_focus-width) solid var(--_focus);
+        outline-offset: var(--_focus-offset);
+      }
+      .stars.is-live .star.is-hot .glyphs { transform: scale(var(--_hover-scale)); }
+
+      .value {
+        font-size: 0.85rem;
+        color: var(--_muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .value:empty, :host(:not([show-value])) .value { display: none; }
+
+      .hint, .error { margin: 6px 0 0; font-size: 0.78rem; color: var(--_muted); }
+      .hint:empty, .error:empty { display: none; }
+      /* First frame: a hint or error from the attributes keeps its row too. */
+      :host(:not(:defined)[hint]:not([error])) .hint:empty,
+      :host(:not(:defined)[error]) .error:empty { display: block; }
+      :host(:not(:defined)[hint]:not([error])) .hint:empty::before,
+      :host(:not(:defined)[error]) .error:empty::before { content: "\a0"; }
+      .error { color: var(--_danger); }
+      :host([error]) .hint { display: none; }
+
+      slot { display: none; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .glyphs { transition: none; }
+        .stars.is-live .star.is-hot .glyphs { transform: none; }
+      }
+      @media (forced-colors: active) {
+        .layer.empty { color: CanvasText; }
+        .layer.full { color: Highlight; }
+        .layer.empty .glyph.is-copy { opacity: 0.5; }
+        .star:has(input:focus-visible) { outline-color: CanvasText; }
+        :host([disabled]) .stars, .stars.is-disabled { opacity: 1; }
+        :host([disabled]) .layer, .stars.is-disabled .layer { color: GrayText; }
+      }
+    </style>
+    <span class="label" part="label"></span>
+    <div class="row">
+      <div class="stars" part="symbols"></div>
+      <span class="value" part="value" aria-hidden="true"></span>
+    </div>
+    <p class="hint" part="hint"></p>
+    <p class="error" part="error" role="alert"></p>
+    <slot name="symbol"></slot>
+    <slot name="symbol-empty"></slot></template>

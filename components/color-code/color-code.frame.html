@@ -1,0 +1,80 @@
+<template shadowrootmode="open"><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-color-code- (written by construction.html, edit there) */
+        --_radius: var(--kakao-color-code-radius, var(--kakao-radius-pill, 999px));
+        --_padding-y: var(--kakao-color-code-padding-y, 0.05rem);
+        --_padding-x: var(--kakao-color-code-padding-x, 0.5rem);
+        --_gap: var(--kakao-color-code-gap, 0.35rem);
+        --_font-family: var(--kakao-color-code-font-family, ui-monospace, "SF Mono", Menlo, monospace);
+        --_font-size: var(--kakao-color-code-font-size, 0.75rem);
+        --_font-weight: var(--kakao-color-code-font-weight, 500);
+        --_fill: var(--kakao-color-code-fill, var(--kakao-color-subtle, #f0f0f1));
+        --_text: var(--kakao-color-code-text, var(--kakao-color-text, #18181b));
+        --_swatch-size: var(--kakao-color-code-swatch-size, 0.625rem);
+        --_swatch-radius: var(--kakao-color-code-swatch-radius, var(--kakao-radius-xs, 4px));
+        --_ring: var(--kakao-color-code-ring, color-mix(in srgb, var(--kakao-color-text, #18181b) 24%, transparent));
+        --_checker: var(--kakao-color-code-checker, var(--kakao-color-subtle-strong, #e6e6e8));
+        --_checker-bg: var(--kakao-color-code-checker-bg, var(--kakao-color-bg, #ffffff));
+        --_invalid: var(--kakao-color-code-invalid, var(--kakao-color-muted, #62626c));
+        /* @kakao-settings:end */
+        display: inline-block;
+        vertical-align: 0.1em;
+        max-width: 100%;
+      }
+      :host([hidden]) { display: none; }
+
+      /* No color here: the swatch inherits the colour of the text around the
+         element, so currentColor means that colour. The label sets its own. */
+      .code {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--_gap);
+        box-sizing: border-box;
+        max-width: 100%;
+        padding: var(--_padding-y) var(--_padding-x);
+        border: 1px solid transparent;
+        border-radius: var(--_radius);
+        background: var(--_fill);
+        font-family: var(--_font-family);
+        font-size: var(--_font-size);
+        font-weight: var(--_font-weight);
+        line-height: 1.45;
+        white-space: nowrap;
+      }
+      .label {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: var(--_text);
+      }
+
+      /* The swatch: the colour over a checkerboard (an opaque colour covers
+         it), with an inset ring so it shows on a fill of the same colour. */
+      .code::before {
+        content: "";
+        flex: none;
+        width: var(--_swatch-size);
+        height: var(--_swatch-size);
+        box-sizing: border-box;
+        border-radius: var(--_swatch-radius);
+        background:
+          linear-gradient(var(--_color, transparent), var(--_color, transparent)),
+          repeating-conic-gradient(var(--_checker) 0 25%, var(--_checker-bg) 0 50%) 0 0 / 0.3125rem 0.3125rem;
+        box-shadow: inset 0 0 0 1px var(--_ring);
+        forced-color-adjust: none;
+      }
+      /* Not a colour: an empty dashed box with a slash. */
+      .code.invalid::before {
+        border: 1px dashed var(--_invalid);
+        background: linear-gradient(to top right,
+          transparent calc(50% - 0.5px), var(--_invalid) calc(50% - 0.5px),
+          var(--_invalid) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+        box-shadow: none;
+      }
+
+      @media (forced-colors: active) {
+        .code { border-color: CanvasText; }
+        .code.invalid::before { border-color: CanvasText; }
+      }
+    </style>
+    <span class="code" part="code"><span class="label" part="label"><slot></slot></span></span></template>

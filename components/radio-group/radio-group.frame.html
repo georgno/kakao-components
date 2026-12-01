@@ -1,0 +1,147 @@
+<template shadowrootmode="open"><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-radio-group- (written by construction.html, edit there) */
+        --_text: var(--kakao-radio-group-text, var(--kakao-color-text, #18181b));
+        --_muted: var(--kakao-radio-group-muted, var(--kakao-color-muted, #62626c));
+        --_dot-bg: var(--kakao-radio-group-dot-bg, var(--kakao-color-bg, #ffffff));
+        --_dot-border: var(--kakao-radio-group-dot-border, var(--kakao-color-border, #82828b));
+        --_dot-checked-bg: var(--kakao-radio-group-dot-checked-bg, var(--kakao-color-ink, #18181b));
+        --_dot-checked-border: var(--kakao-radio-group-dot-checked-border, var(--kakao-color-ink, #18181b));
+        --_mark: var(--kakao-radio-group-mark, var(--kakao-color-on-ink, #fafafa));
+        --_focus: var(--kakao-radio-group-focus, var(--kakao-color-focus, #2563eb));
+        --_danger: var(--kakao-radio-group-danger, var(--kakao-color-danger, #dc2626));
+        --_hover-bg: var(--kakao-radio-group-hover-bg, var(--kakao-color-subtle, #f0f0f1));
+        --_font: var(--kakao-radio-group-font, 0.95rem/1.4 var(--kakao-font-family, system-ui, -apple-system, sans-serif));
+        --_dot-size: var(--kakao-radio-group-dot-size, 20px);
+        --_gap: var(--kakao-radio-group-gap, 10px);
+        --_option-gap: var(--kakao-radio-group-option-gap, 4px);
+        --_option-padding: var(--kakao-radio-group-option-padding, 2px 8px);
+        --_radius: var(--kakao-radio-group-radius, var(--kakao-radius-md, 10px));
+        --_label-weight: var(--kakao-radio-group-label-weight, 600);
+        --_focus-width: var(--kakao-radio-group-focus-width, 2px);
+        --_focus-offset: var(--kakao-radio-group-focus-offset, 2px);
+        --_disabled-opacity: var(--kakao-radio-group-disabled-opacity, 0.55);
+        --_dot-lift: var(--kakao-radio-group-dot-lift, 0.5cap);
+        /* @kakao-settings:end */
+        display: block;
+        font: var(--_font);
+        color: var(--_text);
+      }
+      :host([hidden]) { display: none; }
+      :host([size="sm"]) { --_dot-size: var(--kakao-radio-group-sm-dot-size, 16px); font-size: 0.875rem; }
+      :host([size="lg"]) { --_dot-size: var(--kakao-radio-group-lg-dot-size, 24px); font-size: 1rem; }
+
+      fieldset {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        min-width: 0;
+      }
+      .label {
+        display: block;
+        padding: 0;
+        margin: 0 0 8px;
+        font-weight: var(--_label-weight);
+        font-size: 0.82rem;
+      }
+      .label:empty { display: none; }
+      /* First frame, before the script runs: a label from the attributes
+         keeps its row (one line) until the script writes it. */
+      :host(:not(:defined)[label]) .label:empty { display: block; }
+      :host(:not(:defined)[label]) .label:empty::before { content: "\a0"; }
+
+      .options { display: grid; gap: var(--_option-gap); }
+      :host([orientation="horizontal"]) .options {
+        grid-auto-flow: column;
+        justify-content: start;
+        align-items: start;
+        gap: calc(var(--_option-gap) * 1.6);
+      }
+
+      .option {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--_gap);
+        padding: var(--_option-padding);
+        border-radius: var(--_radius);
+        cursor: pointer;
+        user-select: none;
+      }
+      .option:hover { background: var(--_hover-bg); }
+      :host([disabled]) .option,
+      .option.is-disabled { cursor: not-allowed; opacity: var(--_disabled-opacity); background: none; }
+
+      /* One label line tall, on the same strut as the label's first line, so
+         it shares that line's baseline whatever follows (hint, wrapped lines).
+         The dot is centred optically, on the middle of the capital letters:
+         its centre sits --_dot-lift (0.5cap) above the baseline. The dot's
+         baseline is its bottom margin edge (inline-block, overflow hidden) and
+         the negative block margins move that edge to the dot's centre and make
+         its margin box zero tall, so it never stretches the line. */
+      .control {
+        position: relative;
+        flex: none;
+      }
+      input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: inherit;
+      }
+      .dot {
+        box-sizing: border-box;
+        display: inline-block;
+        overflow: hidden;
+        vertical-align: var(--_dot-lift);
+        width: var(--_dot-size);
+        height: var(--_dot-size);
+        margin-block: calc(var(--_dot-size) / -2);
+        border: 1px solid var(--_dot-border);
+        border-radius: 50%;
+        background: var(--_dot-bg);
+        transition: background-color 120ms ease, border-color 120ms ease;
+      }
+      .dot::after {
+        content: "";
+        display: block;
+        width: 44%;
+        height: 44%;
+        margin: 28% auto 0;
+        border-radius: 50%;
+        background: var(--_mark);
+        transform: scale(0);
+        transition: transform 120ms ease;
+      }
+      input:checked + .dot { background: var(--_dot-checked-bg); border-color: var(--_dot-checked-border); }
+      input:checked + .dot::after { transform: scale(1); }
+      input:focus-visible + .dot { outline: var(--_focus-width) solid var(--_focus); outline-offset: var(--_focus-offset); }
+      :host([error]) .dot { border-color: var(--_danger); }
+
+      .text { display: grid; gap: 2px; min-width: 0; }
+      .option-label { font-weight: 450; }
+      .option-hint { font-size: 0.78rem; color: var(--_muted); }
+      .option-hint:empty { display: none; }
+
+      .hint, .error { margin: 8px 0 0; font-size: 0.78rem; color: var(--_muted); }
+      .hint:empty, .error:empty { display: none; }
+      /* First frame: a hint or error from the attributes keeps its row too. */
+      :host(:not(:defined)[hint]:not([error])) .hint:empty,
+      :host(:not(:defined)[error]) .error:empty { display: block; }
+      :host(:not(:defined)[hint]:not([error])) .hint:empty::before,
+      :host(:not(:defined)[error]) .error:empty::before { content: "\a0"; }
+      .error { color: var(--_danger); }
+      :host([error]) .hint { display: none; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .dot, .dot::after { transition: none; }
+      }
+    </style>
+    <fieldset>
+      <legend class="label" part="label"></legend>
+      <div class="options" part="options"></div>
+      <p class="hint" part="hint"></p>
+      <p class="error" part="error" role="alert"></p>
+    </fieldset></template>

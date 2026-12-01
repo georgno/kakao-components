@@ -1,0 +1,82 @@
+<template shadowrootmode="open"><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-meter- (written by construction.html, edit there) */
+        --_height: var(--kakao-meter-height, 8px);
+        --_sm-height: var(--kakao-meter-sm-height, 4px);
+        --_lg-height: var(--kakao-meter-lg-height, 12px);
+        --_radius: var(--kakao-meter-radius, var(--kakao-radius-pill, 999px));
+        --_font-size: var(--kakao-meter-font-size, 0.875rem);
+        --_sm-font-size: var(--kakao-meter-sm-font-size, 0.8125rem);
+        --_lg-font-size: var(--kakao-meter-lg-font-size, 0.9375rem);
+        --_label-weight: var(--kakao-meter-label-weight, 550);
+        --_label-gap: var(--kakao-meter-label-gap, 0.4rem);
+        --_track: var(--kakao-meter-track, var(--kakao-color-subtle-strong, #e6e6e8));
+        --_label-color: var(--kakao-meter-label-color, var(--kakao-color-text, #18181b));
+        --_value-color: var(--kakao-meter-value-color, var(--kakao-color-muted, #62626c));
+        --_success: var(--kakao-meter-success, var(--kakao-color-success, #15803d));
+        --_warning: var(--kakao-meter-warning, var(--kakao-color-warning, #b45309));
+        --_danger: var(--kakao-meter-danger, var(--kakao-color-danger, #dc2626));
+        --_fill-duration: var(--kakao-meter-fill-duration, var(--kakao-motion-duration, 320ms));
+        --_fill-ease: var(--kakao-meter-fill-ease, var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)));
+        /* @kakao-settings:end */
+        --_h: var(--_height);
+        display: block;
+        font-size: var(--_font-size);
+      }
+      :host([hidden]) { display: none; }
+      :host([size="sm"]) { --_h: var(--_sm-height); font-size: var(--_sm-font-size); }
+      :host([size="lg"]) { --_h: var(--_lg-height); font-size: var(--_lg-font-size); }
+
+      .head {
+        display: flex;
+        align-items: baseline;
+        gap: 0.75rem;
+        margin-bottom: var(--_label-gap);
+        font-family: inherit;
+        line-height: 1.4;
+      }
+      .head[hidden] { display: none; }
+      .label { min-width: 0; color: var(--_label-color); font-weight: var(--_label-weight); overflow-wrap: anywhere; }
+      .value {
+        margin-left: auto;
+        color: var(--_value-color);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .bar {
+        --_tone: var(--_success);
+        position: relative;
+        height: var(--_h);
+        overflow: hidden;
+        border-radius: var(--_radius);
+        background: var(--_track);
+      }
+      .bar[data-region="suboptimal"] { --_tone: var(--_warning); }
+      .bar[data-region="bad"]        { --_tone: var(--_danger); }
+
+      /* The fill slides in from the left, so its leading edge stays round. */
+      .fill {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: var(--_tone);
+        transform: translateX(calc((var(--p, 0) - 1) * 100%));
+      }
+      .bar.ready .fill {
+        transition: transform var(--_fill-duration) var(--_fill-ease);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .bar.ready .fill { transition: none; }
+      }
+
+      @media (forced-colors: active) {
+        .bar { background: Canvas; outline: 1px solid CanvasText; outline-offset: -1px; }
+        .fill { forced-color-adjust: none; background: Highlight; }
+      }
+    </style>
+    <div class="head" part="head" aria-hidden="true" hidden>
+      <span class="label" part="label"></span>
+      <span class="value" part="value"></span>
+    </div>
+    <div class="bar" part="bar"><span class="fill" part="fill"></span></div></template>

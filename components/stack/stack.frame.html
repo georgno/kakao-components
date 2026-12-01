@@ -1,0 +1,105 @@
+<template shadowrootmode="open"><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-stack- (written by construction.html, edit there) */
+        --_width: var(--kakao-stack-width, 22rem);
+        --_gutter: var(--kakao-stack-gutter, 1rem);
+        --_gap: var(--kakao-stack-gap, 0.5rem);
+        --_peek: var(--kakao-stack-peek, 10px);
+        --_scale-step: var(--kakao-stack-scale-step, 0.05);
+        --_fade-step: var(--kakao-stack-fade-step, 0.18);
+        --_tilt: var(--kakao-stack-tilt, 6deg);
+        --_perspective: var(--kakao-stack-perspective, 1000px);
+        --_radius: var(--kakao-stack-radius, var(--kakao-radius-lg, 14px));
+        --_shadow: var(--kakao-stack-shadow, 0 8px 24px rgb(0 0 0 / .08));
+        --_z-index: var(--kakao-stack-z-index, 70);
+        --_motion-duration: var(--kakao-stack-motion-duration, var(--kakao-motion-duration, 320ms));
+        --_ease: var(--kakao-stack-ease, var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)));
+        /* @kakao-settings:end */
+        --_inset-x: calc(var(--_gutter) + env(safe-area-inset-right, 0px));
+        --_inset-x-start: calc(var(--_gutter) + env(safe-area-inset-left, 0px));
+        position: relative;
+        box-sizing: border-box;
+        display: block;
+        width: min(100%, var(--_width));
+        height: var(--_stack-height, 0px);
+        perspective: var(--_perspective);
+        transition: height var(--_motion-duration) var(--_ease);
+        font-family: inherit;
+      }
+      :host([data-v="top"]), :host([data-v="bottom"]) {
+        position: fixed;
+        z-index: var(--_z-index);
+        right: var(--_inset-x);
+        width: min(var(--_width), calc(100vw - 2 * var(--_gutter)));
+        pointer-events: var(--_hit, none);
+        translate: var(--_shift, 0px) 0;
+        transition: translate var(--_motion-duration) var(--_ease);
+        /* A page margin on the host (a card's "> * + * { margin-top }") would
+           shift the fixed box. Normal page declarations beat :host, so only
+           !important holds. */
+        margin: 0 !important;
+      }
+      :host([data-v="bottom"]) { bottom: calc(var(--_gutter) + env(safe-area-inset-bottom, 0px)); }
+      :host([data-v="top"]) {
+        top: calc(var(--_gutter) + env(safe-area-inset-top, 0px) + var(--kakao-header-bar-rendered-height, 0px));
+      }
+      :host([data-v][data-h="left"]) { right: auto; left: var(--_inset-x-start); }
+      @media (max-width: 30rem) {
+        :host([data-v]), :host([data-v][data-h="left"]) { left: var(--_inset-x-start); right: var(--_inset-x); width: auto; }
+      }
+
+      ::slotted(*) { display: none; }
+      ::slotted([data-stack-item]) {
+        display: block;
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        margin: 0;
+        box-sizing: border-box;
+        pointer-events: auto;
+        border-radius: var(--_radius);
+        box-shadow: var(--_shadow);
+        transform-origin: 50% 100%;
+        transform:
+          translate3d(var(--_stack-x, 0px), var(--_stack-y, 0px), 0)
+          rotateX(var(--_stack-tilt, 0deg))
+          scale(var(--_stack-s, 1));
+        opacity: var(--_stack-o, 1);
+        z-index: var(--_stack-z, 1);
+        clip-path: var(--_stack-clip, none);
+        filter: var(--_stack-filter, none);
+        transition:
+          transform var(--_motion-duration) var(--_ease),
+          opacity var(--_motion-duration) var(--_ease),
+          clip-path var(--_motion-duration) var(--_ease),
+          filter var(--_motion-duration) var(--_ease),
+          visibility 0s;
+      }
+      :host([data-v="bottom"]) ::slotted([data-stack-item]) { top: auto; bottom: 0; transform-origin: 50% 0; }
+      ::slotted([data-stack-state="hidden"]) {
+        visibility: hidden;
+        pointer-events: none;
+        transition:
+          transform var(--_motion-duration) var(--_ease),
+          opacity var(--_motion-duration) var(--_ease),
+          clip-path var(--_motion-duration) var(--_ease),
+          filter var(--_motion-duration) var(--_ease),
+          visibility 0s linear var(--_motion-duration);
+      }
+      ::slotted([data-stack-state="leaving"]) { pointer-events: none; }
+      ::slotted([hidden]) { display: none; }
+
+      /* Lengths from the settings, measured in px by the script. */
+      .probe { position: absolute; visibility: hidden; pointer-events: none; height: 0; overflow: hidden; }
+      .probe > span { display: block; height: 0; }
+      .p-gap { width: var(--_gap); }
+      .p-peek { width: var(--_peek); }
+
+      @media (prefers-reduced-motion: reduce) {
+        :host, ::slotted([data-stack-item]), ::slotted([data-stack-state="hidden"]) { transition: none; }
+      }
+      @media (forced-colors: active) {
+        ::slotted([data-stack-item]) { box-shadow: none; }
+      }
+  </style><style class="dyn"></style><div class="probe" aria-hidden="true"><span class="p-gap"></span><span class="p-peek"></span></div><slot></slot></template>

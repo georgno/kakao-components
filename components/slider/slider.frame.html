@@ -1,0 +1,436 @@
+<template shadowrootmode="open"><style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :host {
+      /* @kakao-settings:start prefix=--kakao-slider- (written by construction.html, edit there) */
+      --_font-family: var(--kakao-slider-font-family, var(--kakao-font-family, system-ui, -apple-system, BlinkMacSystemFont, sans-serif));
+      --_accent: var(--kakao-slider-accent, var(--kakao-color-ink, #111));
+      --_track-bg: var(--kakao-slider-track-bg, var(--kakao-color-subtle-strong, #e0e0e0));
+      --_track-height: var(--kakao-slider-track-height, 4px);
+      --_thumb-size: var(--kakao-slider-thumb-size, 16px);
+      --_tick-color: var(--kakao-slider-tick-color, var(--kakao-color-border, #ccc));
+      --_tick-active-color: var(--kakao-slider-tick-active-color, var(--kakao-color-muted, #999));
+      --_transition-speed: var(--kakao-slider-transition-speed, 150ms);
+      --_disabled-opacity: var(--kakao-slider-disabled-opacity, 0.4);
+      --_label-color: var(--kakao-slider-label-color, var(--kakao-color-text, #111));
+      --_input-bg: var(--kakao-slider-input-bg, var(--kakao-color-bg, #fff));
+      --_input-border: var(--kakao-slider-input-border, var(--kakao-color-field-border, #ececef));
+      --_unit-bg: var(--kakao-slider-unit-bg, var(--kakao-color-subtle, #f7f7f7));
+      --_unit-color: var(--kakao-slider-unit-color, var(--kakao-color-text-soft, #555));
+      --_range-color: var(--kakao-slider-range-color, var(--kakao-color-muted, #999));
+      --_range-font-size: var(--kakao-slider-range-font-size, 11px);
+      --_input-color: var(--kakao-slider-input-color, var(--kakao-color-text, #111));
+      --_input-font-size: var(--kakao-slider-input-font-size, 14px);
+      --_thumb-bg: var(--kakao-slider-thumb-bg, #fff);
+      --_thumb-border: var(--kakao-slider-thumb-border, var(--kakao-color-border, #aaa));
+      --_stepper-color: var(--kakao-slider-stepper-color, var(--kakao-color-muted, #888));
+      --_stepper-hover-bg: var(--kakao-slider-stepper-hover-bg, var(--kakao-color-subtle, #f0f0f0));
+      --_stepper-hover-color: var(--kakao-slider-stepper-hover-color, var(--kakao-color-text, #111));
+      --_stepper-active-bg: var(--kakao-slider-stepper-active-bg, var(--kakao-color-subtle-strong, #e0e0e0));
+      --_touch-step-size: var(--kakao-slider-touch-step-size, 44px);
+      --_touch-radius: var(--kakao-slider-touch-radius, var(--kakao-radius-md, 10px));
+      /* @kakao-settings:end */
+      display: block;
+      font-family: var(--_font-family);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    :host([disabled]) {
+      opacity: var(--_disabled-opacity);
+      pointer-events: none;
+    }
+
+    /* ── Layout ── */
+    .root {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+
+    /* ── Header row: label + input ── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .slider-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--_label-color);
+      line-height: 1;
+    }
+
+    /* ── Number input + unit badge ── */
+    .input-wrap {
+      display: flex;
+      align-items: stretch;
+      border: 1px solid var(--_input-border);
+      border-radius: var(--kakao-radius-xs, 4px);
+      background: var(--_input-bg);
+      overflow: hidden;
+      /* no box-shadow */
+    }
+
+    .input-wrap:focus-within {
+      outline: 2px solid var(--_accent);
+      outline-offset: 0px;
+    }
+
+    .number-input {
+      width: 56px;
+      padding: 4px 6px;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: var(--_input-font-size);
+      font-weight: 400;
+      color: var(--_input-color);
+      text-align: right;
+      -moz-appearance: textfield;
+      outline: none;
+      cursor: text;
+    }
+
+    .number-input::-webkit-outer-spin-button,
+    .number-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+    }
+
+    .unit-badge {
+      display: flex;
+      align-items: center;
+      padding: 0 6px;
+      background: var(--_unit-bg);
+      color: var(--_unit-color);
+      font-size: 11px;
+      font-weight: 400;
+      border-left: 1px solid var(--_input-border);
+      white-space: nowrap;
+    }
+
+    .unit-badge:empty {
+      display: none;
+    }
+
+    .input-field {
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+
+    /* ── Touch steppers: | < | value unit | > | ──
+       Hidden with a mouse; shown on touch screens (or with the
+       touch-steppers attribute), replacing the number field's small arrows. */
+    .step {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 var(--_touch-step-size);
+      width: var(--_touch-step-size);
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--_stepper-color);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .step svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .step:hover { background: var(--_stepper-hover-bg); color: var(--_stepper-hover-color); }
+    .step:active { background: var(--_stepper-active-bg); }
+    .step:disabled { opacity: 0.35; cursor: default; background: transparent; }
+    .step-dec { border-right: 1px solid var(--_input-border); }
+    .step-inc { border-left: 1px solid var(--_input-border); }
+
+    @media (pointer: coarse) {
+      :host .step { display: flex; }
+      :host .input-wrap { min-height: var(--_touch-step-size); border-radius: var(--_touch-radius); }
+      :host .number-input,
+      :host kakao-number-input input[type="number"] { font-size: 16px; padding-right: 8px; height: 100%; }
+      :host kakao-number-input { width: 64px; height: 100%; }
+      :host kakao-number-input .kakao-number-input-arrows { display: none; }
+      :host .input-field { display: flex; align-items: stretch; }
+      :host .unit-badge { font-size: 13px; padding: 0 8px; }
+    }
+
+    :host([touch-steppers]) .step { display: flex; }
+    :host([touch-steppers]) .input-wrap { min-height: var(--_touch-step-size); border-radius: var(--_touch-radius); }
+    :host([touch-steppers]) .number-input,
+    :host([touch-steppers]) kakao-number-input input[type="number"] { font-size: 16px; padding-right: 8px; height: 100%; }
+    :host([touch-steppers]) kakao-number-input { width: 64px; height: 100%; }
+    :host([touch-steppers]) kakao-number-input .kakao-number-input-arrows { display: none; }
+    :host([touch-steppers]) .input-field { display: flex; align-items: stretch; }
+    :host([touch-steppers]) .unit-badge { font-size: 13px; padding: 0 8px; }
+
+    /* kakao-number-input inside shadow (when number-input.js is on the page) */
+    kakao-number-input {
+      position: relative;
+      display: block;
+      width: 72px;
+      --kakao-number-input-arrow-width: 18px;
+      --kakao-number-input-input-padding-right: 22px;
+      --kakao-number-input-arrow-border: var(--_input-border);
+      --kakao-number-input-arrow-color: var(--_stepper-color);
+      --kakao-number-input-arrow-hover-bg: var(--_stepper-hover-bg);
+      --kakao-number-input-arrow-hover-color: var(--_stepper-hover-color);
+      --kakao-number-input-arrow-active-bg: var(--_stepper-active-bg);
+      --kakao-number-input-input-radius: 0;
+      --kakao-number-input-font-size: var(--_input-font-size);
+    }
+
+    kakao-number-input input[type="number"]::-webkit-inner-spin-button,
+    kakao-number-input input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    kakao-number-input input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+      width: 100%;
+      padding: 4px 6px;
+      padding-right: var(--kakao-number-input-input-padding-right);
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: var(--_input-font-size);
+      font-weight: 400;
+      color: var(--_input-color);
+      text-align: right;
+      outline: none;
+      cursor: text;
+      box-sizing: border-box;
+      border-radius: 0;
+    }
+
+    kakao-number-input .kakao-number-input-arrows {
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: var(--kakao-number-input-arrow-width);
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--kakao-number-input-arrow-border);
+      overflow: hidden;
+    }
+
+    kakao-number-input .kakao-number-input-arrows span {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 7px;
+      line-height: 1;
+      color: var(--kakao-number-input-arrow-color);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    kakao-number-input .kakao-number-input-arrows span:first-child {
+      border-bottom: 1px solid var(--kakao-number-input-arrow-border);
+    }
+
+    kakao-number-input .kakao-number-input-arrows span:hover {
+      background: var(--kakao-number-input-arrow-hover-bg);
+      color: var(--kakao-number-input-arrow-hover-color);
+    }
+
+    kakao-number-input .kakao-number-input-arrows span:active {
+      background: var(--kakao-number-input-arrow-active-bg);
+    }
+
+    /* ── Track area ── */
+    .track-area {
+      position: relative;
+      /* height = thumb + room for ticks below */
+      height: calc(var(--_thumb-size) + 12px);
+      cursor: pointer;
+      touch-action: none;
+      /* horizontal padding keeps thumb within bounds */
+      padding: 0 calc(var(--_thumb-size) / 2);
+    }
+
+    /* The flat track bar */
+    .track-bg {
+      position: absolute;
+      left:  calc(var(--_thumb-size) / 2);
+      right: calc(var(--_thumb-size) / 2);
+      top: 50%;
+      height: var(--_track-height);
+      /* nudge up to sit above the tick row */
+      transform: translateY(-50%) translateY(-5px);
+      background: var(--_track-bg);
+      border-radius: var(--kakao-radius-xs, 4px);
+      overflow: visible; /* ticks overflow below */
+      pointer-events: none;
+    }
+
+    /* Filled portion - flat colour, no gradient */
+    .track-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      background: var(--_accent);
+      border-radius: var(--kakao-radius-xs, 4px);
+      width: 0%;
+      transition: width var(--_transition-speed) linear;
+      will-change: width;
+    }
+
+    /* Strip all transitions while the user is dragging so fill,
+       ticks, and thumb track the pointer with zero lag */
+    .root.is-dragging .track-fill,
+    .root.is-dragging .tick,
+    .root.is-dragging .thumb {
+      transition: none;
+    }
+
+    /* ── Friction-point ticks ── */
+    .ticks {
+      position: absolute;
+      left:  calc(var(--_thumb-size) / 2);
+      right: calc(var(--_thumb-size) / 2);
+      top: 50%;
+      /* sit just below the track */
+      transform: translateY(-50%) translateY(5px);
+      height: 8px;
+      pointer-events: none;
+    }
+
+    .tick {
+      position: absolute;
+      top: 3px;
+      width: 1px;
+      height: 4px;
+      background: var(--_tick-color);
+      transform: translateX(-50%);
+      transition: background var(--_transition-speed) linear, height var(--_transition-speed) linear;
+    }
+
+    /* Ticks the fill has passed - slightly darker */
+    .tick.active {
+      background: var(--_tick-active-color);
+    }
+
+    /* Tick at the exact current value - full height, accent colour */
+    .tick.at-value {
+      height: 6px;
+      top: 1px;
+      background: var(--_accent);
+    }
+
+    /* ── Thumb ── */
+    .thumb {
+      position: absolute;
+      top: 50%;
+      width:  var(--_thumb-size);
+      height: var(--_thumb-size);
+      /* vertical centre on the track, above ticks */
+      transform: translateY(-50%) translateX(-50%) translateY(-5px);
+      border-radius: 50%;
+      background: var(--_thumb-bg);
+      border: 1.5px solid var(--_thumb-border);
+      cursor: grab;
+      outline: none;
+      left: 0%;
+      z-index: 2;
+      /* only transition position & border - no scale, no shadow */
+      transition:
+        left         var(--_transition-speed) linear,
+        border-color var(--_transition-speed) linear;
+      will-change: left;
+    }
+
+    /* Active / dragging: border goes accent, no scale */
+    .thumb:active,
+    .thumb[data-dragging] {
+      cursor: grabbing;
+      border-color: var(--_accent);
+      border-width: 2px;
+    }
+
+    /* Keyboard focus ring - plain 2px outline offset */
+    .thumb:focus-visible {
+      outline: 2px solid var(--_accent);
+      outline-offset: 2px;
+    }
+
+    /* ── Range labels ── */
+    .range-labels {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 calc(var(--_thumb-size) / 2);
+    }
+
+    .range-label {
+      font-size: var(--_range-font-size);
+      font-weight: 400;
+      color: var(--_range-color);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+  </style>
+
+  <div class="root" part="root">
+    <div class="header">
+      <span class="slider-label" part="label"></span>
+      <div class="input-wrap" part="input-wrap">
+        <button type="button" class="step step-dec" part="step-dec" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+        <div class="input-field" part="input-field">
+          <input
+            class="number-input"
+            part="input"
+            type="number"
+            inputmode="numeric"
+          />
+        </div>
+        <span class="unit-badge" part="unit"></span>
+        <button type="button" class="step step-inc" part="step-inc" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div
+      class="track-area"
+      part="track-area"
+      role="none"
+    >
+      <div class="track-bg" part="track">
+        <div class="track-fill" part="fill"></div>
+      </div>
+      <div class="ticks" part="ticks" aria-hidden="true"></div>
+      <div
+        class="thumb"
+        part="thumb"
+        role="slider"
+        tabindex="0"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+        aria-label="Value"
+      ></div>
+    </div>
+
+    <div class="range-labels" aria-hidden="true">
+      <span class="range-label min-label"></span>
+      <span class="range-label max-label"></span>
+    </div>
+  </div></template>

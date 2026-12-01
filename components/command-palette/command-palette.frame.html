@@ -1,0 +1,282 @@
+<template shadowrootmode="open"><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-command-palette- (written by construction.html, edit there) */
+        --_bg: var(--kakao-command-palette-bg, var(--kakao-color-bg, #ffffff));
+        --_text: var(--kakao-command-palette-text, var(--kakao-color-text, #18181b));
+        --_muted: var(--kakao-command-palette-muted, var(--kakao-color-muted, #62626c));
+        --_hover-bg: var(--kakao-command-palette-hover-bg, var(--kakao-color-subtle, #f0f0f1));
+        --_line: var(--kakao-command-palette-line, var(--kakao-color-line, #e5e7eb));
+        --_icon: var(--kakao-command-palette-icon, var(--kakao-color-muted, #62626c));
+        --_match: var(--kakao-command-palette-match, var(--kakao-color-primary, #4f46e5));
+        --_focus: var(--kakao-command-palette-focus, var(--kakao-color-focus, #2563eb));
+        --_scrim: var(--kakao-command-palette-scrim, rgb(0 0 0 / .45));
+        --_font: var(--kakao-command-palette-font, 0.95rem/1.4 var(--kakao-font-family, system-ui, -apple-system, sans-serif));
+        --_input-font-size: var(--kakao-command-palette-input-font-size, 1rem);
+        --_match-weight: var(--kakao-command-palette-match-weight, 600);
+        --_group-size: var(--kakao-command-palette-group-size, 0.78rem);
+        --_group-weight: var(--kakao-command-palette-group-weight, 600);
+        --_shortcut-size: var(--kakao-command-palette-shortcut-size, 0.8rem);
+        --_hint-size: var(--kakao-command-palette-hint-size, 0.78rem);
+        --_width: var(--kakao-command-palette-width, 38rem);
+        --_top: var(--kakao-command-palette-top, 12vh);
+        --_max-height: var(--kakao-command-palette-max-height, 28rem);
+        --_sheet-max-height: var(--kakao-command-palette-sheet-max-height, 85vh);
+        --_input-height: var(--kakao-command-palette-input-height, 52px);
+        --_input-padding-x: var(--kakao-command-palette-input-padding-x, 1rem);
+        --_padding: var(--kakao-command-palette-padding, 4px);
+        --_option-height: var(--kakao-command-palette-option-height, 36px);
+        --_touch-option-height: var(--kakao-command-palette-touch-option-height, 44px);
+        --_option-padding-x: var(--kakao-command-palette-option-padding-x, 0.6rem);
+        --_gap: var(--kakao-command-palette-gap, 0.55rem);
+        --_shortcut-gap: var(--kakao-command-palette-shortcut-gap, 1.5rem);
+        --_icon-size: var(--kakao-command-palette-icon-size, 1.1em);
+        --_radius: var(--kakao-command-palette-radius, var(--kakao-radius-md, 10px));
+        --_option-radius: var(--kakao-command-palette-option-radius, var(--kakao-radius-sm, 6px));
+        --_shadow: var(--kakao-command-palette-shadow, 0 8px 24px rgb(0 0 0 / .08), 0 0 0 1px color-mix(in srgb, var(--kakao-color-text, #18181b) 10%, transparent));
+        --_focus-width: var(--kakao-command-palette-focus-width, 2px);
+        --_z: var(--kakao-command-palette-z, 65);
+        --_disabled-opacity: var(--kakao-command-palette-disabled-opacity, 0.55);
+        --_duration: var(--kakao-command-palette-duration, 150ms);
+        --_ease: var(--kakao-command-palette-ease, var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)));
+        /* @kakao-settings:end */
+        display: contents;
+      }
+      :host([hidden]) { display: none; }
+      :host([inline]) { display: block; }
+
+      /* ---- Overlay: the covered page, in the top layer when there is one ---- */
+      .overlay {
+        position: fixed;
+        inset: 0;
+        z-index: var(--_z);
+        box-sizing: border-box;
+        display: none;
+        justify-content: center;
+        align-items: flex-start;
+        width: auto;
+        height: auto;
+        max-width: none;
+        max-height: none;
+        margin: 0;
+        padding: var(--_top) 1rem 1rem;
+        border: 0;
+        background: transparent;
+        color: var(--_text);
+        overflow: hidden;
+      }
+      .overlay.is-open { display: flex; }
+      .overlay::backdrop { background: transparent; }
+      :host([inline]) .overlay {
+        position: static;
+        display: block;
+        padding: 0;
+        overflow: visible;
+      }
+
+      .scrim {
+        position: absolute;
+        inset: 0;
+        background: var(--_scrim);
+        animation: kakao-command-palette-fade var(--_duration) var(--_ease);
+      }
+      :host([inline]) .scrim { display: none; }
+
+      /* ---- Panel: the select's dropdown surface (overlay, elevation level 3) ---- */
+      .panel {
+        position: relative;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: var(--_width);
+        max-height: min(var(--_max-height), 100%);
+        background: var(--_bg);
+        color: var(--_text);
+        font: var(--_font);
+        text-align: left;
+        border-radius: var(--_radius);
+        box-shadow: var(--_shadow);
+        overflow: hidden;
+        animation: kakao-command-palette-in var(--_duration) var(--_ease);
+      }
+      :host([inline]) .panel { max-width: 100%; animation: none; }
+      @keyframes kakao-command-palette-in {
+        from { opacity: 0; transform: translateY(-6px) scale(.99); }
+      }
+      @keyframes kakao-command-palette-fade {
+        from { opacity: 0; }
+      }
+
+      /* ---- Search row ---- */
+      .search {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: var(--_gap);
+        min-height: var(--_input-height);
+        padding: 0 var(--_input-padding-x);
+        border-bottom: 1px solid var(--_line);
+      }
+      /* The field is the palette's one focus stop: its bottom edge takes the
+         focus colour, as a field's border does. */
+      .search:has(input:focus-visible) {
+        border-bottom-color: var(--_focus);
+        box-shadow: inset 0 calc(var(--_focus-width) * -1 + 1px) 0 var(--_focus);
+      }
+      .search-icon {
+        flex: none;
+        display: inline-flex;
+        width: var(--_icon-size);
+        height: var(--_icon-size);
+        color: var(--_muted);
+        font-size: var(--_input-font-size);
+      }
+      .search-icon svg { width: 100%; height: 100%; }
+      input {
+        flex: 1;
+        min-width: 0;
+        height: calc(var(--_input-height) - 1px);
+        margin: 0;
+        padding: 0;
+        border: 0;
+        outline: none;
+        background: none;
+        color: inherit;
+        font: inherit;
+        font-size: var(--_input-font-size);
+      }
+      input::placeholder { color: var(--_muted); opacity: 1; }
+      input::-webkit-search-cancel-button { display: none; }
+
+      /* ---- Results ---- */
+      .list {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: var(--_padding);
+        outline: none;
+      }
+      .list:empty { display: none; }
+      .group + .group, .group + .option, .option + .group { margin-top: var(--_padding); }
+      .group-label {
+        padding: 0.55rem var(--_option-padding-x) 0.25rem;
+        font-size: var(--_group-size);
+        font-weight: var(--_group-weight);
+        color: var(--_muted);
+      }
+
+      .option {
+        display: flex;
+        align-items: center;
+        gap: var(--_gap);
+        box-sizing: border-box;
+        min-height: var(--_option-height);
+        padding: 0.4rem var(--_option-padding-x);
+        border-radius: var(--_option-radius);
+        line-height: 1.3;
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        transition: background-color var(--_duration) var(--_ease);
+      }
+      .option[data-active] { background: var(--_hover-bg); }
+      .option[aria-disabled="true"] { opacity: var(--_disabled-opacity); cursor: not-allowed; }
+
+      .lead {
+        flex: none;
+        display: none;
+        width: var(--_icon-size);
+        height: var(--_icon-size);
+        color: var(--_icon);
+      }
+      .list.has-lead .lead { display: inline-flex; }
+      .lead svg { width: 100%; height: 100%; }
+
+      .lbl { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+      mark {
+        background: none;
+        color: var(--_match);
+        font-weight: var(--_match-weight);
+      }
+
+      .shortcut {
+        flex: none;
+        margin-left: calc(var(--_shortcut-gap) - var(--_gap));
+        color: var(--_muted);
+        font-size: var(--_shortcut-size);
+        white-space: nowrap;
+      }
+
+      .empty {
+        padding: 1.25rem var(--_input-padding-x);
+        text-align: center;
+        color: var(--_muted);
+        font-size: 0.9em;
+      }
+      .empty[hidden] { display: none; }
+
+      /* ---- Keyboard hints ---- */
+      .hints {
+        flex: none;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.35rem 1.1rem;
+        padding: 0.5rem var(--_input-padding-x);
+        border-top: 1px solid var(--_line);
+        color: var(--_muted);
+        font-size: var(--_hint-size);
+      }
+      .hint { display: inline-flex; align-items: center; gap: 0.3rem; }
+      .hint kbd { font: inherit; }
+      :host([no-hints]) .hints, :host([inline]) .hints { display: none; }
+
+      .sr {
+        position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+        overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+      }
+
+      /* ---- Phone: a full-width sheet at the top ---- */
+      @media (max-width: 40rem) {
+        :host(:not([inline])) .overlay { padding: 0; }
+        :host(:not([inline])) .panel {
+          max-width: none;
+          max-height: var(--_sheet-max-height);
+          border-radius: 0 0 var(--_radius) var(--_radius);
+        }
+        @supports (height: 1dvh) {
+          :host(:not([inline])) .panel { max-height: min(var(--_sheet-max-height), 85dvh); }
+        }
+      }
+      @media (pointer: coarse) {
+        .option { min-height: var(--_touch-option-height); }
+        .hints { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .panel, .scrim { animation: none; }
+        .option { transition: none; }
+      }
+      @media (forced-colors: active) {
+        .panel { border: 1px solid CanvasText; }
+        .option[data-active] { outline: 2px solid Highlight; outline-offset: -2px; }
+        mark { color: inherit; text-decoration: underline; }
+        .search:has(input:focus-visible) { border-bottom-color: Highlight; }
+      }
+    </style>
+    <div class="overlay" part="overlay">
+      <div class="scrim" part="scrim"></div>
+      <div class="panel" part="panel" role="dialog" aria-modal="true">
+        <div class="search" part="search">
+          <span class="search-icon"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg></span>
+          <input id="input" part="input" type="text" role="combobox" aria-expanded="true" aria-controls="listbox"
+            aria-autocomplete="list" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+            enterkeyhint="go" />
+        </div>
+        <div class="list" part="list" id="listbox" role="listbox"></div>
+        <div class="empty" part="empty" hidden></div>
+        <div class="hints" part="hints" aria-hidden="true"></div>
+        <span class="sr" id="status" role="status" aria-live="polite"></span>
+      </div>
+    </div></template>

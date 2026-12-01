@@ -69,3 +69,30 @@ test('a firstFrame() that returns no markup is an error', () => {
   assert.equal(r.status, 1);
   assert.match(r.stderr, /kakao-breadcrumb\.firstFrame\(\) returned no markup/);
 });
+
+test('a file defining two elements writes one frame per element, named after its tag', () => {
+  const list = frames(ROOT).filter((f) => f.name === 'settings-group');
+  assert.deepEqual(list.map((f) => f.file).sort(), [
+    'components/settings-group/setting.frame.html',
+    'components/settings-group/settings-group.frame.html',
+  ]);
+});
+
+test('a root that delegates focus carries shadowrootdelegatesfocus; others do not', () => {
+  const list = frames(ROOT);
+  const ts = list.find((f) => f.name === 'theme-switch');
+  assert.match(ts.text, /^<template shadowrootmode="open" shadowrootdelegatesfocus>/);
+  const bc = list.find((f) => f.name === 'breadcrumb');
+  assert.match(bc.text, /^<template shadowrootmode="open"><style>/);
+});
+
+test('page-level listeners at a component\'s top level run in the sandbox without firing', () => {
+  const dir = sandbox();
+  const js = path.join(dir, 'components/badge/badge.js');
+  fs.writeFileSync(js, fs.readFileSync(js, 'utf8').replace(
+    "customElements.define(TAG_NAME, KakaoBadge);",
+    "customElements.define(TAG_NAME, KakaoBadge);\n  document.addEventListener('x', () => { throw new Error('fired'); });\n  window.addEventListener('y', () => {});\n  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => document.documentElement.getAttribute('z'));",
+  ));
+  const r = run(dir);
+  assert.equal(r.status, 0, r.stderr);
+});

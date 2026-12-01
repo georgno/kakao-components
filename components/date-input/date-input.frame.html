@@ -1,0 +1,222 @@
+<template shadowrootmode="open"><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-date-input- (written by construction.html, edit there) */
+        --_bg: var(--kakao-date-input-bg, var(--kakao-color-bg, #ffffff));
+        --_text: var(--kakao-date-input-text, var(--kakao-color-text, #18181b));
+        --_muted: var(--kakao-date-input-muted, var(--kakao-color-muted, #62626c));
+        --_border: var(--kakao-date-input-border, var(--kakao-color-field-border, #ececef));
+        --_focus: var(--kakao-date-input-focus, var(--kakao-color-focus, #2563eb));
+        --_danger: var(--kakao-date-input-danger, var(--kakao-color-danger, #dc2626));
+        --_font: var(--kakao-date-input-font, 0.95rem/1.4 var(--kakao-font-family, system-ui, -apple-system, sans-serif));
+        --_label-weight: var(--kakao-date-input-label-weight, 600);
+        --_height: var(--kakao-date-input-height, 44px);
+        --_padding-x: var(--kakao-date-input-padding-x, 12px);
+        --_label-gap: var(--kakao-date-input-label-gap, 6px);
+        --_message-gap: var(--kakao-date-input-message-gap, 5px);
+        --_icon-size: var(--kakao-date-input-icon-size, 1em);
+        --_moz-nudge: var(--kakao-date-input-moz-nudge, -0.36em);
+        --_radius: var(--kakao-date-input-radius, var(--kakao-radius-md, 10px));
+        --_focus-width: var(--kakao-date-input-focus-width, 2px);
+        --_focus-offset: var(--kakao-date-input-focus-offset, 2px);
+        --_disabled-opacity: var(--kakao-date-input-disabled-opacity, 0.55);
+        --_duration: var(--kakao-date-input-duration, 150ms);
+        --_ease: var(--kakao-date-input-ease, var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)));
+        --_today-bg: var(--kakao-date-input-today-bg, var(--kakao-color-subtle-strong, #e6e6e8));
+        --_today-text: var(--kakao-date-input-today-text, var(--kakao-color-text, #18181b));
+        --_today-height: var(--kakao-date-input-today-height, 1.25rem);
+        --_today-padding-x: var(--kakao-date-input-today-padding-x, 0.4rem);
+        --_today-font-size: var(--kakao-date-input-today-font-size, 0.78rem);
+        --_today-font-weight: var(--kakao-date-input-today-font-weight, 600);
+        --_today-radius: var(--kakao-date-input-today-radius, var(--kakao-radius-xs, 4px));
+        /* @kakao-settings:end */
+        --_glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2.5'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E");
+        display: block;
+        font: var(--_font);
+        color: var(--_text);
+      }
+      :host([hidden]) { display: none; }
+      :host([type="time"]) { --_glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.5V12l3 2'/%3E%3C/svg%3E"); }
+      :host([size="sm"]) { --_height: var(--kakao-date-input-sm-height, 36px); --_padding-x: var(--kakao-date-input-sm-padding-x, 10px); }
+      :host([size="lg"]) { --_height: var(--kakao-date-input-lg-height, 52px); --_padding-x: var(--kakao-date-input-lg-padding-x, 14px); }
+      :host([disabled]), :host(:disabled) { opacity: var(--_disabled-opacity); }
+
+      .label {
+        display: block;
+        margin: 0 0 var(--_label-gap);
+        font-weight: var(--_label-weight);
+        font-size: 0.82rem;
+        cursor: pointer;
+      }
+      .label:empty { display: none; }
+      /* First frame, before the script runs: a label from the attributes
+         keeps its row (one line) until the script writes it. */
+      :host(:not(:defined)[label]) .label:empty { display: block; }
+      :host(:not(:defined)[label]) .label:empty::before { content: "\a0"; }
+
+      /* ---- Field: the text input's field (as in the combobox) ---- */
+      .field {
+        display: flex;
+        align-items: center;
+        box-sizing: border-box;
+        min-height: var(--_height);
+        padding: 0 var(--_padding-x);
+        background: var(--_bg);
+        color: var(--_text);
+        border: 1px solid var(--_border);
+        border-radius: var(--_radius);
+        transition: border-color var(--_duration) var(--_ease), background-color var(--_duration) var(--_ease);
+      }
+      /* focus-within: in Chromium the picker icon is a tab stop of its own,
+         and the input itself is not :focus while it has focus. */
+      .field:has(input:focus-visible, input:focus-within) {
+        border-color: var(--_focus);
+        outline: var(--_focus-width) solid var(--_focus);
+        outline-offset: var(--_focus-offset);
+      }
+      :host([error]) .field { border-color: var(--_danger); }
+      :host([error]) .field:has(input:focus-visible, input:focus-within) { outline-color: var(--_danger); }
+      /* Font size on the field, so the icon (em) matches the select's chevron at every size. */
+      :host([size="sm"]) .field { font-size: 0.875rem; }
+      :host([size="lg"]) .field { font-size: 1rem; }
+
+      input {
+        flex: 1;
+        min-width: 0;
+        box-sizing: border-box;
+        height: calc(var(--_height) - 2px);
+        margin: 0;
+        padding: 0;
+        border: 0;
+        outline: none;
+        background: none;
+        color: inherit;
+        font: inherit;
+        font-variant-numeric: tabular-nums;
+        text-align: start;
+      }
+      input::placeholder { color: var(--_muted); opacity: 1; }
+      input:disabled { cursor: not-allowed; }
+
+      /* Chromium / WebKit: the editable part fills the field. */
+      input::-webkit-datetime-edit { padding: 0; }
+      input::-webkit-datetime-edit-fields-wrapper { padding: 0; }
+      input::-webkit-date-and-time-value { text-align: start; }
+
+      /* Chromium: the browser's own picker button, redrawn with our glyph in
+         the muted colour. Its centre sits 0.45em in from the padding edge,
+         where the select's 0.9em chevron is centred: the input's end margin
+         makes up the difference between the icon and the chevron. */
+      input[data-native]::-webkit-calendar-picker-indicator {
+        box-sizing: border-box;
+        width: var(--_icon-size);
+        height: var(--_icon-size);
+        margin: 0 0 0 calc(var(--_padding-x) * 0.6);
+        padding: 0;
+        background: var(--_muted);
+        -webkit-mask: var(--_glyph) center / contain no-repeat;
+        mask: var(--_glyph) center / contain no-repeat;
+        opacity: 1;
+        cursor: pointer;
+      }
+      input[data-native]::-webkit-calendar-picker-indicator:hover { background: var(--_text); }
+      /* The icon's own tab stop (Chromium): drawn in the focus colour. */
+      input[data-native]:focus-within:not(:focus)::-webkit-calendar-picker-indicator { background: var(--_focus); }
+      input[data-native] { margin-inline-end: calc(0.45em - var(--_icon-size) / 2); }
+
+      /* Firefox: its picker button can't be styled; this moves it onto the
+         chevron's line (measured: ~0.36em further in than the chevron). Its
+         segments also start 2px in; the start margin lines the text up with
+         the other fields. */
+      @supports (-moz-appearance: none) {
+        input[data-native] { margin-inline: -2px var(--_moz-nudge); }
+      }
+
+      /* The row under the field: hint or error, then the today tag at the end
+         (as the textarea's counter). */
+      .below {
+        /* Keeps the out-of-flow .sr span from escaping a page's scroller. */
+        position: relative;
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        justify-content: space-between;
+      }
+      .hint, .error { flex: 1; min-width: 0; margin: var(--_message-gap) 0 0; font-size: 0.78rem; color: var(--_muted); }
+      .hint:empty, .error:empty { display: none; }
+      /* First frame: a hint or error from the attributes keeps its row too. */
+      :host(:not(:defined)[hint]:not([error])) .hint:empty,
+      :host(:not(:defined)[error]) .error:empty { display: block; }
+      :host(:not(:defined)[hint]:not([error])) .hint:empty::before,
+      :host(:not(:defined)[error]) .error:empty::before { content: "\a0"; }
+      .error { color: var(--_danger); }
+      :host([error]) .hint { display: none; }
+
+      /* The today tag: the chip's neutral tag, as a real button. */
+      .today {
+        position: relative;
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        box-sizing: border-box;
+        height: var(--_today-height);
+        margin: var(--_message-gap) 0 0 auto;
+        padding: 0 var(--_today-padding-x);
+        border: 0;
+        border-radius: var(--_today-radius);
+        background: var(--_today-bg);
+        color: var(--_today-text);
+        font-family: inherit;
+        font-size: var(--_today-font-size);
+        font-weight: var(--_today-font-weight);
+        line-height: 1;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color var(--_duration) var(--_ease);
+      }
+      .today[hidden] { display: none; }
+      /* The drawn tag stays small; the tap target is at least 24 × 24px (WCAG 2.5.8). */
+      .today::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: max(100%, 24px);
+        height: max(100%, 24px);
+        transform: translate(-50%, -50%);
+      }
+      .today:hover { background: color-mix(in srgb, var(--_today-text) 8%, var(--_today-bg)); }
+      .today:focus-visible { outline: var(--_focus-width) solid var(--_focus); outline-offset: var(--_focus-offset); }
+      .today[aria-disabled="true"] { opacity: var(--_disabled-opacity); cursor: not-allowed; }
+      .today[aria-disabled="true"]:hover { background: var(--_today-bg); }
+      /* The reason a disabled tag gives, read through aria-describedby. */
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0,0,0,0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      @media (forced-colors: active) {
+        .today { border: 1px solid ButtonText; }
+        .today[aria-disabled="true"] { border-color: GrayText; color: GrayText; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .field, .today { transition: none; }
+      }
+    </style>
+    <label class="label" part="label" id="label" for="input"></label>
+    <div class="field" part="field">
+      <input id="input" part="input" type="date" />
+    </div>
+    <div class="below">
+      <p class="hint" part="hint" id="hint"></p>
+      <p class="error" part="error" id="error"></p>
+      <button class="today" part="today" type="button" hidden></button>
+      <span class="sr" id="today-reason"></span>
+    </div></template>

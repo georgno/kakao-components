@@ -1,0 +1,193 @@
+<template shadowrootmode="open" shadowrootdelegatesfocus><style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      :host {
+        /* @kakao-settings:start prefix=--kakao-multi-dropdown- (written by construction.html, edit there) */
+        --_accent: var(--kakao-multi-dropdown-accent, var(--kakao-color-primary, #4f46e5));
+        --_bg: var(--kakao-multi-dropdown-bg, var(--kakao-color-bg, #ffffff));
+        --_border: var(--kakao-multi-dropdown-border, var(--kakao-color-field-border, #ececef));
+        --_radius: var(--kakao-multi-dropdown-radius, var(--kakao-radius-md, 10px));
+        --_text: var(--kakao-multi-dropdown-text, var(--kakao-color-text, #111827));
+        --_muted: var(--kakao-multi-dropdown-muted, var(--kakao-color-muted, #9ca3af));
+        --_hover-bg: var(--kakao-multi-dropdown-hover-bg, var(--kakao-color-subtle, #f3f4f6));
+        --_popup-height: var(--kakao-multi-dropdown-popup-height, 16rem);
+        --_font: var(--kakao-multi-dropdown-font, 0.95rem/1.4 var(--kakao-font-family, system-ui, -apple-system, sans-serif));
+        --_disabled-opacity: var(--kakao-multi-dropdown-disabled-opacity, 0.55);
+        --_label-gap: var(--kakao-multi-dropdown-label-gap, 0.4rem);
+        --_padding: var(--kakao-multi-dropdown-padding, 0.45rem 0.55rem 0.45rem 0.75rem);
+        --_chevron-gap: var(--kakao-multi-dropdown-chevron-gap, 0.6rem);
+        --_chevron-size: var(--kakao-multi-dropdown-chevron-size, 0.9em);
+        --_popup-offset: var(--kakao-multi-dropdown-popup-offset, 0.45rem);
+        --_popup-padding: var(--kakao-multi-dropdown-popup-padding, 0.25rem);
+        --_popup-shadow: var(--kakao-multi-dropdown-popup-shadow, 0 8px 24px rgba(0, 0, 0, 0.08));
+        --_option-padding: var(--kakao-multi-dropdown-option-padding, 0.35rem 0.6rem);
+        --_option-radius: var(--kakao-multi-dropdown-option-radius, var(--kakao-radius-sm, 6px));
+        --_focus: var(--kakao-multi-dropdown-focus, var(--kakao-color-focus, #2563eb));
+        --_focus-width: var(--kakao-multi-dropdown-focus-width, 2px);
+        --_focus-offset: var(--kakao-multi-dropdown-focus-offset, 2px);
+        /* @kakao-settings:end */
+        display: inline-block;
+        max-width: 100%;
+        font: var(--_font);
+        color: var(--_text);
+      }
+
+      :host([disabled]) { opacity: var(--_disabled-opacity); }
+
+      .label {
+        display: block;
+        margin-bottom: var(--_label-gap);
+        font-weight: 600;
+      }
+
+      /* ---- Input group: one dropdown box per segment, joined edge to edge ---- */
+      .field {
+        display: inline-flex;
+        align-items: stretch;
+        max-width: 100%;
+      }
+
+      /* Boxes keep their natural width but may shrink (labels then get an ellipsis),
+         so the group never overflows its container. */
+      .seg { position: relative; display: flex; flex: 0 1 auto; min-width: 0; }
+
+      /* Neighbours overlap by one border width so shared edges are a single line. */
+      .seg + .seg { margin-left: -1px; }
+
+      .trigger {
+        position: relative;
+        display: inline-flex;
+        width: 100%;
+        min-width: 0;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--_chevron-gap);
+        padding: var(--_padding);
+        font: inherit;
+        font-variant-numeric: tabular-nums;
+        color: inherit;
+        background: var(--_bg);
+        border: 1px solid var(--_border);
+        border-radius: 0;
+        cursor: pointer;
+        outline: none;
+        white-space: nowrap;
+        transition: background-color 120ms ease, border-color 150ms ease;
+      }
+
+      /* Only the outer corners of the group are rounded. */
+      .seg:first-child .trigger {
+        border-top-left-radius: var(--_radius);
+        border-bottom-left-radius: var(--_radius);
+      }
+      .seg:last-child .trigger {
+        border-top-right-radius: var(--_radius);
+        border-bottom-right-radius: var(--_radius);
+      }
+
+      .trigger:hover { background: var(--_hover-bg); }
+
+      /* The open box draws its full accent border above its neighbours; the
+         keyboard-focused one draws the focus outline (2px, 2px away) and border. */
+      .trigger:focus-visible,
+      .trigger[aria-expanded="true"] {
+        z-index: 1;
+        border-color: var(--_accent);
+      }
+      .trigger:focus-visible {
+        border-color: var(--_focus);
+        outline: var(--_focus-width) solid var(--_focus);
+        outline-offset: var(--_focus-offset);
+      }
+
+      :host([disabled]) .trigger { cursor: not-allowed; background: var(--_bg); }
+
+      /* Each box is as wide as its longest entry, so it doesn't jump when the value changes. */
+      /* All labels are stacked in one grid cell: .current shows, the .sizer copies
+         only take up space. Still allowed to shrink (ellipsis) when space is short. */
+      .text {
+        display: grid;
+        flex: 0 1 auto;
+        min-width: 0;
+        text-align: left;
+      }
+      .text > span {
+        grid-area: 1 / 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .text > .sizer { visibility: hidden; }
+      .trigger[data-state="empty"] .text,
+      .trigger[data-state="unknown"] .text { color: var(--_muted); }
+      /* Empty box: full placeholder, or the short one when it doesn't fit. The
+         hidden one still takes up space, so the layout never changes. */
+      .text > .ph-short { visibility: hidden; }
+      .field[data-cramped] .text > .ph-long { display: none; }
+      .field[data-cramped] .text > .ph-short { visibility: visible; }
+
+      .trigger svg {
+        flex-shrink: 0;
+        width: var(--_chevron-size);
+        height: var(--_chevron-size);
+        fill: none;
+        stroke: var(--_muted);
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        transition: transform 180ms ease;
+      }
+      .trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+      /* ---- Popup list ---- */
+      .popup {
+        position: absolute;
+        z-index: 20;
+        top: calc(100% + var(--_popup-offset));
+        left: 0;
+        min-width: max(100%, 8rem);
+        max-height: var(--_popup-height);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: var(--_popup-padding);
+        list-style: none;
+        background: var(--_bg);
+        border: 1px solid var(--_border);
+        border-radius: var(--_radius);
+        box-shadow: var(--_popup-shadow);
+        transform-origin: top left;
+        animation: kakao-md-pop 140ms ease-out;
+      }
+      .popup[hidden] { display: none; }
+
+      @keyframes kakao-md-pop {
+        from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+      }
+
+      .option {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: var(--_option-padding);
+        border-radius: var(--_option-radius);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color 120ms ease, color 120ms ease;
+      }
+
+      .option .hint { color: var(--_muted); font-size: 0.85em; }
+      .option[data-active="true"] { background: var(--_hover-bg); }
+      .option[aria-selected="true"] { color: var(--_accent); font-weight: 600; }
+      .option[aria-disabled="true"] { color: var(--_muted); cursor: not-allowed; text-decoration: line-through; }
+      .option.is-unknown { font-style: italic; border-bottom: 1px solid var(--_hover-bg); margin-bottom: 0.15rem; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .popup { animation: none; }
+        .option, .trigger svg { transition: none; }
+      }
+    </style>
+    <div class="root">
+      <span class="label" id="label" part="label"></span>
+      <div class="field" part="field" role="group" aria-labelledby="label"></div>
+    </div></template>

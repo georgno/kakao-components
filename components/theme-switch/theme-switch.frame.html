@@ -1,0 +1,114 @@
+<template shadowrootmode="open" shadowrootdelegatesfocus><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-theme-switch- (written by construction.html, edit there) */
+        --_size: var(--kakao-theme-switch-size, 40px);
+        --_radius: var(--kakao-theme-switch-radius, var(--kakao-radius-pill, 999px));
+        --_padding-x: var(--kakao-theme-switch-padding-x, 14px);
+        --_gap: var(--kakao-theme-switch-gap, 8px);
+        --_icon-size: var(--kakao-theme-switch-icon-size, 20px);
+        --_bg: var(--kakao-theme-switch-bg, var(--kakao-color-subtle, #f0f0f1));
+        --_hover-bg: var(--kakao-theme-switch-hover-bg, var(--kakao-color-subtle-strong, #e6e6e8));
+        --_color: var(--kakao-theme-switch-color, var(--kakao-color-text, #18181b));
+        --_font: var(--kakao-theme-switch-font, 550 0.875rem/1 var(--kakao-font-family, system-ui, -apple-system, sans-serif));
+        --_focus-color: var(--kakao-theme-switch-focus-color, var(--kakao-color-focus, #2563eb));
+        --_focus-width: var(--kakao-theme-switch-focus-width, 2px);
+        --_focus-offset: var(--kakao-theme-switch-focus-offset, 2px);
+        --_disabled-opacity: var(--kakao-theme-switch-disabled-opacity, 0.45);
+        --_icon-duration: var(--kakao-theme-switch-icon-duration, 500ms);
+        --_icon-easing: var(--kakao-theme-switch-icon-easing, var(--kakao-ease-spring, cubic-bezier(.5, 1.8, .4, 1)));
+        --_ripple-duration: var(--kakao-theme-switch-ripple-duration, 700ms);
+        --_ripple-easing: var(--kakao-theme-switch-ripple-easing, cubic-bezier(.4, 0, .2, 1));
+        --_ripple-feather: var(--kakao-theme-switch-ripple-feather, 48px);
+        --_fade-duration: var(--kakao-theme-switch-fade-duration, 280ms);
+        --_fade-easing: var(--kakao-theme-switch-fade-easing, cubic-bezier(.4, 0, .2, 1));
+        /* @kakao-settings:end */
+        display: inline-flex;
+        /* Keeps the out-of-flow .sr spans from escaping a page's scroller. */
+        position: relative;
+        vertical-align: middle;
+      }
+      :host([hidden]) { display: none; }
+      :host([disabled]) { opacity: var(--_disabled-opacity); }
+
+      button {
+        box-sizing: border-box;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--_gap);
+        min-width: var(--_size);
+        height: var(--_size);
+        padding: 0;
+        border: 0;
+        border-radius: var(--_radius);
+        background: var(--_bg);
+        color: var(--_color);
+        font: var(--_font);
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition: background-color 150ms ease, transform 150ms ease;
+      }
+      :host([show-label]) button { padding: 0 var(--_padding-x) 0 calc(var(--_padding-x) - 4px); }
+      button:hover { background: var(--_hover-bg); }
+      button:active { transform: scale(0.94); }
+      button:focus-visible { outline: var(--_focus-width) solid var(--_focus-color); outline-offset: var(--_focus-offset); }
+      :host([disabled]) button { cursor: not-allowed; transform: none; background: var(--_bg); }
+
+      .label { display: none; white-space: nowrap; }
+      :host([show-label]) .label { display: inline; }
+
+      /* ---- sun ↔ moon ---- */
+      .icon {
+        width: var(--_icon-size);
+        height: var(--_icon-size);
+        overflow: visible;
+        transition: transform var(--_icon-duration) var(--_icon-easing);
+      }
+      .core { fill: currentColor; transform-box: fill-box; transform-origin: center; transition: transform var(--_icon-duration) var(--_icon-easing); }
+      .cut { transition: transform var(--_icon-duration) var(--_icon-easing); }
+      .rays { stroke: currentColor; stroke-width: 2; stroke-linecap: round; transform-origin: 12px 12px; transition: transform var(--_icon-duration) var(--_icon-easing), opacity calc(var(--_icon-duration) * 0.6) ease; }
+
+      /* sun: small core, cut moved away, rays out */
+      button[data-icon="sun"] .core { transform: scale(0.55); }
+      button[data-icon="sun"] .cut { transform: translate(9px, -9px); }
+      /* moon: full core with a bite, rays tucked in */
+      button[data-icon="moon"] .icon { transform: rotate(-30deg); }
+      button[data-icon="moon"] .rays { transform: scale(0.4) rotate(-45deg); opacity: 0; }
+
+      .sr {
+        position: absolute;
+        width: 1px; height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .icon, .core, .cut, .rays, button { transition: none; }
+      }
+    </style>
+    <button type="button" part="button">
+      
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <defs>
+        <mask id="moon-cut">
+          <rect width="24" height="24" fill="white"></rect>
+          <circle class="cut" cx="17" cy="7" r="6.5" fill="black"></circle>
+        </mask>
+      </defs>
+      <circle class="core" cx="12" cy="12" r="8.5" mask="url(#moon-cut)"></circle>
+      <g class="rays">
+        <line x1="12" y1="1.5" x2="12" y2="3.5"></line>
+        <line x1="12" y1="20.5" x2="12" y2="22.5"></line>
+        <line x1="1.5" y1="12" x2="3.5" y2="12"></line>
+        <line x1="20.5" y1="12" x2="22.5" y2="12"></line>
+        <line x1="4.6" y1="4.6" x2="6" y2="6"></line>
+        <line x1="18" y1="18" x2="19.4" y2="19.4"></line>
+        <line x1="4.6" y1="19.4" x2="6" y2="18"></line>
+        <line x1="18" y1="6" x2="19.4" y2="4.6"></line>
+      </g>
+    </svg>
+      <span class="label" part="label"></span>
+      <span class="sr hint"></span>
+    </button>
+    <span class="sr status" role="status" aria-live="polite"></span></template>

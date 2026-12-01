@@ -1,0 +1,192 @@
+<template shadowrootmode="open"><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-pagination- (written by construction.html, edit there) */
+        --_text: var(--kakao-pagination-text, var(--kakao-color-text-soft, #3f3f46));
+        --_hover-bg: var(--kakao-pagination-hover-bg, var(--kakao-color-subtle, #f0f0f1));
+        --_current-bg: var(--kakao-pagination-current-bg, var(--kakao-color-ink, #18181b));
+        --_current-text: var(--kakao-pagination-current-text, var(--kakao-color-on-ink, #fafafa));
+        --_gap-color: var(--kakao-pagination-gap-color, var(--kakao-color-muted, #62626c));
+        --_summary: var(--kakao-pagination-summary, var(--kakao-color-muted, #62626c));
+        --_focus: var(--kakao-pagination-focus, var(--kakao-color-focus, #2563eb));
+        --_select-bg: var(--kakao-pagination-select-bg, var(--kakao-color-bg, #ffffff));
+        --_select-border: var(--kakao-pagination-select-border, var(--kakao-color-field-border, #ececef));
+        --_select-text: var(--kakao-pagination-select-text, var(--kakao-color-text, #18181b));
+        --_height: var(--kakao-pagination-height, 44px);
+        --_radius: var(--kakao-pagination-radius, var(--kakao-radius-lg, 14px));
+        --_font-size: var(--kakao-pagination-font-size, 14.5px);
+        --_sm-height: var(--kakao-pagination-sm-height, 36px);
+        --_sm-radius: var(--kakao-pagination-sm-radius, var(--kakao-radius-md, 10px));
+        --_sm-font-size: var(--kakao-pagination-sm-font-size, 13px);
+        --_lg-height: var(--kakao-pagination-lg-height, 52px);
+        --_lg-radius: var(--kakao-pagination-lg-radius, var(--kakao-radius-lg, 14px));
+        --_lg-font-size: var(--kakao-pagination-lg-font-size, 16px);
+        --_padding-x: var(--kakao-pagination-padding-x, 0.5em);
+        --_weight: var(--kakao-pagination-weight, 500);
+        --_current-weight: var(--kakao-pagination-current-weight, 600);
+        --_summary-font-size: var(--kakao-pagination-summary-font-size, 0.875rem);
+        --_icon-size: var(--kakao-pagination-icon-size, 1.15em);
+        --_gap: var(--kakao-pagination-gap, 2px);
+        --_section-gap: var(--kakao-pagination-section-gap, 1rem);
+        --_select-width: var(--kakao-pagination-select-width, 5.5rem);
+        --_select-radius: var(--kakao-pagination-select-radius, var(--kakao-radius-md, 10px));
+        --_disabled-opacity: var(--kakao-pagination-disabled-opacity, 0.45);
+        --_transition: var(--kakao-pagination-transition, 150ms);
+        /* @kakao-settings:end */
+        --_h: var(--_height);
+        --_r: var(--_radius);
+        --_fs: var(--_font-size);
+        display: block;
+        min-width: 0;
+        font-family: var(--kakao-font-family, inherit);
+        font-size: var(--_fs);
+        line-height: 1.3;
+        color: var(--_text);
+      }
+      :host([size="sm"]) { --_h: var(--_sm-height); --_r: var(--_sm-radius); --_fs: var(--_sm-font-size); }
+      :host([size="lg"]) { --_h: var(--_lg-height); --_r: var(--_lg-radius); --_fs: var(--_lg-font-size); }
+      :host([hidden]) { display: none; }
+
+      .root {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem var(--_section-gap);
+        min-width: 0;
+      }
+      .root.is-single { display: none; }
+      .root.is-bare { justify-content: flex-start; }
+
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem var(--_section-gap);
+        min-width: 0;
+      }
+      .is-bare:not(.is-compact) .meta { display: none; }
+      .size-slot { display: contents; }
+      .summary {
+        font-size: var(--_summary-font-size);
+        color: var(--_summary);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .root:not(.is-compact):not(.has-summary) .summary { display: none; }
+
+      .size {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: var(--_summary-font-size);
+        color: var(--_summary);
+      }
+      .size-label { white-space: nowrap; }
+      .select-box { position: relative; display: block; width: var(--_select-width); color: var(--_select-text); }
+      .select-box select {
+        appearance: none;
+        -webkit-appearance: none;
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        height: var(--_h);
+        margin: 0;
+        padding: 0 2em 0 0.75em;
+        border: 1px solid var(--_select-border);
+        border-radius: var(--_select-radius);
+        background: var(--_select-bg);
+        color: inherit;
+        font: inherit;
+        font-size: var(--_fs);
+        font-variant-numeric: tabular-nums;
+        cursor: pointer;
+      }
+      .select-box select:focus { outline: none; }
+      .select-box select:focus-visible { outline: 2px solid var(--_focus); outline-offset: 2px; border-color: var(--_focus); }
+      .select-box select:disabled { cursor: default; }
+      .select-box svg {
+        position: absolute;
+        inset-inline-end: 0.6em;
+        top: 50%;
+        width: 1em;
+        height: 1em;
+        margin-top: -0.5em;
+        font-size: var(--_fs);
+        pointer-events: none;
+      }
+      .select-box kakao-select { font-size: var(--_fs); }
+
+      ul {
+        display: flex;
+        align-items: center;
+        gap: var(--_gap);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .root:not(.is-bare) ul { margin-inline-start: auto; } /* stays at the end when it wraps below the summary */
+      .root.is-wrapping ul { flex-wrap: wrap; }
+      li { flex: none; display: block; }
+      .is-compact li:is(.is-page, .is-gap, .is-edge) { display: none; }
+
+      .control {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        min-width: var(--_h);
+        height: var(--_h);
+        margin: 0;
+        padding: 0 var(--_padding-x);
+        border: 0;
+        border-radius: var(--_r);
+        background: transparent;
+        color: var(--_text);
+        font: inherit;
+        font-weight: var(--_weight);
+        font-variant-numeric: tabular-nums;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition: background-color var(--_transition), color var(--_transition);
+      }
+      .control:hover { background: var(--_hover-bg); }
+      .control:focus { outline: none; }
+      .control:focus-visible { outline: 2px solid var(--_focus); outline-offset: 2px; }
+      .control[aria-current] {
+        background: var(--_current-bg);
+        color: var(--_current-text);
+        font-weight: var(--_current-weight);
+        cursor: default;
+      }
+      .control[aria-disabled="true"] { opacity: var(--_disabled-opacity); cursor: default; }
+      .control[aria-disabled="true"]:not([aria-current]) { background: transparent; }
+      .control svg { display: block; width: var(--_icon-size); height: var(--_icon-size); }
+      .control:dir(rtl) svg { transform: scaleX(-1); }
+
+      .gap {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: var(--_h);
+        height: var(--_h);
+        color: var(--_gap-color);
+      }
+      .gap svg { display: block; width: 1em; height: 1em; }
+
+      .is-disabled .meta { opacity: var(--_disabled-opacity); }
+
+      @media (prefers-reduced-motion: reduce) {
+        .control { transition: none; }
+      }
+      @media (forced-colors: active) {
+        .control[aria-current] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+        .control[aria-disabled="true"] { opacity: 1; color: GrayText; }
+        .control:focus-visible, .select-box select:focus-visible { outline-color: Highlight; }
+      }
+    </style>
+    <nav class="root" part="root">
+      <div class="meta" part="meta"><span class="size-slot"></span><span class="summary" part="summary" role="status"></span></div>
+      <ul part="list" role="list"></ul>
+    </nav></template>
