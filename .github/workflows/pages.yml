@@ -28,6 +28,13 @@ jobs:
         with:
           node-version: 22
 
+      # The tools' own tests (node:test, no packages) and the theme contrast check.
+      - name: Tool tests
+        run: node --test
+
+      - name: Theme contrast
+        run: node tools/check-themes.js
+
       # The style checker (tools/style-check.js) checks every kakao placement
       # against the styleguide's rules; an error stops the deploy.
       - name: Style check
@@ -43,12 +50,29 @@ jobs:
       - name: First frames up to date
         run: node tools/export-first-frames.js --check
 
+      # custom-elements.json (tools/manifest.js) must match the component headers.
+      - name: Manifest up to date
+        run: node tools/manifest.js --check
+
+      # CATALOG.md's component list (tools/catalog.js) must match the manifest.
+      - name: Catalog up to date
+        run: node tools/catalog.js --check
+
+      # shared/kakao.css and the loader's map (tools/loader.js) must match
+      # tokens, font, themes and custom-elements.json.
+      - name: Loader up to date
+        run: node tools/loader.js --check
+
+      # .claude/skills and .pi/skills hold copies of skills/ (tools/skills.js).
+      - name: Skill copies up to date
+        run: node tools/skills.js --check
+
       # Only publish the demo pages and what they load; archive/, openspec/
       # and tools/ stay in the repo but off the site.
       - name: Assemble site
         run: |
           mkdir _site
-          cp -r index.html components.html kitchen-sink.html tokens.html styleguide.html changelog.html CHANGELOG.md tokens.json components shared _site/
+          cp -r index.html components.html examples.html kitchen-sink.html bmi-calculator.html tokens.html styleguide.html changelog.html CHANGELOG.md CATALOG.md tokens.json custom-elements.json components shared templates recipes skills _site/
 
       # Minify the copy (never the repo): no comments or extra whitespace in
       # HTML, JS and CSS. The minifiers are installed for this run only; the

@@ -6,7 +6,17 @@ All notable changes to kakao-components are listed here. The format follows
 change a component's API. Entries under "Site only" change this project's
 pages (landing page, settings, demos), not the components.
 
+Every version starts with an upgrade note: **Upgrade:** none, or one line per
+breaking change saying what to change. Read those lines to decide whether an
+upgrade is safe; the entries below them give the detail.
+
 ## [Unreleased]
+
+**Upgrade:**
+
+- Number input: the −/+ (and ▲▼) buttons send `change` once when the press ends, and the
+  wheel once it rests, no longer on every step. A page that updates live from `change`
+  listens to `input` instead.
 
 ### Added
 
@@ -24,16 +34,231 @@ pages (landing page, settings, demos), not the components.
   changes. Each frame keeps its own `<style>`: brotli makes the repeats nearly
   free and browsers reuse identical style text; send pages with brotli where
   possible.
-
 - `tools/export-first-frames.js` writes the frames from each component's
   `static firstFrame()`, the same string its template is built from, so server
   and browser never drift apart. The pre-commit hook regenerates them from the
   staged sources and the deploy runs `--check`; never edit a `.frame.html` by
   hand.
-
 - `<kakao-button>`: adopts markup the server wrote itself (the inner
   `<button>`, see the header of `button.js`) instead of building a new one, so
   a server-written button keeps its size when the script runs.
+- Theme switch: other windows and tabs follow a theme change the way it happened
+  (BroadcastChannel). A ripple continues across the screen: a window beside the sender
+  plays its part of the same circle, from the side facing the click, when the circle gets
+  there (at most 600 ms later). A fade fades; hidden windows change at once. Before, only
+  pages with a switch element followed, without animation.
+- Site: an "Examples" menu in the page bar instead of the Kitchen sink link. It lists the
+  example pages (the kitchen sink and a new BMI calculator); from the sixth on, it shows five
+  and an "All examples" page.
+- Number input: `label`, `hint` and `error`, in the other fields' names and look. The label is a
+  `<label for>` tied to the child input (which gets an id if it has none); hint and error go
+  in its `aria-describedby`, the error sets `aria-invalid`, the custom validity and a red
+  border. New settings: `--kakao-number-input-label-color`, `-label-weight`, `-label-gap`,
+  `-hint-color`, `-danger`, `-message-gap`. Without these attributes the markup is the same as
+  before. CATALOG.md: number-input vs text-input `type="number"` vs slider.
+- Meter: named bands in `list-data` (`[{"to": 18.5, "label": "Underweight", "tone": "warning"}, …]`)
+  for scales with categories (BMI, air quality, credit scores). The fill takes the tone of the
+  band the value is in, the bar is marked at each boundary, and the boundary values and band
+  names go under it, the current name in weight. `aria-valuetext` reads "23.1, Normal" unless
+  `value-text` is set; `show-value` shows the band name; new read-only `band` property. New
+  settings `--kakao-meter-primary`, `-neutral`, `-mark-color`, `-mark-width`, `-scale-gap`,
+  `-scale-font-size`, `-scale-color`. Without `list-data` nothing changes.
+- `tools/visual-check.js --state <name>=<selector>`: also checks the page after clicks (a view
+  hidden at load), with its own screenshots and sideways-scroll check in all four variants.
+- kakao-ui skill: "Known gotchas" (alert auto-hide, the animated number's monospace default,
+  number-input's `change`, where the vendored checkers live) and what `VERSION` holds when
+  vendored from a commit that is not a tag. Animated number demo: the number in the page font.
+- CATALOG.md and `tools/vendor.js` say what the counts mean: 70 components define 73 tags
+  (kakao-tabs also defines kakao-tab, settings-group kakao-setting, avatar kakao-avatar-group).
+
+### Fixed
+
+- Slider: the number field takes typing. The text is no longer rewritten while the field has
+  focus, so a value whose first digits are below `min` (120 on a 20–300 slider) can be typed;
+  the thumb and `slider-input` follow only numbers inside min…max, and blur or Enter clamps,
+  snaps and rewrites. A commit sends one `slider-change`, not two.
+- Animated number: setting the value it is already rolling to (a page that updates on two
+  events in a row) no longer snaps the roll to its end.
+- Number input: a stepper press sends `input` per step and one `change` when it ends, like a
+  native field (it sent both on every step and every repeat). A step at min or max sends nothing.
+- `tools/visual-check.js`: the phone shots show touch layouts. A full-page screenshot drops
+  Chromium's touch emulation, so `(pointer: coarse)` stopped matching and number-input and
+  slider drew their mouse steppers; the phone is now shot screen by screen while scrolling
+  (`phone-light.png`, `phone-light-2.png`, …, at most 8). Old shots of a page are cleared first.
+
+### Site only
+
+- `shared/page-cloak.js` is a fallback only: when every `kakao-*` element on a
+  page came drawn (a pasted first frame, a server-written button), the page
+  shows as soon as parsing ends, without waiting for scripts or fonts. A page
+  with any undrawn component stays hidden until the scripts have drawn, as
+  before.
+- Styleguide: a "Server-rendered first frame" section (pasting a frame, what
+  it shows, generated never edited, light DOM and the page cloak, one style
+  per frame).
+- Landing page: the headline and lede name what the library has grown into -
+  "The parts of the app people actually touch", components for forms,
+  navigation, overlays and feedback - instead of forms, settings screens,
+  dialogs and menus only.
+
+## [0.11.0] - 2026-11-27
+
+**Upgrade:**
+
+- Button: the focus halo settings are gone. `--kakao-button-primary-ring`,
+  `-secondary-ring`, `-ghost-ring`, `-danger-ring` and `-focus-ring-width`
+  now do nothing; set `--kakao-button-focus`, `-focus-width` and
+  `-focus-offset` instead.
+- Load `stack.js` (components/stack/) before `toast.js`: the toast extends `KakaoStack`.
+- CSS that targets a toast card's `[data-toast-state]`: use `[data-stack-state]`.
+- `shared/kakao.css` now includes a page base (`shared/base.css`: body margin 0, page
+  background, text colour and font, h1, links, header-bar nav links). Its rules have no
+  specificity, so the page's own CSS still wins; a page that relied on the browser's 8px body
+  margin or default h1 size from kakao.css alone sets them itself.
+
+### Added
+
+- `tools/api.js <tag|folder…>`: one component's API in about 1k tokens (attributes with their
+  values, slots, events, methods, the example from its header), from custom-elements.json;
+  `--list` names every tag, `--css` adds the CSS properties. For agents with little context,
+  instead of reading the whole manifest.
+- `shared/base.css`: the page base every template and recipe repeated, now part of kakao.css
+  (and linkable on its own). The template and recipes no longer carry a copy.
+- `tools/visual-check.js <page|url>…`: desktop and 390px phone screenshots in
+  light and dark (into the OS temp folder), plus checks for console and request
+  errors, sideways scroll, controls and images without an accessible name,
+  missing focus rings (Tab through the page) and motion under reduced motion.
+  Needs Playwright with Chromium, which stays optional: it is not a dependency,
+  and the tool says how to install it. In AGENTS.md and the kakao-ui skill's checklist.
+- `skills/kakao-ui/SKILL.md`: a skill for agent sessions in projects that use
+  the library: vendoring and pinning a tag, the loader head and page base, the
+  rules that bite most, known gotchas and a closing checklist; it points to
+  CATALOG.md and the recipes. Installed here as copies in `.claude/skills/` and
+  `.pi/skills/`, kept in step by `node tools/skills.js` (`--check` in the
+  pre-commit hook and the deploy). `tools/vendor.js` now also copies the skill,
+  `templates/` and `recipes/`; the site publishes `skills/`.
+- `templates/page.html` and `recipes/`: a starting page (the two-line loader
+  head, a page base from the tokens, `kakao-header-bar` with the theme switch,
+  `kakao-page` and `kakao-flow`) and five copy-paste pages built on it: a
+  report (summary tiles, badges, tabs, accordions, plain lists), a dashboard
+  (stat tiles, progress, meter, table), a form with validation, an error
+  summary and a server error, a filtered and paged `kakao-grid-view`, and a
+  list whose rows open a `kakao-aside-sheet`. Published with the site, not
+  minified.
+- `<kakao-section-header>`: the heading row of a page section. `heading` and
+  `level` (2 to 6, default 2) render a real `<h2>`–`<h6>`; `count` adds a muted
+  number to the heading, or a `kakao-badge` with `count-tone`, and
+  `count-label` is what a screen reader hears instead of it; `description`
+  (or `slot="description"`) a muted line under it; `slot="actions"` children
+  sit at the end of the row and wrap below the text on a phone. Light DOM
+  (load `section-header.css`): the heading is rendered into the page, so
+  `kakao-toc` lists it (by its text, without the count) and `#id` links reach
+  it. Spacing from the shared tokens.
+- `<kakao-plain-list>`: a plain list of short items (file:line references,
+  test names, findings). Light DOM, drawn by `plain-list.css` alone: it wraps
+  a `<ul>` or `<ol>` with no outer margins, one gap between items, muted
+  markers (`marker="none"` hides them), `size` sm or md, and long paths that
+  wrap on a phone. Items that start with a `kakao-badge`, an `<i>` icon or
+  an element marked `data-lead` get their leads lined up in one column, the
+  text beside it. The script only keeps the list a list (`role="list"`).
+  Named apart from `kakao-list`, the 3D picker.
+- Layout primitives, light DOM and drawn by their CSS alone (no script needed;
+  load `page.css`, `grid.css`, `flow.css`), spaced from the tokens:
+  `<kakao-page>`, the page container (centred at `width` narrow 45rem,
+  normal 72rem, wide 96rem or full, side padding with the safe-area insets,
+  starting `--kakao-space-below-bar` below the header bar and keeping its end
+  clear of a fixed action bar); `<kakao-grid>`, a responsive grid (auto-fit
+  columns of at least `min` sm 12rem, md 18rem or lg 24rem or any
+  `--kakao-grid-min`, one column on a phone, `gap` sm, md or lg, `fill` to
+  keep a lone item one column wide); `<kakao-flow>`, a vertical flow (one
+  `gap` between its children, their own margins replaced, hidden children
+  leave none). The kitchen sink's content column is a kakao-page.
+- `<kakao-code-block>`: preformatted text, code or logs. Monospace in the
+  theme's colours, scrolling past `max-height` (24rem) or wrapping with
+  `wrap`, an optional label row (`label`, a display-only `language`) and copy
+  built in through kakao-copy-button (load copy-button.js first; `no-copy`
+  leaves it out). `mode="log"` follows the end unless the reader scrolled up
+  (keeping their place while old lines past `max-lines` go, with a "Jump to
+  latest" button and `follow-change`), `append()`, `clear()`, carriage
+  returns rewrite the line and ANSI colour codes are dropped. The content is
+  always text: the markup's text (indentation removed), `text` and `append()`
+  never parse HTML. The scroller takes focus while it overflows. The kitchen
+  sink's submitted values are a log block.
+- `<kakao-code>`: inline code for file:line references, commands and names,
+  in light DOM: `code.css` draws it, so it works before and without its script.
+- `--kakao-font-mono`: a monospace font token, used by both.
+- `<kakao-action-bar>`: a floating bar for actions on selected items - a
+  summary in the default slot ("3 marked to fix"), buttons in
+  `slot="actions"`. Sticky at the bottom (or `position="top"`) of its
+  container, or `fixed` to the viewport; with `count` it slides in while the
+  count is above 0 and away at 0 (fades when motion is reduced), and a polite
+  live region announces the new count (`count-label`, else the summary).
+  `hidden` hides it at once; `size="sm"` matches small buttons (height
+  and radius follow the button, so the corners stay concentric). Full width on phones, flush with the screen edge
+  and the safe-area inset as padding when fixed; a fixed bar writes its height
+  to `--kakao-action-bar-rendered-height`. The kitchen sink uses one for its
+  unsaved changes.
+- `shared/kakao.js`, a loader: one script in the head (not deferred) instead
+  of a list of component files. It loads each kakao component on first use,
+  also ones added later: component-api.js, the components it requires and
+  the ones it is enhanced by, its light-DOM CSS, then its script, in order.
+  It applies the saved theme before the first paint, hides a tag until it is
+  defined (shown anyway after 3 s, or when its file or one it requires fails), keeps the query of its own URL (`kakao.js?v=3`) and skips files
+  the page loads itself. `kakaoLoader.ready` and `kakaoLoader.load(tag)` for
+  code that calls a component. With `shared/kakao.css` (tokens, font and
+  themes in one file) a page head is two lines. Both are generated from the
+  sources by `node tools/loader.js`; `--check` runs in the pre-commit hook
+  and the deploy. Pages that load single files work as before; the style
+  checker's `page-loads-dependencies` skips a page that loads the loader.
+- `node tools/vendor.js <dest> [component…]` copies the library into another
+  project: exactly the files the named components need (dependencies and
+  enhancers included; all without a list), the shared files, CATALOG.md and
+  custom-elements.json, and writes `VERSION` with the release tag.
+- `CATALOG.md`: the short guide for projects that use the library (about
+  3k tokens): the page head, the shared contract (label, size, tone,
+  list-data, hidden, events, escaping JSON in attributes with one-line
+  helpers for Python, PHP and JS), a "which one?" table for the look-alikes
+  and one line per component (what for, what to use instead, light or shadow
+  DOM, CSS file, components to load first). The component lines come from
+  custom-elements.json, whose `summary` and `kakao.notFor` are read from a new
+  CATALOG section in every component header; `node tools/catalog.js` writes
+  them, `--check` (pre-commit hook and deploy) reports a stale list or a
+  component name that doesn't exist. Published on the demo site.
+- `custom-elements.json`: every component in the Custom Elements Manifest
+  format (schema 2.1.0) - attributes with their allowed values and defaults,
+  properties, methods, events with their detail, slots, CSS custom properties
+  with defaults, parts - plus the library's own `kakao` field per element:
+  its script, the light-DOM CSS a page must load, the components it requires
+  (in load order) and the ones it uses when loaded. Generated from the
+  component headers by `node tools/manifest.js`; `--check` reports a stale
+  file, and the pre-commit hook and the deploy run it. Published on the
+  demo site.
+- Style checker: the rule `page-loads-dependencies` checks that a page loads,
+  for every kakao tag it uses, the component's script, its light-DOM CSS
+  (`tabs.css`, `button.css`, …) and the components it requires, each one
+  before the script that needs it (toast: `stack.js` and `alert.js` first).
+  The message names the missing file. The data comes from
+  custom-elements.json (the config's new `manifest` key can point at another
+  copy). Files without a `<head>` (partials, Yii2 views) are skipped; in
+  template files the findings are warnings.
+- Every component header has a FILES section (script, css, requires,
+  enhanced). The headers of button, slider, tabs, number-input,
+  animated-number and list follow the shared header format now.
+- `<kakao-badge>` and `<kakao-chip>`: `tone="warning"` (settings
+  `--kakao-badge-warning`, `--kakao-chip-warning`), so every tone-taking
+  component has the warning tone.
+- One vocabulary, checked: `tools/tests/vocabulary.test.js` reads
+  custom-elements.json and checks the shared names (tones, sizes,
+  `<thing>-label` / `<thing>-text`, `list-data`, event names) and that every
+  rendered slot is documented. The style checker's value table (VALUES) now
+  covers every enumerated attribute in the manifest (alert and progress tone,
+  every field's size, aside-sheet side, accordion and settings-group variant,
+  …), and a test keeps the two equal. The checker now reports the old
+  aliases that still work in the browser (`tone="error"` on an alert or
+  progress, `layout="stack"` on a setting): write danger and stacked.
+- Every component with slots lists them in a SLOTS section, so the
+  manifest's `slots` is complete; enumerated values (size, tone, shape,
+  layout, …) are written so the manifest lists them.
 
 - `<kakao-stack>`: the toast's pile of cards as a component of its own. The
   newest child is in front, older ones smaller, paler (desaturated) and
@@ -44,6 +269,30 @@ pages (landing page, settings, demos), not the components.
   `stack-expand`; settings `--kakao-stack-*`. Its class `KakaoStack` is the
   scaffold for other widgets: extend it and use the documented hooks
   instead of copying the mechanics.
+
+- `shared/page-transition.js`: pages that share a shell (a header bar, a side
+  menu) swap their content instead of reloading. A generic library utility,
+  vendored with the library and described in CATALOG.md and the kakao-ui skill.
+  In-app links (`data-page-transition`, on the link or a container) fetch their
+  page and replace the regions marked `data-page-transition-content="<key>"`
+  (paired by key) inside `document.startViewTransition`; instantly under
+  reduced motion or without View Transitions. The fetched page's stylesheets and
+  head `<style>`s come along (loaded before the swap; the previous page's own
+  are dropped, shared ones stay), its new head scripts load once and, with the
+  loader, its components are loaded first. Title, URL and history follow, Back
+  and Forward swap back, the region with `tabindex="-1"` takes the focus, and
+  shell links get `aria-current="page"` for the new page. Page scripts
+  (`data-page-transition-script`) are taken from the new page and run again;
+  `kakaoPageTransition.signal` aborts when their screen is swapped out and
+  `kakaoPageTransition.wait(promise)` holds the new screen until their content
+  is in (capped at 1 s). Events on `document`: `page-transition-start`
+  (cancelable: an ordinary navigation instead), `page-transition-swap`,
+  `page-transition-end`. A link navigates normally when the fetch fails, the
+  server redirects, the fetched page has a region this one lacks or none in
+  common, or `kakaoPageTransition.busy` is set (work a swap would lose).
+- `<kakao-tabs>` selects the tab for the new URL on `page-transition-swap`;
+  `<kakao-header-bar>` stays solid from `page-transition-start` to
+  `page-transition-end`, as during a theme transition.
 
 - `kakao-aside-menu`: `effect` attribute - `push` (the default, unchanged): the
   whole `<body>` slides aside by the panel width, so the content keeps its width
@@ -63,31 +312,31 @@ pages (landing page, settings, demos), not the components.
 
 ### Changed
 
-- `<kakao-theme-switch>`: other windows show a theme change the way the window
-  it came from did (ripple or fade, saved under `<storage-key>-motion`), where
-  they switched at once; a background tab still does. A ripple travels on across
-  the screen into them; where the browser reports no window position (as under
-  Wayland), each window ripples from its own control.
-
+- `tools/vendor.js` also copies `tools/api.js`, the style checker and `tools/visual-check.js`
+  (without their tests), so a project runs them from its vendored copy
+  (`node kakao/tools/style-check.js`).
+- The kakao-ui skill (1.1) is a numbered workflow: catalog, copy a recipe, `api.js` per tag,
+  style check, visual check; the `hidden` and `form.reset()` caveats are gone.
+- The deploy also runs `node --test` and `node tools/check-themes.js`.
 - `<kakao-toast>` extends `KakaoStack`; behaviour, API, events and its
   `--kakao-toast-*` settings are unchanged. **Load `stack.js` before
   `toast.js`.** The card state attribute is now `data-stack-state` (was
   `data-toast-state`).
+- `<kakao-range-slider>`: the thumbs' names are `low-label` / `high-label`,
+  like every other `<thing>-label`. `label-low` / `label-high` still work
+  (deprecated).
+- `<kakao-setting>`: `layout="stacked"`, the name table and
+  description-list use; `layout="stack"` still works.
 
 ### Site only
 
-- `shared/page-cloak.js` is a fallback only: when every `kakao-*` element on a
-  page came drawn (a pasted first frame, a server-written button), the page
-  shows as soon as parsing ends, without waiting for scripts or fonts. A page
-  with any undrawn component stays hidden until the scripts have drawn, as
-  before.
-- Styleguide: a "Server-rendered first frame" section (pasting a frame, what
-  it shows, generated never edited, light DOM and the page cloak, one style
-  per frame).
-- Landing page: the headline and lede name what the library has grown into -
-  "The parts of the app people actually touch", components for forms,
-  navigation, overlays and feedback - instead of forms, settings screens,
-  dialogs and menus only.
+- The top-level pages (home, components, kitchen sink, style guide, main
+  variables, changelog) load the library through the loader head and use page
+  transitions: one header bar on all six with the site links, the theme menu and
+  the settings (its styles in the new `shared/site-shell.css`), and only `<main>`
+  (plus the kitchen sink's section menu) swaps. `shared/page-cloak.js` waits for
+  the loader; the main-variables page navigates normally while it has unsaved
+  edits. Demo and construction pages navigate as before.
 - `shared/demo.css`, `shared/construction.css`: the page-bar counter-move (which
   keeps `<kakao-header-bar>` on screen while an aside menu pushes the page) is
   skipped for `effect="squash"` menus, where the content narrows and the bar
@@ -95,10 +344,24 @@ pages (landing page, settings, demos), not the components.
 
 ### Fixed
 
-- `<kakao-theme-switch>`: a theme picked in another window or tab is now
-  followed on every page that loads `theme-switch.js`, also one whose only
-  theme control is a `theme-picker` (the landing page). The listener is
-  page-level now; `theme-change` (source `"storage"`) fires once on `document`.
+- `hidden` now hides every component: animated-number, aside-menu, aside-sheet, button,
+  dialog, file-upload, list, multi-dropdown, number-input, popover, slider, stack,
+  step-switch, switch-group, tabs, tab and toast ignored it (their display won).
+- `form.reset()` now resets kakao-text-input, kakao-textarea, kakao-checkbox and
+  kakao-radio-group to the value they were created with.
+- Number input: no border transition under reduced motion.
+- Button: keyboard focus is the styleguide's 2px outline in the focus colour
+  (2px offset) on every variant and segment item, instead of the soft halo,
+  which failed 3:1, vanished in forced-colors mode, was missing on primary
+  and danger buttons and dropped out while a segment item settled.
+- Header bar: removing a page header bar while the page itself is torn down
+  no longer throws in `disconnectedCallback`.
+- `<kakao-button type="reset">` resets its form (it rendered a plain button).
+- `tools/manifest.js`: an entry naming several attributes with its
+  description on the next line is read (combobox's and password-input's
+  `name`, `required`, `disabled`, … were missing), and a SLOTS or EVENTS
+  title may name its tag (`<kakao-setting> SLOTS`). aside-menu's methods
+  and events and stack's properties are no longer listed as attributes.
 - Components with a screen-reader-only `.sr` / `.visually-hidden` span no longer
   grow the page's scrollable height when they sit in a scroll container. The span is out of
   flow (`position: absolute`, 1×1, clipped), and nothing in the component was
@@ -117,6 +380,8 @@ pages (landing page, settings, demos), not the components.
 
 ## [0.10.0] - 2026-11-17
 
+**Upgrade:** none.
+
 ### Added
 
 - `tokens.json`: every design value in one machine-readable file, for
@@ -133,6 +398,10 @@ pages (landing page, settings, demos), not the components.
   staged sources. Published on the demo site as `/tokens.json`.
 
 ## [0.9.0] - 2026-11-16
+
+**Upgrade:**
+
+- `--kakao-radius` is no longer read: set the scale `--kakao-radius-xs` / `-sm` / `-md` / `-lg` / `-pill` instead.
 
 ### Added
 
@@ -222,6 +491,8 @@ pages (landing page, settings, demos), not the components.
 - Components page: a jump to a `#` link stops below the sticky page bar.
 
 ## [0.8.0] - 2026-11-15
+
+**Upgrade:** none.
 
 ### Added
 
@@ -463,6 +734,10 @@ pages (landing page, settings, demos), not the components.
 
 ## [0.5.0] - 2026-11-10
 
+**Upgrade:**
+
+- `--kakao-number-input-focus-ring-width` and `--kakao-multi-dropdown-focus-ring-width` are gone: use their `-focus-width` and `-focus-offset`.
+
 ### Changed
 
 - `kakao-text-input`, `kakao-textarea`, `kakao-number-input`,
@@ -502,6 +777,10 @@ pages (landing page, settings, demos), not the components.
   page's cards.
 
 ## [0.4.0] - 2026-11-10
+
+**Upgrade:**
+
+- `kakao-card` glows in the theme's colour after a theme change only with the new `theme-glow` attribute: add it where you relied on that glow.
 
 ### Added
 
@@ -627,6 +906,10 @@ pages (landing page, settings, demos), not the components.
   top; a link to a field on another tab opens that tab.
 
 ## [0.3.0] - 2026-11-10
+
+**Upgrade:**
+
+- `--kakao-alert-border-mix` is gone (alerts have no border): drop it.
 
 ### Added
 
@@ -866,6 +1149,8 @@ pages (landing page, settings, demos), not the components.
 
 ## [0.2.2] - 2026-11-09
 
+**Upgrade:** none.
+
 ### Changed
 
 - `kakao-button` menus stay on screen sideways: a menu that would run off the
@@ -892,6 +1177,8 @@ pages (landing page, settings, demos), not the components.
   sideways.
 
 ## [0.2.1] - 2026-11-09
+
+**Upgrade:** none.
 
 ### Added
 
@@ -921,6 +1208,8 @@ pages (landing page, settings, demos), not the components.
 
 ## [0.2.0] - 2026-11-09
 
+**Upgrade:** none.
+
 ### Added
 
 - Breadcrumb component: title/url pairs or objects, a house icon (or start
@@ -942,6 +1231,8 @@ pages (landing page, settings, demos), not the components.
 - The landing page's component count (24, not 20).
 
 ## [0.1.0] - 2026-11-09
+
+**Upgrade:** none.
 
 The first tagged version: everything built so far.
 
@@ -979,7 +1270,8 @@ demo page and a construction page.
   `index.html` (the hero page).
 - Specs and change history in `openspec/`.
 
-[Unreleased]: https://github.com/georgno/kakao-components/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/georgno/kakao-components/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/georgno/kakao-components/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/georgno/kakao-components/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/georgno/kakao-components/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/georgno/kakao-components/compare/v0.5.0...v0.8.0

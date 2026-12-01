@@ -12,6 +12,20 @@
  * system and the switch shows that theme.
  *
  * ----------------------------------------------------------------------------
+ * CATALOG
+ * ----------------------------------------------------------------------------
+ *  for        Switches the colour theme; load its script early in the head.
+ *  not for    Other settings: kakao-switch-group.
+ *
+ * ----------------------------------------------------------------------------
+ * FILES
+ * ----------------------------------------------------------------------------
+ *  script     theme-switch.js
+ *  css        none
+ *  requires   none
+ *  enhanced   none
+ *
+ * ----------------------------------------------------------------------------
  * USAGE
  * ----------------------------------------------------------------------------
  *   <link rel="stylesheet" href="shared/tokens.css">
@@ -35,14 +49,7 @@
  *               containing "dark", else "light"; icon follows the scheme.
  *               (data-bs-theme always gets the colour-scheme the theme's CSS sets.)
  *  storage-key  localStorage key for the choice. Default "kakao-theme".
- *               Empty ("") = don't remember. Other windows and tabs follow
- *               a change, shown the way it was shown here (ripple, fade or
- *               at once); "<key>-motion" holds which (none saved, e.g. from
- *               an older version: a ripple). A ripple goes on across
- *               the screen into the other windows where the browser reports
- *               their positions (not under Wayland, for one: there each
- *               window ripples from its own theme control). A background
- *               tab changes at once.
+ *               Empty ("") = don't remember.
  *  show-label   Also show the current theme's name next to the icon.
  *  disabled     Blocks switching.
  *
@@ -107,6 +114,7 @@
  *  theme-change   { theme, previous, scheme,
  *                   source: "user" | "api" | "storage" | "demo",
  *                   color }
+ *                 ("storage": the theme was changed in another window)
  *                 after the theme on <html> changed: on the switch, or on
  *                 document for the page-level setTheme(). color is the new
  *                 theme's primary colour (--kakao-color-primary), so other
@@ -148,6 +156,36 @@
  *  headings flicker while it sweeps over them. The origin is rounded to whole
  *  pixels, and where masks aren't animatable the same reveal runs as a
  *  clipping circle.
+ *
+ * ----------------------------------------------------------------------------
+ * OTHER WINDOWS
+ * ----------------------------------------------------------------------------
+ *  A remembered theme (any storage key but "") is announced to the page's
+ *  other windows and tabs (BroadcastChannel "kakao-theme"), and they follow it
+ *  the way it changed: a fade fades, an instant change is instant. A ripple
+ *  continues across the screen: it is announced in screen coordinates with
+ *  its start time, and every other window plays its part of the same circle,
+ *  so it enters a window beside this one from the side facing it, when the
+ *  circle gets there. Past the sender's own window the circle keeps growing
+ *  at the speed it had (its average speed, where it slowed down below it); a
+ *  window far away waits at most 600 ms. A hidden window, or one with reduced
+ *  motion, changes at once.
+ *
+ *  The other windows take their snapshot (the view transition's start) when
+ *  the sender takes its own, so the two don't add up and no snapshot lands
+ *  in the middle of the sender's ripple (windows share the GPU). Each holds
+ *  its snapshot until the circle reaches it; without a start within 1.5 s,
+ *  or after a choice made in that window, it shows the theme at once.
+ *
+ *  The viewport's place on the screen comes from window.screenX / screenY,
+ *  corrected by the pointer (screen and viewport coordinates of the same
+ *  event; also the browser zoom) once it has moved over the window, and
+ *  estimated from the window's outer and inner size before that. Where a
+ *  browser reports no window position (Linux on Wayland, anti-fingerprinting
+ *  modes) every window counts as being at 0,0: the ripple then starts at the
+ *  same viewport point in each. A window follows announcements under the
+ *  default key and under the keys of its switches. Without BroadcastChannel
+ *  a switch follows the storage event instead, without animation.
  *
  * ----------------------------------------------------------------------------
  * CSS CUSTOM PROPERTIES
@@ -208,91 +246,6 @@
       try { if (key) localStorage.setItem(key, value); } catch { /* storage blocked */ }
     },
   };
-
-  /** Where a window notes how it showed the last switch saved under key. */
-  function motionKey(key) {
-    return `${key}-motion`;
-  }
-
-  /*
-   * Across windows a ripple is one circle on the screen: the window that
-   * switched saves where it starts and how far it grows in screen pixels, and
-   * every other window draws the same circle in its own viewport, so the edge
-   * travels on from one window into the next. That needs the window's place on
-   * the screen. Under Wayland browsers are never told it (screenX and screenY
-   * stay 0), so there each window ripples from its own theme control instead.
-   * The viewport's offset inside the window (borders, toolbars) is estimated
-   * from the outer and inner sizes, so it can be a few pixels off.
-   */
-
-  /** The viewport's top left in screen px, or null where it is not known. */
-  function viewportOnScreen() {
-    if (!window.screenX && !window.screenY) return null;
-    const side = Math.max(0, (window.outerWidth - window.innerWidth) / 2);
-    return {
-      left: window.screenX + side,
-      top: window.screenY + Math.max(0, window.outerHeight - window.innerHeight - side),
-    };
-  }
-
-  /** A ripple from (x, y), viewport px (the middle by default), and the radius that covers the viewport. */
-  function rippleGeometry(x, y) {
-    const cx = Math.round(Number.isFinite(x) ? x : window.innerWidth / 2);
-    const cy = Math.round(Number.isFinite(y) ? y : window.innerHeight / 2);
-    const radius = Math.ceil(Math.hypot(
-      Math.max(cx, window.innerWidth - cx),
-      Math.max(cy, window.innerHeight - cy),
-    ));
-    return { cx, cy, radius };
-  }
-
-  /** What other windows need to show this switch as it is shown here. */
-  function motionRecord(options) {
-    if (options.fade) return { kind: 'fade' };
-    if (options.animate === false) return { kind: 'none' };
-    const { cx, cy, radius } = rippleGeometry(options.x, options.y);
-    const { duration } = options.timing || rippleTiming(document.querySelector(TAG_NAME));
-    const record = { kind: 'ripple', radius, duration };
-    const view = viewportOnScreen();
-    if (view) Object.assign(record, { sx: Math.round(view.left + cx), sy: Math.round(view.top + cy) });
-    return record;
-  }
-
-  /**
-   * How to show a theme that arrived from another window: the way that window
-   * showed it, or at once while this one cannot be seen (a background tab, a
-   * minimised window), where an animation is only work. A ripple carries x, y,
-   * radius and timing when both windows know where they are; without x / y the
-   * caller starts it at its own theme control.
-   */
-  function motionFromStorage(key, el) {
-    if (document.hidden) return { animate: false };
-    const raw = storage.get(motionKey(key));
-    let record;
-    try { record = JSON.parse(raw); } catch { record = null; }
-    if (!record || typeof record !== 'object') record = { kind: raw };
-    if (record.kind === 'fade') return { fade: true };
-    if (record.kind === 'none') return { animate: false };
-    const view = viewportOnScreen();
-    if (!view || !Number.isFinite(record.sx) || !Number.isFinite(record.sy)) return { animate: true };
-
-    // The same circle as the other window's, at the same speed: it grows to its
-    // own radius in its duration, and on for longer if this viewport needs more.
-    const x = record.sx - view.left;
-    const y = record.sy - view.top;
-    const own = rippleTiming(el || document.querySelector(TAG_NAME));
-    const theirs = Number.isFinite(record.radius) && record.radius > 0 ? record.radius : 0;
-    const duration = Number.isFinite(record.duration) ? record.duration : own.duration;
-    const needed = rippleGeometry(x, y).radius;
-    const radius = Math.max(needed, theirs);
-    return {
-      animate: true,
-      x,
-      y,
-      radius,
-      timing: { ...own, duration: theirs ? duration * (radius / theirs) : duration },
-    };
-  }
 
   // Apply a saved theme right away, so a page loading this script in <head>
   // paints in the right theme from the start (no flash).
@@ -514,6 +467,167 @@
   }
 
   /*
+   * Other windows (see OTHER WINDOWS in the header). A remembered theme is
+   * announced on a BroadcastChannel; the page's other windows and tabs follow
+   * it the way it changed here. A ripple is announced in screen coordinates
+   * with its start time, so another window plays its own part of the same
+   * circle: it starts where the circle would reach its edge, at the speed the
+   * circle has there.
+   */
+  const CHANNEL_NAME = 'kakao-theme';
+  const MAX_WAVE_DELAY = 600; // ms: a window far away waits at most this long
+  const WAVE_WAIT = 1500;     // ms: a prepared window gives up waiting for the start
+  const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel(CHANNEL_NAME) : null;
+
+  function announce(message) {
+    if (!channel || !message.key) return;
+    try { channel.postMessage(message); } catch { /* closed, or not cloneable */ }
+  }
+
+  /*
+   * Where this window's viewport sits on the screen. window.screenX / screenY
+   * place the window, not its viewport (toolbars, borders); the pointer tells
+   * the rest: every pointer event has both screen and viewport coordinates.
+   * The zoom (screen px per CSS px) comes from two pointer positions, snapped
+   * to the browsers' zoom levels. Until the pointer has moved over this
+   * window, the toolbars are estimated from the outer and inner size.
+   */
+  const ZOOM_LEVELS = [0.25, 0.33, 0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5];
+  const screenGeometry = { dx: null, dy: null, zoom: 1, ref: null };
+
+  function calibrate(e) {
+    if (!e.isTrusted || !Number.isFinite(e.screenX) || !Number.isFinite(e.clientX)) return;
+    const g = screenGeometry;
+    const ref = g.ref;
+    if (!ref || Math.abs(e.clientX - ref.clientX) >= 40) {
+      if (ref) {
+        const z = (e.screenX - ref.screenX) / (e.clientX - ref.clientX);
+        if (z > 0.2 && z < 6) {
+          g.zoom = ZOOM_LEVELS.reduce((best, level) => (Math.abs(level - z) < Math.abs(best - z) ? level : best), 1);
+        }
+      }
+      g.ref = { clientX: e.clientX, screenX: e.screenX };
+    }
+    g.dx = e.screenX - e.clientX * g.zoom - window.screenX;
+    g.dy = e.screenY - e.clientY * g.zoom - window.screenY;
+  }
+  if (channel) {
+    window.addEventListener('pointermove', calibrate, { capture: true, passive: true });
+    window.addEventListener('pointerdown', calibrate, { capture: true, passive: true });
+  }
+
+  /** The viewport's top left on the screen (screen px), and the zoom. */
+  function viewportOrigin() {
+    const g = screenGeometry;
+    const z = g.zoom;
+    let { dx, dy } = g;
+    if (dx === null) {
+      const side = Math.max(0, (window.outerWidth - window.innerWidth * z) / 2);
+      dx = side;
+      dy = Math.max(0, window.outerHeight - window.innerHeight * z - side);
+    }
+    return { x: (window.screenX || 0) + dx, y: (window.screenY || 0) + dy, zoom: z };
+  }
+
+  /** A CSS easing (keyword or cubic-bezier) as a function of 0…1; others run linear. */
+  const EASING_CURVES = {
+    linear: [0, 0, 1, 1], ease: [0.25, 0.1, 0.25, 1], 'ease-in': [0.42, 0, 1, 1],
+    'ease-out': [0, 0, 0.58, 1], 'ease-in-out': [0.42, 0, 0.58, 1],
+  };
+  function easingFunction(easing) {
+    const text = String(easing || '').trim();
+    let p = EASING_CURVES[text];
+    const m = text.match(/^cubic-bezier\(([^)]+)\)$/);
+    if (m) {
+      const n = m[1].split(',').map(Number);
+      if (n.length === 4 && n.every(Number.isFinite)) p = n;
+    }
+    if (!p) p = EASING_CURVES.linear;
+    const [x1, y1, x2, y2] = p;
+    const bezier = (a, b, t) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+    return (x) => {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      let lo = 0;
+      let hi = 1;
+      for (let i = 0; i < 30; i++) {
+        const mid = (lo + hi) / 2;
+        if (bezier(x1, x2, mid) < x) lo = mid; else hi = mid;
+      }
+      return bezier(y1, y2, (lo + hi) / 2);
+    };
+  }
+
+  /*
+   * The announced ripple as radius over time (screen px, ms from its start):
+   * the sender's own curve while it lasts, then onwards at a steady speed, so
+   * the circle keeps growing past the sender's window. An ease-out curve slows
+   * towards its end; from where it falls to its average speed, it keeps that
+   * speed instead of stopping. Returns { at(t), timeOf(r) }.
+   */
+  function waveCurve({ radius, duration, easing }) {
+    const ease = easingFunction(easing);
+    const R = Math.max(1, radius);
+    const D = Math.max(1, duration);
+    const average = R / D;
+    const h = D / 200;
+    const speedAt = (t) => ((ease(Math.min(1, (t + h) / D)) - ease(t / D)) * R) / h;
+    let knee = D;
+    let speed = Math.max(average, speedAt(D - h)); // an ease-in ends fast: keep its end speed
+    for (let t = D / 2; t < D; t += h) {
+      if (speedAt(t) <= average) { knee = t; speed = average; break; }
+    }
+    const kneeRadius = ease(knee / D) * R;
+    const at = (t) => (t <= knee ? ease(Math.max(0, t) / D) * R : kneeRadius + (t - knee) * speed);
+    const timeOf = (r) => {
+      if (r <= 0) return 0;
+      if (r >= kneeRadius) return knee + (r - kneeRadius) / speed;
+      let lo = 0;
+      let hi = knee;
+      for (let i = 0; i < 40; i++) {
+        const mid = (lo + hi) / 2;
+        if (at(mid) < r) lo = mid; else hi = mid;
+      }
+      return hi;
+    };
+    return { at, timeOf };
+  }
+
+  /**
+   * This window's part of an announced ripple: the circle's centre in this
+   * viewport (often outside it), and keyframes from when the circle reaches
+   * the viewport to when it covers it. null when that is already over.
+   */
+  function planWave(message) {
+    const origin = viewportOrigin();
+    const z = origin.zoom;
+    const cx = Math.round((message.x - origin.x) / z);
+    const cy = Math.round((message.y - origin.y) / z);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    // Screen px: the circle's radius is measured on the screen.
+    const near = Math.hypot(Math.max(0, -cx, cx - w), Math.max(0, -cy, cy - h)) * z;
+    const far = Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy)) * z;
+    const curve = waveCurve(message);
+    const tIn = curve.timeOf(near);
+    const tOut = Math.max(tIn + 1, curve.timeOf(far));
+    let startsAt = message.start + tIn;
+    // Far away: arrive within MAX_WAVE_DELAY, the wave's own pace from there.
+    startsAt = Math.min(startsAt, Date.now() + MAX_WAVE_DELAY);
+    const span = tOut - tIn;
+    if (Date.now() > startsAt + span) return null;
+    const steps = Math.min(60, Math.max(2, Math.ceil(span / 16)));
+    const frames = [];
+    for (let i = 0; i <= steps; i++) {
+      const r = Math.ceil(curve.at(tIn + (span * i) / steps) / z);
+      frames.push(MASK_SUPPORTED
+        ? { offset: i / steps, maskSize: `${2 * r}px ${2 * r}px`, maskPosition: `${cx - r}px ${cy - r}px` }
+        : { offset: i / steps, clipPath: `circle(${r}px at ${cx}px ${cy}px)` });
+    }
+    return { cx, cy, frames, duration: span, startsAt, feather: Math.max(0, (message.feather || 0) / z) };
+  }
+
+  /*
    * One ripple at a time. A switch requested while a ripple runs is queued:
    * the running ripple completes, then one more ripple goes to the latest
    * requested theme (however many requests came in). Interrupting instead
@@ -539,10 +653,11 @@
    */
   function switchTheme(value, options = {}) {
     const key = options.storageKey === undefined ? DEFAULT_KEY : options.storageKey;
-    // How this window shows the switch, saved first, so other windows can show
-    // it the same way when the theme reaches them (see motionFromStorage).
-    if (key && value !== targetTheme()) storage.set(motionKey(key), JSON.stringify(motionRecord(options)));
     storage.set(key, value);
+    // Remembered themes are announced to the other windows ("" remembers nothing).
+    options = { ...options, announceKey: key };
+    // A choice made here wins over another window's wave still on its way.
+    if (!options.remote) dropWaves();
     if (options.fade) return fadeTheme(value, options);
     queue.target = value;
     // Switches show the target at once (icon, label), even while a ripple runs.
@@ -566,6 +681,7 @@
    */
   function fadeTheme(value, options) {
     if (value !== ROOT.getAttribute(THEME_ATTR)) {
+      announce({ theme: value, key: options.announceKey, mode: 'fade' });
       startFade(value, options.timing || fadeTiming(document.querySelector(TAG_NAME)));
       if (queue.running) finishFade();
       reportTransition(); // a fade began, or the one that ran was dropped
@@ -574,7 +690,7 @@
     return Promise.resolve();
   }
 
-  function runSwitch(value, { animate = true, x, y, timing, radius: minRadius } = {}) {
+  function runSwitch(value, { animate = true, x, y, timing, wave, announceKey } = {}) {
     queue.running = true;
     const applied = () => {
       const waiters = queue.waiters.splice(0);
@@ -601,6 +717,7 @@
       return;
     }
     if (!animate || reducedMotion() || typeof document.startViewTransition !== 'function') {
+      announce({ theme: value, key: announceKey, mode: 'instant' });
       update();
       applied();
       finished();
@@ -608,11 +725,16 @@
     }
 
     // Ripple: the new theme is revealed as a growing circle from (x, y). Whole
-    // pixels, so the revealed text never sits on a half-pixel edge. A ripple
-    // from another window may start outside this viewport and grow further
-    // than it needs here (minRadius), to keep that window's speed.
-    const { cx, cy, radius: cover } = rippleGeometry(x, y);
-    const radius = Number.isFinite(minRadius) ? Math.max(cover, Math.ceil(minRadius)) : cover;
+    // pixels, so the revealed text never sits on a half-pixel edge. Another
+    // window's ripple (wave) starts its view transition right away, while the
+    // sender takes its own snapshot; its circle (centre, keyframes, start)
+    // arrives in wave.plan, once the sender's animation has begun.
+    const cx = Math.round(Number.isFinite(x) ? x : window.innerWidth / 2);
+    const cy = Math.round(Number.isFinite(y) ? y : window.innerHeight / 2);
+    const radius = Math.ceil(Math.hypot(
+      Math.max(cx, window.innerWidth - cx),
+      Math.max(cy, window.innerHeight - cy),
+    ));
     const { duration, easing, feather } = timing || rippleTiming(document.querySelector(TAG_NAME));
 
     // The mask image is a circle that fills its box, so a box of 2r × 2r shows
@@ -635,10 +757,16 @@
     rippling = true;
     reportTransition();
     ROOT.classList.add(RIPPLE_CLASS);
+    // The other windows start their snapshots now, alongside this one: one
+    // after the other they would add up, and a snapshot taken while this
+    // ripple plays makes it stutter (the windows share the GPU).
+    const id = wave ? '' : Math.random().toString(36).slice(2);
+    if (!wave) announce({ theme: value, key: announceKey, mode: 'prepare', id });
     let transition;
     try {
       transition = document.startViewTransition(update);
     } catch {
+      announce({ theme: value, key: announceKey, mode: 'instant', id });
       ROOT.classList.remove(RIPPLE_CLASS);
       ROOT.style.removeProperty('--kakao-ripple-x');
       ROOT.style.removeProperty('--kakao-ripple-y');
@@ -651,12 +779,32 @@
       return;
     }
     transition.ready.then(() => {
+      if (wave) return wave.plan.then((plan) => playWave(transition, plan));
       ROOT.animate(
         reveal,
         // forwards: stay fully revealed until the transition itself ends
         { duration, easing, fill: 'forwards', pseudoElement: '::view-transition-new(root)' },
       );
-    }).catch(() => { /* skipped: the theme is applied anyway */ });
+      // The other windows play their part of this circle, from where it is on
+      // the screen and from now.
+      const origin = viewportOrigin();
+      announce({
+        theme: value,
+        key: announceKey,
+        mode: 'ripple',
+        id,
+        x: origin.x + cx * origin.zoom,
+        y: origin.y + cy * origin.zoom,
+        radius: radius * origin.zoom,
+        duration,
+        easing,
+        feather: feather * origin.zoom,
+        start: Date.now(),
+      });
+    }).catch(() => {
+      // Skipped: the theme is applied anyway, and the other windows change at once.
+      if (!wave) announce({ theme: value, key: announceKey, mode: 'instant', id });
+    });
     transition.updateCallbackDone.then(applied, applied);
     transition.finished.finally(() => {
       ROOT.classList.remove(RIPPLE_CLASS);
@@ -667,6 +815,29 @@
       finished(); // may start the queued ripple: then the transition goes on
       reportTransition();
     });
+  }
+
+  /**
+   * Another window's ripple, in this window's running view transition: wait
+   * for the circle to arrive, or catch up with it. Without a plan (the circle
+   * is past this window, or the sender's ripple never started) the new theme
+   * shows at once.
+   */
+  function playWave(transition, plan) {
+    if (!plan) {
+      if (typeof transition.skipTransition === 'function') transition.skipTransition();
+      return;
+    }
+    ROOT.style.setProperty('--kakao-ripple-feather', `${plan.feather}px`);
+    const anim = ROOT.animate(plan.frames, {
+      duration: plan.duration,
+      easing: 'linear', // the keyframes carry the curve
+      fill: 'forwards',
+      pseudoElement: '::view-transition-new(root)',
+    });
+    const late = Date.now() - plan.startsAt;
+    if (late >= 0) anim.currentTime = Math.min(late, plan.duration);
+    else anim.effect.updateTiming({ delay: -late });
   }
 
   /** Fade duration / easing from a switch's settings (defaults without one). */
@@ -1004,7 +1175,7 @@
       applyTheme(theme.value);
     }
 
-    _switchTo(theme, { animate, fade, x, y, radius, timing, source }) {
+    _switchTo(theme, { animate, fade, x, y, source }) {
       const previous = this._current();
       if (theme.value === targetTheme()) return;
       const request = (this._request = (this._request || 0) + 1);
@@ -1014,9 +1185,8 @@
         fade,
         x: Number.isFinite(x) ? x : r.left + r.width / 2,
         y: Number.isFinite(y) ? y : r.top + r.height / 2,
-        radius,
         storageKey: this._storageKey(),
-        timing: timing || (fade ? fadeTiming(this) : rippleTiming(this)),
+        timing: fade ? fadeTiming(this) : rippleTiming(this),
       }).then(() => {
         this._sync();
         // Only the latest request reports, and only if its theme is the one shown.
@@ -1071,12 +1241,21 @@
     }
 
     _onStorage(e) {
-      // The default key is followed page-wide (followOtherWindows); a switch
-      // only follows a storage-key of its own.
-      const key = this._storageKey();
-      if (key === DEFAULT_KEY || e.key !== key || !e.newValue) return;
+      if (e.key !== this._storageKey() || !e.newValue) return;
       const theme = this._find(e.newValue);
-      if (theme) this._switchTo(theme, { ...motionFromStorage(key, this), source: 'storage' });
+      if (!theme) return;
+      // With BroadcastChannel the change arrives as an announcement, with its
+      // ripple or fade. Only a change that wasn't announced (written some
+      // other way) is taken from storage, after a moment, without animation.
+      if (!channel) {
+        this._switchTo(theme, { animate: false, source: 'storage' });
+        return;
+      }
+      const seen = Date.now();
+      setTimeout(() => {
+        if (lastAnnounced.at >= seen - 50) return; // announced: the announcement decides
+        if (targetTheme() !== theme.value) this._switchTo(theme, { animate: false, source: 'storage' });
+      }, 1000);
     }
   }
 
@@ -1140,6 +1319,73 @@
     KakaoThemeSwitch.setTheme(value, { fade: true, source: 'user' });
   }
 
+  /*
+   * Announcements from the other windows: follow the theme the way it changed
+   * there. Hidden windows (and reduced motion) change at once. Nothing is
+   * stored (the sender did), so nothing is announced back.
+   */
+  let lastAnnounced = { theme: null, at: 0 };
+  const waves = new Map(); // id → resolve(plan) of a prepared window waiting for its start
+
+  /** Stop waiting: the prepared windows show their theme at once. */
+  function dropWaves() {
+    waves.forEach((resolve) => resolve(null));
+    waves.clear();
+  }
+
+  /** Start this window's view transition now; its circle follows in the plan. */
+  function prepareWave(message, options) {
+    let resolve;
+    const plan = new Promise((r) => { resolve = r; });
+    waves.set(message.id, resolve);
+    setTimeout(() => {
+      if (waves.get(message.id) !== resolve) return;
+      waves.delete(message.id);
+      resolve(null);
+    }, WAVE_WAIT);
+    KakaoThemeSwitch.setTheme(message.theme, { ...options, wave: { plan } });
+  }
+
+  function acceptsKey(key) {
+    if (key === DEFAULT_KEY) return true;
+    return [...document.querySelectorAll(TAG_NAME)].some((el) => typeof el._storageKey === 'function' && el._storageKey() === key);
+  }
+
+  function followAnnouncement(message) {
+    if (!message || typeof message.theme !== 'string' || !acceptsKey(message.key)) return;
+    lastAnnounced = { theme: message.theme, at: Date.now() };
+    const options = { source: 'storage', storageKey: '', remote: true };
+    const animated = document.visibilityState !== 'hidden' && !reducedMotion();
+    const waiting = waves.get(message.id);
+
+    if (message.mode === 'prepare') {
+      dropWaves();
+      if (animated && typeof document.startViewTransition === 'function') prepareWave(message, options);
+      else KakaoThemeSwitch.setTheme(message.theme, { ...options, animate: false });
+      return;
+    }
+    if (message.mode === 'ripple') {
+      const valid = [message.x, message.y, message.radius, message.duration, message.start].every(Number.isFinite);
+      const plan = animated && valid ? planWave(message) : null;
+      if (waiting) {
+        waves.delete(message.id);
+        waiting(plan);
+      } else if (plan) {
+        // Not prepared (it came in late): start now and catch up.
+        dropWaves();
+        KakaoThemeSwitch.setTheme(message.theme, { ...options, wave: { plan: Promise.resolve(plan) } });
+      } else {
+        KakaoThemeSwitch.setTheme(message.theme, { ...options, animate: false });
+      }
+      return;
+    }
+    dropWaves(); // a fade or an instant change ends any wait
+    if (message.mode === 'fade') KakaoThemeSwitch.setTheme(message.theme, { ...options, fade: true });
+    else KakaoThemeSwitch.setTheme(message.theme, { ...options, animate: false });
+  }
+
+  if (channel) channel.addEventListener('message', (e) => followAnnouncement(e.data));
+
   function wireThemePickers() {
     // A step switch: every step the thumb crosses, dragged or flown over.
     document.addEventListener('step-cross', (e) => {
@@ -1193,44 +1439,10 @@
     });
   }
 
-  /*
-   * Other windows and tabs: a theme chosen there (saved under the default key)
-   * is applied here too. Page-level, not per switch, so a page whose only
-   * theme control is a picker (or that has no control at all) follows too, and
-   * theme-change fires once however many switches the page has. It is shown
-   * the way the other window showed it (motionFromStorage): a ripple goes on
-   * from that window's circle on the screen, or, where window positions are
-   * unknown (Wayland), starts at this page's own theme control, mid-window
-   * without one. Nothing is saved again: the other window already did.
-   */
-  function followOtherWindows() {
-    window.addEventListener('storage', (e) => {
-      if (e.key !== DEFAULT_KEY || !e.newValue) return;
-      if (e.storageArea && e.storageArea !== localStorage) return;
-      const options = { ...motionFromStorage(DEFAULT_KEY), storageKey: '', source: 'storage' };
-      const origin = themeControlCenter();
-      if (origin && options.animate && !Number.isFinite(options.x)) Object.assign(options, origin);
-      KakaoThemeSwitch.setTheme(e.newValue, options);
-    });
-  }
-
-  /** The centre of the first theme control on screen (a switch, then a picker). */
-  function themeControlCenter() {
-    const controls = [...document.querySelectorAll(`${TAG_NAME}, [${PICKER_ATTR}]`)];
-    for (const el of controls) {
-      const r = el.getBoundingClientRect();
-      if (!r.width || !r.height) continue;
-      if (r.bottom < 0 || r.right < 0 || r.top > window.innerHeight || r.left > window.innerWidth) continue;
-      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-    }
-    return null;
-  }
-
   /** The first frame (see FIRST_FRAME), for tools/export-first-frames.js. */
   KakaoThemeSwitch.firstFrame = () => FIRST_FRAME.trim();
   KakaoThemeSwitch.shadowRootOptions = { delegatesFocus: true }; // the frame's shadowrootdelegatesfocus
 
   customElements.define(TAG_NAME, KakaoThemeSwitch);
   wireThemePickers();
-  followOtherWindows();
 })();

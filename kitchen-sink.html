@@ -4,64 +4,21 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Kitchen Sink</title>
-<link rel="stylesheet" href="shared/tokens.css" />
-<link rel="stylesheet" href="shared/font.css" />
-<link rel="stylesheet" href="shared/themes.css" />
-<script src="shared/component-api.js"></script>
+<link rel="stylesheet" href="shared/kakao.css" />
+<script src="shared/kakao.js"></script>
 <script src="shared/page-cloak.js"></script>
-<script src="components/theme-switch/theme-switch.js"></script>
 <link rel="stylesheet" href="shared/demo.css" />
-<link rel="stylesheet" href="components/tabs/tabs.css" />
-<link rel="stylesheet" href="shared/vendor/fontawesome/css/all.min.css" />
-<link rel="stylesheet" href="components/button/button.css" />
-<link rel="stylesheet" href="components/number-input/number-input.css" />
-<link rel="stylesheet" href="components/aside-menu/aside-menu.css" />
-<link rel="stylesheet" href="components/chip-list/chip-list.css" />
 <script src="shared/demo.js"></script>
-<script src="components/switch-group/switch-group.js" defer></script>
-<script src="components/step-switch/step-switch.js" defer></script>
-<script src="components/popover/popover.js" defer></script>
-<script src="components/tabs/tabs.js" defer></script>
-<script src="components/list/list.js" defer></script>
-<script src="components/button/button.js" defer></script>
-<script src="components/tooltip/tooltip.js" defer></script>
-<script src="components/number-input/number-input.js" defer></script>
-<script src="components/slider/slider.js" defer></script>
-<script src="components/range-slider/range-slider.js" defer></script>
-<script src="components/animated-number/animated-number.js" defer></script>
-<script src="components/file-upload/file-upload.js" defer></script>
-<script src="components/multi-dropdown/multi-dropdown.js" defer></script>
-<script src="components/aside-menu/aside-menu.js" defer></script>
-<script src="components/header-bar/header-bar.js" defer></script>
-<script src="components/dialog/dialog.js" defer></script>
-<script src="components/aside-sheet/aside-sheet.js" defer></script>
-<script src="components/text-input/text-input.js" defer></script>
-<script src="components/textarea/textarea.js" defer></script>
-<script src="components/checkbox/checkbox.js" defer></script>
-<script src="components/radio-group/radio-group.js" defer></script>
-<script src="components/color-picker/color-picker.js" defer></script>
-<script src="components/card/card.js" defer></script>
-<script src="components/badge/badge.js" defer></script>
-<script src="components/color-code/color-code.js" defer></script>
-<script src="components/chip/chip.js" defer></script>
-<script src="components/chip-list/chip-list.js" defer></script>
-<script src="components/breadcrumb/breadcrumb.js" defer></script>
-<script src="components/alert/alert.js" defer></script>
-<script src="components/stack/stack.js" defer></script>
-<script src="components/toast/toast.js" defer></script>
-<script src="components/progress/progress.js" defer></script>
-<script src="components/meter/meter.js" defer></script>
-<script src="components/accordion/accordion.js" defer></script>
-<script src="components/select/select.js" defer></script>
-<script src="components/combobox/combobox.js" defer></script>
-<script src="components/date-input/date-input.js" defer></script>
-<script src="components/time-input/time-input.js" defer></script>
-<script src="components/password-input/password-input.js" defer></script>
-<script src="components/code-input/code-input.js" defer></script>
-<script src="components/tag-input/tag-input.js" defer></script>
-<script src="components/settings-group/settings-group.js" defer></script>
-<script src="components/error-summary/error-summary.js" defer></script>
+<link rel="stylesheet" href="shared/vendor/fontawesome/css/all.min.css" />
+<link rel="stylesheet" href="shared/site-shell.css" />
+<script src="shared/settings-dialog.js" defer></script>
+<script src="shared/page-transition.js"></script>
+<script src="shared/site-nav.js"></script>
 <style>
+  /* The content column is a kakao-page (it also keeps its end above the fixed
+     unsaved-changes bar): main drops demo.css's own column, the page keeps its width. */
+  main { max-width: none; padding: 0; }
+  kakao-page { --kakao-page-max-width: 55rem; }
   /* ---- bare form layout for this page only ---- */
   kakao-tabs { margin-bottom: 0.5rem; }
 
@@ -88,25 +45,38 @@
   .price small { color: var(--muted); }
   kakao-animated-number { --kakao-animated-number-font-size: 2rem; --kakao-animated-number-font-weight: 700; }
   .more-genres-label { margin-top: 0.9rem; margin-bottom: 0.4rem; }
-  .summary kakao-progress, .summary kakao-meter, .summary kakao-accordion { margin-top: 0.9rem; max-width: 22rem; }
-  .summary kakao-accordion ul { margin: 0; padding-left: 1.1rem; color: var(--muted); }
+  .summary kakao-progress, .summary kakao-meter, .summary kakao-accordion { max-width: 22rem; }
+  .summary kakao-plain-list { color: var(--muted); }
+  #submitted { margin-block: 2.75rem 1rem; }
   .summary [slot="footer"] { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
   .danger-zone { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
 </style>
 </head>
 <body>
-<kakao-header-bar>
+<kakao-header-bar nav-label="Pages" data-page-transition>
+  <!-- The site's shell: it stays while the pages swap their <main> (shared/page-transition.js).
+       The start slot is a region too: the kitchen sink puts its section menu there. -->
   <!-- The section menu: its hamburger shows in the bar's start; the panel is fixed to the left edge. -->
-  <kakao-aside-menu slot="start" id="pageNav" class="page-nav" label="Settings sections" persistent="1440px"
+  <kakao-aside-menu slot="start" data-page-transition-content="bar-start" id="pageNav" class="page-nav" label="Settings sections" persistent="1440px"
     list-data='[{"value":"plan","label":"Plan"},{"value":"playback","label":"Playback"},{"value":"alerts","label":"Alerts"},{"value":"account","label":"Account"}]'
     selected="plan"></kakao-aside-menu>
-  <kakao-theme-switch slot="end"></kakao-theme-switch>
+  <a slot="nav" href="index.html" data-text="Home">Home</a>
+  <a slot="nav" href="components.html" data-text="Components">Components</a>
+  <button slot="nav" type="button" id="site-examples" class="site-nav-menu" aria-current="true"><span data-text="Examples">Examples</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <kakao-menu slot="nav" for="site-examples" label="Examples" data-site-examples></kakao-menu>
+  <a slot="nav" href="styleguide.html" data-text="Style guide">Style guide</a>
+  <a slot="nav" href="tokens.html" data-text="Main variables">Main variables</a>
+  <a slot="nav" href="changelog.html" data-text="Changelog">Changelog</a>
+  <kakao-button slot="end" class="page-theme-menu" theme-picker label="Theme" variant="secondary" size="sm" show-selected
+    list-data='[{"value":"light","label":"Light"},{"value":"beige","label":"Beige"},{"value":"umber","label":"Umber"},{"value":"dark","label":"Dark"},{"value":"amoled","label":"AMOLED"},{"value":"catppuccin","label":"Catppuccin"},{"value":"forest","label":"Forest"}]'></kakao-button>
+  <button slot="end" type="button" class="page-icon-link" data-settings-open aria-haspopup="dialog" title="Settings" aria-label="Settings"><i class="fas fa-gear" aria-hidden="true"></i></button>
 </kakao-header-bar>
-<main>
+<main data-page-transition-content="content" tabindex="-1">
+<kakao-page>
   <header>
     <div class="demo-nav">
-      <kakao-breadcrumb start-text="Home" start-url="index.html" list-data='[["Kitchen sink"]]'></kakao-breadcrumb>
+      <kakao-breadcrumb start-text="Home" start-url="index.html" list-data='[["Examples", "examples.html"], ["Kitchen sink"]]'></kakao-breadcrumb>
     </div>
     <h1>Kitchen sink</h1>
     <p>Every component inside one realistic form: the settings page of a made-up streaming subscription. The price updates live.</p>
@@ -468,35 +438,63 @@
   <!-- ============================== Summary ============================== -->
   <kakao-card class="summary">
     <h2 slot="header">Your plan</h2>
-    <div class="price">
-      <span>€</span>
-      <kakao-animated-number id="price" value="13.49" decimals="2"></kakao-animated-number>
-      <small id="price-period">/ month</small>
-    </div>
-    <kakao-progress id="profile" label="Profile" value="0" max="4" show-value value-text="0 of 4"></kakao-progress>
-    <kakao-meter label="Download space" value="14.2" max="20" low="10" high="16" optimum="0" show-value value-text="14.2 of 20 GB"></kakao-meter>
-    <kakao-accordion variant="tile" heading="What's included">
-      <ul>
-        <li>Ad-free streaming on every plan</li>
-        <li>Downloads on up to two devices</li>
-        <li>Cancel anytime</li>
-      </ul>
-    </kakao-accordion>
+    <kakao-flow>
+      <div class="price">
+        <span>€</span>
+        <kakao-animated-number id="price" value="13.49" decimals="2"></kakao-animated-number>
+        <small id="price-period">/ month</small>
+      </div>
+      <kakao-progress id="profile" label="Profile" value="0" max="4" show-value value-text="0 of 4"></kakao-progress>
+      <kakao-meter label="Download space" value="14.2" max="20" low="10" high="16" optimum="0" show-value value-text="14.2 of 20 GB"></kakao-meter>
+      <kakao-accordion variant="tile" heading="What's included">
+        <kakao-plain-list>
+          <ul role="list">
+            <li><i class="fas fa-check" aria-hidden="true"></i> Ad-free streaming on every plan</li>
+            <li><i class="fas fa-check" aria-hidden="true"></i> Downloads on up to two devices</li>
+            <li><i class="fas fa-check" aria-hidden="true"></i> Cancel anytime</li>
+          </ul>
+        </kakao-plain-list>
+      </kakao-accordion>
+    </kakao-flow>
     <div slot="footer">
       <kakao-button id="save" label="Save changes" icon="fas fa-check" type="submit" form="settings"></kakao-button>
       <kakao-button id="reset" label="Reset" variant="ghost" title="Undo every change on this page"></kakao-button>
     </div>
   </kakao-card>
 
-  <h2>Submitted values</h2>
-  <p>What a save would send, collected from the component APIs.</p>
-  <div class="log" id="log" role="log" aria-label="Submitted values"></div>
+  <!-- ============================== Unsaved changes ============================== -->
+  <kakao-action-bar id="unsaved" fixed count="0" label="Unsaved changes">
+    <span id="unsaved-text">No unsaved changes</span>
+    <kakao-button slot="actions" id="unsaved-reset" label="Reset" variant="ghost"></kakao-button>
+    <kakao-button slot="actions" id="unsaved-save" label="Save"></kakao-button>
+  </kakao-action-bar>
+
+  <kakao-section-header id="submitted" heading="Submitted values" count="0" count-label="no entries" description="What a save would send, collected from the component APIs.">
+    <kakao-button slot="actions" id="submitted-clear" label="Clear" variant="ghost" size="sm"></kakao-button>
+  </kakao-section-header>
+  <kakao-code-block id="log" mode="log" label="Submitted values" wrap max-height="16rem"></kakao-code-block>
+</kakao-page>
 </main>
 
-<script>
+<script data-page-transition-script>
+  // In a block: the page swaps (shared/page-transition.js) run it again.
+  {
   const $ = (id) => document.getElementById(id);
   const form = $('settings');
   const log = $('log');
+  // One line per action in the code block: its name, then the values as JSON (always as text).
+  const logTo = (name, detail) => {
+    log.append(`${name}${detail === undefined ? '' : ` ${safeStringify(detail)}`}\n`);
+    countEntries(entries + 1);
+  };
+  // The section header counts the entries; Clear empties the log.
+  let entries = 0;
+  const countEntries = (n) => {
+    entries = n;
+    $('submitted').setAttribute('count', n);
+    $('submitted').setAttribute('count-label', n === 0 ? 'no entries' : n === 1 ? '1 entry' : `${n} entries`);
+  };
+  $('submitted-clear').addEventListener('click', () => { log.clear(); countEntries(0); });
 
   // ---- price ----
   const PLAN_PRICE = { sd: 6.99, hd: 10.99, uhd: 15.99 };
@@ -542,7 +540,7 @@
     const refused = e.detail.name === 'live';
     e.detail.waitUntil(new Promise((resolve, reject) => setTimeout(refused ? () => reject(new Error('Not available in your region')) : resolve, 1000)));
   });
-  $('notify-push').addEventListener('switch-error', (e) => logLine(log, 'push sync failed', { name: e.detail.name, reason: e.detail.error.message }));
+  $('notify-push').addEventListener('switch-error', (e) => logTo('push sync failed', { name: e.detail.name, reason: e.detail.error.message }));
 
   // ---- favourite genres: × moves a genre to "More genres", + moves it back ----
   const GENRE_ORDER = ['sci-fi', 'documentary', 'cooking', 'anime', 'comedy', 'drama', 'thriller', 'romance', 'kids'];
@@ -597,7 +595,7 @@
   $('delete').addEventListener('kakao-button-action', () => deleteConfirm.open());
   deleteConfirm.addEventListener('dialog-close', (e) => {
     if (e.detail.returnValue !== 'delete') return;
-    logLine(log, 'delete', { removeDownloads: $('delete-downloads').checked, note: 'Pretend the account is gone.' });
+    logTo('delete', { removeDownloads: $('delete-downloads').checked, note: 'Pretend the account is gone.' });
   });
 
   // ---- collect, save, reset ----
@@ -649,12 +647,20 @@
     const summary = $('form-errors');
     if (summary.validate && !summary.validate()) return;
     $('save').run(() => new Promise((resolve) => setTimeout(resolve, 900)))
-      .then(() => { logLine(log, 'saved', collect()); KakaoToast.show({ tone: 'success', message: 'Changes saved.' }); });
+      .then(() => {
+        logTo('saved', collect());
+        KakaoToast.show({ tone: 'success', message: 'Changes saved.' });
+        baseline = collect();
+        countChanges();
+      });
   });
 
   // Snapshot the initial state once everything is upgraded, so Reset can restore it
   let initial = null;
-  window.addEventListener('load', () => requestAnimationFrame(() => {
+  // (after a page swap the load event has passed: the components are in already)
+  const loaded = document.readyState === 'complete' ? Promise.resolve()
+    : new Promise((resolve) => window.addEventListener('load', resolve, { once: true }));
+  loaded.then(() => requestAnimationFrame(() => {
     initial = {
       switches: ['billing', 'autoplay', 'notify-email', 'notify-push', 'quiet'].map((id) => [id, $(id).getData()]),
       steps: ['quality', 'subtitle-size', 'frequency'].map((id) => [id, $(id).getAttribute('value')]),
@@ -665,6 +671,7 @@
       moreGenres: $('more-genres').innerHTML,
     };
     updatePrice();
+    baseline = collect();
   }));
 
   $('reset').addEventListener('click', () => {
@@ -682,8 +689,37 @@
     $('language-out').textContent = language;
     // setData() on the switch groups applies in a microtask
     Promise.resolve().then(() => Promise.resolve()).then(() => { updatePrice(); updateProfile(); });
-    logLine(log, 'reset');
+    logTo('reset');
   });
+
+  // ---- unsaved changes: the action bar counts the values that differ from the last save ----
+  let baseline = null;
+  const unsaved = $('unsaved');
+  function countChanges() {
+    if (!baseline) return;
+    const now = collect();
+    let n = 0;
+    for (const section of Object.keys(now)) {
+      for (const key of Object.keys(now[section])) {
+        if (JSON.stringify(now[section][key]) !== JSON.stringify(baseline[section][key])) n++;
+      }
+    }
+    // Focus in the bar (its Reset or Save) would be lost when it leaves: keep it on the card's button.
+    if (!n && unsaved.contains(document.activeElement)) {
+      const inner = $('save').querySelector('button');
+      if (inner) inner.focus({ preventScroll: true });
+    }
+    unsaved.count = n;
+    if (n) $('unsaved-text').textContent = `${n} unsaved ${n === 1 ? 'change' : 'changes'}`;
+  }
+  let changeTimer = 0;
+  const queueCount = () => { clearTimeout(changeTimer); changeTimer = setTimeout(countChanges, 120); };
+  ['input', 'change', 'switch-change', 'step-change', 'item-select', 'chip-remove', 'chip-action', 'files-change', 'kakao-button-action', 'click']
+    .forEach((type) => form.addEventListener(type, queueCount));
+  // Reset restores some values in microtasks and frames: count once it has settled.
+  $('reset').addEventListener('click', () => { setTimeout(countChanges, 150); setTimeout(countChanges, 500); });
+  $('unsaved-reset').addEventListener('kakao-button-action', () => $('reset').click());
+  $('unsaved-save').addEventListener('kakao-button-action', () => form.requestSubmit());
 
   // ---- profile completeness: name, email, bio, ID documents ----
   function updateProfile() {
@@ -719,6 +755,7 @@
     document.querySelector('kakao-tabs').select('tab-' + e.detail.value);
     e.target.close();
   });
+  }
 </script>
 </body>
 </html>

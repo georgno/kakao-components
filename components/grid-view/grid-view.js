@@ -20,6 +20,20 @@
  * (through the table). Vanilla JS, no deps.
  *
  * ----------------------------------------------------------------------------
+ * CATALOG
+ * ----------------------------------------------------------------------------
+ *  for        A data grid with a filter row, sorting and paging.
+ *  not for    A table without filters: kakao-table.
+ *
+ * ----------------------------------------------------------------------------
+ * FILES
+ * ----------------------------------------------------------------------------
+ *  script     grid-view.js
+ *  css        grid-view.css   (light DOM: load it in the page head)
+ *  requires   table   (load these first, in this order)
+ *  enhanced   button, dialog, empty-state, pagination, select, skeleton, text-input   (used when loaded, optional)
+ *
+ * ----------------------------------------------------------------------------
  * USAGE
  * ----------------------------------------------------------------------------
  *   <link rel="stylesheet" href="table.css" />

@@ -16,6 +16,13 @@
         --_success: var(--kakao-meter-success, var(--kakao-color-success, #15803d));
         --_warning: var(--kakao-meter-warning, var(--kakao-color-warning, #b45309));
         --_danger: var(--kakao-meter-danger, var(--kakao-color-danger, #dc2626));
+        --_primary: var(--kakao-meter-primary, var(--kakao-color-primary, #2563eb));
+        --_neutral: var(--kakao-meter-neutral, var(--kakao-color-muted, #62626c));
+        --_mark-color: var(--kakao-meter-mark-color, var(--kakao-color-bg, #ffffff));
+        --_mark-width: var(--kakao-meter-mark-width, 2px);
+        --_scale-gap: var(--kakao-meter-scale-gap, 0.35rem);
+        --_scale-font-size: var(--kakao-meter-scale-font-size, 0.8125em);
+        --_scale-color: var(--kakao-meter-scale-color, var(--kakao-color-muted, #62626c));
         --_fill-duration: var(--kakao-meter-fill-duration, var(--kakao-motion-duration, 320ms));
         --_fill-ease: var(--kakao-meter-fill-ease, var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)));
         /* @kakao-settings:end */
@@ -54,6 +61,35 @@
       }
       .bar[data-region="suboptimal"] { --_tone: var(--_warning); }
       .bar[data-region="bad"]        { --_tone: var(--_danger); }
+      .bar[data-tone="success"] { --_tone: var(--_success); }
+      .bar[data-tone="warning"] { --_tone: var(--_warning); }
+      .bar[data-tone="danger"]  { --_tone: var(--_danger); }
+      .bar[data-tone="primary"] { --_tone: var(--_primary); }
+      .bar[data-tone="neutral"] { --_tone: var(--_neutral); }
+
+      /* Bands: a gap in the bar at each boundary, values and names under it. */
+      .mark {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: var(--_mark-width);
+        margin-left: calc(var(--_mark-width) / -2);
+        background: var(--_mark-color);
+      }
+      .scale {
+        margin-top: var(--_scale-gap);
+        font-size: var(--_scale-font-size);
+        line-height: 1.35;
+        color: var(--_scale-color);
+      }
+      .scale[hidden] { display: none; }
+      .ticks { position: relative; height: 1.35em; font-variant-numeric: tabular-nums; }
+      .ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+      .names { display: grid; }
+      /* Columns follow the band widths but never get narrower than a name's
+         longest word (minmax(min-content, …fr)): names wrap between words, not inside one. */
+      .names span { padding: 0 0.15rem; text-align: center; }
+      .names span[aria-current] { color: var(--_label-color); font-weight: var(--_label-weight); }
 
       /* The fill slides in from the left, so its leading edge stays round. */
       .fill {
@@ -73,10 +109,15 @@
       @media (forced-colors: active) {
         .bar { background: Canvas; outline: 1px solid CanvasText; outline-offset: -1px; }
         .fill { forced-color-adjust: none; background: Highlight; }
+        .mark { forced-color-adjust: none; background: CanvasText; }
       }
     </style>
     <div class="head" part="head" aria-hidden="true" hidden>
       <span class="label" part="label"></span>
       <span class="value" part="value"></span>
     </div>
-    <div class="bar" part="bar"><span class="fill" part="fill"></span></div></template>
+    <div class="bar" part="bar"><span class="fill" part="fill"></span></div>
+    <div class="scale" part="scale" aria-hidden="true" hidden>
+      <div class="ticks" part="ticks"></div>
+      <div class="names" part="names"></div>
+    </div></template>

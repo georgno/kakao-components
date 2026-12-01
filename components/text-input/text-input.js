@@ -7,6 +7,20 @@
  * (no icon font either: the icon is the page's own, see SLOTS).
  *
  * ----------------------------------------------------------------------------
+ * CATALOG
+ * ----------------------------------------------------------------------------
+ *  for        A single-line text field.
+ *  not for    Several lines: kakao-textarea; suggestions: kakao-combobox.
+ *
+ * ----------------------------------------------------------------------------
+ * FILES
+ * ----------------------------------------------------------------------------
+ *  script     text-input.js
+ *  css        none
+ *  requires   none
+ *  enhanced   none
+ *
+ * ----------------------------------------------------------------------------
  * USAGE
  * ----------------------------------------------------------------------------
  *   <script src="text-input.js"><\/script>
@@ -319,6 +333,8 @@
 
     connectedCallback() {
       this._connected = true;
+      // Recorded once: form.reset() returns to it (formResetCallback).
+      if (this._defaultSet !== true) { this._defaultSet = true; this._defaultValue = this.getAttribute('value') || ''; }
       this._input.addEventListener('input', () => {
         this._reflectValue(this._input.value);
         this._syncClear();
@@ -355,6 +371,11 @@
         return;
       }
       if (this._connected) this._sync();
+    }
+
+    /** form.reset(): back to the value the element was created with. */
+    formResetCallback() {
+      this.value = this._defaultValue || '';
     }
 
     /* -------------------------- Public API -------------------------- */

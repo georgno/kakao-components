@@ -7,6 +7,20 @@
  * a highlight sweeps through the segments. Vanilla JS, Shadow DOM, no deps.
  *
  * ----------------------------------------------------------------------------
+ * CATALOG
+ * ----------------------------------------------------------------------------
+ *  for        The progress of a task in segments: "Uploading 3 of 8".
+ *  not for    A measurement: kakao-meter; unknown duration: kakao-spinner.
+ *
+ * ----------------------------------------------------------------------------
+ * FILES
+ * ----------------------------------------------------------------------------
+ *  script     progress.js
+ *  css        none
+ *  requires   none
+ *  enhanced   none
+ *
+ * ----------------------------------------------------------------------------
  * USAGE
  * ----------------------------------------------------------------------------
  *   <script src="progress.js"><\/script>
@@ -30,8 +44,8 @@
  *  value-text  Text for the value instead of the percentage; also becomes
  *              aria-valuetext. Shown while indeterminate too.
  *  size        sm · md (default) · lg: bar height and label text size.
- *  tone        primary (default) · success · warning · danger ("error" is an
- *              alias of danger). Colours the fill.
+ *  tone        primary (default) · success · warning · danger. Colours the
+ *              fill. "error" is an alias of danger.
  *
  * ----------------------------------------------------------------------------
  * PROPERTIES

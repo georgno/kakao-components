@@ -6,6 +6,22 @@
  * Shadow DOM, no deps.
  *
  * ----------------------------------------------------------------------------
+ * CATALOG
+ * ----------------------------------------------------------------------------
+ *  for        A yes/no choice, or one item of a check list, submitted with a
+ *             form.
+ *  not for    Settings that apply at once: kakao-switch-group; one of several:
+ *             kakao-radio-group.
+ *
+ * ----------------------------------------------------------------------------
+ * FILES
+ * ----------------------------------------------------------------------------
+ *  script     checkbox.js
+ *  css        none
+ *  requires   none
+ *  enhanced   none
+ *
+ * ----------------------------------------------------------------------------
  * USAGE
  * ----------------------------------------------------------------------------
  *   <script src="checkbox.js"><\/script>
@@ -209,6 +225,8 @@
 
     connectedCallback() {
       this._connected = true;
+      // Recorded once: form.reset() returns to it (formResetCallback).
+      if (this._defaultSet !== true) { this._defaultSet = true; this._defaultChecked = this.hasAttribute('checked'); }
       this._input.addEventListener('change', () => {
         // Clicking a box leaves the indeterminate state, as native checkboxes do.
         if (this._input.indeterminate) {
@@ -247,6 +265,12 @@
         return;
       }
       if (this._connected) this._sync();
+    }
+
+    /** form.reset(): back to the checked state the element was created with. */
+    formResetCallback() {
+      this.indeterminate = false;
+      this.checked = !!this._defaultChecked;
     }
 
     /* -------------------------- Public API -------------------------- */

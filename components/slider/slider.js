@@ -1,89 +1,77 @@
 /**
- * @element kakao-slider
- * @version 2.0.0
+ * <kakao-slider>
+ * ============================================================================
+ * An accessible value slider with animated friction points, a numeric input
+ * and a unit append. Visual design: system-native, plain - no gradients on
+ * interactive elements, no drop shadows, borders for separation. Vanilla JS,
+ * Shadow DOM, no deps.
  *
- * A production-ready, accessible value slider Web Component with animated
- * friction points, a numeric input, and a unit append.
- * Visual design: system-native, plain - no gradients on interactive elements,
- * no drop shadows, borders for separation.
+ * ----------------------------------------------------------------------------
+ * CATALOG
+ * ----------------------------------------------------------------------------
+ *  for        One value on a scale, with a number field.
+ *  not for    A span: kakao-range-slider; exact numbers: kakao-number-input.
  *
- * ---
- * ## Attributes
+ * ----------------------------------------------------------------------------
+ * FILES
+ * ----------------------------------------------------------------------------
+ *  script     slider.js
+ *  css        none
+ *  requires   none
+ *  enhanced   number-input   (used when loaded, optional)
  *
- * | Attribute | Type    | Default | Description                                           |
- * |-----------|---------|---------|-------------------------------------------------------|
- * | min       | number  | 0       | Minimum value                                         |
- * | max       | number  | 100     | Maximum value                                         |
- * | value     | number  | 0       | Current value                                         |
- * | step      | number  | 1       | Step increment (controls friction point density)      |
- * | unit      | string  | ""      | Unit label appended to the number input (e.g. "px")   |
- * | label     | string  | "Value" | Accessible label for the slider                       |
- * | disabled  | boolean | false   | Disables all interaction                              |
- * | touch-steppers | boolean | false | Always show the big | < | value | > | step buttons  |
- * |              |         |      | (they show on touch screens anyway).                   |
- * | scroll-input | boolean | auto | When `kakao-number-input` is registered on the page, wrap
- * |              |         |      | the numeric field with it (stepper arrows). Set
- * |              |         |      | `scroll-input="false"` to force the native input.
- * |              |         |      | Set `scroll-input="true"` to prefer kakao-number-input
- * |              |         |      | (falls back to native if the component is not loaded).
- *
- * Load order when using kakao-number-input:
- *   <script src="number-input.js"><\/script>
+ * ----------------------------------------------------------------------------
+ * USAGE
+ * ----------------------------------------------------------------------------
  *   <script src="slider.js"><\/script>
  *
- * ---
- * ## CSS Custom Properties
+ *   <kakao-slider min="0" max="200" step="10" value="60" unit="px" label="Width"></kakao-slider>
  *
- * Set them on the element or any ancestor. Their defaults live in the settings
- * block of this file: change them on construction.html.
+ *   With kakao-number-input (stepper arrows on the numeric field), load it first:
+ *   <link rel="stylesheet" href="../number-input/number-input.css">
+ *   <script src="../number-input/number-input.js"><\/script>
+ *   <script src="slider.js"><\/script>
  *
- * | Property                  | Default                              | Description                    |
- * |---------------------------|--------------------------------------|--------------------------------|
- * | --kakao-slider-font-family          | --kakao-font-family, else system-ui  | Font family                    |
- * | --kakao-slider-accent               | #111                                 | Fill, active thumb border      |
- * | --kakao-slider-track-bg             | #e0e0e0                              | Unfilled track colour          |
- * | --kakao-slider-track-height         | 4px                                  | Track height                   |
- * | --kakao-slider-thumb-size           | 16px                                 | Thumb diameter                 |
- * | --kakao-slider-tick-color           | #ccc                                 | Friction point tick colour     |
- * | --kakao-slider-tick-active-color    | #999                                 | Tick colour behind fill        |
- * | --kakao-slider-input-bg             | #fff                                 | Number input background        |
- * | --kakao-slider-input-border         | #ccc                                 | Input / unit border colour     |
- * | --kakao-slider-unit-bg              | #f7f7f7                              | Unit badge background          |
- * | --kakao-slider-unit-color           | #555                                 | Unit badge text colour         |
- * | --kakao-slider-label-color          | #111                                 | Label text colour              |
- * | --kakao-slider-range-color          | #999                                 | Min/max range label colour     |
- * | --kakao-slider-disabled-opacity     | 0.4                                  | Opacity when disabled          |
- * | --kakao-slider-transition-speed     | 150ms                                | Thumb / fill transition speed  |
- * | --kakao-slider-range-font-size      | 11px                                 | Min/max range label size       |
+ * ----------------------------------------------------------------------------
+ * ATTRIBUTES
+ * ----------------------------------------------------------------------------
+ *  min              Minimum value (default 0).
+ *  max              Maximum value (default 100).
+ *  value            Current value (default 0).
+ *  step             Step increment (default 1; sets the friction point density).
+ *  unit             Unit label appended to the number input (e.g. "px").
+ *  label            Accessible label for the slider (default "Value").
+ *  disabled         Disables all interaction.
+ *  touch-steppers   Always show the big | < | value | > | step buttons (they
+ *                   show on touch screens anyway).
+ *  scroll-input     true · false: wrap the numeric field in kakao-number-input.
+ *                   Without the attribute it does so when kakao-number-input is
+ *                   registered; "false" forces the native input; "true" prefers
+ *                   kakao-number-input (native when it is not loaded).
  *
- * ---
- * ## Public Methods
+ * ----------------------------------------------------------------------------
+ * METHODS
+ * ----------------------------------------------------------------------------
+ *  setValue(v)      Set the value (a number).
+ *  setData(opts)    Configure at once: { min?, max?, step?, value?, unit?, label? }.
+ *  getValue()       The current value (a number).
  *
- * | Method   | Signature                     | Description                       |
- * |----------|-------------------------------|-----------------------------------|
- * | setValue | (v: number) => void           | Programmatically set the value    |
- * | setData  | (opts: SliderOptions) => void | Bulk-configure min/max/step/value |
- * | getValue | () => number                  | Return current numeric value      |
+ * ----------------------------------------------------------------------------
+ * EVENTS (bubble, composed)
+ * ----------------------------------------------------------------------------
+ *  slider-change   { value, min, max, step, percent }   every committed change
+ *  slider-input    { value, min, max, step, percent }   continuously while dragging, and
+ *                   while typing a number inside min…max into the field
+ *  slider-focus    { value }   the thumb received focus
+ *  slider-blur     { value }   the thumb lost focus
  *
- * SliderOptions: { min?, max?, step?, value?, unit?, label? }
- *
- * ---
- * ## Events
- *
- * | Event     | Detail                             | Description                    |
- * |-----------|------------------------------------|--------------------------------|
- * | slider-change | { value, min, max, step, percent } | Fired on every committed change|
- * | slider-input  | { value, min, max, step, percent } | Fired continuously while dragging |
- * | slider-focus  | { value }                          | Slider thumb received focus    |
- * | slider-blur   | { value }                          | Slider thumb lost focus        |
- *
- * ---
- * ## Usage
- *
- * ```html
- * <script src="slider.js"><\/script>
- * <kakao-slider min="0" max="200" step="10" value="60" unit="px" label="Width"></kakao-slider>
- * ```
+ * ----------------------------------------------------------------------------
+ * CSS CUSTOM PROPERTIES (defaults in the settings block; edit on construction.html)
+ * ----------------------------------------------------------------------------
+ *  --kakao-slider-font-family / -accent / -track-bg / -track-height / -thumb-size
+ *  --kakao-slider-tick-color / -tick-active-color / -input-bg / -input-border
+ *  --kakao-slider-unit-bg / -unit-color / -label-color / -range-color
+ *  --kakao-slider-disabled-opacity / -transition-speed / -range-font-size
  *
  * Server-rendered: paste slider.frame.html (generated by
  * node tools/export-first-frames.js) inside the element: a declarative shadow
@@ -93,6 +81,7 @@
  * force: a boolean attribute read only by the style checker
  * (tools/style-check.js). It marks this placement as a deliberate exception
  * to the style rules and has no effect in the browser.
+ * ============================================================================
  */
 
 /* The first frame: the initial shadow markup, the one render source for the
@@ -107,6 +96,7 @@ const SLIDER_FRAME = `
       padding: 0;
     }
 
+    :host([hidden]) { display: none; }
     :host {
       /* @kakao-settings:start prefix=--kakao-slider- (written by construction.html, edit there) */
       --_font-family: var(--kakao-slider-font-family, var(--kakao-font-family, system-ui, -apple-system, BlinkMacSystemFont, sans-serif));
@@ -751,9 +741,16 @@ class KakaoSlider extends HTMLElement {
     input.removeEventListener('keydown', this._onInputKeyDown);
   }
 
+  // While typing: move the thumb only for a number inside min…max, and leave
+  // the text alone (it may be the first digits of a valid value: "1" of
+  // "120" on a 20–300 slider). Clamping, snapping and rewriting the text
+  // happen on change (blur or Enter), in _onInputChange.
   _onNumberInput(e) {
-    const v = this._snap(parseFloat(e.target.value));
-    if (!isNaN(v) && v !== this._value) {
+    const raw = e.target.value.trim();
+    const n = raw === '' ? NaN : Number(raw);
+    if (!Number.isFinite(n) || n < this._min || n > this._max) return;
+    const v = this._snap(n);
+    if (v !== this._value) {
       this._setValue(v, true);
       this._dispatch('slider-input');
     }
@@ -785,7 +782,8 @@ class KakaoSlider extends HTMLElement {
     input.min   = this._min;
     input.max   = this._max;
     input.step  = this._step;
-    input.value = this._formatValue(this._value);
+    // Never rewrite the text under the caret: _onInputChange does it on commit.
+    if (this._shadow.activeElement !== input) input.value = this._formatValue(this._value);
     input.setAttribute('aria-label', `${this._label} input`);
 
     s.querySelector('.unit-badge').textContent = this._unit;
@@ -951,14 +949,14 @@ class KakaoSlider extends HTMLElement {
     }
   }
 
+  // Commit (blur or Enter): clamp, snap, rewrite the text, one slider-change.
   _onInputChange(e) {
-    const v = this._snap(parseFloat(e.target.value));
+    const v = parseFloat(e.target.value);
     if (!isNaN(v)) {
-      this._setValue(v);
+      this._setValue(v, true);
       this._dispatch('slider-change');
-    } else {
-      e.target.value = this._formatValue(this._value);
     }
+    e.target.value = this._formatValue(this._value);
   }
 
   _onInputKeyDown(e) {

@@ -14,6 +14,20 @@
  * 5, selected", which a role="switch" cannot express.
  *
  * ----------------------------------------------------------------------------
+ * CATALOG
+ * ----------------------------------------------------------------------------
+ *  for        A switch with several positions on one track: low, medium, high.
+ *  not for    On/off: kakao-switch-group; many options: kakao-select.
+ *
+ * ----------------------------------------------------------------------------
+ * FILES
+ * ----------------------------------------------------------------------------
+ *  script     step-switch.js
+ *  css        none
+ *  requires   none
+ *  enhanced   none
+ *
+ * ----------------------------------------------------------------------------
  * USAGE
  * ----------------------------------------------------------------------------
  *   (load step-switch.js with a normal script tag, src="step-switch.js")
@@ -244,6 +258,7 @@
         padding: 0;
       }
 
+      :host([hidden]) { display: none; }
       :host {
         /* @kakao-settings:start prefix=--kakao-step-switch- (written by construction.html, edit there) */
         --_track-width: var(--kakao-step-switch-track-width, min(100%, 18rem));

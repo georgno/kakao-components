@@ -11,6 +11,21 @@
  * <kakao-progress>.
  *
  * ----------------------------------------------------------------------------
+ * CATALOG
+ * ----------------------------------------------------------------------------
+ *  for        A placeholder in the shape of loading content.
+ *  not for    A wait of unknown shape: kakao-spinner; nothing to show:
+ *             kakao-empty-state.
+ *
+ * ----------------------------------------------------------------------------
+ * FILES
+ * ----------------------------------------------------------------------------
+ *  script     skeleton.js
+ *  css        none
+ *  requires   none
+ *  enhanced   none
+ *
+ * ----------------------------------------------------------------------------
  * USAGE
  * ----------------------------------------------------------------------------
  *   <script src="skeleton.js"><\/script>
@@ -40,8 +55,8 @@
  *  ratio      Aspect ratio of a block, or of a card's media: "16/9", "4:3", "1".
  *  radius     Corner radius of a block, or of a card's frame (number or CSS
  *             length). Lines and circles keep theirs.
- *  animation  shimmer (default): a light band moves across. pulse: the shapes
- *             fade in and out. none: static.
+ *  animation  shimmer (default) · pulse · none. shimmer: a light band moves
+ *             across. pulse: the shapes fade in and out. none: static.
  *  avatar     Row and card: a circle in front of the title.
  *  media      Card: an image block on top.
  *  count      Row: how many rows, one under the other with a line between.

@@ -9,6 +9,20 @@
  * Vanilla JS, Shadow DOM, no dependencies.
  *
  * ----------------------------------------------------------------------------
+ * CATALOG
+ * ----------------------------------------------------------------------------
+ *  for        Picking or dropping files, with a list of the selection.
+ *  not for    Files already stored: kakao-table.
+ *
+ * ----------------------------------------------------------------------------
+ * FILES
+ * ----------------------------------------------------------------------------
+ *  script     file-upload.js
+ *  css        none
+ *  requires   none
+ *  enhanced   button   (used when loaded, optional)
+ *
+ * ----------------------------------------------------------------------------
  * USAGE
  * ----------------------------------------------------------------------------
  *   <script src="file-upload.js"><\/script>
@@ -37,6 +51,12 @@
  *             Falls back to stacked when the component is narrower than 34rem.
  *  name       Form field name. The element is form-associated: every file is
  *             submitted under this name, and form.reset() clears the list.
+ *
+ * ----------------------------------------------------------------------------
+ * SLOTS
+ * ----------------------------------------------------------------------------
+ *  button      Replaces the "Browse files" button (created as a light-DOM
+ *              kakao-button by default, so the page's button.css styles it).
  *
  * ----------------------------------------------------------------------------
  * PUBLIC API
@@ -199,6 +219,7 @@
     <style>
       *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+      :host([hidden]) { display: none; }
       :host {
         /* @kakao-settings:start prefix=--kakao-file-upload- (written by construction.html, edit there) */
         --_accent: var(--kakao-file-upload-accent, var(--kakao-color-primary, #4f46e5));

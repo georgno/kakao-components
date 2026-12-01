@@ -8,6 +8,21 @@
  * Vanilla JS, Shadow DOM, no deps.
  *
  * ----------------------------------------------------------------------------
+ * CATALOG
+ * ----------------------------------------------------------------------------
+ *  for        The page's sticky top bar: title, navigation, actions.
+ *  not for    Headings inside the page: h2 to h6, or kakao-section-header
+ *             with a count and actions.
+ *
+ * ----------------------------------------------------------------------------
+ * FILES
+ * ----------------------------------------------------------------------------
+ *  script     header-bar.js
+ *  css        none
+ *  requires   none
+ *  enhanced   none
+ *
+ * ----------------------------------------------------------------------------
  * USAGE
  * ----------------------------------------------------------------------------
  *   <script src="header-bar.js" defer><\/script>
@@ -31,11 +46,11 @@
  * ----------------------------------------------------------------------------
  * SLOTS
  * ----------------------------------------------------------------------------
- *  start     At the inline start (left): a menu button, a logo.
- *  (default) The title, centred in the bar while there is room.
- *  nav       Links, wrapped in a <nav> after the title. Without children no
- *            <nav> landmark is exposed.
- *  end       At the inline end (right): theme switch, settings, account.
+ *  start      At the inline start (left): a menu button, a logo.
+ *  (default)  The title, centred in the bar while there is room.
+ *  nav        Links, wrapped in a <nav> after the title. Without children no
+ *             <nav> landmark is exposed.
+ *  end        At the inline end (right): theme switch, settings, account.
  *  Empty regions take no space.
  *
  * ----------------------------------------------------------------------------
@@ -76,7 +91,9 @@
  * the blur would show the page through. The bar reacts to the
  * "theme-transition-start" / "theme-transition-end" triggers
  * (shared/component-api.js) and puts the blur back afterwards. Without the
- * trigger API on the page nothing changes.
+ * trigger API on the page nothing changes. The same for a page transition
+ * (shared/page-transition.js): solid from the page-transition-start event on
+ * document to page-transition-end.
  *
  * Parts: bar, surface, start, center, title, nav, end.
  *
@@ -326,6 +343,8 @@
         this._sizes.observe(this._nav);
         if (this._isPageBar) this._sizes.observe(this);
       }
+      document.addEventListener('page-transition-start', this._onThemeStart);
+      document.addEventListener('page-transition-end', this._onThemeEnd);
       if (typeof KakaoComponents !== 'undefined') {
         KakaoComponents.on('theme-transition-start', this._onThemeStart);
         KakaoComponents.on('theme-transition-end', this._onThemeEnd);
@@ -334,6 +353,8 @@
 
     disconnectedCallback() {
       this._unwatch();
+      document.removeEventListener('page-transition-start', this._onThemeStart);
+      document.removeEventListener('page-transition-end', this._onThemeEnd);
       if (typeof KakaoComponents !== 'undefined') {
         KakaoComponents.off('theme-transition-start', this._onThemeStart);
         KakaoComponents.off('theme-transition-end', this._onThemeEnd);
@@ -344,7 +365,7 @@
       if (this._sizes) this._sizes.disconnect();
       cancelAnimationFrame(this._fadeFrame);
       this._fadeFrame = 0;
-      if (this._isPageBar) document.documentElement.style.removeProperty('--kakao-header-bar-rendered-height');
+      if (this._isPageBar) document.documentElement?.style.removeProperty('--kakao-header-bar-rendered-height');
       this._isPageBar = false;
     }
 
@@ -378,7 +399,7 @@
     }
 
     /**
-     * Solid for the length of a theme transition. The blur comes back one
+     * Solid for the length of a theme or page transition. The blur comes back one
      * frame after it ended, when the transition's snapshots are gone: the
      * backdrop-filter is then computed and painted anew.
      */

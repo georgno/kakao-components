@@ -9,6 +9,20 @@
  * For a load with a known amount use <kakao-progress>; a spinner has no value.
  *
  * ----------------------------------------------------------------------------
+ * CATALOG
+ * ----------------------------------------------------------------------------
+ *  for        Loading of unknown length, inline or in a block.
+ *  not for    Known progress: kakao-progress; placeholders: kakao-skeleton.
+ *
+ * ----------------------------------------------------------------------------
+ * FILES
+ * ----------------------------------------------------------------------------
+ *  script     spinner.js
+ *  css        none
+ *  requires   none
+ *  enhanced   none
+ *
+ * ----------------------------------------------------------------------------
  * USAGE
  * ----------------------------------------------------------------------------
  *   <script src="spinner.js"><\/script>
@@ -23,10 +37,11 @@
  * ----------------------------------------------------------------------------
  * ATTRIBUTES
  * ----------------------------------------------------------------------------
- *  size        md (default, the button's spinner) · sm · lg
- *  tone        none (default): the ring takes the surrounding text colour.
- *              primary · success · warning · danger · muted take a theme role.
- *              The label never takes the tone; it keeps the text colour.
+ *  size        sm · md (default) · lg. md is the button's spinner.
+ *  tone        none (default) · primary · success · warning · danger · muted.
+ *              none: the ring takes the surrounding text colour; the others
+ *              take a theme role. The label never takes the tone; it keeps
+ *              the text colour.
  *  label       What is loading, for assistive technology. Default "Loading".
  *  show-label  Also shows the label, beside the ring.
  *  stacked     With show-label: the label goes under the ring, centred.

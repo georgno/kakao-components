@@ -7,6 +7,20 @@
  * Vanilla JS, Shadow DOM, no deps.
  *
  * ----------------------------------------------------------------------------
+ * CATALOG
+ * ----------------------------------------------------------------------------
+ *  for        Shows a colour value with a swatch, in documentation.
+ *  not for    Picking a colour: kakao-color-picker.
+ *
+ * ----------------------------------------------------------------------------
+ * FILES
+ * ----------------------------------------------------------------------------
+ *  script     color-code.js
+ *  css        none
+ *  requires   none
+ *  enhanced   none
+ *
+ * ----------------------------------------------------------------------------
  * USAGE
  * ----------------------------------------------------------------------------
  *   <script src="color-code.js"><\/script>
@@ -29,6 +43,11 @@
  *  slash and the element gets the custom state :state(invalid). A var()
  *  that is not defined cannot be detected; it shows as transparent.
  *  The text and the value are watched: changing either repaints.
+ *
+ * ----------------------------------------------------------------------------
+ * SLOTS
+ * ----------------------------------------------------------------------------
+ *  (default)   The colour as text; painted when there is no value.
  *
  * ----------------------------------------------------------------------------
  * PROPERTIES

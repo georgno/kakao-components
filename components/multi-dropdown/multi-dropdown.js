@@ -8,6 +8,20 @@
  * ("sometime in 1990") is a valid value. Vanilla JS, Shadow DOM, no deps.
  *
  * ----------------------------------------------------------------------------
+ * CATALOG
+ * ----------------------------------------------------------------------------
+ *  for        Several dropdowns that form one value (day | month | year).
+ *  not for    One choice: kakao-select; a date with a picker: kakao-date-input.
+ *
+ * ----------------------------------------------------------------------------
+ * FILES
+ * ----------------------------------------------------------------------------
+ *  script     multi-dropdown.js
+ *  css        none
+ *  requires   none
+ *  enhanced   none
+ *
+ * ----------------------------------------------------------------------------
  * USAGE
  * ----------------------------------------------------------------------------
  *   <script src="multi-dropdown.js"><\/script>
@@ -163,6 +177,7 @@
     <style>
       *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+      :host([hidden]) { display: none; }
       :host {
         /* @kakao-settings:start prefix=--kakao-multi-dropdown- (written by construction.html, edit there) */
         --_accent: var(--kakao-multi-dropdown-accent, var(--kakao-color-primary, #4f46e5));

@@ -13,6 +13,22 @@
  * Vanilla JS, no deps.
  *
  * ----------------------------------------------------------------------------
+ * CATALOG
+ * ----------------------------------------------------------------------------
+ *  for        A data table around a server-rendered <table>: sorting,
+ *             selection, phone layout.
+ *  not for    Filters and paging: kakao-grid-view; key/value rows:
+ *             kakao-description-list.
+ *
+ * ----------------------------------------------------------------------------
+ * FILES
+ * ----------------------------------------------------------------------------
+ *  script     table.js
+ *  css        table.css   (light DOM: load it in the page head)
+ *  requires   none
+ *  enhanced   empty-state, skeleton   (used when loaded, optional)
+ *
+ * ----------------------------------------------------------------------------
  * USAGE
  * ----------------------------------------------------------------------------
  *   <link rel="stylesheet" href="table.css" />
@@ -77,10 +93,10 @@
  *                   side that has more. --kakao-table-max-height also lets it
  *                   scroll down in the frame (the sticky header then sticks
  *                   to the frame).
- *  layout           "stacked" wraps the rows at every width. Otherwise they
- *                   wrap while the element is narrower than
- *                   --kakao-table-stack-below (its own width, not the
- *                   window's).
+ *  layout           auto (default) · stacked. stacked wraps the rows at
+ *                   every width; auto wraps them while the element is
+ *                   narrower than --kakao-table-stack-below (its own width,
+ *                   not the window's).
  *  loading          Placeholder rows instead of the rows (kakao-skeleton
  *                   where it is loaded), aria-busy and a spoken "Loading".
  *  loading-rows     How many placeholder rows. Default: as many as there were

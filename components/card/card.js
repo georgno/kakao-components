@@ -7,6 +7,20 @@
  * sits. Vanilla JS, Shadow DOM, no deps.
  *
  * ----------------------------------------------------------------------------
+ * CATALOG
+ * ----------------------------------------------------------------------------
+ *  for        A box that groups content, with an optional header and footer.
+ *  not for    Content that collapses: kakao-accordion; a message: kakao-alert.
+ *
+ * ----------------------------------------------------------------------------
+ * FILES
+ * ----------------------------------------------------------------------------
+ *  script     card.js
+ *  css        none
+ *  requires   none
+ *  enhanced   none
+ *
+ * ----------------------------------------------------------------------------
  * USAGE
  * ----------------------------------------------------------------------------
  *   <script src="card.js"><\/script>
@@ -29,6 +43,14 @@
  *  theme-glow   Glow in the theme's primary colour after a theme change, when
  *               no footer button decides the colour (see THEME TRIGGER GLOW).
  *  no-animate   Don't animate height changes.
+ *
+ * ----------------------------------------------------------------------------
+ * SLOTS
+ * ----------------------------------------------------------------------------
+ *  (default)   The body.
+ *  header      The title row, e.g. <h3 slot="header">. Empty: no header row.
+ *  footer      Actions or a note under the body, e.g. a row of buttons.
+ *              Empty: no footer row.
  *
  * ----------------------------------------------------------------------------
  * THEME TRIGGER GLOW

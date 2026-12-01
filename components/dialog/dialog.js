@@ -7,6 +7,20 @@
  * Vanilla JS, Shadow DOM, no deps.
  *
  * ----------------------------------------------------------------------------
+ * CATALOG
+ * ----------------------------------------------------------------------------
+ *  for        A modal for a confirmation or a short task.
+ *  not for    Longer content: kakao-aside-sheet; a notice: kakao-toast.
+ *
+ * ----------------------------------------------------------------------------
+ * FILES
+ * ----------------------------------------------------------------------------
+ *  script     dialog.js
+ *  css        none
+ *  requires   none
+ *  enhanced   none
+ *
+ * ----------------------------------------------------------------------------
  * USAGE
  * ----------------------------------------------------------------------------
  *   <link rel="stylesheet" href="../button/button.css">
@@ -52,6 +66,13 @@
  * FOOTER RULE: with more than one footer button, the main (filled) button
  * sits in the corner: last for right (default) and full-width, first for
  * left; centred, it comes last. Its corner then rounds to match it.
+ *
+ * ----------------------------------------------------------------------------
+ * SLOTS
+ * ----------------------------------------------------------------------------
+ *  (default)   The body.
+ *  header      The title, e.g. <h2 slot="header">; it names the dialog.
+ *  footer      The buttons (see the dialog rules in the styleguide).
  *
  * ----------------------------------------------------------------------------
  * METHODS
@@ -162,6 +183,7 @@
      dialog.frame.html, pasted into the element as a declarative shadow root). */
   const FIRST_FRAME = `
     <style>
+      :host([hidden]) { display: none; }
       :host {
         /* @kakao-settings:start prefix=--kakao-dialog- (written by construction.html, edit there) */
         --_scrim: var(--kakao-dialog-scrim, rgb(0 0 0 / .45));

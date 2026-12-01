@@ -4,32 +4,15 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Kakao style guide</title>
-<link rel="stylesheet" href="shared/tokens.css" />
-<link rel="stylesheet" href="shared/font.css" />
-<link rel="stylesheet" href="shared/themes.css" />
-<script src="shared/component-api.js"></script>
+<link rel="stylesheet" href="shared/kakao.css" />
+<script src="shared/kakao.js"></script>
 <script src="shared/page-cloak.js"></script>
-<script src="components/theme-switch/theme-switch.js"></script>
 <link rel="stylesheet" href="shared/demo.css" />
-<link rel="stylesheet" href="components/button/button.css" />
-<link rel="stylesheet" href="components/tabs/tabs.css" />
-<link rel="stylesheet" href="components/number-input/number-input.css" />
-<script src="components/button/button.js" defer></script>
-<script src="components/tabs/tabs.js" defer></script>
-<script src="components/number-input/number-input.js" defer></script>
-<script src="components/switch-group/switch-group.js" defer></script>
-<script src="components/step-switch/step-switch.js" defer></script>
-<script src="components/slider/slider.js" defer></script>
-<script src="components/multi-dropdown/multi-dropdown.js" defer></script>
-<script src="components/color-picker/color-picker.js" defer></script>
-<script src="components/text-input/text-input.js" defer></script>
-<script src="components/textarea/textarea.js" defer></script>
-<script src="components/checkbox/checkbox.js" defer></script>
-<script src="components/radio-group/radio-group.js" defer></script>
-<script src="components/badge/badge.js" defer></script>
-<script src="components/color-code/color-code.js" defer></script>
-<script src="components/chip/chip.js" defer></script>
-<script src="components/alert/alert.js" defer></script>
+<link rel="stylesheet" href="shared/vendor/fontawesome/css/all.min.css" />
+<link rel="stylesheet" href="shared/site-shell.css" />
+<script src="shared/settings-dialog.js" defer></script>
+<script src="shared/page-transition.js"></script>
+<script src="shared/site-nav.js"></script>
 <style>
   /* ---- page-only styles; the guide itself, not the components ---- */
   main { max-width: 960px; }
@@ -188,13 +171,24 @@
     .lane .dot { transition: none !important; }
   }
 </style>
-<script src="components/header-bar/header-bar.js" defer></script>
 </head>
 <body>
-<kakao-header-bar>
-  <kakao-theme-switch slot="end"></kakao-theme-switch>
+<kakao-header-bar nav-label="Pages" data-page-transition>
+  <!-- The site's shell: it stays while the pages swap their <main> (shared/page-transition.js).
+       The start slot is a region too: the kitchen sink puts its section menu there. -->
+  <span slot="start" data-page-transition-content="bar-start"></span>
+  <a slot="nav" href="index.html" data-text="Home">Home</a>
+  <a slot="nav" href="components.html" data-text="Components">Components</a>
+  <button slot="nav" type="button" id="site-examples" class="site-nav-menu"><span data-text="Examples">Examples</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <kakao-menu slot="nav" for="site-examples" label="Examples" data-site-examples></kakao-menu>
+  <a slot="nav" href="styleguide.html" aria-current="page" data-text="Style guide">Style guide</a>
+  <a slot="nav" href="tokens.html" data-text="Main variables">Main variables</a>
+  <a slot="nav" href="changelog.html" data-text="Changelog">Changelog</a>
+  <kakao-button slot="end" class="page-theme-menu" theme-picker label="Theme" variant="secondary" size="sm" show-selected
+    list-data='[{"value":"light","label":"Light"},{"value":"beige","label":"Beige"},{"value":"umber","label":"Umber"},{"value":"dark","label":"Dark"},{"value":"amoled","label":"AMOLED"},{"value":"catppuccin","label":"Catppuccin"},{"value":"forest","label":"Forest"}]'></kakao-button>
+  <button slot="end" type="button" class="page-icon-link" data-settings-open aria-haspopup="dialog" title="Settings" aria-label="Settings"><i class="fas fa-gear" aria-hidden="true"></i></button>
 </kakao-header-bar>
-<main>
+<main data-page-transition-content="content" tabindex="-1">
   <header>
     <a class="back" href="components.html">← All components</a>
     <h1>Style guide</h1>
@@ -385,7 +379,7 @@
           <tr><td>Tabs, unselected tab</td><td>ink at 45% on <kakao-color-code>#ebebeb</kakao-color-code></td><td class="num">2.82</td><td>4.5</td><td><kakao-badge tone="danger">Fails</kakao-badge></td></tr>
           <tr><td>List row action icon</td><td><kakao-color-code>#aaa</kakao-color-code> on white</td><td class="num">2.32</td><td>3</td><td><kakao-badge tone="success">Fixed</kakao-badge> <span class="muted small">now muted token, 6.0</span></td></tr>
           <tr><td>Switch, off track</td><td><kakao-color-code>#d1d5db</kakao-color-code> on white</td><td class="num">1.47</td><td>3</td><td><kakao-badge tone="success">Fixed</kakao-badge> <span class="muted small">now border token, 3.8</span></td></tr>
-          <tr><td>Button focus ring</td><td>ink 16% halo on white</td><td class="num">1.40</td><td>3</td><td><kakao-badge tone="danger">Fails</kakao-badge></td></tr>
+          <tr><td>Button focus ring</td><td>ink 16% halo on white</td><td class="num">1.40</td><td>3</td><td><kakao-badge tone="success">Fixed</kakao-badge> <span class="muted small">now focus outline, 5.2</span></td></tr>
           <tr><td>Number input focus ring</td><td>ink 14% halo on white</td><td class="num">1.33</td><td>3</td><td><kakao-badge tone="success">Fixed</kakao-badge> <span class="muted small">now focus outline, 5.2</span></td></tr>
           <tr><td>Tabs focus outline</td><td><kakao-color-code>#888</kakao-color-code> on <kakao-color-code>#ebebeb</kakao-color-code></td><td class="num">2.97</td><td>3</td><td><kakao-badge tone="success">Fixed</kakao-badge> <span class="muted small">now focus token</span></td></tr>
           <tr><td>Muted text token</td><td><kakao-color-code>#6b7280</kakao-color-code> on white</td><td class="num">4.83</td><td>4.5</td><td><kakao-badge tone="success">Passes</kakao-badge></td></tr>
@@ -485,7 +479,7 @@
           <li>The system's <em>increase contrast</em> setting strengthens muted text, borders and hairlines in every theme.</li>
           <li>With <em>reduce motion</em> the theme changes at once: no ripple.</li>
           <li>The default follows the system, and a choice is remembered.</li>
-          <li>Other windows and tabs follow a choice with the same motion (ripple or fade; a background tab changes at once). A ripple carries on across the screen into them; where the browser reports no window position (as under Wayland), each window ripples from its own theme control.</li>
+          <li>Other windows and tabs follow a choice the way it happened (ripple or fade; a hidden window changes at once). A ripple carries on across the screen into a window beside the sender, from the side facing it; where the browser reports no window position (as under Wayland), it starts at the same point in each window.</li>
           <li>Each theme sets <code>color-scheme</code>, so native controls and scrollbars match.</li>
         </ul>
       </div>
@@ -609,13 +603,13 @@
   <!-- ================================================================ -->
   <section id="focus">
     <h2>Focus &amp; states</h2>
-    <p>Two focus styles shipped: a soft translucent halo and a solid 2px outline. The halo looks nicer but fails the 3:1 rule, so fields now all draw the outline. The button is the last part still on its halo.</p>
+    <p>Two focus styles shipped: a soft translucent halo and a solid 2px outline. The halo looks nicer but fails the 3:1 rule, so fields and buttons now all draw the outline.</p>
 
     <div class="card">
       <h3>Focus indicator <kakao-badge tone="ink">Rule</kakao-badge></h3>
-      <p class="small">Every focusable part shows <code>outline: 2px solid var(--kakao-color-focus)</code> with a 2px offset on <code>:focus-visible</code>. Fields (text input, textarea, number input, select, multi dropdown, combobox, date, time, password, code and tag input, color picker) draw it around the whole field box and turn their border the focus colour too; on fields with an error state, outline and border are danger. No soft halo on fields. Fields expose the colour as a <code>-focus</code> setting and, all but the color picker, <code>-focus-width</code> and <code>-focus-offset</code> (2px / 2px). The button still has its halo, to be moved to the outline next. Tab through these to compare:</p>
+      <p class="small">Every focusable part shows <code>outline: 2px solid var(--kakao-color-focus)</code> with a 2px offset on <code>:focus-visible</code>. Fields (text input, textarea, number input, select, multi dropdown, combobox, date, time, password, code and tag input, color picker) draw it around the whole field box and turn their border the focus colour too; on fields with an error state, outline and border are danger. No soft halo on fields. Fields expose the colour as a <code>-focus</code> setting and, all but the color picker, <code>-focus-width</code> and <code>-focus-offset</code> (2px / 2px). Buttons draw it too (every variant and segment item), with <code>-focus</code>, <code>-focus-width</code> and <code>-focus-offset</code> settings. Tab through these to compare:</p>
       <div class="focus-row" style="margin-top:1rem">
-        <div><span class="focus-sample soft" tabindex="0">Halo only</span><span class="focus-label">Button today · 1.4:1 ✗</span></div>
+        <div><span class="focus-sample soft" tabindex="0">Halo only</span><span class="focus-label">The old button halo · 1.4:1 ✗</span></div>
         <div><span class="focus-sample solid" tabindex="0">Outline</span><span class="focus-label">The rule · 5.2:1 ✓</span></div>
       </div>
     </div>
@@ -671,7 +665,7 @@
       </div>
     </div>
     <p class="small muted" style="margin-top:.75rem">Other curves still in use in component and shared JS/CSS, to review against the two above: <code>cubic-bezier(.4, 0, .2, 1)</code> (5×), <code>(.22, 1, .36, 1)</code> (4×), <code>(.34, 1.3, .64, 1)</code> (6×), <code>(.34, 1.56, .64, 1)</code> (3×), <code>(.25, 1, .5, 1)</code> (3×) and <code>(.2, .8, .3, 1)</code> (1×).</p>
-    <p class="small muted" style="margin-top:.75rem">Reduced motion: components honour <code>prefers-reduced-motion</code>, except <kakao-badge tone="danger">Missing</kakao-badge> list (smooth scroll, fade), slider (thumb glide) and number input.</p>
+    <p class="small muted" style="margin-top:.75rem">Reduced motion: components honour <code>prefers-reduced-motion</code>, except <kakao-badge tone="danger">Missing</kakao-badge> list (smooth scroll, fade) and slider (thumb glide).</p>
   </section>
 
   <!-- ================================================================ -->
@@ -748,7 +742,7 @@ KakaoComponents.meta('kakao-card');</pre>
     <div class="grid">
       <div class="card">
         <h3>Status tones <kakao-badge tone="ink">Rule</kakao-badge></h3>
-        <p class="small">Badges and chips share one recipe for their soft tones (primary, success, danger): the fill is 16% of the tone colour in the surface, the text is 72% of the tone colour in the theme's text colour. It passes 4.5:1 in all seven themes (lowest: 4.74:1, danger in umber). Neutral uses the subtle-strong fill, ink the solid ink.</p>
+        <p class="small">Badges and chips share one recipe for their soft tones (primary, success, warning, danger): the fill is 16% of the tone colour in the surface, the text is 72% of the tone colour in the theme's text colour. It passes 4.5:1 in all seven themes (lowest: 4.74:1, danger in umber). Neutral uses the subtle-strong fill, ink the solid ink.</p>
         <div class="role-demo"><kakao-badge tone="primary">Proposed</kakao-badge> <kakao-badge tone="success">Yes</kakao-badge> <kakao-badge tone="danger">Issue</kakao-badge> <kakao-chip tone="success">Paid</kakao-chip></div>
       </div>
       <div class="card">
@@ -832,6 +826,7 @@ KakaoComponents.meta('kakao-card');</pre>
           <tr><td>Progress</td><td>-</td><td>Inherits</td><td><kakao-badge tone="success">Theme</kakao-badge></td><td class="num">pill</td><td>n/a</td><td class="num">-</td><td>None</td></tr>
           <tr><td>Spinner</td><td>-</td><td>Inherits</td><td><kakao-badge tone="success">Theme</kakao-badge></td><td class="num">-</td><td>n/a</td><td class="num">-</td><td>None. The button's ring (18px, stroke an eighth of the size, three quarters of a circle) in the text colour or a tone; reduced motion fades instead of turning</td></tr>
           <tr><td>Skeleton</td><td>-</td><td>Inherits (lines in em)</td><td><kakao-badge tone="success">Theme</kakao-badge></td><td class="num">10 block / 4 line / 14 card</td><td>n/a</td><td class="num">-</td><td>None. Shapes on the strong subtle fill, the shimmer band on the subtle fill; a card's media block follows the nesting rule (card radius − padding, at least 4); still under reduced motion</td></tr>
+          <tr><td>Section header</td><td>-</td><td>Inherits</td><td><kakao-badge tone="success">Theme</kakao-badge> (muted count and description)</td><td class="num">-</td><td>n/a (actions are buttons)</td><td class="num">-</td><td>None. Light DOM: a real h2 to h6 rendered into the page (outline, toc, <code>#id</code> links); 1.25 / 1.125 / 1rem at weight 600, no outer margins; count muted at weight 400 or a soft badge (<code>count-tone</code>); description 0.875rem muted, 0.25rem under the heading; actions 1rem (<code>--kakao-space-gap</code>) after the text, 0.5rem (<code>--kakao-space-y</code>) apart, wrapping below the text when it would be narrower than 16rem</td></tr>
           <tr><td>Image</td><td>-</td><td>Inherits</td><td><kakao-badge tone="success">Theme</kakao-badge></td><td class="num">10</td><td>n/a</td><td class="num">-</td><td>None. Frame with the block radius of the skeleton it shows while loading; fades to the picture (the motion duration, none under reduced motion); error state on the subtle fill with a muted icon and the alt text; caption in the muted colour</td></tr>
           <tr><td>Avatar</td><td>-</td><td>Inherits (initials 0.4 of the size)</td><td><kakao-badge tone="success">Theme</kakao-badge></td><td class="num">circle; square 25%</td><td>n/a</td><td class="num">-</td><td>None. Fill and initials tinted like the badge (16% / 72%) from a tone picked by the name; status dot differs by shape as well as colour; group ring in the surface colour (card by default, a setting on other surfaces)</td></tr>
           <tr><td>Rating</td><td>-</td><td><kakao-badge tone="success">Yes</kakao-badge></td><td><kakao-badge tone="success">Theme</kakao-badge></td><td class="num">6 (focus ring)</td><td>✓</td><td class="num">0.55</td><td>None. Filled symbols in the warning role (the theme's amber, at least 4.5:1 on the surface in every theme), empty ones as an outline in the control border; label, hint and error as in the radio group. Cells are at least 24px (sm), half steps halve the target.</td></tr>
@@ -860,6 +855,13 @@ KakaoComponents.meta('kakao-card');</pre>
           <tr><td>Tree view</td><td>-</td><td>Inherits</td><td><kakao-badge tone="success">Theme</kakao-badge></td><td class="num">6 (row); checkbox 6</td><td>✓ (inset, on the row)</td><td class="num">0.55</td><td>None. Rows as the select's options: 36px (44px on touch), radius 6, subtle hover fill; the selected row in the stronger subtle fill at weight 600, as in the list. Multiple selection uses the checkbox box in ink with a tick, a dash on a partly ticked parent. Chevron and icons muted; the chevron turns 90° when open (no motion when reduced); a disabled node in muted text</td></tr>
           <tr><td>Menu</td><td>-</td><td>Inherits</td><td><kakao-badge tone="success">Theme</kakao-badge></td><td class="num">10 panel / 6 item</td><td>✓ (inset, on the item)</td><td class="num">0.55</td><td>None. The select's panel copied, not shared: top layer, overlay shadow (level 3) with its 1px ring, z 70 without the top layer; items 36px (44px on touch) with the subtle hover fill. Icons and arrow muted, danger items in the danger role, check mark in the primary role, shortcuts as small kbd keycaps. A 150ms fade, none when reduced</td></tr>
           <tr><td>Command palette</td><td>-</td><td>Inherits</td><td><kakao-badge tone="success">Theme</kakao-badge></td><td class="num">10 panel / 6 option; sheet 0 top, 10 bottom</td><td>✓ (the field's bottom edge in the focus colour; the active option filled)</td><td class="num">0.55</td><td>None. The select's panel and rows copied, not shared, on the dialog's scrim: top layer, overlay shadow (level 3) with its 1px ring, z 65 without the top layer (above dialog 60, below dropdowns 70); options 36px (44px on touch), the active one on the subtle fill; group headings and shortcuts muted, shortcuts as small kbd keycaps; matched letters in the primary role at 600. Below 40rem a full-width sheet at the top. A 150ms fade, none when reduced</td></tr>
+          <tr><td>Action bar</td><td>-</td><td><kakao-badge tone="success">Yes</kakao-badge></td><td><kakao-badge tone="success">Theme</kakao-badge></td><td class="num">20 (md button 14 + padding 6); 16 with <code>size="sm"</code> (10 + 6)</td><td>n/a (slotted actions)</td><td class="num">-</td><td>None. Raised fill with the overlay shadow (level 3, ring from the text colour so it shows in dark themes), summary at weight 500; slides from its edge with the standard curve, fades only when motion is reduced. Below 30rem full width; fixed, flush with the screen edge with the safe-area inset as padding and only the inner corners rounded. Z-index 40: above the header bar, below toasts</td></tr>
+          <tr><td>Code block</td><td>-</td><td><kakao-badge tone="success">Yes</kakao-badge> (mono token)</td><td><kakao-badge tone="success">Theme</kakao-badge></td><td class="num">10; copy button circle; jump button pill</td><td>✓ (inset, on the scroller when it overflows)</td><td class="num">-</td><td>None. Subtle fill with a hairline border; text 0.875rem/1.6 in <code>--kakao-font-mono</code>; label row 0.8125rem at 550 in soft text over a hairline divider, language muted. Copy is a ghost sm kakao-copy-button at the row's end or in the top corner (on the block's fill, fading in from the left, so text scrolled under it does not show through). Log mode: "Jump to latest" pill in ink, fades in 150ms with a 6px rise, fade only when motion is reduced</td></tr>
+          <tr><td>Code</td><td>-</td><td><kakao-badge tone="success">Yes</kakao-badge> (mono token)</td><td><kakao-badge tone="success">Theme</kakao-badge></td><td class="num">4</td><td>n/a</td><td class="num">-</td><td>None. Light DOM, CSS only: 0.875em mono on the subtle fill, the surrounding text colour (a link stays a link), padding 0.125em / 0.375em; wraps anywhere, each line keeping its fill</td></tr>
+          <tr><td>Page</td><td>-</td><td>Inherits</td><td>n/a (no colour)</td><td class="num">-</td><td>n/a</td><td class="num">-</td><td>None. Light DOM, CSS only: centred, max-width 45 / 72 / 96rem or none (padding included), side padding 1.25rem (at least the safe-area insets), top <code>--kakao-space-below-bar</code>, bottom 4rem plus a fixed action bar's height</td></tr>
+          <tr><td>Grid</td><td>-</td><td>Inherits</td><td>n/a (no colour)</td><td class="num">-</td><td>n/a</td><td class="num">-</td><td>None. Light DOM, CSS only: auto-fit columns of at least 12 / 18 / 24rem, capped at the grid's width (one column on a phone); gap 0.5rem (<code>--kakao-space-y</code>) / 1rem (<code>--kakao-space-gap</code>) / 2rem; source order kept</td></tr>
+          <tr><td>Flow</td><td>-</td><td>Inherits</td><td>n/a (no colour)</td><td class="num">-</td><td>n/a</td><td class="num">-</td><td>None. Light DOM, CSS only: block flow, one gap between visible children (0.5rem / 1rem / 2rem from the same tokens), the children's own block margins replaced, none at the edges</td></tr>
+          <tr><td>Plain list</td><td>-</td><td>Inherits</td><td><kakao-badge tone="success">Theme</kakao-badge> (muted markers)</td><td class="num">-</td><td>n/a</td><td class="num">-</td><td>None. Light DOM, CSS only, on a <code>&lt;ul&gt;</code> / <code>&lt;ol&gt;</code>: no outer margins, gap 0.375rem (sm 0.25rem at 0.875rem text), markers in the muted colour, numbers tabular, indent 1.25rem or none; leads (badge, icon) in one column as wide as the widest, 0.5rem before the text, on its baseline; long text wraps anywhere</td></tr>
 </tbody>
       </table></div>
     </div>
@@ -906,7 +908,7 @@ KakaoComponents.meta('kakao-card');</pre>
   <footer>Kakao components · <a href="components.html">All components</a> · <a href="tokens.html">Main variables</a> · <a href="kitchen-sink.html">Kitchen sink</a></footer>
 </main>
 
-<script>
+<script data-page-transition-script>
   // Live swatches for the main colour variables.
   (function () {
     const tokens = [

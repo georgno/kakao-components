@@ -7,6 +7,20 @@
  * Vanilla JS, Shadow DOM, no deps.
  *
  * ----------------------------------------------------------------------------
+ * CATALOG
+ * ----------------------------------------------------------------------------
+ *  for        "On this page" contents for a long page, with a scrollspy.
+ *  not for    Site navigation: kakao-aside-menu.
+ *
+ * ----------------------------------------------------------------------------
+ * FILES
+ * ----------------------------------------------------------------------------
+ *  script     toc.js
+ *  css        none
+ *  requires   none
+ *  enhanced   none
+ *
+ * ----------------------------------------------------------------------------
  * USAGE
  * ----------------------------------------------------------------------------
  *   <script src="toc.js" defer><\/script>
@@ -50,17 +64,13 @@
  *  sticky         Boolean. Sticks below the page bar (in a sidebar); a list
  *                 taller than the viewport scrolls inside, keeping the active
  *                 entry in view.
- *  nested         "all" (default) shows every level; "active" shows deeper
- *                 levels only under the active top-level entry.
- *  collapse       "never" (default), "always" or "auto": fold the list behind
- *                 a toggle that shows the title and the current section.
- *                 "auto" folds while the viewport is narrower than collapse-below.
- *  collapse-below CSS length for collapse="auto". Default "48rem".
+ *  nested         all (default) · active. all shows every level; active
+ *                 shows deeper levels only under the active top-level entry.
+ *  collapse       never (default) · always · auto. Fold the list behind a
+ *                 toggle that shows the title and the current section; auto
+ *                 folds while the viewport is narrower than collapse-below.
+ *  collapse-below  CSS length for collapse="auto". Default "48rem".
  *  data-folded    Set by the component while the list is folded (for page CSS).
- *  force          A boolean attribute read only by the style checker
- *                 (tools/style-check.js). It marks this placement as a
- *                 deliberate exception to the style rules and has no effect
- *                 in the browser.
  *
  * PROPERTIES: items (get / set, same shapes as list-data); activeId (get / set:
  *             setting it marks an entry by hand until the reader scrolls).
@@ -105,6 +115,10 @@
  * It reserves no space: the entries (and, folded, the toggle) are built on
  * upgrade, so place it where its height does not move the content, e.g. a
  * side column.
+
+ * force: a boolean attribute read only by the style checker
+ * (tools/style-check.js). It marks this placement as a deliberate exception
+ * to the style rules and has no effect in the browser.
  * ============================================================================
  */
 (function () {

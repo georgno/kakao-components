@@ -9,6 +9,20 @@
  * corner placement) and needs alert.js. Load stack.js and alert.js first.
  *
  * ----------------------------------------------------------------------------
+ * CATALOG
+ * ----------------------------------------------------------------------------
+ *  for        Brief notices in a corner that go away by themselves.
+ *  not for    Lasting messages: kakao-alert; a decision: kakao-dialog.
+ *
+ * ----------------------------------------------------------------------------
+ * FILES
+ * ----------------------------------------------------------------------------
+ *  script     toast.js
+ *  css        none
+ *  requires   stack, alert   (load these first, in this order)
+ *  enhanced   button   (used when loaded, optional)
+ *
+ * ----------------------------------------------------------------------------
  * USAGE
  * ----------------------------------------------------------------------------
  *   <script src="stack.js" defer><\/script>
@@ -112,6 +126,7 @@
   // Replaces the stack's settings (same aliases, toast names) and makes the
   // cards' corners the alert's.
   const STYLE = `
+      :host([hidden]) { display: none; }
       :host {
         /* @kakao-settings:start prefix=--kakao-toast- (written by construction.html, edit there) */
         --_width: var(--kakao-toast-width, 22rem);

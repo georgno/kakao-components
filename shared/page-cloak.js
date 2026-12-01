@@ -1,7 +1,8 @@
 /**
  * page-cloak.js - show a page only once its components have drawn themselves.
  *
- * Load it synchronously in <head> (not defer), before the component scripts:
+ * Load it synchronously in <head> (not defer), before the component scripts,
+ * or right after the loader (shared/kakao.js):
  *
  *   <script src="shared/page-cloak.js"></script>
  *
@@ -38,7 +39,8 @@
  * always run before DOMContentLoaded. So at DOMContentLoaded every component
  * is defined and has rendered: the page is revealed in one piece instead of
  * components popping in one by one (no flicker, no layout jumps on reload).
- * It also waits for the web fonts (Inter Tight and the Font Awesome icons,
+ * With the loader, the cloak also waits for kakaoLoader.ready (every
+ * component the parsed page uses has loaded). It also waits for the web fonts (Inter Tight and the Font Awesome icons,
  * both served from shared/): otherwise the text redraws in the new font and
  * the icons appear a moment after the reveal, which reads as popping too.
  * That wait is capped at 1.5 s, and never runs past the 2.5 s safety reveal.
@@ -122,6 +124,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     if (revealed) return;
     if (document.hidden) return reveal();
+    if (window.kakaoLoader) window.kakaoCloak.wait(window.kakaoLoader.ready);
     const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
     Promise.all([Promise.race([fonts, wait(1500)]), ...pending]).then(() => requestAnimationFrame(reveal));
   }, { once: true });

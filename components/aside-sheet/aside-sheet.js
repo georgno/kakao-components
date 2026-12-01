@@ -9,6 +9,21 @@
  * pushed in from outside the view. Vanilla JS, Shadow DOM, no deps.
  *
  * ----------------------------------------------------------------------------
+ * CATALOG
+ * ----------------------------------------------------------------------------
+ *  for        A panel from a screen edge: details, filters or a form.
+ *  not for    A short confirmation: kakao-dialog; site navigation:
+ *             kakao-aside-menu.
+ *
+ * ----------------------------------------------------------------------------
+ * FILES
+ * ----------------------------------------------------------------------------
+ *  script     aside-sheet.js
+ *  css        none
+ *  requires   none
+ *  enhanced   none
+ *
+ * ----------------------------------------------------------------------------
  * USAGE
  * ----------------------------------------------------------------------------
  *   <link rel="stylesheet" href="../button/button.css">
@@ -52,6 +67,13 @@
  *   contained     Render inside the nearest positioned ancestor instead of
  *                 the viewport, without the modal machinery (no scroll lock,
  *                 focus move, trap or Escape). For previews.
+ *
+ * ----------------------------------------------------------------------------
+ * SLOTS
+ * ----------------------------------------------------------------------------
+ *  (default)   The body.
+ *  header      The title, e.g. <h2 slot="header">; it names the sheet.
+ *  footer      The buttons.
  *
  * ----------------------------------------------------------------------------
  * METHODS
@@ -164,6 +186,7 @@
      aside-sheet.frame.html, pasted into the element as a declarative shadow root). */
   const FIRST_FRAME = `
     <style>
+      :host([hidden]) { display: none; }
       :host {
         /* @kakao-settings:start prefix=--kakao-aside-sheet- (written by construction.html, edit there) */
         --_scrim: var(--kakao-aside-sheet-scrim, rgb(0 0 0 / .45));

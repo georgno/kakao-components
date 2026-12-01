@@ -7,6 +7,20 @@
  * the header is a real disclosure button. Vanilla JS, Shadow DOM, no deps.
  *
  * ----------------------------------------------------------------------------
+ * CATALOG
+ * ----------------------------------------------------------------------------
+ *  for        Content that opens and closes: FAQs, details, optional sections.
+ *  not for    Parallel views of one area: kakao-tabs.
+ *
+ * ----------------------------------------------------------------------------
+ * FILES
+ * ----------------------------------------------------------------------------
+ *  script     accordion.js
+ *  css        none
+ *  requires   none
+ *  enhanced   none
+ *
+ * ----------------------------------------------------------------------------
  * USAGE
  * ----------------------------------------------------------------------------
  *   <script src="accordion.js"><\/script>
@@ -35,11 +49,18 @@
  *                from the nesting depth (see NESTING).
  *  no-animate    Opens and closes at once.
  *
- * SLOTS: default (the body), title, description, meta (short text or a badge
- * after the title; never controls, since the whole header is one button),
- * actions (controls such as a small kakao-button, shown in the header row
- * before the chevron; they sit outside the header button, so clicking them
- * doesn't open or close the accordion, and they stay visible while closed).
+ * ----------------------------------------------------------------------------
+ * SLOTS
+ * ----------------------------------------------------------------------------
+ *  (default)    The body.
+ *  title        The title (instead of heading).
+ *  description  The subline (instead of description).
+ *  meta         Short text or a badge after the title; never controls, since the
+ *               whole header is one button.
+ *  actions      Controls such as a small kakao-button, in the header row before
+ *               the chevron. They sit outside the header button, so clicking them
+ *               doesn't open or close the accordion, and they stay visible while
+ *               closed.
  *
  * ----------------------------------------------------------------------------
  * METHODS

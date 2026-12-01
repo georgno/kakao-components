@@ -7,6 +7,20 @@
  * (needs chip-list.css), vanilla JS, no deps.
  *
  * ----------------------------------------------------------------------------
+ * CATALOG
+ * ----------------------------------------------------------------------------
+ *  for        A wrapping row of kakao-chip elements that glide into place.
+ *  not for    Typing new tags: kakao-tag-input.
+ *
+ * ----------------------------------------------------------------------------
+ * FILES
+ * ----------------------------------------------------------------------------
+ *  script     chip-list.js
+ *  css        chip-list.css   (light DOM: load it in the page head)
+ *  requires   none
+ *  enhanced   none
+ *
+ * ----------------------------------------------------------------------------
  * USAGE
  * ----------------------------------------------------------------------------
  *   <link rel="stylesheet" href="chip-list.css">

@@ -1,0 +1,88 @@
+/*
+ * site-shell.css - the page bar shared by this project's top-level pages
+ * (index, components, styleguide, tokens, changelog, examples and the example
+ * pages: kitchen-sink, bmi-calculator). Those pages swap their <main> through
+ * shared/page-transition.js and keep this bar, so its styles live here once,
+ * whatever page CSS (demo.css, construction.css) the page brings. Not part of
+ * any component.
+ */
+
+/* The site's pages in the bar's nav: the current one in weight, not colour.
+   Scoped to the site's own bar, so header-bar examples on a page keep their
+   look. Each link carries its text in data-text: a hidden bold copy reserves
+   the bold width, so the row does not shift when the current page changes. */
+kakao-header-bar[data-page-transition] > a[slot="nav"],
+kakao-header-bar[data-page-transition] > .site-nav-menu > [data-text] {
+  display: inline-flex;
+  flex-direction: column;
+  color: var(--kakao-color-text, #18181b);
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+kakao-header-bar[data-page-transition] > a[slot="nav"][data-text]::after,
+kakao-header-bar[data-page-transition] > .site-nav-menu > [data-text]::after {
+  content: attr(data-text);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 650;
+  user-select: none;
+  pointer-events: none;
+}
+kakao-header-bar[data-page-transition] > a[slot="nav"]:hover,
+kakao-header-bar[data-page-transition] > .site-nav-menu:hover > [data-text] { text-decoration: underline; }
+kakao-header-bar[data-page-transition] > a[slot="nav"][aria-current="page"],
+kakao-header-bar[data-page-transition] > .site-nav-menu[aria-current] > [data-text] { font-weight: 650; }
+
+/* "Examples": a button that opens the menu of example pages
+   (shared/site-nav.js). It reads like the links beside it, plus a chevron. */
+.site-nav-menu {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--kakao-color-text, #18181b);
+  font: inherit;
+  cursor: pointer;
+}
+.site-nav-menu svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex: none;
+  transition: transform 150ms var(--kakao-ease-standard, ease);
+}
+.site-nav-menu[aria-expanded="true"] svg { transform: rotate(180deg); }
+.site-nav-menu:focus-visible { outline: 2px solid var(--kakao-color-focus, #2563eb); outline-offset: 2px; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .site-nav-menu svg { transition: none; }
+}
+
+/* The content region takes the focus after a swap, like a fresh page: no ring
+   around the whole page (the focus is a starting point, not a control). */
+main[data-page-transition-content]:focus { outline: none; }
+
+/* The tools in the bar's end slot: theme switch or menu, settings gear. */
+.page-icon-link {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--kakao-button-sm-height, 36px);   /* the sm control height, like the theme menu beside it */
+  height: var(--kakao-button-sm-height, 36px);
+  border-radius: var(--kakao-radius-pill, 999px);
+  background: var(--kakao-color-subtle, #f0f0f1);
+  color: var(--kakao-color-text, #18181b);
+  font-size: 1.05rem;
+  text-decoration: none;
+  transition: background-color 150ms ease;
+  /* also used on a <button> (the settings gear) */
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+.page-icon-link:hover { background: var(--kakao-color-subtle-strong, #e6e6e8); }
+.page-icon-link:focus-visible { outline: 2px solid var(--kakao-color-focus, #2563eb); outline-offset: 2px; }

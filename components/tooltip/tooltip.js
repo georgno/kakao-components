@@ -7,6 +7,20 @@
  * Shadow DOM, no deps.
  *
  * ----------------------------------------------------------------------------
+ * CATALOG
+ * ----------------------------------------------------------------------------
+ *  for        A short label next to a control, also on keyboard focus.
+ *  not for    Rich or interactive content: kakao-popover.
+ *
+ * ----------------------------------------------------------------------------
+ * FILES
+ * ----------------------------------------------------------------------------
+ *  script     tooltip.js
+ *  css        none
+ *  requires   none
+ *  enhanced   none
+ *
+ * ----------------------------------------------------------------------------
  * USAGE
  * ----------------------------------------------------------------------------
  *   <script src="tooltip.js" defer><\/script>
@@ -36,13 +50,14 @@
  *   placement  top (default) | bottom | left | right.
  *   inline     Boolean. Draws the label in the text flow, always visible and
  *              tied to nothing (previews, documentation).
- *   force      A boolean attribute read only by the style checker
- *              (tools/style-check.js). It marks this placement as a
- *              deliberate exception to the style rules and has no effect in
- *              the browser.
  *  Set by the component: role="tooltip" and an id on <kakao-tooltip>;
  *  data-kakao-tooltip-anchor on a dedicated tooltip's anchor; while a label
  *  shows, the anchor's own title is kept in data-kakao-tooltip-title.
+ *
+ * ----------------------------------------------------------------------------
+ * SLOTS · kakao-tooltip
+ * ----------------------------------------------------------------------------
+ *  (default)   The label (plain text is best; it is read as the description).
  *
  * ----------------------------------------------------------------------------
  * BEHAVIOUR
@@ -100,6 +115,10 @@
  * node tools/export-first-frames.js) inside the element: a declarative shadow
  * root, painted before the script runs and adopted on upgrade (no rebuild).
  * Hidden at load: the frame keeps it out of view.
+
+ * force: a boolean attribute read only by the style checker
+ * (tools/style-check.js). It marks this placement as a deliberate exception
+ * to the style rules and has no effect in the browser.
  * ============================================================================
  */
 (function () {
