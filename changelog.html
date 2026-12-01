@@ -14,6 +14,12 @@
 <script src="shared/site-nav.js"></script>
 <style>
   .releases { display: grid; gap: 1rem; margin-top: 2rem; }
+  /* Releases the reader has not scrolled to are skipped (no layout, no paint)
+     until they come near the viewport; the estimate holds their place, and
+     the real size is kept once drawn. Releases hold no popups, so unlike the
+     styleguide and the demo pages they need no exemption while pointed at. */
+  .release:nth-of-type(n+2) { content-visibility: auto; contain-intrinsic-size: auto 1500px; }
+  @media (max-width: 40rem) { .release:nth-of-type(n+2) { contain-intrinsic-size: auto 3000px; } }
   .release h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; margin: 0; font-size: 1.25rem; }
   .release h2 a { color: inherit; text-decoration: none; }
   .release h2 a:hover { text-decoration: underline; text-underline-offset: 3px; }

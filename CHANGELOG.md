@@ -102,6 +102,20 @@ upgrade is safe; the entries below them give the detail.
 
 ### Site only
 
+- Long pages skip the parts the reader has not scrolled to: the styleguide's
+  sections (from the third), the changelog's releases (from the second) and the demo
+  pages' example cards get `content-visibility: auto`, so the browser lays out and
+  paints them only when they come near the viewport. Each kind keeps its place with
+  `contain-intrinsic-size: auto <estimate>` (larger below 40rem) and remembers its
+  real size once drawn. A skipped element is drawn as usual while pointed at,
+  focused or holding an expanded control, so a menu or popover can reach past it.
+  Throttled to slow mobile, the styleguide paints 0.3 s sooner on a first visit and
+  0.4 s on a repeat one (its long tasks halve), the changelog 0.14 s sooner, the
+  table demo about 0.1 s sooner on a first visit (a repeat visit is unchanged).
+  The kitchen sink (its tab panels are hidden anyway) and the components list stay
+  as they were: the list gained nothing on a first visit, and its toc scrolls
+  smoothly to a position measured with estimated card heights, so it landed off
+  target.
 - The site's pages load a Font Awesome subset instead of the whole icon font:
   `shared/vendor/fontawesome/css/subset.css` and `webfonts/fa-solid-subset.woff2`,
   only the solid icons the sources name (34 classes, about 2 KB of CSS and 3 KB of

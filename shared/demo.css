@@ -193,6 +193,21 @@ footer { margin-top: 3rem; color: var(--muted); font-size: 0.85rem; }
 :where(.demo-page main kakao-card:not(kakao-card *, [data-example] *))::part(card) { overflow: visible; }
 :where(.demo-page main kakao-card:not(kakao-card *, [data-example] *))::part(glow) { display: none; }
 :where(.demo-page main kakao-card:not(kakao-card *, [data-example] *)):focus-within { z-index: 1; }
+/* Examples the reader has not scrolled to are skipped (no layout, no paint)
+   until they come near the viewport; the estimate holds their place, and the
+   real size is kept once drawn. Cards on screen at load draw at once. */
+.demo-page main kakao-card:not(kakao-card *, [data-example] *) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 450px;
+}
+@media (max-width: 40rem) {
+  .demo-page main kakao-card:not(kakao-card *, [data-example] *) { contain-intrinsic-size: auto 750px; }
+}
+/* Skipping also clips a card's content to it and makes it the frame for
+   fixed-positioned content, which would hold in a menu or popover reaching past
+   it (or place it wrong). While a card is pointed at, has focus or holds an
+   expanded control, it is drawn as usual; it is on screen then anyway. */
+.demo-page main kakao-card:not(kakao-card *, [data-example] *):is(:hover, :focus-within, :has([aria-expanded="true"])) { content-visibility: visible; }
 
 /* ---- Code blocks (built by demo.js) ----
    A kakao-accordion tile at the foot of each example, collapsed, with Copy in

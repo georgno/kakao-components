@@ -25,6 +25,19 @@
   nav.toc a:hover { text-decoration: underline; }
 
   section { scroll-margin-top: 1rem; }
+  /* Sections the reader has not scrolled to are skipped (no layout, no paint)
+     until they come near the viewport; the estimate holds their place, and
+     the real size is kept once drawn. The first two show on load anyway.
+     Skipping contains a section, so margins no longer collapse through its
+     edges: its heading's space above moves onto the section (a jump still
+     lands on the heading) and a last child's margin is dropped (it collapsed
+     into that space before). */
+  main > section:nth-of-type(n+3) { content-visibility: auto; contain-intrinsic-size: auto 900px; margin-top: 3.5rem; }
+  main > section:nth-of-type(n+3) > h2:first-child { margin-top: 0; }
+  main > section:nth-of-type(n+3) > :last-child { margin-bottom: 0; }
+  /* Drawn as usual while pointed at, focused or holding an expanded control, so a popup can reach past it (shared/demo.css explains). */
+  main > section:is(:hover, :focus-within, :has([aria-expanded="true"])) { content-visibility: visible; }
+  @media (max-width: 40rem) { main > section:nth-of-type(n+3) { contain-intrinsic-size: auto 1600px; } }
   section > h2 { font-size: 1.35rem; letter-spacing: -0.02em; margin-top: 3.5rem; }
   section > h2 + p { font-size: 0.95rem; max-width: 64ch; }
   h3.sub { margin: 2rem 0 0.75rem; font-size: 1rem; letter-spacing: -0.01em; }
