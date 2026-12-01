@@ -25,7 +25,8 @@
  *        shadow · font · font-family · text
  *
  * Built from our own components: needs kakao-button (components/button) on
- * the page; kakao-number-input and the Font Awesome icons are loaded here if
+ * the page; kakao-number-input and the Font Awesome icons (the site's subset,
+ * vendor/fontawesome/css/subset.css from tools/icons.js) are loaded here if
  * the page doesn't have them.
  * ============================================================================
  */
@@ -40,7 +41,7 @@
     const head = document.head;
     if (!document.querySelector('link[href*="fontawesome"], link[href*="font-awesome"]')) {
       head.append(Object.assign(document.createElement('link'), {
-        rel: 'stylesheet', href: new URL('vendor/fontawesome/css/all.min.css', ENGINE_URL).href,
+        rel: 'stylesheet', href: new URL('vendor/fontawesome/css/subset.css', ENGINE_URL).href,
       }));
     }
     // With the loader (shared/kakao.js) on the page, it loads the components.

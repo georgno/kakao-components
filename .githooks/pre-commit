@@ -4,6 +4,8 @@
 #
 # - The component count on index.html (tools/count-components.js).
 # - tokens.json (tools/export-tokens.js), exported from the staged sources.
+# - The site's Font Awesome subset (tools/icons.js): icon list, stylesheet and,
+#   when pyftsubset is installed, the font.
 # - custom-elements.json, CATALOG.md, shared/kakao.css, the loader map and the
 #   skill copies are checked, not rewritten.
 set -e
@@ -35,7 +37,8 @@ if ! git diff --quiet -- "$tokens"; then
   exit 1
 fi
 tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
+site=$(mktemp -d)
+trap 'rm -rf "$tmp" "$site"' EXIT
 git checkout-index --prefix="$tmp/" -- index.html shared/tokens.css shared/themes.css $(git ls-files -- components)
 node "$root/tools/export-tokens.js" --root "$tmp" >/dev/null
 if ! cmp -s "$tmp/tokens.json" "$tokens"; then
@@ -58,6 +61,28 @@ for f in $(cd "$tmp" && ls components/*/*.frame.html 2>/dev/null); do
   git add "$root/$f"
   echo "pre-commit: $f updated from the staged sources."
 done
+
+# ---- Font Awesome subset ------------------------------------------------------
+# shared/vendor/fontawesome/{subset.json,css/subset.css,webfonts/fa-solid-subset.woff2}
+# (tools/icons.js), from every staged site source: a page that starts using an
+# icon updates the list and the stylesheet here. The font needs pyftsubset
+# (fonttools); without it the check below stops the commit and says how.
+git checkout-index -a --prefix="$site/"
+node "$root/tools/icons.js" --root "$site" >/dev/null 2>&1 || true
+for f in shared/vendor/fontawesome/subset.json shared/vendor/fontawesome/css/subset.css shared/vendor/fontawesome/webfonts/fa-solid-subset.woff2; do
+  if [ ! -f "$site/$f" ] || cmp -s "$site/$f" "$root/$f"; then continue; fi
+  if [ -f "$root/$f" ] && ! git diff --quiet -- "$root/$f"; then
+    echo "pre-commit: $f has unstaged edits; it is generated (node tools/icons.js). Stage or discard them, then commit again."
+    exit 1
+  fi
+  cp "$site/$f" "$root/$f"
+  git add "$root/$f"
+  echo "pre-commit: $f updated from the staged sources."
+done
+node "$root/tools/icons.js" --check --root "$site" >/dev/null || {
+  echo "pre-commit: the Font Awesome subset is out of date (see above). Run node tools/icons.js (with pyftsubset: pip install --user fonttools brotli) and stage the result."
+  exit 1
+}
 
 # ---- custom-elements.json -----------------------------------------------------
 # Generated from the component headers (tools/manifest.js). Checked, not

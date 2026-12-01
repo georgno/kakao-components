@@ -52,6 +52,11 @@ render into a shadow root (with slots where they take content).
 - Every component honours `hidden` (shadow DOM: `:host([hidden]) { display: none; }`; light DOM:
   `kakao-x[hidden] { display: none; }` in its CSS), and every form-associated field restores its
   initial value in `formResetCallback()`.
+- The site's pages load a Font Awesome subset (`shared/vendor/fontawesome/css/subset.css`),
+  never `all.min.css`. `node tools/icons.js` regenerates it from the icon classes the sources
+  name (write the whole class, `fas fa-<name>`, solid icons only); the font needs
+  `pyftsubset` (`pip install --user fonttools brotli`). The pre-commit hook and the deploy
+  run it / its `--check`. The library itself needs no icon font and vendor.js copies none.
 - A new component is added to `components.html` (the list page), to the styleguide's
   component audit and, if it fits, to `kitchen-sink.html`. `index.html` is the hero page.
 - A new shadow component defines `static firstFrame()` from the same string as its

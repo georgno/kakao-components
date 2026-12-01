@@ -102,6 +102,17 @@ upgrade is safe; the entries below them give the detail.
 
 ### Site only
 
+- The site's pages load a Font Awesome subset instead of the whole icon font:
+  `shared/vendor/fontawesome/css/subset.css` and `webfonts/fa-solid-subset.woff2`,
+  only the solid icons the sources name (34 classes, about 2 KB of CSS and 3 KB of
+  font instead of 104 KB and 153 KB; with brotli, throttled to slow mobile, the landing
+  page drops from 324 to 157 KB and shows 0.5 s sooner, the card demo from 258 to 91 KB
+  and 0.8 s sooner, the styleguide 0.3 s sooner). `tools/icons.js` generates them, with the icon
+  list `subset.json`, from the vendored copy; the pre-commit hook regenerates them and
+  the deploy runs `--check`, which also reads the font's character map, so an icon
+  outside the subset stops the commit or the deploy instead of drawing nothing.
+  Rebuilding the font needs `pyftsubset` (fonttools). The library is unaffected: it
+  needs no icon font, and vendoring copies none.
 - `shared/page-cloak.js` is a fallback only: when every `kakao-*` element on a
   page came drawn (a pasted first frame, a server-written button), the page
   shows as soon as parsing ends, without waiting for scripts or fonts. A page

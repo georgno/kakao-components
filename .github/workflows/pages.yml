@@ -67,6 +67,12 @@ jobs:
       - name: Skill copies up to date
         run: node tools/skills.js --check
 
+      # The site's Font Awesome subset (tools/icons.js): the icon list, the
+      # stylesheet and the subset font's character map must cover every icon
+      # the sources name. Node only; rebuilding the font needs pyftsubset.
+      - name: Icon subset up to date
+        run: node tools/icons.js --check
+
       # Only publish the demo pages and what they load; archive/, openspec/
       # and tools/ stay in the repo but off the site.
       - name: Assemble site
