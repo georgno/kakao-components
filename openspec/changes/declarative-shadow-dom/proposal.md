@@ -56,11 +56,70 @@ a generated file.
   '/breadcrumb/breadcrumb.frame.html'), ['list-data' => Json::encode($items)])`,
   cached per request. The attributes stay on the element as before.
 
+## Measurement: repeated styles
+
+Every frame carries its component's whole `<style>` (92 % of the 425 KB of
+all 54 frames; one frame is 2–18 KB raw, median 7.2 KB, 0.5–3 KB brotli), so
+a page repeats it per instance. Measured 2026-12 (Node zlib; Chromium 141 and
+Firefox 157 via Playwright, file://, median of 9 loads; scripts kept out of the repo).
+
+Bytes, page HTML (KB) as is → with every instance's frame pasted → lower bound
+if only the first instance of each component carried its `<style>`:
+
+| Page (instances) | raw | gzip -6 | brotli 5 |
+|---|---|---|---|
+| kitchen-sink (55) | 36 → 514 → 346 | 9.6 → 74 → 60 | 9.0 → 54 → 53 |
+| components.html (246) | 131 → 1926 → 662 | 28 → 166 → 110 | 26 → 93 → 90 |
+| form, 65 fields | 5 → 470 → 80 | 0.7 → 17 → 7.8 | 0.5 → 6.8 → 6.6 |
+| listing, 100 badges + 150 chips | 12 → 1279 → 111 | 0.7 → 44 → 3.7 | 0.4 → 2.8 → 2.6 |
+
+- Brotli makes the repeats almost free (within 2–10 % of the lower bound):
+  what costs is each component's first copy, not the repeats. Gzip cannot
+  (deflate matches at most 258 bytes, so each repeat still costs ~150 B):
+  the listing is 44 KB instead of 4.
+- Runtime: both browsers dedupe identical inline shadow `<style>` text. Giving
+  every instance a unique comment makes 1000 chips cost 1.6× (Chromium
+  ready 218 → 352 ms, style recalc 47 → 83 ms) and 2× in Firefox (256 → 517 ms).
+- Frames versus script-built (today each instance clones the TEMPLATE's
+  `<style>`; nothing uses constructed sheets): up to 200 badges or chips the
+  difference is within noise (±10 ms, first paint the same or earlier). At
+  1000 chips Chromium spends the cost in parsing 6 MB of HTML
+  (DOMContentLoaded 46 → 183 ms, ready 142 → 218 ms); Firefox is as fast with
+  frames (ready 283 → 256 ms). 1000 badges: Chromium 90 → 114 ms.
+- A `<link rel="stylesheet">` inside the frame (option b) saves ~15 % of that
+  parse at 1000 instances, but a shadow tree's link does not block rendering:
+  with the CSS 600 ms late, Firefox painted the chip unstyled for 650 ms and
+  Chromium held the content after it. Only an extra render-blocking `<link>`
+  in `<head>` hides that.
+
+Options, against "plain HTML, no build step, one inlineable file":
+
+- (a) Keep as is: one pasted file, no request, paints styled; costs bytes the
+  first time a component appears, which no sharing within a page removes.
+- (b) `<link>` to a generated `<name>.css` in the frame: a second file per
+  component and a URL the server must resolve (asset paths in Yii), a request,
+  and a flash of unstyled frame unless the page also links it in `<head>`.
+  Gains only on uncompressed or gzip pages with hundreds of instances.
+- (c) Declarative adopted stylesheets (`shadowrootadoptedstylesheets` with a
+  `<style type="module" specifier>`): a proposal with a Chromium/Edge
+  prototype; to my knowledge not shipped in a stable Firefox or Safari (not
+  verified against current releases). CSS module scripts
+  (`import … with { type: 'css' }`) need script, so they cannot style a
+  frame before upgrade. Not usable now.
+- (d) First instance full, later ones without `<style>`: the platform has no
+  way for a declarative root to reference another root's styles; later
+  instances would paint unstyled until script, the shift the frames remove.
+
+**Decision: keep as is (a).** The repeats cost little where it matters
+(brotli, ≤ 200 instances, both browsers dedupe the parsed sheet); every
+sharing scheme today brings a request, a flash or script. Guidance for
+servers: send pages with brotli where possible. Revisit (c) once declarative
+adopted stylesheets ship in Firefox and Safari. A smaller frame `<style>`
+(the exporter stripping comments and whitespace: −29 % raw, −22 % brotli over
+all frames) would help gzip and parse a little; left as an option, not done.
+
 ## Open questions
 
-- Styles: every declarative root carries its own `<style>`; many buttons or
-  chips on a page repeat it. Measure the cost; consider a shared stylesheet
-  once declarative adopted stylesheets exist.
 - Attribute changes before upgrade, and the order of hydration versus the
   components' first-frame (requestAnimationFrame) updates.
 
