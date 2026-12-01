@@ -77,8 +77,6 @@ Space comes from `kakao-flow` (vertical gaps) and `kakao-grid` (columns that wra
 
 Only if the project loads single files: load each light-DOM component's CSS (CATALOG.md marks it "light DOM, x.css") and the components it needs first ("after …"), and `shared/component-api.js` before any component script. `style-check` reports what is missing or in the wrong order.
 
-Several pages with the same shell can swap their content instead of reloading: `shared/page-transition.js` (see CATALOG.md).
-
 ## Vendor and pin (setting the library up, or upgrading it)
 
 In a checkout of kakao-components, on a release tag:

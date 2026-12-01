@@ -11,7 +11,6 @@
 <link rel="stylesheet" href="shared/vendor/fontawesome/css/all.min.css" />
 <link rel="stylesheet" href="shared/site-shell.css" />
 <script src="shared/settings-dialog.js" defer></script>
-<script src="shared/page-transition.js"></script>
 <script src="shared/site-nav.js"></script>
 <style>
   /* ---- this page only ---- */
@@ -236,10 +235,9 @@
 </style>
 </head>
 <body>
-<kakao-header-bar nav-label="Pages" data-page-transition>
-  <!-- The site's shell: it stays while the pages swap their <main> (shared/page-transition.js).
-       The start slot is a region too: the kitchen sink puts its section menu there. -->
-  <span slot="start" data-page-transition-content="bar-start"></span>
+<kakao-header-bar nav-label="Pages" data-site-bar>
+  <!-- The site's bar, the same on every top-level page (shared/site-shell.css).
+       The kitchen sink puts its section menu in the start slot. -->
   <a slot="nav" href="index.html" aria-current="page" data-text="Home">Home</a>
   <a slot="nav" href="components.html" data-text="Components">Components</a>
   <button slot="nav" type="button" id="site-examples" class="site-nav-menu"><span data-text="Examples">Examples</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -251,7 +249,7 @@
     list-data='[{"value":"light","label":"Light"},{"value":"beige","label":"Beige"},{"value":"umber","label":"Umber"},{"value":"dark","label":"Dark"},{"value":"amoled","label":"AMOLED"},{"value":"catppuccin","label":"Catppuccin"},{"value":"forest","label":"Forest"}]'></kakao-button>
   <button slot="end" type="button" class="page-icon-link" data-settings-open aria-haspopup="dialog" title="Settings" aria-label="Settings"><i class="fas fa-gear" aria-hidden="true"></i></button>
 </kakao-header-bar>
-<main data-page-transition-content="content" tabindex="-1">
+<main>
   <div class="hero">
     <section>
       <p class="eyebrow">A small library, taken seriously</p>
@@ -355,13 +353,7 @@
     </section>
   </div>
 </main>
-<script data-page-transition-script>
-  // Run again after every page swap (shared/page-transition.js): listeners
-  // outside the content and the demos' timers end with the screen's signal.
-  {
-  const signal = window.kakaoPageTransition ? window.kakaoPageTransition.signal : undefined;
-  const onLeave = (fn) => { if (signal) signal.addEventListener('abort', fn, { once: true }); };
-
+<script>
   // The wall's theme picker walks Light, Umber, Dark and Forest so the page
   // shows what the system does without anyone clicking. It is a demo, so it is
   // careful: one pass and it stops, it holds still while the pointer or focus is
@@ -381,8 +373,7 @@
 
     const themes = JSON.parse(picker.getAttribute('list-data')).map((theme) => theme.value);
     const INTERVAL = 3600;
-    const first = Theme.current();
-    let index = Math.max(0, themes.indexOf(first));
+    let index = Math.max(0, themes.indexOf(Theme.current()));
     let timer = null;
     let held = false;
 
@@ -410,36 +401,25 @@
     portal.addEventListener('pointerleave', release);
     portal.addEventListener('focusin', hold);
     portal.addEventListener('focusout', release);
-    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : play()), { signal });
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : play()));
 
     // Opening the theme menu in the page bar ends the demo too: its items switch
     // the theme as the pointer passes them.
-    let picked = false;
     document.addEventListener('kakao-button-menu', (event) => {
       if (event.target.closest('[theme-picker]') && event.detail && event.detail.open) {
         index = themes.length;
-        picked = true;
         stop();
       }
-    }, { signal });
+    });
 
     // A real pick ends the demo: the visitor is driving now.
     document.addEventListener('step-change', (event) => {
       const detail = event.detail || {};
       if (detail.source === 'api' || detail.source === 'attribute') return;
-      const at = themes.indexOf(detail.value);
-      if (at < 0) return;
-      index = at;
-      picked = true;
+      const picked = themes.indexOf(detail.value);
+      if (picked < 0) return;
+      index = picked;
       stop();
-    }, { signal });
-
-    // Leaving the page by a swap: the walk's theme was never the visitor's, so
-    // the next page gets the theme it would have on a fresh load.
-    onLeave(() => {
-      stop();
-      index = themes.length;
-      if (!picked && Theme.current() !== first) Theme.setTheme(first, { animate: false, storageKey: '', source: 'demo' });
     });
 
     play();
@@ -480,7 +460,7 @@
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(mark);
     };
-    window.addEventListener('resize', schedule, { signal });
+    window.addEventListener('resize', schedule);
     // the wall moves when the theme picker's labels change width
     if (typeof ResizeObserver === 'function') new ResizeObserver(schedule).observe(win);
     customElements.whenDefined('kakao-card').then(schedule);
@@ -600,7 +580,7 @@
       menuOpen = Boolean(event.detail && event.detail.open);
       if (menuOpen) stopTimer();
       else play();
-    }, { signal });
+    });
 
     const tick = () => {
       if (menuOpen) return;
@@ -635,8 +615,7 @@
     portal.addEventListener('pointerleave', play);
     portal.addEventListener('focusin', stopTimer);
     portal.addEventListener('focusout', play);
-    document.addEventListener('visibilitychange', () => (document.hidden ? stopTimer() : play()), { signal });
-    onLeave(stopDemo);
+    document.addEventListener('visibilitychange', () => (document.hidden ? stopTimer() : play()));
 
     // First flip right away once page-cloak.js has shown the page, then on
     // the interval.
@@ -656,7 +635,6 @@
       seen.observe(root, { attributes: true, attributeFilter: ['data-kakao-cloak'] });
     }
   });
-  }
 </script>
 </body>
 </html>

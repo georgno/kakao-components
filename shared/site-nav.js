@@ -1,7 +1,7 @@
 /*
  * site-nav.js - the "Examples" menu in this project's page bar (the top-level
- * pages and the example pages, which share the bar through
- * shared/page-transition.js). Not part of any component.
+ * pages and the example pages, which share the bar). Not part of any
+ * component.
  *
  * The example pages are listed here once. The menu shows the first MENU_MAX of
  * them; once there are more, it ends with "All examples" (examples.html, which
@@ -37,8 +37,8 @@
 
   const fileOf = (url) => new URL(url, location.href).pathname.split('/').pop() || 'index.html';
 
-  // The trigger is not a link, so page-transition.js does not mark it: it
-  // shows in weight while an example (or the list of them) is open.
+  // The trigger is not a link, so it carries no aria-current="page" of its
+  // own: it shows in weight while an example (or the list of them) is open.
   function markCurrent() {
     const trigger = document.getElementById('site-examples');
     if (!trigger) return;
@@ -52,17 +52,7 @@
     const menu = document.querySelector('kakao-menu[data-site-examples]');
     if (!menu) return;
     menu.setAttribute('list-data', JSON.stringify(menuItems()));
-    // The menu's links live in its shadow root, out of page-transition.js's
-    // reach: swap to the picked page the way the bar's own links do.
-    menu.addEventListener('menu-select', (event) => {
-      const href = event.detail && event.detail.item && event.detail.item.href;
-      if (!href || !window.kakaoPageTransition) return;
-      event.preventDefault();
-      menu.close();
-      window.kakaoPageTransition.navigate(href);
-    });
     markCurrent();
-    document.addEventListener('page-transition-swap', markCurrent);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup);

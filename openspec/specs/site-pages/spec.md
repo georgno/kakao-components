@@ -1,13 +1,13 @@
 # site-pages Specification
 
 ## Purpose
-The six top-level pages share one shell and swap their content through shared/page-transition.js.
+The top-level pages share one shell: the loader head and the same header bar. They navigate with ordinary page loads (page transitions were dropped).
 
 ## Requirements
 
-### Requirement: Shared shell with page transitions
-The top-level pages index, components, kitchen-sink, styleguide, tokens and changelog SHALL load the library through the loader head (kakao.css, kakao.js, then page-cloak.js), share one header bar with the site links (opted in with `data-page-transition`, the current one marked `aria-current="page"`) and the theme and settings controls, and render one content region `<main data-page-transition-content="content" tabindex="-1">`. Their page scripts SHALL be marked `data-page-transition-script` and re-runnable. Demo and construction pages SHALL stay ordinary navigations. page-cloak.js SHALL wait for `kakaoLoader.ready` when the loader is on the page.
+### Requirement: Shared shell
+The top-level pages index, components, kitchen-sink, styleguide, tokens, changelog, examples and bmi-calculator SHALL load the library through the loader head (kakao.css, kakao.js, then page-cloak.js) and share one header bar (marked `data-site-bar`) with the site links (the current one marked `aria-current="page"`), the Examples menu and the theme and settings controls. Links between them SHALL be ordinary navigations. page-cloak.js SHALL wait for `kakaoLoader.ready` when the loader is on the page.
 
-#### Scenario: Swap between site pages
-- **WHEN** the user follows a header-bar link between two of the six pages
-- **THEN** only the content swaps, and the landed page looks and works as on a direct load
+#### Scenario: Move between site pages
+- **WHEN** the user follows a header-bar link between two top-level pages
+- **THEN** the browser loads the page as usual, with the same bar, and no page-transition script is loaded

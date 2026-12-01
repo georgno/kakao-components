@@ -15,7 +15,7 @@
  *    components it requires or is enhanced by, transitively (custom-elements.json's
  *    `kakao` field; the same order shared/kakao.js loads them in);
  *  - shared/kakao.js, kakao.css, tokens.css, themes.css, font.css and the font
- *    files, component-api.js, page-transition.js (optional page swaps);
+ *    files, component-api.js;
  *  - CATALOG.md and custom-elements.json (the guide and the full API);
  *  - the checkers and the API lookup, so a project runs them from its copy:
  *    tools/api.js, tools/style-check.js (+ style-check/, style-rules/, without
@@ -51,7 +51,6 @@ const SHARED = [
   'shared/font.css',
   'shared/fonts',
   'shared/component-api.js',
-  'shared/page-transition.js',
   'CATALOG.md',
   'custom-elements.json',
   'skills/kakao-ui',

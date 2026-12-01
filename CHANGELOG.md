@@ -17,6 +17,9 @@ upgrade is safe; the entries below them give the detail.
 - Number input: the −/+ (and ▲▼) buttons send `change` once when the press ends, and the
   wheel once it rests, no longer on every step. A page that updates live from `change`
   listens to `input` instead.
+- Page transitions are gone: remove the `shared/page-transition.js` script tag, the
+  `data-page-transition*` attributes and any `kakaoPageTransition` calls; links load their
+  page normally. Vendor again so the file is no longer copied.
 
 ### Added
 
@@ -71,6 +74,14 @@ upgrade is safe; the entries below them give the detail.
 - CATALOG.md and `tools/vendor.js` say what the counts mean: 70 components define 73 tags
   (kakao-tabs also defines kakao-tab, settings-group kakao-setting, avatar kakao-avatar-group).
 
+### Removed
+
+- `shared/page-transition.js` (added in 0.11.0), with its `page-transition-start`, `-swap`
+  and `-end` events and `kakaoPageTransition`. `<kakao-tabs>` no longer follows
+  `page-transition-swap` and `<kakao-header-bar>` no longer turns solid for a page
+  transition; `tools/vendor.js` no longer copies the file, and CATALOG.md and the kakao-ui
+  skill no longer describe it. The site prefers ordinary page loads.
+
 ### Fixed
 
 - Slider: the number field takes typing. The text is no longer rewritten while the field has
@@ -96,6 +107,9 @@ upgrade is safe; the entries below them give the detail.
 - Styleguide: a "Server-rendered first frame" section (pasting a frame, what
   it shows, generated never edited, light DOM and the page cloak, one style
   per frame).
+- The top-level pages navigate with ordinary page loads again (no page transitions).
+  They keep the shared shell: loader head and one header bar, marked `data-site-bar`
+  for `shared/site-shell.css`.
 - Landing page: the headline and lede name what the library has grown into -
   "The parts of the app people actually touch", components for forms,
   navigation, overlays and feedback - instead of forms, settings screens,
