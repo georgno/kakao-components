@@ -86,7 +86,9 @@
  * rebuild the list (MutationObserver); hash navigation and back / forward
  * update the current entry. A click scrolls smoothly (instantly under
  * reduced motion), pushes the hash without a jump and moves focus to the
- * heading. Folded: Escape or picking an entry closes the list.
+ * heading. If content above the heading changes height on the way, the scroll
+ * re-aims and still lands on it (until the reader scrolls themselves).
+ * Folded: Escape or picking an entry closes the list.
  *
  * ----------------------------------------------------------------------------
  * EVENTS (bubble, composed)
@@ -128,6 +130,9 @@
   if (customElements.get(TAG_NAME)) return;
 
   const DEFAULT_TEXTS = Object.freeze({ label: 'On this page' });
+  // Input that means the reader scrolls on their own, ending a click's steered scroll.
+  const USER_SCROLL_EVENTS = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+  const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
   let texts = { ...DEFAULT_TEXTS };
 
   const CHEVRON = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3.5 6 4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -446,6 +451,7 @@
       this._signature = '';
       this._activeId = null;
       this._lock = null;       // { id, settled } while a click / hash jump owns the active entry
+      this._aim = null;        // { target, top, tries } while a click's scroll heads for its heading
       this._folded = false;
       this._open = false;
 
@@ -454,9 +460,14 @@
       this._settleTimer = 0;
 
       this._onScroll = () => this._onUserScroll();
-      this._onResize = () => { this._lock = null; this._schedule(); };
+      this._onResize = () => { this._lock = this._aim = null; this._schedule(); };
+      this._onUserInput = (e) => {
+        // The reader takes over: stop steering the scroll. Keys only when they scroll the page.
+        if (e.type === 'keydown' && (e.defaultPrevented || !SCROLL_KEYS.has(e.key))) return;
+        this._aim = null;
+      };
       this._onHash = () => this._fromHash(true);
-      this._onPop = () => { this._lock = null; this._schedule(); };
+      this._onPop = () => { this._lock = this._aim = null; this._schedule(); };
       this._onDocPointer = (e) => {
         if (this._folded && this._open && !e.composedPath().includes(this)) this._setOpen(false);
       };
@@ -480,6 +491,7 @@
       window.addEventListener('hashchange', this._onHash);
       window.addEventListener('popstate', this._onPop);
       document.addEventListener('pointerdown', this._onDocPointer);
+      for (const type of USER_SCROLL_EVENTS) window.addEventListener(type, this._onUserInput, { passive: true });
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', this._onReady, { once: true });
       if (document.readyState !== 'complete') window.addEventListener('load', this._onReady, { once: true });
       this._watchFold();
@@ -495,6 +507,8 @@
       window.removeEventListener('hashchange', this._onHash);
       window.removeEventListener('popstate', this._onPop);
       document.removeEventListener('pointerdown', this._onDocPointer);
+      for (const type of USER_SCROLL_EVENTS) window.removeEventListener(type, this._onUserInput);
+      this._aim = null;
       document.removeEventListener('DOMContentLoaded', this._onReady);
       window.removeEventListener('load', this._onReady);
       this._unwatchFold();
@@ -529,6 +543,7 @@
     set activeId(id) {
       const known = id != null && this._flat.some((f) => f.id === String(id));
       this._lock = known ? { id: String(id), settled: true } : null;
+      this._aim = null;
       this._setActive(known ? String(id) : null);
     }
 
@@ -701,14 +716,46 @@
     _onUserScroll() {
       if (this._lock) {
         if (this._lock.settled) this._lock = null; // the reader scrolls on: the scrollspy takes over again
-        else { this._armSettle(); return; }
+        else { this._steer(); this._armSettle(); return; }
       }
       this._schedule();
     }
 
     _armSettle() {
       clearTimeout(this._settleTimer);
-      this._settleTimer = setTimeout(() => { if (this._lock) this._lock.settled = true; }, 150);
+      this._settleTimer = setTimeout(() => {
+        // Landed off the heading (the page moved under the scroll): go on there first.
+        if (this._aim && this._aim.tries < 3 && this._steer(true)) return;
+        this._aim = null;
+        if (this._lock) this._lock.settled = true;
+      }, 150);
+    }
+
+    /** Where the page scrolls so the target's top meets the offset line, clamped to what it can scroll. */
+    _aimTop(target) {
+      const doc = document.scrollingElement || document.documentElement;
+      const top = target.getBoundingClientRect().top + window.scrollY - this._offset() + 1;
+      return Math.round(Math.min(Math.max(0, top), Math.max(0, doc.scrollHeight - window.innerHeight)));
+    }
+
+    /**
+     * Keeps a click's scroll on its heading: content above it that changes
+     * height on the way (a component drawn late, a skipped section measured,
+     * a font) moves the heading, and a scroll aimed once lands past it.
+     * landed: the scroll has stopped; re-aims when it is off the heading.
+     * Returns true when it scrolled again.
+     */
+    _steer(landed = false) {
+      const aim = this._aim;
+      if (!aim || !aim.target.isConnected) { this._aim = null; return false; }
+      const top = this._aimTop(aim.target);
+      const off = landed ? Math.abs(top - window.scrollY) : Math.abs(top - aim.top);
+      if (off <= 1) return false;
+      aim.top = top;
+      if (landed) aim.tries += 1;
+      window.scrollTo({ top, behavior: reducedMotion() ? 'instant' : 'smooth' });
+      if (landed) this._armSettle();
+      return true;
     }
 
     _spy() {
@@ -861,11 +908,12 @@
     }
 
     _go(id, target) {
-      const top = target.getBoundingClientRect().top + window.scrollY - this._offset() + 1;
+      const top = this._aimTop(target);
       this._lock = { id, settled: false };
+      this._aim = { target, top, tries: 0 };
       this._setActive(id);
       this._armSettle();
-      window.scrollTo({ top: Math.max(0, top), behavior: reducedMotion() ? 'instant' : 'smooth' });
+      window.scrollTo({ top, behavior: reducedMotion() ? 'instant' : 'smooth' });
       if (location.hash !== `#${encodeURIComponent(id)}` && location.hash !== `#${id}`) {
         try { history.pushState(null, '', `#${encodeURIComponent(id)}`); } catch (_) { /* sandboxed page */ }
       }

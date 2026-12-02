@@ -14,6 +14,13 @@ upgrade is safe; the entries below them give the detail.
 
 **Upgrade:** none.
 
+### Fixed
+
+- Toc: a clicked entry's smooth scroll no longer lands past (or short of) its heading when
+  content above it changes height on the way (a component drawn late, a skipped section
+  measured): the scroll re-aims until it rests on the heading, and stops steering once the
+  reader scrolls themselves.
+
 ## [0.14.0] - 2026-12-02
 
 **Upgrade:** none.
