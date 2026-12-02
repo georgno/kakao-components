@@ -12,6 +12,8 @@
 <script src="../../components/theme-switch/theme-switch.js"></script>
 <link rel="stylesheet" href="../../shared/construction.css" />
 <script src="../card/card.js" defer></script>
+<script src="../skeleton/skeleton.js" defer></script>
+<script src="../image/image.js" defer></script>
 <script src="stack.js" defer></script>
 <script src="../../shared/construction.js" defer></script>
 <style>
@@ -36,6 +38,16 @@
         </kakao-stack>
       </div>
       <p class="stack-stage-note">The toast has its own copy of these settings (<a href="../toast/construction.html">toast settings</a>); its cards are alerts.</p>
+    </figure>
+    <figure>
+      <figcaption>Photo pile sideways (<code>direction="end"</code>)</figcaption>
+      <div class="stack-stage">
+        <kakao-stack direction="end" label="Preview photos" style="--kakao-stack-width: 8rem">
+          <kakao-image src="../../shared/demo-images/portrait-1.svg" alt="A path between tall trees" ratio="1"></kakao-image>
+          <kakao-image src="../../shared/demo-images/portrait-2.svg" alt="A lighthouse on a cliff" ratio="1"></kakao-image>
+          <kakao-image src="../../shared/demo-images/portrait-3.svg" alt="A boat on a lake at dawn" ratio="1"></kakao-image>
+        </kakao-stack>
+      </div>
     </figure>
   </div>
 

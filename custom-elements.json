@@ -11765,7 +11765,7 @@
           "customElement": true,
           "name": "KakaoStack",
           "tagName": "kakao-stack",
-          "summary": "A pile of cards, newest in front; the base of kakao-toast.",
+          "summary": "A pile of cards or photos, newest in front (down, up or sideways).",
           "description": "A pile of cards: the newest child in front, the older ones behind it, each a little smaller, paler and tilted back, peeking out past the front card. Pointing at the pile or moving focus into it fans the cards out into a list. Cards slide in when added and out when dismissed. Vanilla JS, Shadow DOM, no deps.",
           "attributes": [
             {
@@ -11775,6 +11775,13 @@
                 "text": "'inline' | 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left'"
               },
               "default": "'inline'"
+            },
+            {
+              "name": "direction",
+              "description": "down · up · start · end. Where the cards behind peek out of the front card. Without it: down inline and in top corners, up in bottom corners. start / end pile sideways (towards the inline start or end, following the writing direction): the pile is as tall as the front card and as wide as it plus the peeks, each card as wide as --kakao-stack-width unless it sets its own width; fanned out, the cards stand in a row that fits the container, overlapping evenly when it is too narrow. A pile of photos: <kakao-stack direction=\"end\"> of kakao-image.",
+              "type": {
+                "text": "'down' | 'up' | 'start' | 'end'"
+              }
             },
             {
               "name": "max",

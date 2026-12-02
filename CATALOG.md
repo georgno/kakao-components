@@ -163,7 +163,7 @@ Or load single files (the loader skips what a page loads itself):
 - `kakao-slider`: One value on a scale, with a number field. Not for a span: kakao-range-slider; exact numbers: kakao-number-input.
 - `kakao-speech-bubble`: One chat message, with a typing indicator that turns into it. Not for a hint on hover: kakao-tooltip; a box of content: kakao-card.
 - `kakao-spinner`: Loading of unknown length, inline or in a block. Not for known progress: kakao-progress; placeholders: kakao-skeleton.
-- `kakao-stack`: A pile of cards, newest in front; the base of kakao-toast. Not for page layout: kakao-page, kakao-grid; vertical spacing: kakao-flow.
+- `kakao-stack`: A pile of cards or photos, newest in front (down, up or sideways). Not for page layout: kakao-page, kakao-grid; vertical spacing: kakao-flow.
 - `kakao-step-switch`: A switch with several positions on one track: low, medium, high. Not for on/off: kakao-switch-group; many options: kakao-select.
 - `kakao-stepper`: Where someone is in a multi-step flow: a wizard, a checkout. Not for task progress: kakao-progress; a hierarchy: kakao-breadcrumb.
 - `kakao-switch-group`: On/off switches for settings that apply at once. Not for choices submitted with a form: kakao-checkbox.

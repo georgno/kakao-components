@@ -14,6 +14,17 @@ upgrade is safe; the entries below them give the detail.
 
 **Upgrade:** none.
 
+### Added
+
+- Stack: `direction` (`down`, `up`, `start`, `end`) sets where the cards behind peek out.
+  Without it nothing changes (down inline and in top corners, up in bottom corners).
+  `start` / `end` pile sideways, following the writing direction: the pile is as tall as
+  the front card, each card as wide as `--kakao-stack-width` unless it sets its own width,
+  and fanned out the cards stand in a row that fits the space around the stack, overlapping
+  evenly when it is narrow (a box that only wraps the stack, like a speech bubble, does not
+  limit it). A `kakao-image` card takes the card radius for its frame and skeleton, so a
+  pile of photos is `<kakao-stack direction="end">` of images.
+
 ## [0.13.1] - 2026-12-02
 
 **Upgrade:** none.

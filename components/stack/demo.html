@@ -14,6 +14,8 @@
 <link rel="stylesheet" href="../button/button.css" />
 <script src="../../shared/demo.js"></script>
 <script src="../button/button.js" defer></script>
+<script src="../skeleton/skeleton.js" defer></script>
+<script src="../image/image.js" defer></script>
 <script src="stack.js" defer></script>
 <style>
   .note { color: var(--muted); font-size: 0.85rem; }
@@ -68,6 +70,44 @@
     </kakao-card>
   </div>
 
+  <h2>Direction · <code>direction</code></h2>
+  <p><code>direction</code> sets where the cards behind peek out: <code>down</code>, <code>up</code>, or sideways with <code>start</code> and <code>end</code> (following the writing direction). Without it, the stack peeks down in the page and in top corners, up in bottom corners.</p>
+  <div class="grid">
+    <kakao-card>
+      <h3 slot="header">A pile of photos · <code>direction="end"</code></h3>
+      <p class="muted">Each photo is as wide as <code>--kakao-stack-width</code> and takes the card radius. Point at the pile: the photos stand in a row, overlapping evenly when the row would not fit.</p>
+      <div data-demo-wrap>
+        <kakao-stack direction="end" label="Holiday photos" style="--kakao-stack-width: 8rem">
+          <kakao-image src="../../shared/demo-images/portrait-1.svg" alt="A path between tall trees" ratio="1"></kakao-image>
+          <kakao-image src="../../shared/demo-images/portrait-2.svg" alt="A lighthouse on a cliff" ratio="1"></kakao-image>
+          <kakao-image src="../../shared/demo-images/portrait-3.svg" alt="A boat on a lake at dawn" ratio="1"></kakao-image>
+        </kakao-stack>
+      </div>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">Narrow place · <code>direction="start"</code></h3>
+      <p class="muted">In a 12rem column the fanned-out row overlaps so it never sticks out. <code>start</code> peeks towards the line start.</p>
+      <div data-demo-wrap style="max-width: 12rem; margin-inline-start: auto">
+        <kakao-stack direction="start" label="Shared photos" style="--kakao-stack-width: 6rem">
+          <kakao-image src="../../shared/demo-images/landscape-1.svg" alt="Green hills in front of mountains" ratio="1"></kakao-image>
+          <kakao-image src="../../shared/demo-images/landscape-2.svg" alt="The sun setting over the sea" ratio="1"></kakao-image>
+          <kakao-image src="../../shared/demo-images/portrait-1.svg" alt="A path between tall trees" ratio="1"></kakao-image>
+        </kakao-stack>
+      </div>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">Upwards in the page · <code>direction="up"</code></h3>
+      <p class="muted">The older cards peek out above the front one; the stack still reserves its height in the flow.</p>
+      <div data-demo-wrap>
+        <kakao-stack direction="up" label="Notes">
+          <kakao-card>Call the venue about Friday</kakao-card>
+          <kakao-card>Order the cake</kakao-card>
+          <kakao-card>Send the invitations (newest)</kakao-card>
+        </kakao-stack>
+      </div>
+    </kakao-card>
+  </div>
+
   <h2>Corner · <code>position</code></h2>
   <p><code>bottom-right</code>, <code>bottom-left</code>, <code>top-right</code>, <code>top-left</code> fix the stack to that corner of the viewport, as the toast does: safe-area insets, below the header bar in top corners, beside an aside menu on its side. In bottom corners the cards peek out above the front one, and dismissed cards slide out towards the edge.</p>
   <div class="grid">
@@ -97,7 +137,7 @@ customElements.define('kakao-upload-pile', UploadPile);</code></pre>
     </kakao-card>
   </div>
 
-  <footer>Attributes: <code>position</code>, <code>max</code>, <code>label</code>, <code>expanded</code> (set by the stack). Properties: <code>max</code>, <code>expanded</code>, <code>items</code>. Method: <code>dismiss(el, reason)</code>. Events: <code>stack-add</code>, <code>stack-removed</code> (with <code>reason</code>), <code>stack-expand</code>. Full reference in the header of <code>stack.js</code>.</footer>
+  <footer>Attributes: <code>position</code>, <code>direction</code>, <code>max</code>, <code>label</code>, <code>expanded</code> (set by the stack). Properties: <code>max</code>, <code>expanded</code>, <code>items</code>. Method: <code>dismiss(el, reason)</code>. Events: <code>stack-add</code>, <code>stack-removed</code> (with <code>reason</code>), <code>stack-expand</code>. Full reference in the header of <code>stack.js</code>.</footer>
 </main>
 
 <kakao-stack id="corner" position="bottom-left" label="Corner stack"></kakao-stack>

@@ -15,7 +15,7 @@
  * ----------------------------------------------------------------------------
  * CATALOG
  * ----------------------------------------------------------------------------
- *  for        A pile of cards, newest in front; the base of kakao-toast.
+ *  for        A pile of cards or photos, newest in front (down, up or sideways).
  *  not for    Page layout: kakao-page, kakao-grid; vertical spacing: kakao-flow.
  *
  * ----------------------------------------------------------------------------
@@ -42,7 +42,8 @@
  *   stack.append(card);                          // slides in at the front
  *   stack.dismiss(card).then((reason) => …);     // slides out, then removed
  *
- * Every element child is a card (the newest is the last child). Children with
+ * Every element child is a card (the newest is the last child). A kakao-image
+ * card takes the card radius for its frame and skeleton. Children with
  * the hidden attribute are skipped until it is removed. Cards should have an
  * opaque background: the ones behind are clipped to their peeking strip.
  *
@@ -54,6 +55,15 @@
  *             below; a corner fixes it to that corner of the viewport
  *             (bottom corners peek above). Below 30rem a corner stack spans
  *             the viewport width.
+ *  direction  down · up · start · end. Where the cards behind peek out of
+ *             the front card. Without it: down inline and in top corners,
+ *             up in bottom corners. start / end pile sideways (towards the
+ *             inline start or end, following the writing direction): the
+ *             pile is as tall as the front card and as wide as it plus the
+ *             peeks, each card as wide as --kakao-stack-width unless it sets
+ *             its own width; fanned out, the cards stand in a row that fits
+ *             the container, overlapping evenly when it is too narrow. A
+ *             pile of photos: <kakao-stack direction="end"> of kakao-image.
  *  max        How many cards are visible at once (default 3). Older ones
  *             wait hidden behind the pile.
  *  label      Accessible name; with it the stack is a named region.
@@ -155,6 +165,7 @@
   if (customElements.get(TAG_NAME)) return;
 
   const DEFAULT_MAX = 3;
+  const DIRECTIONS = ['down', 'up', 'start', 'end'];
 
   const STYLE = `
       :host([hidden]) { display: none; }
@@ -174,6 +185,10 @@
         --_motion-duration: var(--kakao-stack-motion-duration, var(--kakao-motion-duration, 320ms));
         --_ease: var(--kakao-stack-ease, var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)));
         /* @kakao-settings:end */
+        /* The card radius, resolved here, for image cards (a card's own
+           shadow root may define --_radius too, so it is handed on under
+           a name only the stack uses). */
+        --_stack-card-radius: var(--_radius);
         --_inset-x: calc(var(--_gutter) + env(safe-area-inset-right, 0px));
         --_inset-x-start: calc(var(--_gutter) + env(safe-area-inset-left, 0px));
         position: relative;
@@ -184,6 +199,12 @@
         perspective: var(--_perspective);
         transition: height var(--_motion-duration) var(--_ease);
         font-family: inherit;
+      }
+      /* Sideways piles: as wide as the front card plus the peeks (the script
+         writes --_stack-width), never wider than their place. */
+      :host([data-dir="start"]), :host([data-dir="end"]) {
+        width: var(--_stack-width, min(100%, var(--_width)));
+        max-width: 100%;
       }
       :host([data-v="top"]), :host([data-v="bottom"]) {
         position: fixed;
@@ -207,6 +228,16 @@
         :host([data-v]), :host([data-v][data-h="left"]) { left: var(--_inset-x-start); right: var(--_inset-x); width: auto; }
       }
 
+      /* A sideways pile in a corner: as wide as the pile, not the corner width
+         (also on a phone, where corner stacks otherwise span the viewport). */
+      :host([data-v][data-dir="start"]), :host([data-v][data-dir="end"]) {
+        width: var(--_stack-width, min(var(--_width), calc(100vw - 2 * var(--_gutter))));
+      }
+      @media (max-width: 30rem) {
+        :host([data-v][data-h="right"][data-dir="start"]), :host([data-v][data-h="right"][data-dir="end"]) { left: auto; }
+        :host([data-v][data-h="left"][data-dir="start"]), :host([data-v][data-h="left"][data-dir="end"]) { right: auto; }
+      }
+
       ::slotted(*) { display: none; }
       ::slotted([data-stack-item]) {
         display: block;
@@ -218,11 +249,14 @@
         box-sizing: border-box;
         pointer-events: auto;
         border-radius: var(--_radius);
+        /* An image card (kakao-image) rounds its frame and skeleton the same. */
+        --kakao-image-radius: var(--_stack-card-radius);
         box-shadow: var(--_shadow);
         transform-origin: 50% 100%;
         transform:
           translate3d(var(--_stack-x, 0px), var(--_stack-y, 0px), 0)
           rotateX(var(--_stack-tilt, 0deg))
+          rotateY(var(--_stack-tilt-y, 0deg))
           scale(var(--_stack-s, 1));
         opacity: var(--_stack-o, 1);
         z-index: var(--_stack-z, 1);
@@ -235,7 +269,13 @@
           filter var(--_motion-duration) var(--_ease),
           visibility 0s;
       }
-      :host([data-v="bottom"]) ::slotted([data-stack-item]) { top: auto; bottom: 0; transform-origin: 50% 0; }
+      :host([data-dir="up"]) ::slotted([data-stack-item]) { top: auto; bottom: 0; transform-origin: 50% 0; }
+      /* Sideways: cards keep their width (the width setting, or their own)
+         and are moved along x by the script; they scale towards the side
+         they peek out of (data-peek: the physical side). */
+      :host([data-dir="start"]) ::slotted([data-stack-item]),
+      :host([data-dir="end"]) ::slotted([data-stack-item]) { right: auto; width: var(--_width); transform-origin: 100% 50%; }
+      :host([data-peek="left"]) ::slotted([data-stack-item]) { transform-origin: 0% 50%; }
       ::slotted([data-stack-state="hidden"]) {
         visibility: hidden;
         pointer-events: none;
@@ -295,7 +335,7 @@
   const CONTROLS = 'button, a, input, select, textarea, kakao-button, [role="button"]';
 
   class KakaoStack extends HTMLElement {
-    static get observedAttributes() { return ['position', 'max', 'label']; }
+    static get observedAttributes() { return ['position', 'direction', 'max', 'label']; }
 
     /** CSS a subclass adds after the stack's own (its settings, card styles). */
     static get stackStyles() { return ''; }
@@ -382,6 +422,8 @@
       window.removeEventListener('resize', this._onResize);
       if (this._offAside) this._offAside.forEach((off) => off());
       this._offAside = null;
+      if (this._place && this._resizeObserver) this._resizeObserver.unobserve(this._place);
+      this._place = null;
     }
 
     attributeChangedCallback() {
@@ -465,8 +507,13 @@
       if (this._resizeObserver) this._resizeObserver.observe(el);
 
       // Start just past the front edge, then let the layout move it in.
-      const top = this.dataset.v !== 'bottom';
-      el.style.setProperty('--_stack-y', `${top ? -16 : 16}px`);
+      const dir = this.dataset.dir;
+      if (dir === 'start' || dir === 'end') {
+        el.style.setProperty('--_stack-x', `${this.dataset.peek === 'left' ? 16 : -16}px`);
+        el.style.setProperty('--_stack-y', '0px');
+      } else {
+        el.style.setProperty('--_stack-y', `${dir === 'up' ? 16 : -16}px`);
+      }
       el.style.setProperty('--_stack-s', '0.96');
       el.style.setProperty('--_stack-o', '0');
       el.style.setProperty('--_stack-z', '200');
@@ -507,7 +554,7 @@
       if (this._resizeObserver) this._resizeObserver.unobserve(rec.el);
       rec.el.removeAttribute('data-stack-item');
       rec.el.removeAttribute('data-stack-state');
-      ['x', 'y', 's', 'o', 'z', 'tilt', 'clip', 'filter'].forEach((p) => rec.el.style.removeProperty(`--_stack-${p}`));
+      ['x', 'y', 's', 'o', 'z', 'tilt', 'tilt-y', 'clip', 'filter'].forEach((p) => rec.el.style.removeProperty(`--_stack-${p}`));
       this._itemRemoved(rec, reason);
       if (rec.resolveDismiss) rec.resolveDismiss(reason);
     }
@@ -529,11 +576,56 @@
         delete this.dataset.v;
         delete this.dataset.h;
       }
+      const dir = (this.getAttribute('direction') || '').trim().toLowerCase();
+      this.dataset.dir = DIRECTIONS.includes(dir) ? dir : (this.dataset.v === 'bottom' ? 'up' : 'down');
+      this._sideways = this.dataset.dir === 'start' || this.dataset.dir === 'end';
+      this._watchPlace();
       const label = this.getAttribute('label');
       if (label) {
         if (!this.hasAttribute('role')) this.setAttribute('role', 'region');
         this.setAttribute('aria-label', label);
       }
+    }
+
+    /* A sideways pile fans out within its container: follow its width. */
+    _watchPlace() {
+      const place = this._sideways && this.isConnected ? this.parentElement : null;
+      if (place === this._place || !this._resizeObserver) return;
+      if (this._place) this._resizeObserver.unobserve(this._place);
+      this._place = place;
+      if (place) this._resizeObserver.observe(place);
+    }
+
+    /* How wide a fanned-out sideways row may be. A box that only hugs the
+       pile (shrink-to-fit: a speech bubble, an inline-block wrapper) does
+       not limit it, except by a max-width in px; the first box around it
+       that is wider than the pile does. Walks the flat tree (slots, shadow
+       hosts). */
+    _room() {
+      const own = this.getBoundingClientRect().width;
+      let limit = Infinity;
+      let el = this;
+      for (let depth = 0; depth < 24; depth++) {
+        el = el.assignedSlot || el.parentElement || (el.parentNode && el.parentNode.host) || null;
+        if (!el) break;
+        const cs = getComputedStyle(el);
+        if (cs.display === 'contents' || cs.display === 'inline' || el.localName === 'slot') continue;
+        const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+        const bordX = (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.borderRightWidth) || 0);
+        if (/^[\d.]+px$/.test(cs.maxWidth)) {
+          const cap = parseFloat(cs.maxWidth) - (cs.boxSizing === 'border-box' ? padX + bordX : 0);
+          limit = Math.min(limit, cap);
+        }
+        const content = el.clientWidth - padX;
+        if (content > own + 1) return Math.min(limit, content);
+      }
+      return limit;
+    }
+
+    /** The physical side a sideways pile peeks out of. */
+    _peekSide() {
+      const rtl = getComputedStyle(this).direction === 'rtl';
+      return (this.dataset.dir === 'end') !== rtl ? 'right' : 'left';
     }
 
     _reducedMotion() {
@@ -558,9 +650,12 @@
     }
 
     _layout() {
-      // Bottom corners pile upwards from the bottom edge; inline stacks and
-      // top corners pile downwards from the top edge.
-      const down = this.dataset.v !== 'bottom';
+      if (this._sideways) { this._layoutSideways(); return; }
+      if (this.dataset.peek) delete this.dataset.peek;
+      this._width = null;
+      // Upwards (bottom corners by default) the pile grows from the bottom
+      // edge; downwards (inline stacks and top corners) from the top edge.
+      const down = this.dataset.dir !== 'up';
       const dir = down ? 1 : -1;
       const cs = getComputedStyle(this);
       const step = parseFloat(cs.getPropertyValue('--_scale-step')) || 0;
@@ -621,9 +716,83 @@
       this._writeDyn();
     }
 
+    /* direction start / end: the cards peek out sideways, tilted back
+       around the vertical axis; fanned out they stand in a row that fits
+       the container (overlapping evenly when it is too narrow). */
+    _layoutSideways() {
+      const side = this._peekSide();
+      if (this.dataset.peek !== side) this.dataset.peek = side;
+      const right = side === 'right';
+      const cs = getComputedStyle(this);
+      const step = parseFloat(cs.getPropertyValue('--_scale-step')) || 0;
+      const fade = parseFloat(cs.getPropertyValue('--_fade-step')) || 0;
+      const tilt = (parseFloat(cs.getPropertyValue('--_tilt')) || 0) / 2;
+      const gap = this._probeGap.getBoundingClientRect().width;
+      const peek = this._probePeek.getBoundingClientRect().width;
+      const max = this.max;
+
+      const active = this._order.filter((r) => !r.leaving).reverse(); // newest first
+      const widths = active.map((r) => r.el.offsetWidth);
+      const heights = active.map((r) => r.el.offsetHeight);
+      const front = widths[0] || 0;
+      const shown = Math.min(active.length, max);
+
+      // Fanned out: full cards side by side, closer together if the row
+      // would not fit the container.
+      let pitch = front + gap;
+      if (this._expanded && shown > 1) {
+        const room = this._room();
+        if (Number.isFinite(room) && room > 0) pitch = Math.max(0, Math.min(pitch, (room - front) / (shown - 1)));
+      }
+      const width = !shown ? 0 : this._expanded ? front + (shown - 1) * pitch : front + (shown - 1) * peek;
+
+      active.forEach((rec, i) => {
+        const el = rec.el;
+        const w = widths[i];
+        const visible = i < max || el.matches(':focus-within');
+        const k = Math.min(i, max - 1) + (visible ? 0 : 1);
+        rec.index = i;
+        rec.visible = visible;
+        let x; let s = 1; let o = 1; let t = 0; let clip = 0; let paler = 1;
+        if (this._expanded && visible) {
+          x = right ? i * pitch : width - w - i * pitch;
+        } else {
+          s = Math.max(0.5, 1 - k * step);
+          o = visible ? 1 : 0;
+          paler = Math.max(0, 1 - k * fade);
+          t = k * tilt * (right ? 1 : -1);
+          // Its far edge peeks k × peek past the front card.
+          x = right ? front + k * peek - w : width - front - k * peek;
+          clip = k ? Math.max(0, w - (peek + 2) / s) : 0;
+        }
+        const out = -60;
+        const c = clip > 0 ? clip : out;
+        el.style.setProperty('--_stack-x', `${x}px`);
+        el.style.setProperty('--_stack-y', '0px');
+        el.style.setProperty('--_stack-s', String(s));
+        el.style.setProperty('--_stack-o', String(o));
+        el.style.setProperty('--_stack-tilt', '0deg');
+        el.style.setProperty('--_stack-tilt-y', `${t}deg`);
+        el.style.setProperty('--_stack-z', String(100 - i));
+        el.style.setProperty('--_stack-clip', right
+          ? `inset(${out}px ${out}px ${out}px ${c}px)`
+          : `inset(${out}px ${c}px ${out}px ${out}px)`);
+        this._fade(rec, paler);
+        if (visible) el.removeAttribute('data-stack-state');
+        else el.setAttribute('data-stack-state', 'hidden');
+      });
+
+      this._height = !shown ? 0 : this._expanded
+        ? Math.max(...heights.slice(0, shown))
+        : heights[0];
+      this._width = width;
+      this._writeDyn();
+    }
+
     _writeDyn() {
       const hit = this._order.some((r) => !r.leaving) ? 'auto' : 'none';
-      this._dyn.textContent = `:host { --_stack-height: ${this._height}px; --_hit: ${hit}; --_shift: ${this._asideShift}px; }`;
+      const width = this._width != null ? ` --_stack-width: ${this._width}px;` : '';
+      this._dyn.textContent = `:host { --_stack-height: ${this._height}px;${width} --_hit: ${hit}; --_shift: ${this._asideShift}px; }`;
     }
 
     /** Move beside an aside panel that opened on our side, if there is room. */
