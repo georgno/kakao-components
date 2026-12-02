@@ -14,6 +14,10 @@ upgrade is safe; the entries below them give the detail.
 
 **Upgrade:** none.
 
+## [0.13.0] - 2026-12-02
+
+**Upgrade:** none.
+
 ### Added
 
 - `<kakao-speech-bubble>`: one chat message as a bubble, with a tail on the sender's side
@@ -1376,7 +1380,8 @@ demo page and a construction page.
   `index.html` (the hero page).
 - Specs and change history in `openspec/`.
 
-[Unreleased]: https://github.com/georgno/kakao-components/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/georgno/kakao-components/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/georgno/kakao-components/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/georgno/kakao-components/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/georgno/kakao-components/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/georgno/kakao-components/compare/v0.9.0...v0.10.0
