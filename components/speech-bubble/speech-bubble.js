@@ -4,8 +4,9 @@
  * One chat message as a bubble, with a tail on its sender's side. While the
  * message is still being written (typing) the bubble is a small pill with
  * three dots that jump one after the other. When the message arrives, the
- * bubble grows to the size of the message and the dot that was moving opens
- * up into a circle that uncovers the text. Vanilla JS, Shadow DOM, no deps.
+ * bubble grows to the size of the message, the dots fade away and a circle
+ * opening from the dot that was moving uncovers the text. Vanilla JS, Shadow
+ * DOM, no deps.
  *
  * The bubble is one message, not the conversation: put bubbles in a list
  * with role="log" (which announces new messages) and place a <kakao-avatar>
@@ -89,8 +90,8 @@
  * REVEAL
  * ----------------------------------------------------------------------------
  *  When typing goes away the bubble grows from the pill to the size of its
- *  content, and the dot that is moving at that moment grows into a circle,
- *  centred on itself, that uncovers the content; the other two dots fade out.
+ *  content, the three dots fade away, and a circular mask centred on the dot
+ *  that was moving at that moment grows until it uncovers all of the content.
  *  The content shown is what the slot holds once the current script has run,
  *  so filling the bubble and removing typing can happen in either order.
  *  Setting typing again stops a reveal at once (no reverse motion). A bubble
@@ -392,6 +393,7 @@
       this._wrap = shadow.querySelector('.wrap');
       this._bubble = shadow.querySelector('.bubble');
       this._content = shadow.querySelector('.content');
+      this._dotsBox = shadow.querySelector('.dots');
       this._dots = Array.from(shadow.querySelectorAll('.typing-dot'));
       this._sr = shadow.querySelector('.sr');
       this._animations = [];
@@ -450,6 +452,12 @@
     /* The state the attribute asks for, without motion. */
     _settle() {
       const typing = this.hasAttribute('typing');
+      if (typing && this._bubble.getAttribute('data-state') !== 'typing') {
+        // Hide the dots for one style pass, so their CSS jump loop starts
+        // from the beginning (also after a stopped reveal cancelled it).
+        this._bubble.setAttribute('data-state', 'shown');
+        getComputedStyle(this._dotsBox).display;
+      }
       this._bubble.setAttribute('data-state', typing ? 'typing' : 'shown');
       this._content.toggleAttribute('aria-hidden', typing);
       this._renderLabel();
@@ -558,10 +566,6 @@
       const timing = { duration: settings.duration, easing: settings.easing, fill: 'forwards' };
       const at = `${cx}px ${cy}px`;
 
-      const base = getComputedStyle(active).transform;
-      const from = base && base !== 'none' ? base : '';
-      const others = this._dots.filter((dot) => dot !== active);
-
       this._animations = [
         bubble.animate(
           [{ width: `${pill.width}px`, height: `${pill.height}px` },
@@ -572,15 +576,8 @@
           [{ clipPath: `circle(${r0}px at ${at})` }, { clipPath: `circle(${r1}px at ${at})` }],
           timing,
         ),
-        // The dot opens up with the mask, its colour gone after the first
-        // stretch, so the edge of the circle is all that is left of it.
-        active.animate(
-          [{ transform: `${from} scale(1)`, opacity: getComputedStyle(active).opacity },
-           { opacity: 0, offset: 0.3 },
-           { transform: `${from} scale(${r1 / r0})`, opacity: 0 }],
-          timing,
-        ),
-        ...others.map((dot) => dot.animate(
+        // The dots, the active one too, just fade away: only the mask moves.
+        ...this._dots.map((dot) => dot.animate(
           [{ opacity: getComputedStyle(dot).opacity }, { opacity: 0 }],
           { duration: settings.duration / 3, easing: 'ease-out', fill: 'forwards' },
         )),
@@ -632,8 +629,9 @@
       this._animations = [];
       for (const dot of this._dots) {
         for (const anim of dot.getAnimations ? dot.getAnimations() : []) {
-          // The CSS jump loop starts afresh next time the dots show.
-          if (anim.playState === 'paused') anim.play();
+          // The loop frozen for the reveal: drop it (resuming it would leave
+          // it running on hidden dots). _settle() starts it afresh.
+          if (anim.playState === 'paused') anim.cancel();
         }
       }
     }

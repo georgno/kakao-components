@@ -14,6 +14,12 @@ upgrade is safe; the entries below them give the detail.
 
 **Upgrade:** none.
 
+### Changed
+
+- Speech bubble: on reveal the dot that was moving no longer grows into a visible disc; all
+  three dots fade away and only the circular mask, still centred on that dot, uncovers the
+  message.
+
 ## [0.13.0] - 2026-12-02
 
 **Upgrade:** none.

@@ -11350,7 +11350,7 @@
           "name": "KakaoSpeechBubble",
           "tagName": "kakao-speech-bubble",
           "summary": "One chat message, with a typing indicator that turns into it.",
-          "description": "One chat message as a bubble, with a tail on its sender's side. While the message is still being written (typing) the bubble is a small pill with three dots that jump one after the other. When the message arrives, the bubble grows to the size of the message and the dot that was moving opens up into a circle that uncovers the text. Vanilla JS, Shadow DOM, no deps.",
+          "description": "One chat message as a bubble, with a tail on its sender's side. While the message is still being written (typing) the bubble is a small pill with three dots that jump one after the other. When the message arrives, the bubble grows to the size of the message, the dots fade away and a circle opening from the dot that was moving uncovers the text. Vanilla JS, Shadow DOM, no deps.",
           "attributes": [
             {
               "name": "side",

@@ -51,11 +51,11 @@ With the `typing` attribute the bubble SHALL show three dots in a small pill siz
 - **THEN** it shows the same dot pill
 
 ### Requirement: Reveal
-When `typing` is removed, or `reveal()` is called, the bubble SHALL grow from the pill's size to the size of its content, while the dot active at that moment SHALL expand as a circular mask centred on itself, uncovering the content until the whole bubble is shown; the other dots SHALL fade out. The motion SHALL take `--kakao-speech-bubble-reveal-duration` and the content shown SHALL be the slot's content at that moment.
+When `typing` is removed, or `reveal()` is called, the bubble SHALL grow from the pill's size to the size of its content, while a circular mask centred on the dot active at that moment SHALL grow until the whole content is uncovered; all three dots SHALL fade out and no dot SHALL grow. The motion SHALL take `--kakao-speech-bubble-reveal-duration` and the content shown SHALL be the slot's content at that moment.
 
 #### Scenario: Message arrives
 - **WHEN** the second dot is mid-jump and script removes `typing` from a bubble holding "See you at eight"
-- **THEN** the bubble widens and grows to fit the text, a circle opening from the second dot uncovers the text, and the other dots fade away
+- **THEN** the bubble widens and grows to fit the text, a circle opening from where the second dot was uncovers the text, and all three dots fade away
 
 #### Scenario: Content set on arrival
 - **WHEN** script replaces the bubble's content and removes `typing` in the same task
