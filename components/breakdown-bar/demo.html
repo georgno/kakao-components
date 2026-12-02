@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>kakao-breakdown-bar - Demo</title>
+<link rel="stylesheet" href="../../shared/tokens.css" />
+<link rel="stylesheet" href="../../shared/font.css" />
+<link rel="stylesheet" href="../../shared/themes.css" />
+<script src="../../shared/component-api.js"></script>
+<script src="../../shared/page-cloak.js"></script>
+<script src="../../components/theme-switch/theme-switch.js"></script>
+<link rel="stylesheet" href="../../shared/demo.css" />
+<link rel="stylesheet" href="../button/button.css" />
+<script src="../../shared/demo.js"></script>
+<script src="../button/button.js" defer></script>
+<script src="breakdown-bar.js" defer></script>
+<style>
+  .bars { display: grid; gap: 1.25rem; align-content: start; }
+  .log { margin: 0.75rem 0 0; font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+</style>
+<script src="../card/card.js" defer></script>
+<script src="../accordion/accordion.js" defer></script>
+<script src="../breadcrumb/breadcrumb.js" defer></script>
+<script src="../header-bar/header-bar.js" defer></script>
+</head>
+<body class="demo-page">
+<kakao-header-bar>
+  <kakao-theme-switch slot="end"></kakao-theme-switch>
+</kakao-header-bar>
+<main>
+  <header>
+    <div class="demo-nav">
+      <kakao-breadcrumb start-text="Home" start-url="../../index.html" list-data='[["Components", "../../components.html"], ["Breakdown bar"]]'></kakao-breadcrumb>
+      <a class="back" href="construction.html">Construction page →</a>
+    </div>
+    <h1>Breakdown bar</h1>
+    <p><code>&lt;kakao-breakdown-bar&gt;</code> - a proportional multi-part bar: storage by category, issues by status or priority, language share. Hover a slice or its legend entry to inspect it; add <code>interactive</code> so clicking selects and fires <code>segment-select</code>.</p>
+  </header>
+
+  <h2>Interactive filter · <code>interactive</code></h2>
+  <p>Click any slice or legend item to select it (click again or press Escape to clear). Hover previews the slice in the value slot and dims the others.</p>
+  <div class="grid">
+    <kakao-card>
+      <h3 slot="header">Issues by status</h3>
+      <div class="bars" data-demo-wrap>
+        <kakao-breakdown-bar id="demo-status" label="Inbox" interactive show-value format="both"
+          list-data='[{"id":"open","label":"Open","value":4,"tone":"ink"},{"id":"in-progress","label":"In progress","value":2,"tone":"primary"},{"id":"closed","label":"Closed","value":2,"tone":"success"}]'></kakao-breakdown-bar>
+      </div>
+      <p class="log" id="demo-status-log">Selected: none</p>
+      <template data-code>
+        <script>
+          document.getElementById('demo-status').addEventListener('segment-select', (e) => {
+            console.log(e.detail); // { id, index, item, selected, percentage }
+          });
+        </script>
+      </template>
+    </kakao-card>
+  </div>
+
+  <h2>Capacity with remainder · <code>max</code></h2>
+  <p>When <code>max</code> is larger than the sum of values, the unused portion stays visible as the track.</p>
+  <div class="grid">
+    <kakao-card>
+      <h3 slot="header">Disk usage</h3>
+      <div class="bars" data-demo-wrap>
+        <kakao-breakdown-bar label="Storage" max="100" show-value value-text="72 of 100 GB"
+          list-data='[{"id":"photos","label":"Photos","value":34,"tone":"primary","valueText":"34 GB"},{"id":"apps","label":"Apps","value":24,"tone":"success","valueText":"24 GB"},{"id":"mail","label":"Mail","value":14,"tone":"warning","valueText":"14 GB"}]'></kakao-breakdown-bar>
+      </div>
+    </kakao-card>
+  </div>
+
+  <h2>Formats and sizes · <code>format</code>, <code>size</code></h2>
+  <p><code>format</code> switches the legend and hover text between raw values, percentages, or both. Three bar heights match <code>kakao-meter</code> and <code>kakao-progress</code>.</p>
+  <div class="grid">
+    <kakao-card>
+      <h3 slot="header">Priority share · <code>format="percent"</code></h3>
+      <div class="bars" data-demo-wrap>
+        <kakao-breakdown-bar size="sm" label="Small" format="percent" show-value
+          list-data='[{"id":"high","label":"High","value":3,"tone":"danger"},{"id":"medium","label":"Medium","value":3,"tone":"warning"},{"id":"low","label":"Low","value":2,"tone":"neutral"}]'></kakao-breakdown-bar>
+        <kakao-breakdown-bar label="Medium" format="value" show-value
+          list-data='[{"id":"high","label":"High","value":3,"tone":"danger"},{"id":"medium","label":"Medium","value":3,"tone":"warning"},{"id":"low","label":"Low","value":2,"tone":"neutral"}]'></kakao-breakdown-bar>
+        <kakao-breakdown-bar size="lg" label="Large, no legend" no-legend show-value
+          list-data='[{"id":"high","label":"High","value":3,"tone":"danger"},{"id":"medium","label":"Medium","value":3,"tone":"warning"},{"id":"low","label":"Low","value":2,"tone":"neutral"}]'></kakao-breakdown-bar>
+      </div>
+    </kakao-card>
+  </div>
+</main>
+<script>
+  customElements.whenDefined('kakao-breakdown-bar').then(() => {
+    const bar = document.getElementById('demo-status');
+    const log = document.getElementById('demo-status-log');
+    bar.addEventListener('segment-select', (e) => {
+      log.textContent = e.detail.selected
+        ? `Selected: ${e.detail.item.label} (${e.detail.item.value}, ${e.detail.percentage}%)`
+        : 'Selected: none';
+    });
+  });
+</script>
+</body>
+</html>

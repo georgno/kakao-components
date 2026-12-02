@@ -371,6 +371,29 @@
       </div>
     </article>
 
+    <!-- ============================== Breakdown bar ============================== -->
+    <article class="card">
+      <div class="component-head">
+        <h2>Breakdown bar</h2>
+        <code>&lt;kakao-breakdown-bar&gt;</code>
+        <a href="components/breakdown-bar/construction.html">Construction</a>
+        <a href="components/breakdown-bar/demo.html">Open demo →</a>
+      </div>
+      <p class="component-desc">A proportional multi-part bar with a legend: storage by category, issues by status or priority. Hover a slice or legend item to highlight it and preview its value; add <code>interactive</code> so clicking selects and fires <code>segment-select</code>.</p>
+      <div class="examples wide">
+        <div class="example">
+          <h3>Interactive · <code>interactive</code></h3>
+          <kakao-breakdown-bar label="Issues by status" interactive show-value format="both"
+            list-data='[{"id":"open","label":"Open","value":4,"tone":"ink"},{"id":"in-progress","label":"In progress","value":2,"tone":"primary"},{"id":"closed","label":"Closed","value":2,"tone":"success"}]'></kakao-breakdown-bar>
+        </div>
+        <div class="example">
+          <h3>Capacity with remainder · <code>max</code></h3>
+          <kakao-breakdown-bar label="Storage" max="100" show-value value-text="72 of 100 GB"
+            list-data='[{"id":"photos","label":"Photos","value":34,"tone":"primary","valueText":"34 GB"},{"id":"apps","label":"Apps","value":24,"tone":"success","valueText":"24 GB"},{"id":"mail","label":"Mail","value":14,"tone":"warning","valueText":"14 GB"}]'></kakao-breakdown-bar>
+        </div>
+      </div>
+    </article>
+
     <!-- ============================== Button ============================== -->
     <article class="card">
       <div class="component-head">

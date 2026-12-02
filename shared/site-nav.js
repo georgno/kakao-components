@@ -23,6 +23,11 @@
       label: 'BMI calculator',
       text: 'Height and weight in metric or imperial units, and the result on a meter with named bands.',
     },
+    {
+      href: 'issue-triage.html',
+      label: 'Issue triage',
+      text: 'Selectable table, bulk action bar, filter chips, detail sheet with speech-bubble comments, dialogs and a command palette.',
+    },
   ];
   const MENU_MAX = 5;
   const ALL = { href: 'examples.html', label: 'All examples' };

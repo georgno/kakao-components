@@ -14,6 +14,15 @@ upgrade is safe; the entries below them give the detail.
 
 **Upgrade:** none.
 
+### Added
+
+- `<kakao-breakdown-bar>`: a proportional multi-part bar with a legend (storage by type,
+  issues by status or priority). Supports `list-data` segments with semantic tones
+  (`neutral`, `primary`, `success`, `warning`, `danger`, `ink`) or custom `color`, optional
+  `max` remainder track, `format` (`value`, `percent`, `both`), `size` (`sm`, `md`, `lg`),
+  hover highlighting with live value preview (`segment-hover`), and `interactive` clickable
+  slices and legend items (`selected`, cancelable `segment-select`, Escape to clear).
+
 ### Fixed
 
 - Toc: a clicked entry's smooth scroll no longer lands past (or short of) its heading when

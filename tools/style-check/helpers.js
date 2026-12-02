@@ -55,6 +55,7 @@ const VALUES = {
   'kakao-avatar-group': { size: AVATAR_SIZES, shape: ['circle', 'square'] },
   'kakao-badge': { tone: STATUS_TONES },
   'kakao-breadcrumb': { start: ['icon', 'text', 'none'] },
+  'kakao-breakdown-bar': { format: ['value', 'percent', 'both'], size: SIZES },
   'kakao-button': {
     variant: ['primary', 'secondary', 'ghost', 'danger'],
     size: SIZES,

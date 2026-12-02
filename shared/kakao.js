@@ -72,6 +72,7 @@
     "kakao-avatar-group": ["components/avatar/avatar.js",[],[],[]],
     "kakao-badge": ["components/badge/badge.js",[],[],[]],
     "kakao-breadcrumb": ["components/breadcrumb/breadcrumb.js",[],[],[]],
+    "kakao-breakdown-bar": ["components/breakdown-bar/breakdown-bar.js",[],[],[]],
     "kakao-button": ["components/button/button.js",["components/button/button.css"],[],["kakao-tooltip"]],
     "kakao-card": ["components/card/card.js",[],[],[]],
     "kakao-checkbox": ["components/checkbox/checkbox.js",[],[],[]],

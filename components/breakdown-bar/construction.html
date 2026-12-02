@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>kakao-breakdown-bar - Construction</title>
+<link rel="stylesheet" href="../../shared/tokens.css" />
+<link rel="stylesheet" href="../../shared/font.css" />
+<link rel="stylesheet" href="../../shared/themes.css" />
+<script src="../../shared/component-api.js"></script>
+<script src="../../shared/page-cloak.js"></script>
+<script src="../../components/theme-switch/theme-switch.js"></script>
+<link rel="stylesheet" href="../../shared/construction.css" />
+<link rel="stylesheet" href="../button/button.css" />
+<script src="../button/button.js" defer></script>
+<script src="breakdown-bar.js" defer></script>
+<script src="../../shared/construction.js" defer></script>
+<style>
+  .bars { display: grid; gap: 1rem; }
+  .bars .row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+</style>
+<script src="../header-bar/header-bar.js" defer></script>
+</head>
+<body>
+<kakao-header-bar>
+  <kakao-theme-switch slot="end"></kakao-theme-switch>
+</kakao-header-bar>
+<main data-construction data-target="breakdown-bar" data-source="breakdown-bar.js" data-title="Breakdown bar">
+  <div class="construction-preview">
+    <figure>
+      <figcaption>Interactive · hover and click</figcaption>
+      <div class="bars">
+        <kakao-breakdown-bar id="cx-interactive" label="Issues by status" interactive show-value format="both"
+          list-data='[{"id":"open","label":"Open","value":4,"tone":"ink"},{"id":"in-progress","label":"In progress","value":2,"tone":"primary"},{"id":"closed","label":"Closed","value":2,"tone":"success"}]'></kakao-breakdown-bar>
+        <div class="row">
+          <kakao-button id="cx-clear" label="Clear selection" size="sm" variant="secondary"></kakao-button>
+        </div>
+      </div>
+    </figure>
+    <figure>
+      <figcaption>Capacity with remainder · max</figcaption>
+      <div class="bars">
+        <kakao-breakdown-bar label="Storage" max="100" show-value value-text="72 of 100 GB"
+          list-data='[{"id":"photos","label":"Photos","value":34,"tone":"primary","valueText":"34 GB"},{"id":"apps","label":"Apps","value":24,"tone":"success","valueText":"24 GB"},{"id":"mail","label":"Mail","value":14,"tone":"warning","valueText":"14 GB"}]'></kakao-breakdown-bar>
+      </div>
+    </figure>
+    <figure>
+      <figcaption>Sizes</figcaption>
+      <div class="bars">
+        <kakao-breakdown-bar size="sm" label="Small" format="percent" show-value
+          list-data='[{"id":"high","label":"High","value":3,"tone":"danger"},{"id":"medium","label":"Medium","value":3,"tone":"warning"},{"id":"low","label":"Low","value":2,"tone":"neutral"}]'></kakao-breakdown-bar>
+        <kakao-breakdown-bar label="Medium" show-value
+          list-data='[{"id":"high","label":"High","value":3,"tone":"danger"},{"id":"medium","label":"Medium","value":3,"tone":"warning"},{"id":"low","label":"Low","value":2,"tone":"neutral"}]'></kakao-breakdown-bar>
+        <kakao-breakdown-bar size="lg" label="Large" show-value
+          list-data='[{"id":"high","label":"High","value":3,"tone":"danger"},{"id":"medium","label":"Medium","value":3,"tone":"warning"},{"id":"low","label":"Low","value":2,"tone":"neutral"}]'></kakao-breakdown-bar>
+      </div>
+    </figure>
+  </div>
+
+  <script type="application/json" class="construction-manifest">
+  [
+    { "property": "--kakao-breakdown-bar-track", "label": "Track", "group": "Colour", "type": "color" },
+    { "property": "--kakao-breakdown-bar-label-color", "label": "Label", "group": "Colour", "type": "color" },
+    { "property": "--kakao-breakdown-bar-value-color", "label": "Value text", "group": "Colour", "type": "color" },
+    { "property": "--kakao-breakdown-bar-legend-color", "label": "Legend text", "group": "Colour", "type": "color" },
+    { "property": "--kakao-breakdown-bar-focus", "label": "Focus ring", "group": "Colour", "type": "color" },
+    { "property": "--kakao-breakdown-bar-primary", "label": "Primary slice", "group": "Tones", "type": "color" },
+    { "property": "--kakao-breakdown-bar-success", "label": "Success slice", "group": "Tones", "type": "color" },
+    { "property": "--kakao-breakdown-bar-warning", "label": "Warning slice", "group": "Tones", "type": "color" },
+    { "property": "--kakao-breakdown-bar-danger", "label": "Danger slice", "group": "Tones", "type": "color" },
+    { "property": "--kakao-breakdown-bar-ink", "label": "Ink slice", "group": "Tones", "type": "color" },
+    { "property": "--kakao-breakdown-bar-neutral", "label": "Neutral slice", "group": "Tones", "type": "color" },
+    { "property": "--kakao-breakdown-bar-height", "label": "Bar height", "group": "Size & spacing", "type": "length", "hint": "md" },
+    { "property": "--kakao-breakdown-bar-sm-height", "label": "Bar height sm", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-breakdown-bar-lg-height", "label": "Bar height lg", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-breakdown-bar-gap", "label": "Slice gap", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-breakdown-bar-label-gap", "label": "Label gap", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-breakdown-bar-legend-gap", "label": "Legend gap", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-breakdown-bar-dot-size", "label": "Swatch size", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-breakdown-bar-font-size", "label": "Font size", "group": "Typography", "type": "length", "hint": "md" },
+    { "property": "--kakao-breakdown-bar-sm-font-size", "label": "Font size sm", "group": "Typography", "type": "length" },
+    { "property": "--kakao-breakdown-bar-lg-font-size", "label": "Font size lg", "group": "Typography", "type": "length" },
+    { "property": "--kakao-breakdown-bar-legend-font-size", "label": "Legend text size", "group": "Typography", "type": "length" },
+    { "property": "--kakao-breakdown-bar-label-weight", "label": "Label weight", "group": "Typography", "type": "number", "min": 300, "max": 800, "step": 50 },
+    { "property": "--kakao-breakdown-bar-radius", "label": "Outer radius", "group": "Shape", "type": "radius" },
+    { "property": "--kakao-breakdown-bar-segment-radius", "label": "Inner radius", "group": "Shape", "type": "radius" },
+    { "property": "--kakao-breakdown-bar-dim-opacity", "label": "Dimmed opacity", "group": "State", "type": "number", "min": 0.1, "max": 1, "step": 0.05 },
+    { "property": "--kakao-breakdown-bar-duration", "label": "Resize duration", "group": "Motion", "type": "duration" },
+    { "property": "--kakao-breakdown-bar-ease", "label": "Easing", "group": "Motion", "type": "easing" }
+  ]
+  </script>
+</main>
+<script>
+  customElements.whenDefined('kakao-breakdown-bar').then(() => {
+    const bar = document.getElementById('cx-interactive');
+    document.getElementById('cx-clear').addEventListener('kakao-button-action', () => bar.clearSelection());
+  });
+</script>
+</body>
+</html>

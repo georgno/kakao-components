@@ -1788,6 +1788,282 @@
     },
     {
       "kind": "javascript-module",
+      "path": "components/breakdown-bar/breakdown-bar.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "KakaoBreakdownBar",
+          "tagName": "kakao-breakdown-bar",
+          "summary": "Proportional multi-part breakdown in one bar (storage by type, issues by status), with hover and click.",
+          "description": "A proportional multi-part bar: storage by type, issues by status or priority, language share. Draws coloured slices side by side in one track with a legend below. Hovering a slice or its legend entry highlights it and previews its value; with `interactive`, slices and legend entries become buttons that select and fire `segment-select`. Vanilla JS, Shadow DOM, no deps.",
+          "attributes": [
+            {
+              "name": "list-data",
+              "description": "JSON array of segments (never \"data\"): [{ \"id\"?: \"open\", \"label\": \"Open\", \"value\": 4, \"tone\"?: \"ink\", \"color\"?: \"#...\", \"valueText\"?: \"4 open\" }, …]. tone: neutral (default) · primary · success · warning · danger · ink. color overrides tone for custom category colours."
+            },
+            {
+              "name": "max",
+              "description": "Optional total capacity. When greater than the sum of segment values, the remainder stays visible as empty track."
+            },
+            {
+              "name": "label",
+              "description": "Text above the bar; also the accessible name unless the page set aria-label. Without a visible label, give it aria-label."
+            },
+            {
+              "name": "aria-label",
+              "description": "Accessible name when there is no visible label."
+            },
+            {
+              "name": "show-value",
+              "description": "Shows the total (or value-text) at the end of the label row, and previews the hovered segment while hovering."
+            },
+            {
+              "name": "value-text",
+              "description": "Custom text for the total readout (replaces the computed sum)."
+            },
+            {
+              "name": "format",
+              "description": "value (default) · percent · both: how segment values appear in the legend and hover preview when an item has no valueText.",
+              "type": {
+                "text": "'value' | 'percent' | 'both'"
+              },
+              "default": "'value'"
+            },
+            {
+              "name": "size",
+              "description": "sm · md (default) · lg: bar height and label text size.",
+              "type": {
+                "text": "'sm' | 'md' | 'lg'"
+              },
+              "default": "'md'"
+            },
+            {
+              "name": "interactive",
+              "description": "Makes slices and legend items clickable buttons, toggles `selected`, and fires `segment-select`."
+            },
+            {
+              "name": "selected",
+              "description": "Id of the currently selected segment (reflected on click in interactive mode)."
+            },
+            {
+              "name": "no-legend",
+              "description": "Hides the legend row below the bar."
+            },
+            {
+              "name": "hidden",
+              "description": "Hides the component."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "items",
+              "description": "Get / set the segment array (same shape as list-data; wins over list-data until list-data changes)."
+            },
+            {
+              "kind": "field",
+              "name": "selected",
+              "description": "Get / set the selected segment id (string, or null when none)."
+            },
+            {
+              "kind": "field",
+              "name": "max",
+              "description": "Get / set the max attribute (number, or null when unset)."
+            },
+            {
+              "kind": "field",
+              "name": "total",
+              "description": "Sum of all non-negative segment values (read-only)."
+            },
+            {
+              "kind": "method",
+              "name": "clearSelection",
+              "description": "Clears the selected segment."
+            }
+          ],
+          "events": [
+            {
+              "name": "segment-select",
+              "description": "{ id, index, item, selected, percentage } Fired when a slice or legend item is activated in interactive mode. Cancelable: preventDefault() keeps the previous selection. Also emitted as a KakaoComponents trigger (\"segment-select\").",
+              "type": {
+                "text": "CustomEvent<{ id, index, item, selected, percentage }>"
+              }
+            },
+            {
+              "name": "segment-hover",
+              "description": "{ id, index, item, percentage } Fired when hovering or focusing a slice or legend item; { id: null, index: -1, item: null, percentage: 0 } on leave.",
+              "type": {
+                "text": "CustomEvent<{ id, index, item, percentage }>"
+              }
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--kakao-breakdown-bar-height",
+              "default": "8px"
+            },
+            {
+              "name": "--kakao-breakdown-bar-sm-height",
+              "default": "6px"
+            },
+            {
+              "name": "--kakao-breakdown-bar-lg-height",
+              "default": "12px"
+            },
+            {
+              "name": "--kakao-breakdown-bar-radius",
+              "default": "var(--kakao-radius-pill, 999px)"
+            },
+            {
+              "name": "--kakao-breakdown-bar-segment-radius",
+              "default": "2px"
+            },
+            {
+              "name": "--kakao-breakdown-bar-gap",
+              "default": "2px"
+            },
+            {
+              "name": "--kakao-breakdown-bar-font-size",
+              "default": "0.875rem"
+            },
+            {
+              "name": "--kakao-breakdown-bar-sm-font-size",
+              "default": "0.8125rem"
+            },
+            {
+              "name": "--kakao-breakdown-bar-lg-font-size",
+              "default": "0.9375rem"
+            },
+            {
+              "name": "--kakao-breakdown-bar-label-weight",
+              "default": "550"
+            },
+            {
+              "name": "--kakao-breakdown-bar-label-gap",
+              "default": "0.4rem"
+            },
+            {
+              "name": "--kakao-breakdown-bar-legend-gap",
+              "default": "0.5rem"
+            },
+            {
+              "name": "--kakao-breakdown-bar-legend-font-size",
+              "default": "0.8125em"
+            },
+            {
+              "name": "--kakao-breakdown-bar-dot-size",
+              "default": "0.5rem"
+            },
+            {
+              "name": "--kakao-breakdown-bar-dim-opacity",
+              "default": "0.32"
+            },
+            {
+              "name": "--kakao-breakdown-bar-track",
+              "default": "var(--kakao-color-subtle-strong, #e6e6e8)"
+            },
+            {
+              "name": "--kakao-breakdown-bar-label-color",
+              "default": "var(--kakao-color-text, #18181b)"
+            },
+            {
+              "name": "--kakao-breakdown-bar-value-color",
+              "default": "var(--kakao-color-muted, #62626c)"
+            },
+            {
+              "name": "--kakao-breakdown-bar-legend-color",
+              "default": "var(--kakao-color-text-soft, #3f3f46)"
+            },
+            {
+              "name": "--kakao-breakdown-bar-focus",
+              "default": "var(--kakao-color-focus, #2563eb)"
+            },
+            {
+              "name": "--kakao-breakdown-bar-primary",
+              "default": "var(--kakao-color-primary, #2563eb)"
+            },
+            {
+              "name": "--kakao-breakdown-bar-success",
+              "default": "var(--kakao-color-success, #15803d)"
+            },
+            {
+              "name": "--kakao-breakdown-bar-warning",
+              "default": "var(--kakao-color-warning, #b45309)"
+            },
+            {
+              "name": "--kakao-breakdown-bar-danger",
+              "default": "var(--kakao-color-danger, #dc2626)"
+            },
+            {
+              "name": "--kakao-breakdown-bar-ink",
+              "default": "var(--kakao-color-ink, #18181b)"
+            },
+            {
+              "name": "--kakao-breakdown-bar-neutral",
+              "default": "var(--kakao-color-muted, #62626c)"
+            },
+            {
+              "name": "--kakao-breakdown-bar-duration",
+              "default": "var(--kakao-motion-duration, 320ms)"
+            },
+            {
+              "name": "--kakao-breakdown-bar-ease",
+              "default": "var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1))"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "head"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "value"
+            },
+            {
+              "name": "bar"
+            },
+            {
+              "name": "segment"
+            },
+            {
+              "name": "legend"
+            },
+            {
+              "name": "legend-item"
+            },
+            {
+              "name": "swatch"
+            }
+          ],
+          "kakao": {
+            "script": "components/breakdown-bar/breakdown-bar.js",
+            "css": [],
+            "frames": [
+              "components/breakdown-bar/breakdown-bar.frame.html"
+            ],
+            "lightDom": false,
+            "requires": [],
+            "enhancedBy": [],
+            "notFor": "A single value in a range: kakao-meter; task progress: kakao-progress."
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "kakao-breakdown-bar",
+          "declaration": {
+            "name": "KakaoBreakdownBar",
+            "module": "components/breakdown-bar/breakdown-bar.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "components/button/button.js",
       "declarations": [
         {

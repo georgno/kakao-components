@@ -1,0 +1,226 @@
+<template shadowrootmode="open"><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-breakdown-bar- (written by construction.html, edit there) */
+        --_height: var(--kakao-breakdown-bar-height, 8px);
+        --_sm-height: var(--kakao-breakdown-bar-sm-height, 6px);
+        --_lg-height: var(--kakao-breakdown-bar-lg-height, 12px);
+        --_radius: var(--kakao-breakdown-bar-radius, var(--kakao-radius-pill, 999px));
+        --_segment-radius: var(--kakao-breakdown-bar-segment-radius, 2px);
+        --_gap: var(--kakao-breakdown-bar-gap, 2px);
+        --_font-size: var(--kakao-breakdown-bar-font-size, 0.875rem);
+        --_sm-font-size: var(--kakao-breakdown-bar-sm-font-size, 0.8125rem);
+        --_lg-font-size: var(--kakao-breakdown-bar-lg-font-size, 0.9375rem);
+        --_label-weight: var(--kakao-breakdown-bar-label-weight, 550);
+        --_label-gap: var(--kakao-breakdown-bar-label-gap, 0.4rem);
+        --_legend-gap: var(--kakao-breakdown-bar-legend-gap, 0.5rem);
+        --_legend-font-size: var(--kakao-breakdown-bar-legend-font-size, 0.8125em);
+        --_dot-size: var(--kakao-breakdown-bar-dot-size, 0.5rem);
+        --_dim-opacity: var(--kakao-breakdown-bar-dim-opacity, 0.32);
+        --_track: var(--kakao-breakdown-bar-track, var(--kakao-color-subtle-strong, #e6e6e8));
+        --_label-color: var(--kakao-breakdown-bar-label-color, var(--kakao-color-text, #18181b));
+        --_value-color: var(--kakao-breakdown-bar-value-color, var(--kakao-color-muted, #62626c));
+        --_legend-color: var(--kakao-breakdown-bar-legend-color, var(--kakao-color-text-soft, #3f3f46));
+        --_focus: var(--kakao-breakdown-bar-focus, var(--kakao-color-focus, #2563eb));
+        --_primary: var(--kakao-breakdown-bar-primary, var(--kakao-color-primary, #2563eb));
+        --_success: var(--kakao-breakdown-bar-success, var(--kakao-color-success, #15803d));
+        --_warning: var(--kakao-breakdown-bar-warning, var(--kakao-color-warning, #b45309));
+        --_danger: var(--kakao-breakdown-bar-danger, var(--kakao-color-danger, #dc2626));
+        --_ink: var(--kakao-breakdown-bar-ink, var(--kakao-color-ink, #18181b));
+        --_neutral: var(--kakao-breakdown-bar-neutral, var(--kakao-color-muted, #62626c));
+        --_duration: var(--kakao-breakdown-bar-duration, var(--kakao-motion-duration, 320ms));
+        --_ease: var(--kakao-breakdown-bar-ease, var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)));
+        /* @kakao-settings:end */
+        --_h: var(--_height);
+        display: block;
+        font-size: var(--_font-size);
+      }
+      :host([hidden]) { display: none; }
+      :host([size="sm"]) { --_h: var(--_sm-height); font-size: var(--_sm-font-size); }
+      :host([size="lg"]) { --_h: var(--_lg-height); font-size: var(--_lg-font-size); }
+
+      .head {
+        display: flex;
+        align-items: baseline;
+        gap: 0.75rem;
+        margin-bottom: var(--_label-gap);
+        font-family: inherit;
+        line-height: 1.4;
+      }
+      .head[hidden] { display: none; }
+      .label {
+        min-width: 0;
+        color: var(--_label-color);
+        font-weight: var(--_label-weight);
+        overflow-wrap: anywhere;
+      }
+      .value {
+        margin-left: auto;
+        color: var(--_value-color);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .bar {
+        position: relative;
+        display: flex;
+        align-items: stretch;
+        gap: var(--_gap);
+        height: var(--_h);
+        border-radius: var(--_radius);
+        background: transparent;
+      }
+      .bar:empty { background: var(--_track); }
+
+      .segment {
+        --_seg: var(--_neutral);
+        position: relative;
+        flex: 1 1 0%;
+        min-width: 4px;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        border-radius: var(--_segment-radius);
+        background: var(--_seg);
+        appearance: none;
+        font: inherit;
+        color: inherit;
+        transition:
+          flex-grow var(--_duration) var(--_ease),
+          border-radius 150ms var(--_ease),
+          opacity 150ms var(--_ease),
+          filter 150ms var(--_ease);
+      }
+      .remainder {
+        flex: 0 1 0%;
+        min-width: 0;
+        border-radius: var(--_segment-radius);
+        border-start-end-radius: var(--_radius);
+        border-end-end-radius: var(--_radius);
+        background: var(--_track);
+        pointer-events: none;
+        transition: flex-grow var(--_duration) var(--_ease);
+      }
+      .remainder:first-child {
+        border-start-start-radius: var(--_radius);
+        border-end-start-radius: var(--_radius);
+      }
+      .segment[data-first] {
+        border-start-start-radius: var(--_radius);
+        border-end-start-radius: var(--_radius);
+      }
+      .segment[data-last] {
+        border-start-end-radius: var(--_radius);
+        border-end-end-radius: var(--_radius);
+      }
+      /* Keep a comfortable 24px vertical target on thin bars without clipping. */
+      .segment::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        height: max(100%, 24px);
+        transform: translateY(-50%);
+      }
+      button.segment { cursor: pointer; }
+      button.segment:focus-visible {
+        z-index: 2;
+        outline: 2px solid var(--_focus);
+        outline-offset: 2px;
+      }
+
+      .segment[data-tone="primary"] { --_seg: var(--_primary); }
+      .segment[data-tone="success"] { --_seg: var(--_success); }
+      .segment[data-tone="warning"] { --_seg: var(--_warning); }
+      .segment[data-tone="danger"]  { --_seg: var(--_danger); }
+      .segment[data-tone="ink"]     { --_seg: var(--_ink); }
+      .segment[data-tone="neutral"] { --_seg: var(--_neutral); }
+
+      .root[data-emphasis] .segment:not([data-active]) {
+        opacity: var(--_dim-opacity);
+        filter: grayscale(0.75);
+      }
+      .root[data-emphasis] .segment[data-active] {
+        z-index: 1;
+        border-radius: min(var(--_radius), calc(var(--_h) / 2));
+      }
+      .root[data-emphasis] .legend-item:not([data-active]) { opacity: var(--_dim-opacity); }
+
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem 0.75rem;
+        margin-top: var(--_legend-gap);
+        font-size: var(--_legend-font-size);
+        line-height: 1.35;
+      }
+      .legend[hidden] { display: none; }
+
+      .legend-item {
+        --_seg: var(--_neutral);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.125rem 0.25rem;
+        margin: -0.125rem -0.25rem;
+        border: 0;
+        border-radius: var(--kakao-radius-xs, 4px);
+        background: transparent;
+        color: var(--_legend-color);
+        font: inherit;
+        text-align: start;
+        transition: opacity 150ms var(--_ease), background-color 150ms var(--_ease);
+      }
+      button.legend-item { cursor: pointer; }
+      button.legend-item:hover { background: var(--kakao-color-subtle, #f0f0f1); }
+      button.legend-item:focus-visible {
+        outline: 2px solid var(--_focus);
+        outline-offset: 2px;
+      }
+      .legend-item[data-selected] .legend-label {
+        color: var(--_label-color);
+        font-weight: 600;
+      }
+      .legend-item[data-selected] {
+        background: var(--kakao-color-subtle, #f0f0f1);
+      }
+      .legend-item[data-zero] { opacity: 0.65; }
+
+      .legend-item[data-tone="primary"] { --_seg: var(--_primary); }
+      .legend-item[data-tone="success"] { --_seg: var(--_success); }
+      .legend-item[data-tone="warning"] { --_seg: var(--_warning); }
+      .legend-item[data-tone="danger"]  { --_seg: var(--_danger); }
+      .legend-item[data-tone="ink"]     { --_seg: var(--_ink); }
+      .legend-item[data-tone="neutral"] { --_seg: var(--_neutral); }
+
+      .swatch {
+        flex: none;
+        width: var(--_dot-size);
+        height: var(--_dot-size);
+        border-radius: var(--kakao-radius-pill, 999px);
+        background: var(--_seg);
+      }
+      .legend-label { color: inherit; }
+      .legend-value {
+        color: var(--_value-color);
+        font-variant-numeric: tabular-nums;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .segment, .remainder, .legend-item { transition: none; }
+      }
+      @media (forced-colors: active) {
+        .bar { background: Canvas; outline: 1px solid CanvasText; }
+        .segment { forced-color-adjust: none; outline: 1px solid Canvas; }
+        .swatch { forced-color-adjust: none; border: 1px solid CanvasText; }
+      }
+    </style>
+    <div class="root" part="root">
+      <div class="head" part="head" hidden>
+        <span class="label" part="label"></span>
+        <span class="value" part="value"></span>
+      </div>
+      <div class="bar" part="bar" role="group"></div>
+      <div class="legend" part="legend" hidden></div>
+    </div></template>

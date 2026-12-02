@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Issue triage · Kakao Components</title>
+<link rel="stylesheet" href="shared/kakao.css" />
+<script src="shared/kakao.js" data-first-screen></script>
+<script src="shared/page-cloak.js"></script>
+<link rel="stylesheet" href="shared/demo.css" />
+<link rel="stylesheet" href="shared/vendor/fontawesome/css/subset.css" />
+<link rel="stylesheet" href="shared/site-shell.css" />
+<script src="shared/settings-dialog.js" defer></script>
+<script src="shared/site-nav.js"></script>
+<style>
+  /* The content column is a kakao-page (which also reserves room above the
+     fixed bulk action bar): drop demo.css's own main column. */
+  main { max-width: none; padding: 0; }
+  header { margin-bottom: 0; }
+  kakao-card > h2[slot="header"],
+  kakao-aside-sheet > h2[slot="header"],
+  kakao-dialog > h2[slot="header"] { margin: 0; font-size: 1.05rem; }
+
+  /* Stat tiles */
+  .stat-value { margin: 0; line-height: 1.1; }
+  .stat-value kakao-animated-number {
+    --kakao-animated-number-font-family: var(--kakao-font-family);
+    --kakao-animated-number-font-size: 2rem;
+    --kakao-animated-number-font-weight: 650;
+  }
+
+  /* Filter strip */
+  .filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+  .filter-label {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--kakao-color-muted);
+  }
+  .active-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+  .active-filters[hidden] { display: none; }
+
+  /* Table cells */
+  .issue-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+  .issue-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem;
+  }
+  .issue-open {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--kakao-color-text);
+    font: inherit;
+    font-weight: 550;
+    text-align: start;
+    cursor: pointer;
+    border-radius: 4px;
+  }
+  .issue-open:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .issue-open:focus-visible {
+    outline: 2px solid var(--kakao-color-focus);
+    outline-offset: 2px;
+  }
+  .issue-labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+  .person-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+  }
+  .person-muted {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--kakao-color-muted);
+  }
+  .priority-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.88rem;
+    font-weight: 550;
+    white-space: nowrap;
+  }
+  .priority-cell svg {
+    width: 0.9rem;
+    height: 0.9rem;
+    flex: none;
+  }
+  .priority-cell[data-priority="high"] { color: var(--kakao-color-danger); font-weight: 600; }
+  .priority-cell[data-priority="medium"] { color: var(--kakao-color-warning); }
+  .priority-cell[data-priority="low"] { color: var(--kakao-color-muted); font-weight: 500; }
+
+  /* Detail sheet */
+  .detail-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .detail-desc {
+    margin: 0;
+    color: var(--kakao-color-text-soft);
+    font-size: 0.94rem;
+  }
+  .detail-thread {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .detail-thread-empty {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--kakao-color-muted);
+  }
+  .comment-actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .sheet-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+  }
+  .sheet-footer-spacer { flex: 1; }
+  .dialog-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+  .dialog-top-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+  }
+  .segment-field {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+  .segment-field-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--kakao-color-text);
+  }
+  .switch-align {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+</style>
+</head>
+<body>
+<kakao-header-bar nav-label="Pages" data-site-bar>
+  <!-- The site's bar, the same on every top-level page (shared/site-shell.css).
+       The kitchen sink puts its section menu in the start slot. -->
+  <a slot="nav" href="index.html" data-text="Home">Home</a>
+  <a slot="nav" href="components.html" data-text="Components">Components</a>
+  <button slot="nav" type="button" id="site-examples" class="site-nav-menu" aria-current="true"><span data-text="Examples">Examples</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <kakao-menu slot="nav" for="site-examples" label="Examples" data-site-examples></kakao-menu>
+  <a slot="nav" href="styleguide.html" data-text="Style guide">Style guide</a>
+  <a slot="nav" href="tokens.html" data-text="Main variables">Main variables</a>
+  <a slot="nav" href="changelog.html" data-text="Changelog">Changelog</a>
+  <kakao-button slot="end" class="page-theme-menu" theme-picker label="Theme" variant="secondary" size="sm" show-selected
+    list-data='[{"value":"light","label":"Light"},{"value":"beige","label":"Beige"},{"value":"umber","label":"Umber"},{"value":"dark","label":"Dark"},{"value":"amoled","label":"AMOLED"},{"value":"catppuccin","label":"Catppuccin"},{"value":"forest","label":"Forest"}]'></kakao-button>
+  <button slot="end" type="button" class="page-icon-link" data-settings-open aria-haspopup="dialog" title="Settings" aria-label="Settings"><i class="fas fa-gear" aria-hidden="true"></i></button>
+</kakao-header-bar>
+
+<main>
+  <kakao-page>
+    <kakao-flow gap="lg">
+      <header>
+        <div class="demo-nav">
+          <kakao-breadcrumb start-text="Home" start-url="index.html" list-data='[["Examples", "examples.html"], ["Issue triage"]]'></kakao-breadcrumb>
+        </div>
+        <h1>Issue triage</h1>
+        <p>Filter, bulk-triage and inspect incoming reports. Built from the library alone: interactive breakdown bars, a selectable table, floating action bar, filter chips, slide-over detail sheet with speech-bubble activity, dialogs, command palette and toasts.</p>
+      </header>
+
+      <!-- Live counts and interactive multi-part breakdown bars: hover to inspect, click to filter. -->
+      <kakao-grid min="sm" gap="sm">
+        <kakao-card>
+          <h2 slot="header">Status</h2>
+          <kakao-flow gap="sm">
+            <p class="stat-value"><kakao-animated-number id="stat-total" value="8"></kakao-animated-number></p>
+            <kakao-breakdown-bar id="bar-status" size="sm" label="All reports" interactive show-value format="value"></kakao-breakdown-bar>
+          </kakao-flow>
+        </kakao-card>
+        <kakao-card>
+          <h2 slot="header">Priority</h2>
+          <kakao-flow gap="sm">
+            <p class="stat-value"><kakao-animated-number id="stat-high" value="3"></kakao-animated-number></p>
+            <kakao-breakdown-bar id="bar-priority" size="sm" label="High priority active" interactive show-value format="value"></kakao-breakdown-bar>
+          </kakao-flow>
+        </kakao-card>
+        <kakao-card>
+          <h2 slot="header">Top labels</h2>
+          <kakao-flow gap="sm">
+            <p class="stat-value"><kakao-animated-number id="stat-labels" value="7"></kakao-animated-number></p>
+            <kakao-breakdown-bar id="bar-labels" size="sm" label="Most used tags" interactive show-value format="value"></kakao-breakdown-bar>
+          </kakao-flow>
+        </kakao-card>
+      </kakao-grid>
+
+      <section>
+        <kakao-flow>
+          <kakao-section-header id="inbox-heading" heading="Inbox" count="8">
+            <span slot="description">Select rows for bulk actions, open a report to edit and comment, or press <kakao-kbd keys="Mod+K" size="sm"></kakao-kbd> for quick commands.</span>
+            <kakao-button slot="actions" id="open-palette-btn" label="Commands" variant="secondary" size="sm"></kakao-button>
+            <kakao-button slot="actions" id="new-issue-btn" label="New issue" size="sm">
+              <svg slot="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>
+            </kakao-button>
+          </kakao-section-header>
+
+          <kakao-grid min="sm" gap="sm">
+            <kakao-text-input id="filter-search" label="Search" type="search" size="sm" clearable placeholder="Title, #id, component or reporter…">
+              <svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
+            </kakao-text-input>
+            <kakao-select id="filter-status" label="Status" size="sm" value="all" list-data='[
+              {"value": "all", "label": "All statuses"},
+              {"value": "open", "label": "Open"},
+              {"value": "in-progress", "label": "In progress"},
+              {"value": "closed", "label": "Closed"}
+            ]'></kakao-select>
+            <kakao-select id="filter-priority" label="Priority" size="sm" value="all" list-data='[
+              {"value": "all", "label": "All priorities"},
+              {"value": "high", "label": "High"},
+              {"value": "medium", "label": "Medium"},
+              {"value": "low", "label": "Low"}
+            ]'></kakao-select>
+          </kakao-grid>
+
+          <div class="filter-chips">
+            <span class="filter-label">Labels</span>
+            <kakao-chip-list id="label-filter-list" label="Filter by label"></kakao-chip-list>
+          </div>
+
+          <div id="active-filters-row" class="active-filters" hidden>
+            <span class="filter-label">Active filters</span>
+            <kakao-chip-list id="active-filter-list" label="Active filters"></kakao-chip-list>
+            <kakao-button id="reset-filters-btn" label="Clear all" variant="ghost" size="sm"></kakao-button>
+          </div>
+
+          <kakao-table id="issues-table" selectable sort="-updatedSort" label="Issues">
+            <kakao-empty-state size="sm" heading="No matching issues" message="Try widening your search or clearing the active filters.">
+              <svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+              <kakao-button slot="actions" id="empty-reset-btn" label="Reset filters" variant="secondary" size="sm"></kakao-button>
+              <kakao-button slot="actions" id="empty-new-btn" label="New issue" size="sm"></kakao-button>
+            </kakao-empty-state>
+          </kakao-table>
+
+          <kakao-action-bar id="bulk-bar" fixed size="sm" count="0" label="Bulk issue actions">
+            <span id="bulk-summary">0 selected</span>
+            <kakao-button slot="actions" id="bulk-clear" label="Clear" variant="ghost" size="sm"></kakao-button>
+            <kakao-button slot="actions" id="bulk-progress" label="Start" variant="secondary" size="sm"></kakao-button>
+            <kakao-button slot="actions" id="bulk-close" label="Close" variant="secondary" size="sm"></kakao-button>
+            <kakao-button slot="actions" id="bulk-delete" label="Delete" variant="danger" size="sm"></kakao-button>
+          </kakao-action-bar>
+        </kakao-flow>
+      </section>
+    </kakao-flow>
+  </kakao-page>
+</main>
+
+<!-- Slide-over detail sheet for the active issue -->
+<kakao-aside-sheet id="detail-sheet" side="end" label="Issue details">
+  <h2 slot="header" id="detail-heading">Issue</h2>
+  <kakao-flow gap="md">
+    <div class="detail-badges">
+      <kakao-code id="detail-id">#108</kakao-code>
+      <kakao-badge id="detail-status-badge">Open</kakao-badge>
+      <span id="detail-priority-indicator"></span>
+      <kakao-badge id="detail-private-badge" tone="neutral" hidden>Private</kakao-badge>
+    </div>
+    <p id="detail-description" class="detail-desc"></p>
+    <kakao-description-list id="detail-facts" dividers size="sm"></kakao-description-list>
+
+    <section>
+      <kakao-flow gap="sm">
+        <kakao-section-header heading="Triage" level="3"></kakao-section-header>
+        <kakao-grid gap="sm" style="--kakao-grid-min: 9.5rem">
+          <kakao-select id="detail-status" label="Status" size="sm" list-data='[
+            {"value": "open", "label": "Open"},
+            {"value": "in-progress", "label": "In progress"},
+            {"value": "closed", "label": "Closed"}
+          ]'></kakao-select>
+          <kakao-select id="detail-priority" label="Priority" size="sm" list-data='[
+            {"value": "high", "label": "High"},
+            {"value": "medium", "label": "Medium"},
+            {"value": "low", "label": "Low"}
+          ]'></kakao-select>
+        </kakao-grid>
+        <kakao-select id="detail-assignee" label="Assignee" size="sm" list-data='[
+          {"value": "unassigned", "label": "Unassigned"},
+          {"value": "Ada Lovelace", "label": "Ada Lovelace"},
+          {"value": "Grace Hopper", "label": "Grace Hopper"},
+          {"value": "Alan Turing", "label": "Alan Turing"},
+          {"value": "Mina Park", "label": "Mina Park"}
+        ]'></kakao-select>
+        <kakao-tag-input id="detail-labels" label="Labels" size="sm" max-tags="4" placeholder="Add a label…"
+          list-data='["bug","accessibility","performance","theme","docs","forms","mobile"]'></kakao-tag-input>
+      </kakao-flow>
+    </section>
+
+    <section>
+      <kakao-flow gap="sm">
+        <kakao-section-header id="detail-activity-heading" heading="Activity" level="3" count="0"></kakao-section-header>
+        <div id="detail-thread" class="detail-thread" role="log" aria-label="Issue comments"></div>
+        <form id="comment-form" novalidate>
+          <kakao-flow gap="sm">
+            <kakao-textarea id="comment-input" label="Add a note" rows="2" autosize placeholder="Write a triage note or reply…"></kakao-textarea>
+            <div class="comment-actions">
+              <kakao-button id="comment-submit" label="Post note" size="sm" type="submit"></kakao-button>
+            </div>
+          </kakao-flow>
+        </form>
+      </kakao-flow>
+    </section>
+  </kakao-flow>
+  <div slot="footer" class="sheet-footer">
+    <kakao-button id="detail-delete" label="Delete" variant="ghost"></kakao-button>
+    <span class="sheet-footer-spacer"></span>
+    <kakao-button label="Close" variant="secondary" data-close="close"></kakao-button>
+    <kakao-button id="detail-toggle-close" label="Close issue"></kakao-button>
+  </div>
+</kakao-aside-sheet>
+
+<!-- New issue modal with validation + error summary -->
+<kakao-dialog id="new-issue-dialog" label="New issue" size="md">
+  <h2 slot="header">New issue</h2>
+  <form id="new-issue-form" novalidate>
+    <kakao-flow>
+      <kakao-error-summary id="new-issue-errors" for="new-issue-form" heading-level="3" live></kakao-error-summary>
+      <div class="dialog-top-row">
+        <div class="segment-field">
+          <span class="segment-field-label" id="new-priority-label">Priority</span>
+          <div class="kakao-button-segment" id="new-priority" role="group" aria-labelledby="new-priority-label">
+            <kakao-button label="Low" value="low" variant="secondary" toggle></kakao-button>
+            <kakao-button label="Medium" value="medium" variant="secondary" toggle pressed></kakao-button>
+            <kakao-button label="High" value="high" variant="secondary" toggle></kakao-button>
+          </div>
+        </div>
+        <div class="segment-field">
+          <span class="segment-field-label" aria-hidden="true">Visibility</span>
+          <div class="switch-align">
+            <kakao-switch-group id="new-private" label="Visibility" color-labels list-data='[{"name":"private","label":"Private","checked":false}]'></kakao-switch-group>
+          </div>
+        </div>
+      </div>
+      <kakao-text-input id="new-title" name="title" label="Title" placeholder="Short summary of the bug or request" required></kakao-text-input>
+      <kakao-grid gap="sm" style="--kakao-grid-min: 10rem">
+        <kakao-select id="new-assignee" name="assignee" label="Assignee" value="unassigned" list-data='[
+          {"value": "unassigned", "label": "Unassigned"},
+          {"value": "Ada Lovelace", "label": "Ada Lovelace"},
+          {"value": "Grace Hopper", "label": "Grace Hopper"},
+          {"value": "Alan Turing", "label": "Alan Turing"},
+          {"value": "Mina Park", "label": "Mina Park"}
+        ]'></kakao-select>
+        <kakao-text-input id="new-component" name="component" label="Component or file" placeholder="e.g. kakao-table"></kakao-text-input>
+      </kakao-grid>
+      <kakao-tag-input id="new-labels" name="labels" label="Labels" value="bug" max-tags="4" placeholder="Add a label…"
+        list-data='["bug","accessibility","performance","theme","docs","forms","mobile"]'></kakao-tag-input>
+      <kakao-textarea id="new-description" name="description" label="Description" rows="3" autosize placeholder="Steps to reproduce, expected behaviour…" required></kakao-textarea>
+    </kakao-flow>
+  </form>
+  <div slot="footer" class="dialog-footer">
+    <kakao-button label="Cancel" variant="ghost" data-close="cancel"></kakao-button>
+    <kakao-button id="new-issue-submit" label="Create issue"></kakao-button>
+  </div>
+</kakao-dialog>
+
+<!-- Delete confirmation dialog -->
+<kakao-dialog id="confirm-delete-dialog" label="Delete issues" size="sm">
+  <h2 slot="header" id="confirm-delete-heading">Delete issue?</h2>
+  <p id="confirm-delete-message">This removes the issue from the inbox.</p>
+  <div slot="footer" class="dialog-footer">
+    <kakao-button label="Keep" variant="secondary" data-close="cancel"></kakao-button>
+    <kakao-button label="Delete" variant="danger" data-close="delete"></kakao-button>
+  </div>
+</kakao-dialog>
+
+<kakao-command-palette id="triage-palette" recent placeholder="Jump to an issue or run a command…"></kakao-command-palette>
+<kakao-toast></kakao-toast>
+
+<script>
+  {
+    const INITIAL_ISSUES = [
+      {
+        id: '108',
+        title: 'Focus ring clipped inside scrollable table wrapper',
+        description: 'When a table has scroll enabled, the keyboard focus outline on the first and last row checkboxes is clipped by 2 px at the wrapper edge.',
+        status: 'open',
+        priority: 'high',
+        assignee: 'Ada Lovelace',
+        reporter: 'Mina Park',
+        component: 'kakao-table',
+        labels: ['bug', 'accessibility'],
+        created: 'Today, 20:55',
+        updatedLabel: '12 min ago',
+        updatedSort: '2026-12-02T21:20',
+        comments: [
+          { author: 'Mina Park', side: 'start', text: 'Reproduced on Firefox and Chromium whenever the scroller has horizontal overflow.', meta: 'Mina Park · 20:58', reactions: '👍 2' },
+          { author: 'Ada Lovelace', side: 'start', text: 'Adding 2 px inline padding inside the scroll track fixes it without changing column widths.', meta: 'Ada Lovelace · 21:20' },
+        ],
+      },
+      {
+        id: '107',
+        title: 'Sheet swipe gesture triggers while scrolling comment log',
+        description: 'On a bottom aside-sheet, dragging down inside a scrolled inner list occasionally starts dismissing the sheet before the list reaches scrollTop 0.',
+        status: 'in-progress',
+        priority: 'high',
+        assignee: 'Grace Hopper',
+        reporter: 'Jonas Weber',
+        component: 'kakao-aside-sheet',
+        labels: ['bug', 'mobile'],
+        created: 'Today, 19:10',
+        updatedLabel: '48 min ago',
+        updatedSort: '2026-12-02T20:44',
+        comments: [
+          { author: 'Jonas Weber', side: 'start', text: 'Seen on iOS Safari with a 390 px viewport when flicking quickly back to the top.', meta: 'Jonas Weber · 19:14' },
+          { author: 'Grace Hopper', side: 'start', text: 'Checking whether the gesture target sits inside a scrollable ancestor with scrollTop > 0.', meta: 'Grace Hopper · 20:44' },
+        ],
+      },
+      {
+        id: '106',
+        title: 'Beige theme warning badge contrast dips below 4.5:1',
+        description: 'The warning badge ink against the beige tint measures 4.2:1 in check-themes.js after tightening the surface warm shift.',
+        status: 'open',
+        priority: 'high',
+        assignee: 'unassigned',
+        reporter: 'Ada Lovelace',
+        component: 'shared/themes.css',
+        labels: ['accessibility', 'theme'],
+        created: 'Today, 18:40',
+        updatedLabel: '2 hours ago',
+        updatedSort: '2026-12-02T19:15',
+        comments: [
+          { author: 'Ada Lovelace', side: 'start', text: 'Darkening --kakao-color-warning-ink by 6% in the beige block brings it to 5.1:1.', meta: 'Ada Lovelace · 19:15' },
+        ],
+      },
+      {
+        id: '105',
+        title: 'Tag input drops trailing comma when pasting CSV list',
+        description: 'Pasting "bug, forms, mobile," adds the three tags cleanly, but leaves an empty chip flash when a space follows the last comma.',
+        status: 'open',
+        priority: 'medium',
+        assignee: 'Alan Turing',
+        reporter: 'Samira Haddad',
+        component: 'kakao-tag-input',
+        labels: ['bug', 'forms'],
+        created: 'Yesterday, 15:02',
+        updatedLabel: 'Yesterday',
+        updatedSort: '2026-12-01T16:30',
+        comments: [
+          { author: 'Samira Haddad', side: 'start', text: 'Trimming empty segments after splitting on delimiters should avoid the flash.', meta: 'Samira Haddad · Yesterday' },
+        ],
+      },
+      {
+        id: '104',
+        title: 'Command palette recent list should keep order after closing',
+        description: 'Running a command twice moves it to the top of Recent, which is right, but cancelling with Escape resets the highlighted row to index 2.',
+        status: 'in-progress',
+        priority: 'medium',
+        assignee: 'Mina Park',
+        reporter: 'Grace Hopper',
+        component: 'kakao-command-palette',
+        labels: ['performance', 'forms'],
+        created: 'Yesterday, 09:40',
+        updatedLabel: 'Yesterday',
+        updatedSort: '2026-12-01T11:05',
+        comments: [
+          { author: 'Mina Park', side: 'start', text: 'Resetting active index to 0 on open() keeps keyboard navigation predictable.', meta: 'Mina Park · Yesterday' },
+        ],
+      },
+      {
+        id: '103',
+        title: 'Document data-first-screen behaviour for multi-page sites',
+        description: 'Add a short note explaining how sessionStorage tracks first-screen tags per tab and why repeat navigations hold rendering for at most 2 s.',
+        status: 'open',
+        priority: 'low',
+        assignee: 'unassigned',
+        reporter: 'Jonas Weber',
+        component: 'shared/kakao.js',
+        labels: ['docs'],
+        created: '30 Nov, 14:20',
+        updatedLabel: '2 days ago',
+        updatedSort: '2026-11-30T14:20',
+        comments: [
+          { author: 'Jonas Weber', side: 'start', text: 'Happy to draft a paragraph for CATALOG.md once the timeout behaviour settles.', meta: 'Jonas Weber · 30 Nov' },
+        ],
+      },
+      {
+        id: '102',
+        title: 'Speech bubble tail misaligns by 1 px at 125% zoom',
+        description: 'A clipped polygon tail rendered at a fractional coordinate left a faint hairline seam next to the rounded bubble body on Windows fractional DPI.',
+        status: 'closed',
+        priority: 'medium',
+        assignee: 'Ada Lovelace',
+        reporter: 'Samira Haddad',
+        component: 'kakao-speech-bubble',
+        labels: ['bug', 'theme'],
+        created: '29 Nov, 10:15',
+        updatedLabel: '3 days ago',
+        updatedSort: '2026-11-29T18:10',
+        comments: [
+          { author: 'Ada Lovelace', side: 'start', text: 'Switched the tail to layered backgrounds so both shapes snap to the same pixel grid.', meta: 'Ada Lovelace · 29 Nov', reactions: '🎉 3' },
+        ],
+      },
+      {
+        id: '101',
+        title: 'Animated number skips rolling under prefers-reduced-motion',
+        description: 'Verify that updating the value while reduced motion is active swaps digits immediately without running a 600 ms timer.',
+        status: 'closed',
+        priority: 'low',
+        assignee: 'Alan Turing',
+        reporter: 'Mina Park',
+        component: 'kakao-animated-number',
+        labels: ['accessibility'],
+        created: '28 Nov, 09:00',
+        updatedLabel: '4 days ago',
+        updatedSort: '2026-11-28T09:45',
+        comments: [
+          { author: 'Alan Turing', side: 'start', text: 'Checked with visual-check.js under reduced motion — updates synchronously.', meta: 'Alan Turing · 28 Nov' },
+        ],
+      },
+    ];
+
+    const QUICK_LABELS = ['bug', 'accessibility', 'theme', 'forms', 'mobile', 'performance', 'docs'];
+
+    const AVATARS = {
+      'Ada Lovelace': 'shared/demo-images/portrait-1.svg',
+      'Grace Hopper': 'shared/demo-images/portrait-2.svg',
+      'Alan Turing': 'shared/demo-images/portrait-3.svg',
+      'Mina Park': 'shared/demo-images/portrait-4.svg',
+      'Jonas Weber': 'shared/demo-images/portrait-5.svg',
+      'Samira Haddad': 'shared/demo-images/portrait-6.svg',
+    };
+
+    const STATUS_META = {
+      open: { label: 'Open', tone: 'ink', rank: 1 },
+      'in-progress': { label: 'In progress', tone: 'primary', rank: 2 },
+      closed: { label: 'Closed', tone: 'success', rank: 3 },
+    };
+
+    const PRIORITY_META = {
+      high: { label: 'High', bars: 3, rank: 1 },
+      medium: { label: 'Medium', bars: 2, rank: 2 },
+      low: { label: 'Low', bars: 1, rank: 3 },
+    };
+
+    function avatarFor(name) {
+      const attrs = { name, size: 'xs' };
+      if (AVATARS[name]) attrs.src = AVATARS[name];
+      return el('kakao-avatar', null, attrs);
+    }
+
+    function priorityNode(priority) {
+      const meta = PRIORITY_META[priority] || PRIORITY_META.low;
+      const span = el('span', null, { class: 'priority-cell', 'data-priority': priority });
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 16 16');
+      svg.setAttribute('aria-hidden', 'true');
+      const heights = [4, 7.5, 11];
+      heights.forEach((h, i) => {
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('x', String(2 + i * 4.5));
+        rect.setAttribute('y', String(13.5 - h));
+        rect.setAttribute('width', '3');
+        rect.setAttribute('height', String(h));
+        rect.setAttribute('rx', '1');
+        rect.setAttribute('fill', 'currentColor');
+        if (i >= meta.bars) rect.setAttribute('opacity', '0.24');
+        svg.append(rect);
+      });
+      span.append(svg, el('span', meta.label));
+      return span;
+    }
+
+    const cloneInitial = () => INITIAL_ISSUES.map((item) => ({
+      ...item,
+      labels: item.labels.slice(),
+      comments: item.comments.map((c) => ({ ...c })),
+    }));
+
+    function el(tag, text, attrs = {}) {
+      const node = document.createElement(tag);
+      if (text != null) node.textContent = text;
+      Object.entries(attrs).forEach(([k, v]) => {
+        if (v === true) node.setAttribute(k, '');
+        else if (v !== false && v != null) node.setAttribute(k, String(v));
+      });
+      return node;
+    }
+
+    function nowStamp() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      return {
+        label: 'Just now',
+        sort: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`,
+        time: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
+      };
+    }
+
+    kakaoLoader.ready.then(() => {
+      let issues = cloneInitial();
+      let nextId = 109;
+      let activeIssueId = null;
+      let pendingDeleteIds = [];
+      let syncingDetail = false;
+      const filters = { search: '', status: 'all', priority: 'all', labels: new Set() };
+
+      const statTotal = document.getElementById('stat-total');
+      const barStatus = document.getElementById('bar-status');
+      const statHigh = document.getElementById('stat-high');
+      const barPriority = document.getElementById('bar-priority');
+      const statLabels = document.getElementById('stat-labels');
+      const barLabels = document.getElementById('bar-labels');
+
+      const inboxHeading = document.getElementById('inbox-heading');
+      const filterSearch = document.getElementById('filter-search');
+      const filterStatus = document.getElementById('filter-status');
+      const filterPriority = document.getElementById('filter-priority');
+      const labelFilterList = document.getElementById('label-filter-list');
+      const activeFiltersRow = document.getElementById('active-filters-row');
+      const activeFilterList = document.getElementById('active-filter-list');
+      const resetFiltersBtn = document.getElementById('reset-filters-btn');
+      const emptyResetBtn = document.getElementById('empty-reset-btn');
+      const emptyNewBtn = document.getElementById('empty-new-btn');
+
+      const table = document.getElementById('issues-table');
+      const bulkBar = document.getElementById('bulk-bar');
+      const bulkSummary = document.getElementById('bulk-summary');
+      const bulkClear = document.getElementById('bulk-clear');
+      const bulkProgress = document.getElementById('bulk-progress');
+      const bulkClose = document.getElementById('bulk-close');
+      const bulkDelete = document.getElementById('bulk-delete');
+
+      const detailSheet = document.getElementById('detail-sheet');
+      const detailHeading = document.getElementById('detail-heading');
+      const detailId = document.getElementById('detail-id');
+      const detailStatusBadge = document.getElementById('detail-status-badge');
+      const detailPriorityIndicator = document.getElementById('detail-priority-indicator');
+      const detailPrivateBadge = document.getElementById('detail-private-badge');
+      const detailDescription = document.getElementById('detail-description');
+      const detailFacts = document.getElementById('detail-facts');
+      const detailStatus = document.getElementById('detail-status');
+      const detailPriority = document.getElementById('detail-priority');
+      const detailAssignee = document.getElementById('detail-assignee');
+      const detailLabels = document.getElementById('detail-labels');
+      const detailActivityHeading = document.getElementById('detail-activity-heading');
+      const detailThread = document.getElementById('detail-thread');
+      const commentForm = document.getElementById('comment-form');
+      const commentInput = document.getElementById('comment-input');
+      const detailDelete = document.getElementById('detail-delete');
+      const detailToggleClose = document.getElementById('detail-toggle-close');
+
+      const newIssueBtn = document.getElementById('new-issue-btn');
+      const newIssueDialog = document.getElementById('new-issue-dialog');
+      const newIssueForm = document.getElementById('new-issue-form');
+      const newIssueErrors = document.getElementById('new-issue-errors');
+      const newTitle = document.getElementById('new-title');
+      const newPriority = document.getElementById('new-priority');
+      const newPrivate = document.getElementById('new-private');
+      const newAssignee = document.getElementById('new-assignee');
+      const newComponent = document.getElementById('new-component');
+      const newLabels = document.getElementById('new-labels');
+      const newDescription = document.getElementById('new-description');
+      const newIssueSubmit = document.getElementById('new-issue-submit');
+
+      const confirmDeleteDialog = document.getElementById('confirm-delete-dialog');
+      const confirmDeleteHeading = document.getElementById('confirm-delete-heading');
+      const confirmDeleteMessage = document.getElementById('confirm-delete-message');
+
+      const palette = document.getElementById('triage-palette');
+      const openPaletteBtn = document.getElementById('open-palette-btn');
+
+      const findIssue = (id) => issues.find((item) => item.id === String(id)) || null;
+
+      function filteredIssues() {
+        const q = filters.search.trim().toLowerCase();
+        return issues.filter((item) => {
+          if (filters.status !== 'all' && item.status !== filters.status) return false;
+          if (filters.priority !== 'all' && item.priority !== filters.priority) return false;
+          for (const tag of filters.labels) {
+            if (!item.labels.some((l) => l.toLowerCase() === tag.toLowerCase())) return false;
+          }
+          if (q) {
+            const hay = `#${item.id} ${item.title} ${item.description} ${item.component} ${item.reporter} ${item.assignee} ${item.labels.join(' ')}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      const LABEL_TONES = ['danger', 'primary', 'warning', 'success'];
+
+      function renderStats() {
+        const total = issues.length;
+        const openCount = issues.filter((i) => i.status === 'open').length;
+        const progressCount = issues.filter((i) => i.status === 'in-progress').length;
+        const closedCount = issues.filter((i) => i.status === 'closed').length;
+
+        const highActiveCount = issues.filter((i) => i.status !== 'closed' && i.priority === 'high').length;
+        const highCount = issues.filter((i) => i.priority === 'high').length;
+        const mediumCount = issues.filter((i) => i.priority === 'medium').length;
+        const lowCount = issues.filter((i) => i.priority === 'low').length;
+
+        statTotal.update(total);
+        barStatus.setAttribute('value-text', `${openCount + progressCount} active`);
+        barStatus.items = [
+          { id: 'open', label: 'Open', value: openCount, tone: 'ink' },
+          { id: 'in-progress', label: 'In progress', value: progressCount, tone: 'primary' },
+          { id: 'closed', label: 'Closed', value: closedCount, tone: 'success' },
+        ];
+        barStatus.selected = filters.status === 'all' ? null : filters.status;
+
+        statHigh.update(highActiveCount);
+        barPriority.setAttribute('value-text', `${total} total`);
+        barPriority.items = [
+          { id: 'high', label: 'High', value: highCount, tone: 'danger' },
+          { id: 'medium', label: 'Medium', value: mediumCount, tone: 'warning' },
+          { id: 'low', label: 'Low', value: lowCount, tone: 'neutral' },
+        ];
+        barPriority.selected = filters.priority === 'all' ? null : filters.priority;
+
+        const counts = new Map();
+        issues.forEach((item) => item.labels.forEach((l) => counts.set(l, (counts.get(l) || 0) + 1)));
+        const sortedLabels = Array.from(counts.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+        const topLabels = sortedLabels.slice(0, 4);
+        statLabels.update(counts.size);
+        barLabels.setAttribute('value-text', `${topLabels.reduce((s, [, n]) => s + n, 0)} tags`);
+        barLabels.items = topLabels.map(([tag, count], idx) => ({
+          id: tag,
+          label: tag,
+          value: count,
+          tone: LABEL_TONES[idx % LABEL_TONES.length],
+        }));
+        const selectedLabel = topLabels.map(([t]) => t).find((t) => filters.labels.has(t)) || null;
+        barLabels.selected = selectedLabel;
+      }
+
+      function renderLabelChips() {
+        const present = new Set(QUICK_LABELS);
+        issues.forEach((item) => item.labels.forEach((l) => present.add(l)));
+        const tags = Array.from(present);
+        const existing = Array.from(labelFilterList.children);
+        const same = existing.length === tags.length
+          && existing.every((node, i) => node.getAttribute('value') === tags[i]);
+        if (same) {
+          existing.forEach((chip, i) => {
+            chip.setAttribute('tone', filters.labels.has(tags[i]) ? 'primary' : 'neutral');
+          });
+          return;
+        }
+        labelFilterList.replaceChildren(
+          ...tags.map((tag) => el('kakao-chip', tag, {
+            action: true,
+            value: tag,
+            tone: filters.labels.has(tag) ? 'primary' : 'neutral',
+          }))
+        );
+      }
+
+      function renderActiveFilters() {
+        const chips = [];
+        if (filters.search.trim()) {
+          chips.push(el('kakao-chip', `Search: ${filters.search.trim()}`, { removable: true, value: 'search', tone: 'primary' }));
+        }
+        if (filters.status !== 'all') {
+          chips.push(el('kakao-chip', `Status: ${STATUS_META[filters.status].label}`, { removable: true, value: 'status', tone: 'primary' }));
+        }
+        if (filters.priority !== 'all') {
+          chips.push(el('kakao-chip', `Priority: ${PRIORITY_META[filters.priority].label}`, { removable: true, value: 'priority', tone: 'primary' }));
+        }
+        filters.labels.forEach((tag) => {
+          chips.push(el('kakao-chip', `Label: ${tag}`, { removable: true, value: `label:${tag}`, tone: 'primary' }));
+        });
+        activeFiltersRow.hidden = chips.length === 0;
+        activeFilterList.replaceChildren(...chips);
+      }
+
+      function syncBulkBar() {
+        const count = table.selected.length;
+        bulkBar.count = count;
+        bulkSummary.textContent = count === 1 ? '1 issue selected' : `${count} issues selected`;
+      }
+
+      function syncPalette() {
+        const commands = [
+          { id: 'action:new', label: 'New issue', group: 'Actions', keywords: ['create', 'add', 'report', 'bug'] },
+          { id: 'action:reset-filters', label: 'Clear all filters', group: 'Actions', keywords: ['reset', 'show all'] },
+          { id: 'action:restore', label: 'Restore sample inbox', group: 'Actions', keywords: ['reset', 'seed', 'default'] },
+          { id: 'filter:all', label: 'Show all statuses', group: 'Filter', keywords: ['status', 'inbox'] },
+          { id: 'filter:open', label: 'Filter: Open issues', group: 'Filter', keywords: ['status', 'triage'] },
+          { id: 'filter:in-progress', label: 'Filter: In progress', group: 'Filter', keywords: ['status', 'active'] },
+          { id: 'filter:high', label: 'Filter: High priority', group: 'Filter', keywords: ['urgent', 'critical'] },
+          { id: 'filter:closed', label: 'Filter: Closed issues', group: 'Filter', keywords: ['done', 'resolved'] },
+          ...issues.map((item) => ({
+            id: `issue:${item.id}`,
+            label: `#${item.id} · ${item.title}`,
+            group: 'Issues',
+            keywords: [item.component, item.reporter, item.assignee, item.status, item.priority, ...item.labels],
+          })),
+        ];
+        palette.commands = commands;
+      }
+
+      function renderTable() {
+        const list = filteredIssues();
+        inboxHeading.setAttribute('count', list.length);
+        inboxHeading.setAttribute('count-label', `${list.length} ${list.length === 1 ? 'issue' : 'issues'}`);
+        table.rows = list.map((item) => ({
+          id: item.id,
+          title: item.title,
+          statusRank: STATUS_META[item.status].rank,
+          priorityRank: PRIORITY_META[item.priority].rank,
+          assignee: item.assignee === 'unassigned' ? '' : item.assignee,
+          updatedSort: item.updatedSort,
+          _issue: item,
+        }));
+        syncBulkBar();
+      }
+
+      function renderAll() {
+        renderStats();
+        renderLabelChips();
+        renderActiveFilters();
+        renderTable();
+        syncPalette();
+      }
+
+      // Configure table columns once; renderTable() updates only rows so focus stays intact.
+      table.columns = [
+        {
+          key: 'title',
+          label: 'Issue',
+          sortable: true,
+          render: (_value, row) => {
+            const item = row._issue;
+            const wrap = el('div', null, { class: 'issue-cell' });
+            const titleRow = el('div', null, { class: 'issue-title-row' });
+            titleRow.append(el('kakao-code', `#${item.id}`), document.createTextNode(' '));
+            const btn = el('button', item.title, {
+              type: 'button',
+              class: 'issue-open',
+              'data-open-issue': item.id,
+            });
+            titleRow.append(btn);
+            if (item.isPrivate) {
+              titleRow.append(document.createTextNode(' '), el('kakao-badge', 'Private', { tone: 'neutral' }));
+            }
+            wrap.append(titleRow);
+            if (item.labels.length) {
+              const tags = el('div', null, { class: 'issue-labels' });
+              item.labels.forEach((tag, i) => {
+                if (i > 0) tags.append(document.createTextNode(' '));
+                tags.append(el('kakao-badge', tag, { outline: true }));
+              });
+              wrap.append(document.createTextNode(' '), tags);
+            }
+            return wrap;
+          },
+        },
+        {
+          key: 'statusRank',
+          label: 'Status',
+          type: 'number',
+          align: 'start',
+          sortable: true,
+          render: (_value, row) => {
+            const meta = STATUS_META[row._issue.status];
+            return el('kakao-badge', meta.label, { tone: meta.tone });
+          },
+        },
+        {
+          key: 'priorityRank',
+          label: 'Priority',
+          type: 'number',
+          align: 'start',
+          sortable: true,
+          render: (_value, row) => priorityNode(row._issue.priority),
+        },
+        {
+          key: 'assignee',
+          label: 'Assignee',
+          sortable: true,
+          render: (_value, row) => {
+            const name = row._issue.assignee;
+            if (!name || name === 'unassigned') {
+              return el('span', 'Unassigned', { class: 'person-muted' });
+            }
+            const wrap = el('span', null, { class: 'person-cell' });
+            wrap.append(avatarFor(name), el('span', name));
+            return wrap;
+          },
+        },
+        {
+          key: 'updatedSort',
+          label: 'Updated',
+          sortable: true,
+          render: (_value, row) => row._issue.updatedLabel,
+        },
+      ];
+
+      function renderDetail(issue) {
+        syncingDetail = true;
+        activeIssueId = issue.id;
+        detailHeading.textContent = issue.title;
+        detailId.textContent = `#${issue.id}`;
+
+        const st = STATUS_META[issue.status];
+        detailStatusBadge.textContent = st.label;
+        detailStatusBadge.setAttribute('tone', st.tone);
+
+        detailPriorityIndicator.replaceChildren(priorityNode(issue.priority));
+        detailPrivateBadge.hidden = !issue.isPrivate;
+
+        detailDescription.textContent = issue.description;
+
+        const reporterDd = el('dd');
+        const reporterWrap = el('span', null, { class: 'person-cell' });
+        reporterWrap.append(avatarFor(issue.reporter), el('span', issue.reporter));
+        reporterDd.append(reporterWrap);
+
+        const compDd = el('dd');
+        if (issue.component) compDd.append(el('kakao-code', issue.component));
+        else compDd.textContent = 'Not set';
+
+        detailFacts.replaceChildren(
+          el('dt', 'Reporter'), reporterDd,
+          el('dt', 'Component'), compDd,
+          el('dt', 'Created'), el('dd', issue.created),
+          el('dt', 'Updated'), el('dd', issue.updatedLabel)
+        );
+
+        detailStatus.value = issue.status;
+        detailPriority.value = issue.priority;
+        detailAssignee.value = issue.assignee || 'unassigned';
+        detailLabels.values = issue.labels.slice();
+
+        detailToggleClose.setAttribute('label', issue.status === 'closed' ? 'Reopen issue' : 'Close issue');
+
+        renderComments(issue);
+        syncingDetail = false;
+      }
+
+      function renderComments(issue) {
+        detailActivityHeading.setAttribute('count', issue.comments.length);
+        if (!issue.comments.length) {
+          detailThread.replaceChildren(el('p', 'No activity notes yet.', { class: 'detail-thread-empty' }));
+          return;
+        }
+        detailThread.replaceChildren(
+          ...issue.comments.map((entry, idx) => {
+            const prev = issue.comments[idx - 1];
+            const sameRun = prev && prev.side === entry.side && prev.author === entry.author;
+            const bubble = el('kakao-speech-bubble', entry.text, {
+              side: entry.side || 'start',
+              'no-tail': sameRun,
+            });
+            bubble.append(el('span', entry.meta, { slot: 'meta' }));
+            if (entry.reactions) {
+              bubble.append(el('span', entry.reactions, { slot: 'reactions' }));
+            }
+            return bubble;
+          })
+        );
+      }
+
+      function openIssue(id) {
+        const issue = findIssue(id);
+        if (!issue) return;
+        renderDetail(issue);
+        detailSheet.show();
+      }
+
+      function clearFilters() {
+        filters.search = '';
+        filters.status = 'all';
+        filters.priority = 'all';
+        filters.labels.clear();
+        filterSearch.value = '';
+        filterStatus.value = 'all';
+        filterPriority.value = 'all';
+        renderAll();
+      }
+
+      function requestDelete(ids) {
+        if (!ids.length) return;
+        pendingDeleteIds = ids.slice();
+        if (ids.length === 1) {
+          const item = findIssue(ids[0]);
+          confirmDeleteHeading.textContent = `Delete issue #${ids[0]}?`;
+          confirmDeleteMessage.textContent = item ? `"${item.title}" will be removed from the inbox.` : 'This removes the issue from the inbox.';
+        } else {
+          confirmDeleteHeading.textContent = `Delete ${ids.length} issues?`;
+          confirmDeleteMessage.textContent = `The ${ids.length} selected issues will be removed from the inbox.`;
+        }
+        confirmDeleteDialog.open();
+      }
+
+      function setNewPriority(val) {
+        newPriority.querySelectorAll('kakao-button').forEach((b) => {
+          b.toggleAttribute('pressed', b.getAttribute('value') === val);
+        });
+      }
+
+      function getNewPriority() {
+        const active = newPriority.querySelector('kakao-button[pressed]');
+        return (active && active.getAttribute('value')) || 'medium';
+      }
+
+      function openNewIssueDialog() {
+        newIssueForm.reset();
+        newTitle.value = '';
+        newTitle.removeAttribute('error');
+        newComponent.value = '';
+        newDescription.value = '';
+        newDescription.removeAttribute('error');
+        setNewPriority('medium');
+        newPrivate.setChecked(0, false);
+        newAssignee.value = 'unassigned';
+        newLabels.values = ['bug'];
+        newIssueErrors.clear();
+        newIssueDialog.open();
+      }
+
+      // Breakdown bar click-to-filter
+      barStatus.addEventListener('segment-select', (e) => {
+        const next = e.detail.selected || 'all';
+        filters.status = next;
+        filterStatus.value = next;
+        renderAll();
+      });
+      barPriority.addEventListener('segment-select', (e) => {
+        const next = e.detail.selected || 'all';
+        filters.priority = next;
+        filterPriority.value = next;
+        renderAll();
+      });
+      barLabels.addEventListener('segment-select', (e) => {
+        const tag = e.detail.id;
+        if (filters.labels.has(tag)) filters.labels.delete(tag);
+        else {
+          filters.labels.clear();
+          filters.labels.add(tag);
+        }
+        renderAll();
+      });
+
+      // Filter events
+      filterSearch.addEventListener('input', () => {
+        filters.search = filterSearch.value;
+        renderAll();
+      });
+      filterSearch.addEventListener('text-input-clear', () => {
+        filters.search = '';
+        renderAll();
+      });
+      filterStatus.addEventListener('select-change', (e) => {
+        filters.status = e.detail.value || 'all';
+        renderAll();
+      });
+      filterPriority.addEventListener('select-change', (e) => {
+        filters.priority = e.detail.value || 'all';
+        renderAll();
+      });
+      labelFilterList.addEventListener('chip-action', (e) => {
+        const tag = e.detail.value;
+        if (filters.labels.has(tag)) filters.labels.delete(tag);
+        else filters.labels.add(tag);
+        renderAll();
+      });
+      activeFilterList.addEventListener('chip-remove', (e) => {
+        const val = e.detail.value;
+        if (val === 'search') {
+          filters.search = '';
+          filterSearch.value = '';
+        } else if (val === 'status') {
+          filters.status = 'all';
+          filterStatus.value = 'all';
+        } else if (val === 'priority') {
+          filters.priority = 'all';
+          filterPriority.value = 'all';
+        } else if (val && val.startsWith('label:')) {
+          filters.labels.delete(val.slice(6));
+        }
+        // Let the chip remove itself so kakao-chip-list glides and focus moves to the next chip.
+        renderStats();
+        renderLabelChips();
+        renderTable();
+        syncPalette();
+        queueMicrotask(() => {
+          activeFiltersRow.hidden = activeFilterList.children.length === 0;
+        });
+      });
+      resetFiltersBtn.addEventListener('kakao-button-action', clearFilters);
+      emptyResetBtn.addEventListener('kakao-button-action', clearFilters);
+      emptyNewBtn.addEventListener('kakao-button-action', openNewIssueDialog);
+
+      // Table interactions
+      table.addEventListener('selection-change', syncBulkBar);
+      table.addEventListener('table-render', syncBulkBar);
+      table.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-open-issue]');
+        if (!btn) return;
+        openIssue(btn.dataset.openIssue);
+      });
+
+      // Bulk actions
+      bulkClear.addEventListener('kakao-button-action', () => {
+        table.clearSelection();
+      });
+      bulkProgress.addEventListener('kakao-button-action', () => {
+        const ids = table.selected;
+        if (!ids.length) return;
+        const stamp = nowStamp();
+        ids.forEach((id) => {
+          const item = findIssue(id);
+          if (item) {
+            item.status = 'in-progress';
+            item.updatedLabel = stamp.label;
+            item.updatedSort = stamp.sort;
+          }
+        });
+        table.clearSelection();
+        renderAll();
+        KakaoToast.show({ tone: 'info', message: `${ids.length} ${ids.length === 1 ? 'issue' : 'issues'} moved to In progress.` });
+      });
+      bulkClose.addEventListener('kakao-button-action', () => {
+        const ids = table.selected;
+        if (!ids.length) return;
+        const stamp = nowStamp();
+        ids.forEach((id) => {
+          const item = findIssue(id);
+          if (item) {
+            item.status = 'closed';
+            item.updatedLabel = stamp.label;
+            item.updatedSort = stamp.sort;
+          }
+        });
+        table.clearSelection();
+        renderAll();
+        KakaoToast.show({ tone: 'success', message: `${ids.length} ${ids.length === 1 ? 'issue' : 'issues'} closed.` });
+      });
+      bulkDelete.addEventListener('kakao-button-action', () => {
+        requestDelete(table.selected);
+      });
+
+      // Detail sheet live editing
+      detailStatus.addEventListener('select-change', (e) => {
+        if (syncingDetail || !activeIssueId) return;
+        const issue = findIssue(activeIssueId);
+        if (!issue) return;
+        const stamp = nowStamp();
+        issue.status = e.detail.value;
+        issue.updatedLabel = stamp.label;
+        issue.updatedSort = stamp.sort;
+        renderDetail(issue);
+        renderAll();
+        KakaoToast.show({ tone: 'info', message: `#${issue.id} status set to ${STATUS_META[issue.status].label}.` });
+      });
+      detailPriority.addEventListener('select-change', (e) => {
+        if (syncingDetail || !activeIssueId) return;
+        const issue = findIssue(activeIssueId);
+        if (!issue) return;
+        const stamp = nowStamp();
+        issue.priority = e.detail.value;
+        issue.updatedLabel = stamp.label;
+        issue.updatedSort = stamp.sort;
+        renderDetail(issue);
+        renderAll();
+        KakaoToast.show({ tone: 'info', message: `#${issue.id} priority set to ${PRIORITY_META[issue.priority].label}.` });
+      });
+      detailAssignee.addEventListener('select-change', (e) => {
+        if (syncingDetail || !activeIssueId) return;
+        const issue = findIssue(activeIssueId);
+        if (!issue) return;
+        const stamp = nowStamp();
+        issue.assignee = e.detail.value || 'unassigned';
+        issue.updatedLabel = stamp.label;
+        issue.updatedSort = stamp.sort;
+        renderDetail(issue);
+        renderAll();
+        const who = issue.assignee === 'unassigned' ? 'Unassigned' : issue.assignee;
+        KakaoToast.show({ tone: 'info', message: `#${issue.id} assigned to ${who}.` });
+      });
+      detailLabels.addEventListener('change', () => {
+        if (syncingDetail || !activeIssueId) return;
+        const issue = findIssue(activeIssueId);
+        if (!issue) return;
+        const stamp = nowStamp();
+        issue.labels = detailLabels.values.slice();
+        issue.updatedLabel = stamp.label;
+        issue.updatedSort = stamp.sort;
+        renderAll();
+      });
+
+      detailToggleClose.addEventListener('kakao-button-action', () => {
+        if (!activeIssueId) return;
+        const issue = findIssue(activeIssueId);
+        if (!issue) return;
+        const stamp = nowStamp();
+        const closing = issue.status !== 'closed';
+        issue.status = closing ? 'closed' : 'open';
+        issue.updatedLabel = stamp.label;
+        issue.updatedSort = stamp.sort;
+        renderDetail(issue);
+        renderAll();
+        KakaoToast.show({
+          tone: closing ? 'success' : 'info',
+          message: closing ? `Issue #${issue.id} closed.` : `Issue #${issue.id} reopened.`,
+        });
+      });
+      detailDelete.addEventListener('kakao-button-action', () => {
+        if (!activeIssueId) return;
+        requestDelete([activeIssueId]);
+      });
+
+      commentForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!activeIssueId) return;
+        const issue = findIssue(activeIssueId);
+        if (!issue) return;
+        const text = commentInput.value.trim();
+        if (!text) {
+          commentInput.setAttribute('error', 'Write a note before posting.');
+          return;
+        }
+        commentInput.removeAttribute('error');
+        const stamp = nowStamp();
+        issue.comments.push({
+          author: 'You',
+          side: 'end',
+          text,
+          meta: `You · ${stamp.time}`,
+        });
+        issue.updatedLabel = stamp.label;
+        issue.updatedSort = stamp.sort;
+        commentInput.value = '';
+        renderComments(issue);
+        renderDetail(issue);
+        renderAll();
+        KakaoToast.show({ tone: 'success', message: `Note added to #${issue.id}.` });
+      });
+      commentInput.addEventListener('input', () => {
+        if (commentInput.value.trim()) commentInput.removeAttribute('error');
+      });
+
+      // New issue dialog
+      newPriority.addEventListener('kakao-button-action', (e) => {
+        setNewPriority(e.target.getAttribute('value'));
+      });
+      newIssueBtn.addEventListener('kakao-button-action', openNewIssueDialog);
+      newIssueSubmit.addEventListener('kakao-button-action', () => {
+        newIssueForm.requestSubmit();
+      });
+      newIssueForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = newTitle.value.trim();
+        const description = newDescription.value.trim();
+        if (!title) newTitle.setAttribute('error', 'Enter a short title for the issue.');
+        else newTitle.removeAttribute('error');
+        if (!description) newDescription.setAttribute('error', 'Describe what happened or what needs to change.');
+        else newDescription.removeAttribute('error');
+
+        if (!newIssueErrors.validate()) return;
+
+        const stamp = nowStamp();
+        const created = {
+          id: String(nextId++),
+          title,
+          description,
+          status: 'open',
+          priority: getNewPriority(),
+          isPrivate: Boolean(newPrivate.getData()[0] && newPrivate.getData()[0].checked),
+          assignee: newAssignee.value || 'unassigned',
+          reporter: 'You',
+          component: newComponent.value.trim(),
+          labels: newLabels.values.slice(),
+          created: `Today, ${stamp.time}`,
+          updatedLabel: stamp.label,
+          updatedSort: stamp.sort,
+          comments: [],
+        };
+        issues.unshift(created);
+        newIssueDialog.close('created');
+        renderAll();
+        KakaoToast.show({
+          tone: 'success',
+          message: `Issue #${created.id} created.`,
+          action: { label: 'Inspect', onClick: () => openIssue(created.id) },
+        });
+      });
+      newTitle.addEventListener('input', () => {
+        if (newTitle.value.trim()) newTitle.removeAttribute('error');
+      });
+      newDescription.addEventListener('input', () => {
+        if (newDescription.value.trim()) newDescription.removeAttribute('error');
+      });
+
+      // Confirm delete dialog
+      confirmDeleteDialog.addEventListener('dialog-close', (e) => {
+        if (e.detail.returnValue !== 'delete' || !pendingDeleteIds.length) {
+          pendingDeleteIds = [];
+          return;
+        }
+        const removeSet = new Set(pendingDeleteIds);
+        const removedCount = removeSet.size;
+        issues = issues.filter((item) => !removeSet.has(item.id));
+        if (activeIssueId && removeSet.has(activeIssueId)) {
+          activeIssueId = null;
+          detailSheet.hide('deleted');
+        }
+        table.clearSelection();
+        pendingDeleteIds = [];
+        renderAll();
+        KakaoToast.show({
+          tone: 'info',
+          message: removedCount === 1 ? 'Issue deleted.' : `${removedCount} issues deleted.`,
+        });
+      });
+
+      // Command palette
+      openPaletteBtn.addEventListener('kakao-button-action', () => palette.open());
+      palette.addEventListener('command-select', (e) => {
+        const id = e.detail.id;
+        if (id === 'action:new') {
+          openNewIssueDialog();
+        } else if (id === 'action:reset-filters') {
+          clearFilters();
+          KakaoToast.show({ tone: 'info', message: 'Filters cleared.' });
+        } else if (id === 'action:restore') {
+          issues = cloneInitial();
+          nextId = 109;
+          clearFilters();
+          table.clearSelection();
+          if (detailSheet.isOpen) detailSheet.hide('restore');
+          KakaoToast.show({ tone: 'info', message: 'Sample inbox restored.' });
+        } else if (id === 'filter:all') {
+          filters.status = 'all';
+          filters.priority = 'all';
+          filterStatus.value = 'all';
+          filterPriority.value = 'all';
+          renderAll();
+        } else if (id === 'filter:open' || id === 'filter:in-progress' || id === 'filter:closed') {
+          const st = id.slice(7);
+          filters.status = st;
+          filterStatus.value = st;
+          renderAll();
+        } else if (id === 'filter:high') {
+          filters.priority = 'high';
+          filterPriority.value = 'high';
+          renderAll();
+        } else if (id.startsWith('issue:')) {
+          openIssue(id.slice(6));
+        }
+      });
+
+      renderAll();
+    });
+  }
+</script>
+</body>
+</html>

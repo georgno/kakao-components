@@ -326,6 +326,11 @@ kakao-button[toggle][pressed] .kakao-button-inner {
   padding: 0;
 }
 
+.kakao-button-segment kakao-button[label] .kakao-button-inner {
+  width: auto;
+  padding-inline: 0.75rem;
+}
+
 .kakao-button-segment kakao-button[toggle] .kakao-button-inner {
   transition: opacity var(--_transition) ease, font-weight var(--_transition) ease, background-color var(--_transition) ease, color var(--_transition) ease;
 }
