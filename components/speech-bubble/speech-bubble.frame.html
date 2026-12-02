@@ -1,0 +1,204 @@
+<template shadowrootmode="open"><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-speech-bubble- (written by construction.html, edit there) */
+        --_bg: var(--kakao-speech-bubble-bg, var(--kakao-color-subtle, #f0f0f1));
+        --_text: var(--kakao-speech-bubble-text, var(--kakao-color-text, #18181b));
+        --_end-bg: var(--kakao-speech-bubble-end-bg, var(--kakao-color-ink, #18181b));
+        --_end-text: var(--kakao-speech-bubble-end-text, var(--kakao-color-on-ink, #fafafa));
+        --_primary-bg: var(--kakao-speech-bubble-primary-bg, var(--kakao-color-ink, #18181b));
+        --_primary-text: var(--kakao-speech-bubble-primary-text, var(--kakao-color-on-ink, #fafafa));
+        --_muted-bg: var(--kakao-speech-bubble-muted-bg, var(--kakao-color-subtle-strong, #e6e6e8));
+        --_muted-text: var(--kakao-speech-bubble-muted-text, var(--kakao-color-text, #18181b));
+        --_radius: var(--kakao-speech-bubble-radius, var(--kakao-radius-lg, 14px));
+        --_tail-radius: var(--kakao-speech-bubble-tail-radius, var(--kakao-radius-xs, 4px));
+        --_tail-size: var(--kakao-speech-bubble-tail-size, 8px);
+        --_padding-y: var(--kakao-speech-bubble-padding-y, 0.5rem);
+        --_padding-x: var(--kakao-speech-bubble-padding-x, 0.75rem);
+        --_max-width: var(--kakao-speech-bubble-max-width, 32rem);
+        --_font-size: var(--kakao-speech-bubble-font-size, var(--kakao-font-size, 0.95rem));
+        --_line-height: var(--kakao-speech-bubble-line-height, 1.4);
+        --_meta-font-size: var(--kakao-speech-bubble-meta-font-size, 0.78em);
+        --_meta-opacity: var(--kakao-speech-bubble-meta-opacity, 0.75);
+        --_meta-gap: var(--kakao-speech-bubble-meta-gap, 0.2rem);
+        --_dot-size: var(--kakao-speech-bubble-dot-size, 7px);
+        --_dot-gap: var(--kakao-speech-bubble-dot-gap, 4px);
+        --_dot-opacity: var(--kakao-speech-bubble-dot-opacity, 0.6);
+        --_jump: var(--kakao-speech-bubble-jump, 5px);
+        --_pill-padding-y: var(--kakao-speech-bubble-pill-padding-y, 0.8rem);
+        --_pill-padding-x: var(--kakao-speech-bubble-pill-padding-x, 0.9rem);
+        --_loop-duration: var(--kakao-speech-bubble-loop-duration, 1.3s);
+        --_dot-stagger: var(--kakao-speech-bubble-dot-stagger, 0.16s);
+        --_reveal-duration: var(--kakao-speech-bubble-reveal-duration, 560ms);
+        --_reveal-easing: var(--kakao-speech-bubble-reveal-easing, var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)));
+        --_fade-duration: var(--kakao-speech-bubble-fade-duration, 180ms);
+        /* @kakao-settings:end */
+        --_fill: var(--_bg);
+        --_ink: var(--_text);
+        display: flex;
+        justify-content: flex-start;
+        min-width: 0;
+      }
+      :host([hidden]) { display: none; }
+      :host([side="end"]) { justify-content: flex-end; --_fill: var(--_end-bg); --_ink: var(--_end-text); }
+      :host([tone="primary"]) { --_fill: var(--_primary-bg); --_ink: var(--_primary-text); }
+      :host([tone="muted"]) { --_fill: var(--_muted-bg); --_ink: var(--_muted-text); }
+
+      .wrap {
+        position: relative;
+        min-width: 0;
+        max-width: min(var(--_max-width), 100% - var(--_tail-size));
+        margin-inline-start: var(--_tail-size);
+      }
+      :host([side="end"]) .wrap {
+        margin-inline-start: 0;
+        margin-inline-end: var(--_tail-size);
+      }
+
+      /* The tail: a small corner-point at the first line, on the sender's side. */
+      .tail {
+        position: absolute;
+        top: 0;
+        inset-inline-start: calc(-1 * var(--_tail-size) + 0.5px);
+        width: var(--_tail-size);
+        height: calc(var(--_tail-size) * 1.4);
+        background: var(--_fill);
+        clip-path: polygon(0 0, 100% 0, 100% 100%);
+      }
+      :host([side="end"]) .tail {
+        inset-inline-start: auto;
+        inset-inline-end: calc(-1 * var(--_tail-size) + 0.5px);
+        clip-path: polygon(0 0, 100% 0, 0 100%);
+      }
+      :host(:dir(rtl)) .tail { transform: scaleX(-1); }
+      :host([no-tail]) .tail { display: none; }
+
+      .bubble {
+        position: relative;
+        box-sizing: border-box;
+        min-width: 0;
+        padding: var(--_padding-y) var(--_padding-x);
+        border-radius: var(--_radius);
+        border-start-start-radius: var(--_tail-radius);
+        background: var(--_fill);
+        color: var(--_ink);
+        font-size: var(--_font-size);
+        line-height: var(--_line-height);
+        overflow-wrap: anywhere;
+      }
+      :host([side="end"]) .bubble {
+        border-start-start-radius: var(--_radius);
+        border-start-end-radius: var(--_tail-radius);
+      }
+      :host([no-tail]) .bubble { border-radius: var(--_radius); }
+
+      .content { display: block; }
+      ::slotted(*) { max-width: 100%; }
+      .meta {
+        display: block;
+        font-size: var(--_meta-font-size);
+        opacity: var(--_meta-opacity);
+      }
+      ::slotted([slot="meta"]) { display: block; margin-top: var(--_meta-gap); }
+
+      .dots {
+        display: none;
+        gap: var(--_dot-gap);
+        align-items: center;
+        height: var(--_dot-size);
+      }
+      .typing-dot {
+        display: block;
+        flex: none;
+        width: var(--_dot-size);
+        height: var(--_dot-size);
+        border-radius: 50%;
+        background: currentColor;
+        opacity: var(--_dot-opacity);
+        animation: jump var(--_loop-duration) linear infinite;
+      }
+      .typing-dot:nth-child(2) { animation-delay: var(--_dot-stagger); }
+      .typing-dot:nth-child(3) { animation-delay: calc(var(--_dot-stagger) * 2); }
+
+      /* Typing: the pill. Before the script runs (first frame) the attribute
+         decides; afterwards data-state does, so the pill can stay measurable
+         while the reveal is prepared. */
+      :host([typing]) .bubble:not([data-state]),
+      .bubble[data-state="typing"] {
+        padding: var(--_pill-padding-y) var(--_pill-padding-x);
+        overflow: clip;
+      }
+      :host([typing]) .bubble:not([data-state]) .dots,
+      .bubble[data-state="typing"] .dots { display: flex; }
+      :host([typing]) .bubble:not([data-state]) .content,
+      .bubble[data-state="typing"] .content {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: 0;
+        visibility: hidden;
+      }
+
+      /* Measuring and revealing: the dots float where they were in the pill,
+         the content takes its place (measure) or is drawn at its final width
+         under the growing mask (revealing). */
+      .bubble[data-state="measure"] .dots,
+      .bubble[data-state="revealing"] .dots {
+        display: flex;
+        position: absolute;
+        inset-block-start: var(--_pill-padding-y);
+        inset-inline-start: var(--_pill-padding-x);
+      }
+      :host([side="end"]) .bubble[data-state="measure"] .dots,
+      :host([side="end"]) .bubble[data-state="revealing"] .dots {
+        inset-inline-start: auto;
+        inset-inline-end: var(--_pill-padding-x);
+      }
+      .bubble[data-state="revealing"] { overflow: clip; }
+      .bubble[data-state="revealing"] .content {
+        position: absolute;
+        inset-block-start: var(--_padding-y);
+        inset-inline-start: var(--_padding-x);
+      }
+      :host([side="end"]) .bubble[data-state="revealing"] .content {
+        inset-inline-start: auto;
+        inset-inline-end: var(--_padding-x);
+      }
+
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      @keyframes jump {
+        0% { transform: translateY(0); animation-timing-function: cubic-bezier(.3, 0, .4, 1); }
+        16% { transform: translateY(calc(-1 * var(--_jump))); animation-timing-function: cubic-bezier(.6, 0, .7, 1); }
+        32%, 100% { transform: translateY(0); }
+      }
+      @keyframes pulse {
+        0%, 40%, 100% { opacity: calc(var(--_dot-opacity) * 0.45); }
+        16% { opacity: 1; }
+      }
+
+      /* Reduced motion: no jumping, the dots light up in turn. */
+      @media (prefers-reduced-motion: reduce) {
+        .typing-dot { animation-name: pulse; }
+      }
+
+      @media (forced-colors: active) {
+        .bubble { border: 1px solid CanvasText; }
+        .tail { background: CanvasText; }
+        .typing-dot { background: CanvasText; forced-color-adjust: none; }
+      }
+    </style>
+    <div class="wrap" part="wrap">
+      <span class="tail" part="tail" aria-hidden="true"></span>
+      <div class="bubble" part="bubble">
+        <span class="dots" part="dots" aria-hidden="true"><span class="typing-dot" part="dot"></span><span class="typing-dot" part="dot"></span><span class="typing-dot" part="dot"></span></span>
+        <div class="content" part="content"><slot></slot><span class="meta" part="meta"><slot name="meta"></slot></span></div>
+        <span class="sr"></span>
+      </div>
+    </div></template>

@@ -16,6 +16,13 @@ upgrade is safe; the entries below them give the detail.
 
 ### Added
 
+- `<kakao-speech-bubble>`: one chat message as a bubble, with a tail on the sender's side
+  (`side` start or end, following the writing direction), `tone` (primary, muted), `no-tail`
+  for a run and a `meta` slot for the time. With `typing` it shows a small pill with three dots
+  that jump in turn; removing `typing` (or `reveal()`) grows the bubble to its content while
+  the dot that was moving opens into a circle that uncovers the message, then
+  `bubble-reveal` fires (also a trigger). Reduced motion: the dots pulse in turn and the
+  message cross-fades in. Screen readers hear the typing label, then the message.
 - Loader: `data-first-screen` on the `kakao.js` script tag, for sites whose pages link to
   each other. The loader remembers, per page and browser tab (sessionStorage), the
   components on the page's first screen (outside `[hidden]`, drawn, top above 1.25 viewport

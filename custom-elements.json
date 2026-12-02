@@ -11342,6 +11342,256 @@
     },
     {
       "kind": "javascript-module",
+      "path": "components/speech-bubble/speech-bubble.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "KakaoSpeechBubble",
+          "tagName": "kakao-speech-bubble",
+          "summary": "One chat message, with a typing indicator that turns into it.",
+          "description": "One chat message as a bubble, with a tail on its sender's side. While the message is still being written (typing) the bubble is a small pill with three dots that jump one after the other. When the message arrives, the bubble grows to the size of the message and the dot that was moving opens up into a circle that uncovers the text. Vanilla JS, Shadow DOM, no deps.",
+          "attributes": [
+            {
+              "name": "side",
+              "description": "start (default) · end. start: an incoming message, at the start of the row with the tail on that side; end: your own message, at the end of the row. Follows the writing direction.",
+              "type": {
+                "text": "'start' | 'end'"
+              },
+              "default": "'start'"
+            },
+            {
+              "name": "tone",
+              "description": "none (default) · primary · muted. none: a subtle fill for start, the ink fill for end. primary: the ink fill (as the primary button). muted: a stronger subtle fill.",
+              "type": {
+                "text": "'none' | 'primary' | 'muted'"
+              },
+              "default": "'none'"
+            },
+            {
+              "name": "no-tail",
+              "description": "No tail: for the second and later messages of a run."
+            },
+            {
+              "name": "typing",
+              "description": "Shows the typing indicator instead of the content. Removing it reveals the content (see REVEAL)."
+            },
+            {
+              "name": "typing-label",
+              "description": "What assistive technology hears while typing. Default \"Typing\"."
+            },
+            {
+              "name": "hidden",
+              "description": "The native attribute: no bubble, no space."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "typing",
+              "description": "Reflects the typing attribute."
+            },
+            {
+              "kind": "field",
+              "name": "revealing",
+              "description": "true while the reveal runs (read-only)."
+            },
+            {
+              "kind": "method",
+              "name": "reveal",
+              "description": "Removes typing and returns a promise that resolves when the reveal has finished (or was stopped). Without typing it does nothing and resolves at once."
+            }
+          ],
+          "events": [
+            {
+              "name": "bubble-reveal",
+              "description": "{}   after a reveal has finished, at the bubble's final size. Also emitted as a trigger (shared/component-api.js). A stopped reveal sends nothing.",
+              "type": {
+                "text": "CustomEvent<{}>"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "The message: text, links, an image, a short list."
+            },
+            {
+              "name": "meta",
+              "description": "A small muted line under the message: time, \"Read\"."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--kakao-speech-bubble-bg",
+              "default": "var(--kakao-color-subtle, #f0f0f1)"
+            },
+            {
+              "name": "--kakao-speech-bubble-text",
+              "default": "var(--kakao-color-text, #18181b)"
+            },
+            {
+              "name": "--kakao-speech-bubble-end-bg",
+              "default": "var(--kakao-color-ink, #18181b)"
+            },
+            {
+              "name": "--kakao-speech-bubble-end-text",
+              "default": "var(--kakao-color-on-ink, #fafafa)"
+            },
+            {
+              "name": "--kakao-speech-bubble-primary-bg",
+              "default": "var(--kakao-color-ink, #18181b)"
+            },
+            {
+              "name": "--kakao-speech-bubble-primary-text",
+              "default": "var(--kakao-color-on-ink, #fafafa)"
+            },
+            {
+              "name": "--kakao-speech-bubble-muted-bg",
+              "default": "var(--kakao-color-subtle-strong, #e6e6e8)"
+            },
+            {
+              "name": "--kakao-speech-bubble-muted-text",
+              "default": "var(--kakao-color-text, #18181b)"
+            },
+            {
+              "name": "--kakao-speech-bubble-radius",
+              "default": "var(--kakao-radius-lg, 14px)"
+            },
+            {
+              "name": "--kakao-speech-bubble-tail-radius",
+              "default": "var(--kakao-radius-xs, 4px)"
+            },
+            {
+              "name": "--kakao-speech-bubble-tail-size",
+              "default": "8px"
+            },
+            {
+              "name": "--kakao-speech-bubble-padding-y",
+              "default": "0.5rem"
+            },
+            {
+              "name": "--kakao-speech-bubble-padding-x",
+              "default": "0.75rem"
+            },
+            {
+              "name": "--kakao-speech-bubble-max-width",
+              "default": "32rem"
+            },
+            {
+              "name": "--kakao-speech-bubble-font-size",
+              "default": "var(--kakao-font-size, 0.95rem)"
+            },
+            {
+              "name": "--kakao-speech-bubble-line-height",
+              "default": "1.4"
+            },
+            {
+              "name": "--kakao-speech-bubble-meta-font-size",
+              "default": "0.78em"
+            },
+            {
+              "name": "--kakao-speech-bubble-meta-opacity",
+              "default": "0.75"
+            },
+            {
+              "name": "--kakao-speech-bubble-meta-gap",
+              "default": "0.2rem"
+            },
+            {
+              "name": "--kakao-speech-bubble-dot-size",
+              "default": "7px"
+            },
+            {
+              "name": "--kakao-speech-bubble-dot-gap",
+              "default": "4px"
+            },
+            {
+              "name": "--kakao-speech-bubble-dot-opacity",
+              "default": "0.6"
+            },
+            {
+              "name": "--kakao-speech-bubble-jump",
+              "default": "5px"
+            },
+            {
+              "name": "--kakao-speech-bubble-pill-padding-y",
+              "default": "0.8rem"
+            },
+            {
+              "name": "--kakao-speech-bubble-pill-padding-x",
+              "default": "0.9rem"
+            },
+            {
+              "name": "--kakao-speech-bubble-loop-duration",
+              "default": "1.3s"
+            },
+            {
+              "name": "--kakao-speech-bubble-dot-stagger",
+              "default": "0.16s"
+            },
+            {
+              "name": "--kakao-speech-bubble-reveal-duration",
+              "default": "560ms"
+            },
+            {
+              "name": "--kakao-speech-bubble-reveal-easing",
+              "default": "var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1))"
+            },
+            {
+              "name": "--kakao-speech-bubble-fade-duration",
+              "default": "180ms"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "wrap"
+            },
+            {
+              "name": "tail"
+            },
+            {
+              "name": "bubble"
+            },
+            {
+              "name": "dots"
+            },
+            {
+              "name": "dot"
+            },
+            {
+              "name": "content"
+            },
+            {
+              "name": "meta"
+            }
+          ],
+          "kakao": {
+            "script": "components/speech-bubble/speech-bubble.js",
+            "css": [],
+            "frames": [
+              "components/speech-bubble/speech-bubble.frame.html"
+            ],
+            "lightDom": false,
+            "requires": [],
+            "enhancedBy": [],
+            "notFor": "A hint on hover: kakao-tooltip; a box of content: kakao-card."
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "kakao-speech-bubble",
+          "declaration": {
+            "name": "KakaoSpeechBubble",
+            "module": "components/speech-bubble/speech-bubble.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "components/spinner/spinner.js",
       "declarations": [
         {

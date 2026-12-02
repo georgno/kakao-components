@@ -118,6 +118,7 @@
     "kakao-setting": ["components/settings-group/settings-group.js",[],[],[]],
     "kakao-skeleton": ["components/skeleton/skeleton.js",[],[],[]],
     "kakao-slider": ["components/slider/slider.js",[],[],["kakao-number-input"]],
+    "kakao-speech-bubble": ["components/speech-bubble/speech-bubble.js",[],[],[]],
     "kakao-spinner": ["components/spinner/spinner.js",[],[],[]],
     "kakao-stack": ["components/stack/stack.js",[],[],[]],
     "kakao-step-switch": ["components/step-switch/step-switch.js",[],[],[]],

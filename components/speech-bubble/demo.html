@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>kakao-speech-bubble - Demo</title>
+<link rel="stylesheet" href="../../shared/tokens.css" />
+<link rel="stylesheet" href="../../shared/font.css" />
+<link rel="stylesheet" href="../../shared/themes.css" />
+<script src="../../shared/component-api.js"></script>
+<script src="../../shared/page-cloak.js"></script>
+<script src="../../components/theme-switch/theme-switch.js"></script>
+<link rel="stylesheet" href="../../shared/demo.css" />
+<link rel="stylesheet" href="../button/button.css" />
+<script src="../../shared/demo.js"></script>
+<script src="speech-bubble.js" defer></script>
+<style>
+  .chat { display: grid; gap: 0.35rem; }
+  .chat .run-break { margin-top: 0.5rem; }
+  .row { display: flex; align-items: flex-start; gap: 0.5rem; }
+  .row kakao-speech-bubble { flex: 1; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
+</style>
+<script src="../button/button.js" defer></script>
+<script src="../card/card.js" defer></script>
+<script src="../accordion/accordion.js" defer></script>
+<script src="../avatar/avatar.js" defer></script>
+<script src="../breadcrumb/breadcrumb.js" defer></script>
+<script src="../header-bar/header-bar.js" defer></script>
+</head>
+<body class="demo-page">
+<kakao-header-bar>
+  <kakao-theme-switch slot="end"></kakao-theme-switch>
+</kakao-header-bar>
+<main>
+  <header>
+    <div class="demo-nav">
+      <kakao-breadcrumb start-text="Home" start-url="../../index.html" list-data='[["Components", "../../components.html"], ["Speech bubble"]]'></kakao-breadcrumb>
+      <a class="back" href="construction.html">Construction page →</a>
+    </div>
+    <h1>Speech bubble</h1>
+    <p><code>&lt;kakao-speech-bubble&gt;</code> - one chat message, with a tail on its sender's side. While the message is being written it shows three jumping dots; when it arrives the bubble grows and the moving dot opens up to uncover the text. Put bubbles in a list with <code>role="log"</code>; for a hint on hover use <a href="../tooltip/demo.html">tooltip</a>.</p>
+  </header>
+
+  <h2>Bubble</h2>
+  <div class="grid">
+    <kakao-card>
+      <h3 slot="header">Sides · <code>side</code></h3>
+      <p class="muted"><code>start</code> (default) is an incoming message; <code>end</code> is your own, at the end of the row in the ink colour.</p>
+      <div class="chat" role="log" aria-label="Chat with Mina" data-demo-wrap>
+        <kakao-speech-bubble>Are you coming tonight?</kakao-speech-bubble>
+        <kakao-speech-bubble side="end">Yes, I'll be there at eight.</kakao-speech-bubble>
+      </div>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">A run of messages · <code>no-tail</code></h3>
+      <p class="muted">Only the first bubble of a run has a tail.</p>
+      <div class="chat" role="log" aria-label="Chat with Mina" data-demo-wrap>
+        <kakao-speech-bubble>Quick question about Friday.</kakao-speech-bubble>
+        <kakao-speech-bubble no-tail>Is the table booked for six or for eight people? Jonas asked whether he can bring his sister.</kakao-speech-bubble>
+        <kakao-speech-bubble no-tail>No rush.</kakao-speech-bubble>
+        <kakao-speech-bubble side="end" class="run-break">Eight, and yes, she is welcome.</kakao-speech-bubble>
+        <kakao-speech-bubble side="end" no-tail>I'll change the booking.</kakao-speech-bubble>
+      </div>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">Meta line · <code>slot="meta"</code></h3>
+      <div class="chat" role="log" aria-label="Chat with Mina" data-demo-wrap>
+        <kakao-speech-bubble>Sent you the photos.<span slot="meta">10:41</span></kakao-speech-bubble>
+        <kakao-speech-bubble side="end">Thanks, they're lovely!<span slot="meta">10:42 · Read</span></kakao-speech-bubble>
+      </div>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">Tones · <code>tone</code></h3>
+      <p class="muted"><code>primary</code> takes the ink fill on either side; <code>muted</code> a stronger subtle fill, for system notes.</p>
+      <div class="chat" role="log" aria-label="Tones" data-demo-wrap>
+        <kakao-speech-bubble tone="primary">A primary incoming message.</kakao-speech-bubble>
+        <kakao-speech-bubble tone="muted">Mina changed the group name.</kakao-speech-bubble>
+        <kakao-speech-bubble side="end" tone="muted">A muted outgoing message.</kakao-speech-bubble>
+      </div>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">With an avatar</h3>
+      <p class="muted">The bubble has no picture of its own; put a <code>kakao-avatar</code> next to it.</p>
+      <div class="chat" role="log" aria-label="Chat with Mina" data-demo-wrap>
+        <div class="row">
+          <kakao-avatar name="Mina Park" size="sm"></kakao-avatar>
+          <kakao-speech-bubble>Did you see the new menu?</kakao-speech-bubble>
+        </div>
+      </div>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">Right to left · <code>dir="rtl"</code></h3>
+      <p class="muted">Start and end follow the writing direction, and so does the tail.</p>
+      <div class="chat" role="log" aria-label="محادثة" dir="rtl" lang="ar" data-demo-wrap>
+        <kakao-speech-bubble>هل ستأتي الليلة؟</kakao-speech-bubble>
+        <kakao-speech-bubble side="end">نعم، في الثامنة.</kakao-speech-bubble>
+      </div>
+    </kakao-card>
+  </div>
+
+  <h2>Typing</h2>
+  <p>With <code>typing</code> the bubble is a small pill with three dots that jump one after the other. Remove it (or call <code>reveal()</code>) when the message arrives: the bubble grows to the message, and the dot that is moving opens into a circle that uncovers the text. A screen reader hears "Typing", then the message.</p>
+  <div class="grid">
+    <kakao-card>
+      <h3 slot="header">Typing indicator · <code>typing</code></h3>
+      <div class="chat" role="log" aria-label="Chat with Mina" data-demo-wrap>
+        <kakao-speech-bubble typing></kakao-speech-bubble>
+        <kakao-speech-bubble side="end" typing typing-label="You are typing"></kakao-speech-bubble>
+      </div>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">The message arrives · <code>reveal()</code></h3>
+      <p class="muted">Press "Message arrives" at different moments: the circle always opens from the dot that was moving.</p>
+      <div class="toolbar" data-demo-only>
+        <kakao-button id="arrive" label="Message arrives" size="sm"></kakao-button>
+        <kakao-button id="again" label="Type again" variant="secondary" size="sm"></kakao-button>
+      </div>
+      <div class="chat" role="log" aria-label="Chat with Mina" data-demo-wrap>
+        <kakao-speech-bubble>Where shall we meet?</kakao-speech-bubble>
+        <kakao-speech-bubble id="reply" side="end" typing></kakao-speech-bubble>
+      </div>
+      <template data-code>
+        <script>
+          const reply = document.getElementById('reply');
+          reply.textContent = 'At the fountain in front of the station, at a quarter to eight.';
+          await reply.reveal();   // or: reply.typing = false;
+        </script>
+      </template>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">A conversation</h3>
+      <p class="muted">Each reply types for a moment, then arrives. The list scrolls on <code>bubble-reveal</code>, once the bubble has its final size.</p>
+      <div class="toolbar" data-demo-only>
+        <kakao-button id="play" label="Play conversation" size="sm"></kakao-button>
+      </div>
+      <div class="chat" id="conversation" role="log" aria-label="Chat with Jonas" data-demo-wrap></div>
+      <template data-code>
+        <script>
+          const bubble = document.createElement('kakao-speech-bubble');
+          bubble.typing = true;
+          log.append(bubble);
+          // … when the message comes in:
+          bubble.textContent = message.text;
+          bubble.typing = false;
+          log.addEventListener('bubble-reveal', (e) => e.target.scrollIntoView({ block: 'nearest' }));
+        </script>
+      </template>
+    </kakao-card>
+  </div>
+</main>
+<script>
+  /* The message arrives / types again. */
+  (function () {
+    const reply = document.getElementById('reply');
+    const texts = [
+      'At the fountain in front of the station, at a quarter to eight.',
+      'Ok!',
+      'Let’s say the bakery on the corner. They have a bench outside, and if it rains we can wait inside with a coffee.',
+    ];
+    let i = 0;
+    document.getElementById('arrive').addEventListener('kakao-button-action', () => {
+      if (!reply.typing) return;
+      reply.textContent = texts[i++ % texts.length];
+      reply.reveal();
+    });
+    document.getElementById('again').addEventListener('kakao-button-action', () => {
+      reply.typing = true;
+    });
+  })();
+
+  /* A conversation that plays by itself. */
+  (function () {
+    const log = document.getElementById('conversation');
+    const script = [
+      ['start', 'Hey, are you still at the office?'],
+      ['end', 'Just leaving.'],
+      ['start', 'Could you pick up the cake on your way? It’s paid for, the name is Park.'],
+      ['end', 'Sure, I’ll be there in twenty minutes.'],
+    ];
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    let playing = false;
+    log.addEventListener('bubble-reveal', (e) => e.target.scrollIntoView({ block: 'nearest' }));
+    document.getElementById('play').addEventListener('kakao-button-action', async () => {
+      if (playing) return;
+      playing = true;
+      log.replaceChildren();
+      let last = '';
+      for (const [side, text] of script) {
+        await wait(500);
+        const bubble = document.createElement('kakao-speech-bubble');
+        bubble.setAttribute('side', side);
+        if (side === last) bubble.setAttribute('no-tail', '');
+        bubble.typing = true;
+        log.append(bubble);
+        await wait(900 + text.length * 25);
+        bubble.textContent = text;
+        await bubble.reveal();
+        last = side;
+      }
+      playing = false;
+    });
+  })();
+</script>
+</body>
+</html>

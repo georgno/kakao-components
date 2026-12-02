@@ -48,7 +48,7 @@
  *    different focused and blurred (a visible focus indicator), and Tab must
  *    move on.
  *  - Reduced motion: animations still running with prefers-reduced-motion:
- *    reduce once the page has settled. Those of busy indicators (spinner,
+ *    reduce once the page has settled. Those of busy indicators (spinner, typing dots,
  *    progress, skeleton) are listed as notes, not findings: a calm pulse is
  *    their reduced-motion form.
  *
@@ -378,7 +378,7 @@ function motion(page) {
       if (!(t.iterations === Infinity || t.endTime > 1000)) continue;
       const d = a.effect.target ? describe(a.effect.target).replace(/\[[^\]]*\]|"[^"]*"$/g, '').trim() : '(no target)';
       const key = `${a.animationName || a.transitionProperty || 'animation'} keeps running on ${d}`;
-      const f = found.get(key) || { text: key, count: 0, busy: /spinner|progress|skeleton|loading|busy/i.test(d) };
+      const f = found.get(key) || { text: key, count: 0, busy: /spinner|progress|skeleton|loading|busy|typing/i.test(d) };
       f.count++;
       found.set(key, f);
     }

@@ -101,6 +101,7 @@ const VALUES = {
     animation: ['shimmer', 'pulse', 'none'],
   },
   'kakao-slider': { 'scroll-input': BOOL_TEXT },
+  'kakao-speech-bubble': { side: ['start', 'end'], tone: ['none', 'primary', 'muted'] },
   'kakao-spinner': { size: SIZES, tone: ['none', 'primary', 'success', 'warning', 'danger', 'muted'] },
   'kakao-stack': { position: ['inline', 'bottom-right', 'bottom-left', 'top-right', 'top-left'] },
   'kakao-stepper': { orientation: ORIENTATION, collapse: COLLAPSE, clickable: ['', 'done', 'all'] },

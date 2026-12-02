@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>kakao-speech-bubble - Construction</title>
+<link rel="stylesheet" href="../../shared/tokens.css" />
+<link rel="stylesheet" href="../../shared/font.css" />
+<link rel="stylesheet" href="../../shared/themes.css" />
+<script src="../../shared/component-api.js"></script>
+<script src="../../shared/page-cloak.js"></script>
+<script src="../../components/theme-switch/theme-switch.js"></script>
+<link rel="stylesheet" href="../../shared/construction.css" />
+<link rel="stylesheet" href="../button/button.css" />
+<script src="../button/button.js" defer></script>
+<script src="speech-bubble.js" defer></script>
+<script src="../../shared/construction.js" defer></script>
+<style>
+  .chat { display: grid; gap: 0.35rem; max-width: 28rem; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
+</style>
+<script src="../header-bar/header-bar.js" defer></script>
+</head>
+<body>
+<kakao-header-bar>
+  <kakao-theme-switch slot="end"></kakao-theme-switch>
+</kakao-header-bar>
+<main data-construction data-target="speech-bubble" data-source="speech-bubble.js" data-title="Speech bubble">
+  <div class="construction-preview">
+    <figure>
+      <figcaption>Sides, run and meta</figcaption>
+      <div class="chat">
+        <kakao-speech-bubble>Are you coming tonight?</kakao-speech-bubble>
+        <kakao-speech-bubble no-tail>Jonas asked whether he can bring his sister, and if we could move the table to the window.</kakao-speech-bubble>
+        <kakao-speech-bubble side="end">Yes, at eight.<span slot="meta">10:42 · Read</span></kakao-speech-bubble>
+      </div>
+    </figure>
+    <figure>
+      <figcaption>Tones</figcaption>
+      <div class="chat">
+        <kakao-speech-bubble tone="primary">Primary</kakao-speech-bubble>
+        <kakao-speech-bubble tone="muted">Muted</kakao-speech-bubble>
+      </div>
+    </figure>
+    <figure>
+      <figcaption>Typing and reveal</figcaption>
+      <div class="toolbar">
+        <kakao-button id="toggle" label="Reveal" size="sm"></kakao-button>
+      </div>
+      <div class="chat">
+        <kakao-speech-bubble id="preview" typing>Great, see you at the fountain in front of the station!</kakao-speech-bubble>
+        <kakao-speech-bubble side="end" typing></kakao-speech-bubble>
+      </div>
+    </figure>
+  </div>
+
+  <script type="application/json" class="construction-manifest">
+  [
+    { "property": "--kakao-speech-bubble-bg", "label": "Start fill", "group": "Colour", "type": "color", "hint": "incoming, no tone" },
+    { "property": "--kakao-speech-bubble-text", "label": "Start text", "group": "Colour", "type": "color" },
+    { "property": "--kakao-speech-bubble-end-bg", "label": "End fill", "group": "Colour", "type": "color", "hint": "your own messages, no tone" },
+    { "property": "--kakao-speech-bubble-end-text", "label": "End text", "group": "Colour", "type": "color" },
+    { "property": "--kakao-speech-bubble-primary-bg", "label": "Primary fill", "group": "Colour", "type": "color" },
+    { "property": "--kakao-speech-bubble-primary-text", "label": "Primary text", "group": "Colour", "type": "color" },
+    { "property": "--kakao-speech-bubble-muted-bg", "label": "Muted fill", "group": "Colour", "type": "color" },
+    { "property": "--kakao-speech-bubble-muted-text", "label": "Muted text", "group": "Colour", "type": "color" },
+    { "property": "--kakao-speech-bubble-meta-opacity", "label": "Meta opacity", "group": "Colour", "type": "number" },
+    { "property": "--kakao-speech-bubble-dot-opacity", "label": "Dot opacity", "group": "Colour", "type": "number" },
+    { "property": "--kakao-speech-bubble-radius", "label": "Radius", "group": "Shape", "type": "radius" },
+    { "property": "--kakao-speech-bubble-tail-radius", "label": "Corner at the tail", "group": "Shape", "type": "radius" },
+    { "property": "--kakao-speech-bubble-tail-size", "label": "Tail size", "group": "Shape", "type": "length" },
+    { "property": "--kakao-speech-bubble-padding-y", "label": "Padding (vertical)", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-speech-bubble-padding-x", "label": "Padding (horizontal)", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-speech-bubble-max-width", "label": "Max width", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-speech-bubble-meta-gap", "label": "Meta gap", "group": "Size & spacing", "type": "length", "hint": "between message and meta line" },
+    { "property": "--kakao-speech-bubble-font-size", "label": "Font size", "group": "Typography", "type": "length" },
+    { "property": "--kakao-speech-bubble-line-height", "label": "Line height", "group": "Typography", "type": "number" },
+    { "property": "--kakao-speech-bubble-meta-font-size", "label": "Meta font size", "group": "Typography", "type": "length" },
+    { "property": "--kakao-speech-bubble-dot-size", "label": "Dot size", "group": "Typing", "type": "length" },
+    { "property": "--kakao-speech-bubble-dot-gap", "label": "Dot gap", "group": "Typing", "type": "length" },
+    { "property": "--kakao-speech-bubble-jump", "label": "Jump height", "group": "Typing", "type": "length" },
+    { "property": "--kakao-speech-bubble-pill-padding-y", "label": "Pill padding (vertical)", "group": "Typing", "type": "length" },
+    { "property": "--kakao-speech-bubble-pill-padding-x", "label": "Pill padding (horizontal)", "group": "Typing", "type": "length" },
+    { "property": "--kakao-speech-bubble-loop-duration", "label": "Loop", "group": "Motion", "type": "duration", "hint": "one round of the three dots" },
+    { "property": "--kakao-speech-bubble-dot-stagger", "label": "Dot stagger", "group": "Motion", "type": "duration", "hint": "between one dot's jump and the next" },
+    { "property": "--kakao-speech-bubble-reveal-duration", "label": "Reveal", "group": "Motion", "type": "duration" },
+    { "property": "--kakao-speech-bubble-reveal-easing", "label": "Reveal easing", "group": "Motion", "type": "easing" },
+    { "property": "--kakao-speech-bubble-fade-duration", "label": "Fade", "group": "Motion", "type": "duration", "hint": "each half of the cross-fade under reduced motion" }
+  ]
+  </script>
+</main>
+<script>
+  /* Reveal the preview, or set it typing again. */
+  window.addEventListener('load', () => {
+    const preview = document.getElementById('preview');
+    const toggle = document.getElementById('toggle');
+    toggle.addEventListener('kakao-button-action', () => {
+      if (preview.typing) {
+        preview.reveal();
+        toggle.setAttribute('label', 'Type again');
+      } else {
+        preview.typing = true;
+        toggle.setAttribute('label', 'Reveal');
+      }
+    });
+  });
+</script>
+</body>
+</html>
