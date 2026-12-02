@@ -219,20 +219,23 @@
         margin-inline-end: var(--_tail-size);
       }
 
-      /* The tail: a small corner-point at the first line, on the sender's side. */
+      /* The tail: a small corner-point at the first line, on the sender's side.
+         It reaches under the bubble's corner (tail radius + 1px), so tail and
+         bubble are one shape: no notch at the rounded corner, no seam. The
+         part under the bubble is covered by it in the same colour. */
       .tail {
         position: absolute;
         top: 0;
-        inset-inline-start: calc(-1 * var(--_tail-size) + 0.5px);
-        width: var(--_tail-size);
-        height: calc(var(--_tail-size) * 1.4);
+        inset-inline-start: calc(-1 * var(--_tail-size));
+        width: calc(var(--_tail-size) + var(--_tail-radius) + 1px);
+        height: max(calc(var(--_tail-size) * 1.4), calc(var(--_tail-radius) + 1px));
         background: var(--_fill);
-        clip-path: polygon(0 0, 100% 0, 100% 100%);
+        clip-path: polygon(0 0, 100% 0, 100% 100%, var(--_tail-size) 100%);
       }
       :host([side="end"]) .tail {
         inset-inline-start: auto;
-        inset-inline-end: calc(-1 * var(--_tail-size) + 0.5px);
-        clip-path: polygon(0 0, 100% 0, 0 100%);
+        inset-inline-end: calc(-1 * var(--_tail-size));
+        clip-path: polygon(0 0, 100% 0, calc(100% - var(--_tail-size)) 100%, 0 100%);
       }
       :host(:dir(rtl)) .tail { transform: scaleX(-1); }
       :host([no-tail]) .tail { display: none; }
@@ -386,6 +389,7 @@
         shadow = shadow || this.attachShadow({ mode: 'open' });
         shadow.replaceChildren(TEMPLATE.content.cloneNode(true));
       }
+      this._wrap = shadow.querySelector('.wrap');
       this._bubble = shadow.querySelector('.bubble');
       this._content = shadow.querySelector('.content');
       this._dots = Array.from(shadow.querySelectorAll('.typing-dot'));
@@ -584,7 +588,8 @@
       this._animations[0].finished.then(() => this._done(), () => {});
     }
 
-    /* Reduced motion: the dots fade out, then the finished bubble fades in. */
+    /* Reduced motion: the dots fade out, then the finished bubble (with its
+       tail) fades in. */
     _crossFade(settings) {
       const bubble = this._bubble;
       const timing = { duration: settings.fade, easing: 'ease-out', fill: 'forwards' };
@@ -596,7 +601,8 @@
         bubble.setAttribute('data-state', 'shown');
         this._content.removeAttribute('aria-hidden');
         this._renderLabel();
-        const fadeIn = bubble.animate([{ opacity: 0 }, { opacity: 1 }], timing);
+        // The wrap holds tail and bubble, so they fade in as one.
+        const fadeIn = this._wrap.animate([{ opacity: 0 }, { opacity: 1 }], timing);
         this._animations = [fadeIn];
         fadeIn.finished.then(() => this._done(), () => {});
       }, () => {});
