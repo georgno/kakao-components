@@ -78,14 +78,13 @@
          from script. */
       .marker {
         position: absolute;
-        top: 0;
+        top: var(--_marker-y, 0px);
         inset-inline-start: 0;
         z-index: 1;
         width: var(--_marker-width);
         height: var(--_marker-h, 0px);
         border-radius: var(--_marker-radius);
         background: var(--_marker);
-        transform: translateY(var(--_marker-y, 0px));
         opacity: 0;
         pointer-events: none;
       }

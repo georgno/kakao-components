@@ -221,14 +221,13 @@
          from script. */
       .marker {
         position: absolute;
-        top: 0;
+        top: var(--_marker-y, 0px);
         inset-inline-start: 0;
         z-index: 1;
         width: var(--_marker-width);
         height: var(--_marker-h, 0px);
         border-radius: var(--_marker-radius);
         background: var(--_marker);
-        transform: translateY(var(--_marker-y, 0px));
         opacity: 0;
         pointer-events: none;
       }
@@ -860,7 +859,11 @@
       // Halfway: the leading edge is at its target, the trailing one barely moved.
       const top = down ? y0 + (y1 - y0) * 0.15 : y1;
       const bottom = down ? y1 + h1 : (y0 + h0) - ((y0 + h0) - (y1 + h1)) * 0.15;
-      const frame = (ty, hh, s = 1) => ({ transform: `translateY(${ty}px) scaleX(${s})`, height: `${Math.max(0, hh)}px` });
+      // The vertical edges move by top and height (transform only thins the bar):
+      // a browser may run a transform on the compositor and height on the main
+      // thread (Firefox does), and while the page scrolls the two drift apart,
+      // so a translateY bar overshot.
+      const frame = (ty, hh, s = 1) => ({ top: `${ty}px`, height: `${Math.max(0, hh)}px`, transform: `scaleX(${s})` });
       this._markerMove = m.animate([
         { ...frame(y0, h0), easing },
         { ...frame(top, bottom - top, sx), offset: 0.5, easing },

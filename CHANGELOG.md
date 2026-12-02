@@ -21,6 +21,15 @@ upgrade is safe; the entries below them give the detail.
   measured): the scroll re-aims until it rests on the heading, and stops steering once the
   reader scrolls themselves.
 
+### Site only
+
+- Examples: a new Issue triage page (`issue-triage.html`), built with a selectable table,
+  bulk action bar, filter chips, slide-over detail sheet with speech-bubble comments,
+  new-issue and delete dialogs, empty state, command palette and toasts.
+- Toc: the marker bar no longer shoots past the clicked entry on a long jump down in Firefox.
+  It moves by `top` and `height` instead of `transform` and `height`, which Firefox draws
+  on different threads, so the bar's two edges drifted apart while the page scrolled.
+
 ## [0.14.0] - 2026-12-02
 
 **Upgrade:** none.
