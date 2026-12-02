@@ -19,6 +19,10 @@ upgrade is safe; the entries below them give the detail.
 - Speech bubble: on reveal the dot that was moving no longer grows into a visible disc; all
   three dots fade away and only the circular mask, still centred on that dot, uncovers the
   message.
+- Speech bubble: the tail now lines up with the bubble to the pixel. It was a clipped polygon,
+  drawn at the bubble's exact (fractional) position while the bubble's fill snaps to whole
+  pixels, so its top could sit a pixel lower or look soft; it is now drawn with backgrounds
+  that snap the same way.
 
 ## [0.13.0] - 2026-12-02
 

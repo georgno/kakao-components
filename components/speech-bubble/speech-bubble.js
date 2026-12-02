@@ -223,22 +223,39 @@
       /* The tail: a small corner-point at the first line, on the sender's side.
          It reaches under the bubble's corner (tail radius + 1px), so tail and
          bubble are one shape: no notch at the rounded corner, no seam. The
-         part under the bubble is covered by it in the same colour. */
+         part under the bubble is covered by it in the same colour.
+         Drawn with box backgrounds (a solid block and a gradient triangle),
+         not a clip-path: browsers snap a box's background to device pixels,
+         so tail and bubble land on the same pixel rows even when the bubble
+         sits at a fractional position; a clipped polygon would not. Physical
+         sides, so right to left flips the gradients rather than transforming. */
       .tail {
+        --_solid: linear-gradient(var(--_fill), var(--_fill));
         position: absolute;
         top: 0;
-        inset-inline-start: calc(-1 * var(--_tail-size));
         width: calc(var(--_tail-size) + var(--_tail-radius) + 1px);
         height: max(calc(var(--_tail-size) * 1.4), calc(var(--_tail-radius) + 1px));
-        background: var(--_fill);
-        clip-path: polygon(0 0, 100% 0, 100% 100%, var(--_tail-size) 100%);
       }
-      :host([side="end"]) .tail {
-        inset-inline-start: auto;
-        inset-inline-end: calc(-1 * var(--_tail-size));
-        clip-path: polygon(0 0, 100% 0, calc(100% - var(--_tail-size)) 100%, 0 100%);
+      /* Pointing left: start in left-to-right, end in right-to-left. */
+      .tail,
+      :host([side="end"]:dir(rtl)) .tail {
+        left: calc(-1 * var(--_tail-size));
+        right: auto;
+        background:
+          var(--_solid) right / calc(100% - var(--_tail-size)) 100% no-repeat,
+          linear-gradient(to bottom left, var(--_fill) calc(50% - 0.5px), transparent calc(50% + 0.5px))
+            left / var(--_tail-size) 100% no-repeat;
       }
-      :host(:dir(rtl)) .tail { transform: scaleX(-1); }
+      /* Pointing right: end in left-to-right, start in right-to-left. */
+      :host([side="end"]) .tail,
+      :host(:not([side="end"]):dir(rtl)) .tail {
+        left: auto;
+        right: calc(-1 * var(--_tail-size));
+        background:
+          var(--_solid) left / calc(100% - var(--_tail-size)) 100% no-repeat,
+          linear-gradient(to bottom right, var(--_fill) calc(50% - 0.5px), transparent calc(50% + 0.5px))
+            right / var(--_tail-size) 100% no-repeat;
+      }
       :host([no-tail]) .tail { display: none; }
 
       .bubble {
@@ -359,7 +376,7 @@
 
       @media (forced-colors: active) {
         .bubble { border: 1px solid CanvasText; }
-        .tail { background: CanvasText; }
+        .tail { --_fill: CanvasText; forced-color-adjust: none; }
         .typing-dot { background: CanvasText; forced-color-adjust: none; }
       }
     </style>
