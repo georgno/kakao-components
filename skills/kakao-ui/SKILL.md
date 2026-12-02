@@ -4,7 +4,7 @@ description: Build web pages with kakao-components (kakao-* web components, plai
 license: MIT
 metadata:
   author: kakao-components
-  version: "1.1"
+  version: "1.2"
 ---
 
 kakao-components: web components for server-rendered pages (PHP, Python, plain HTML). Plain JS, no build step, no framework, light and dark themes. Use it for every UI piece it has; write your own markup only for what CATALOG.md lists nothing for.
@@ -65,7 +65,7 @@ Space comes from `kakao-flow` (vertical gaps) and `kakao-grid` (columns that wra
 ## Rules
 
 - **Never invent attributes or values.** If `api.js` doesn't list it, it doesn't exist.
-- `tone`: neutral · primary · success · warning · danger (write `danger`, never `error`). `size`: sm · md · lg.
+- `tone` values differ per component (an alert has `info`, a spinner or speech bubble `none` and `muted`): take them from `api.js`. Write `danger`, never `error`. `size`: sm · md · lg.
 - JSON configuration goes in `list-data`, never `data`. Escape it in HTML attributes: PHP `htmlspecialchars(json_encode($d), ENT_QUOTES)`, Python `html.escape(json.dumps(d))`, JS `el.setAttribute('list-data', JSON.stringify(d))`.
 - `label` is the accessible name; an icon-only control always gets one.
 - Every action is a `<kakao-button>` (variant primary · secondary · ghost · danger); links in text stay `<a>`.
@@ -95,6 +95,8 @@ node tools/vendor.js ../myproject/web/kakao toast tabs  # only these and what th
 - `kakao-alert` with `tone="info"` or `"success"` hides itself after 8 s; a lasting note needs `duration="0"`.
 - `kakao-animated-number` is monospace by default (an odometer): in a heading or next to text, set `--kakao-animated-number-font-family: var(--kakao-font-family)`.
 - `kakao-number-input` sends `change` once a stepper press ends (like a native field); update live from `input`.
+- `kakao-speech-bubble`: put the bubbles in an element with `role="log"` (it announces new messages; the bubble does not). For a reply that is still being written, add the bubble with `typing`; when the message arrives, fill it and remove `typing` (or `await bubble.reveal()`) in the same task, in either order. Give every `kakao-image` in `slot="attachments"` a size (`width` and `ratio`) so the bubble grows to the right size; its corners are set by the bubble, never give it `radius`. Scroll the log on `bubble-reveal`, not before.
+- A pile of photos is `<kakao-stack direction="end">` of `kakao-image`; inside a speech bubble's `slot="attachments"` it fans out to the bubble's width by itself.
 - `kakao/tools/` holds the checkers (`api.js`, `style-check.js`, `visual-check.js`): run them from the project, as `node kakao/tools/…`. visual-check needs Playwright, which is not vendored.
 
 ## Before you finish

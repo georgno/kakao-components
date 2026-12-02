@@ -20,6 +20,10 @@ upgrade is safe; the entries below them give the detail.
 
 ### Added
 
+- Consumer skill (`skills/kakao-ui/`, 1.2): how to use the speech bubble (a `role="log"`
+  list, typing then reveal, sized attachment images, scrolling on `bubble-reveal`) and the
+  photo pile; `tone` values are now taken from `api.js` per component instead of one list.
+
 - Speech bubble: `slot="attachments"` for photos (`kakao-image`), a photo pile
   (`kakao-stack direction="end"`), file rows and link previews, above the text. The area
   sits 4px inside the bubble's edge and its outer corners follow the nesting rule (bubble
