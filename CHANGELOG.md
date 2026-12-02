@@ -14,6 +14,10 @@ upgrade is safe; the entries below them give the detail.
 
 **Upgrade:** none.
 
+## [0.14.0] - 2026-12-02
+
+**Upgrade:** none.
+
 ### Added
 
 - Speech bubble: `slot="attachments"` for photos (`kakao-image`), a photo pile
@@ -1420,7 +1424,8 @@ demo page and a construction page.
   `index.html` (the hero page).
 - Specs and change history in `openspec/`.
 
-[Unreleased]: https://github.com/georgno/kakao-components/compare/v0.13.1...HEAD
+[Unreleased]: https://github.com/georgno/kakao-components/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/georgno/kakao-components/compare/v0.13.1...v0.14.0
 [0.13.1]: https://github.com/georgno/kakao-components/compare/v0.13.0...v0.13.1
 [0.13.0]: https://github.com/georgno/kakao-components/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/georgno/kakao-components/compare/v0.11.0...v0.12.0
