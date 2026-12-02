@@ -1,0 +1,254 @@
+<template shadowrootmode="open"><style>
+      :host([hidden]) { display: none; }
+      :host {
+        /* @kakao-settings:start prefix=--kakao-floating-window- (written by construction.html, edit there) */
+        --_bg: var(--kakao-floating-window-bg, var(--kakao-color-raised, #ffffff));
+        --_header-bg: var(--kakao-floating-window-header-bg, var(--kakao-color-subtle, #f0f0f1));
+        --_text: var(--kakao-floating-window-text, var(--kakao-color-text, #18181b));
+        --_line: var(--kakao-floating-window-line, var(--kakao-color-line, #e5e7eb));
+        --_handle-color: var(--kakao-floating-window-handle-color, var(--kakao-color-border, #82828b));
+        --_focus: var(--kakao-floating-window-focus, var(--kakao-color-focus, #2563eb));
+        --_radius: var(--kakao-floating-window-radius, var(--kakao-radius-lg, 14px));
+        --_padding: var(--kakao-floating-window-padding, 1rem);
+        --_header-padding: var(--kakao-floating-window-header-padding, 6px);
+        --_footer-padding: var(--kakao-floating-window-footer-padding, 8px);
+        --_gap: var(--kakao-floating-window-gap, 0.5rem);
+        --_footer-gap: var(--kakao-floating-window-footer-gap, 0.5rem);
+        --_width: var(--kakao-floating-window-width, 34rem);
+        --_min-width: var(--kakao-floating-window-min-width, 18rem);
+        --_max-width: var(--kakao-floating-window-max-width, 56rem);
+        --_min-height: var(--kakao-floating-window-min-height, 12rem);
+        --_max-height: var(--kakao-floating-window-max-height, 78dvh);
+        --_margin: var(--kakao-floating-window-margin, 12px);
+        --_control-size: var(--kakao-floating-window-control-size, 1.75rem);
+        --_control-radius: var(--kakao-floating-window-control-radius, calc(var(--kakao-radius-lg, 14px) - var(--kakao-floating-window-header-padding, 6px)));
+        --_shadow: var(--kakao-floating-window-shadow, 0 12px 32px rgb(0 0 0 / .14), 0 0 0 1px color-mix(in srgb, var(--kakao-color-text, #18181b) 10%, transparent));
+        --_z: var(--kakao-floating-window-z, 55);
+        --_duration: var(--kakao-floating-window-duration, 180ms);
+        --_easing: var(--kakao-floating-window-easing, var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)));
+        /* @kakao-settings:end */
+
+        position: fixed;
+        inset: 0;
+        margin: 0 !important;
+        z-index: var(--_z);
+        display: block;
+        pointer-events: none;
+        visibility: hidden;
+        transition: visibility 0s linear var(--_duration);
+      }
+      :host([contained]) { position: absolute; }
+      :host([open]) {
+        visibility: visible;
+        transition: visibility 0s;
+      }
+
+      .panel {
+        position: absolute;
+        top: 0;
+        left: 0;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        width: min(var(--_width), calc(100% - var(--_margin) * 2));
+        min-width: min(var(--_min-width), calc(100% - var(--_margin) * 2));
+        max-width: min(var(--_max-width), calc(100% - var(--_margin) * 2));
+        max-height: min(var(--_max-height), calc(100% - var(--_margin) * 2));
+        border-top-left-radius: var(--_radius);
+        border-top-right-radius: var(--_radius);
+        border-bottom-right-radius: var(--_corner-br, var(--_radius));
+        border-bottom-left-radius: var(--_corner-bl, var(--_radius));
+        background: var(--_bg);
+        color: var(--_text);
+        box-shadow: var(--_shadow);
+        pointer-events: auto;
+        opacity: 0;
+        translate: var(--_x, 0px) var(--_y, 0px);
+        transform: scale(0.97);
+        transition:
+          opacity var(--_duration) var(--_easing),
+          transform var(--_duration) var(--_easing);
+      }
+      .panel[data-shown] {
+        opacity: 1;
+        transform: scale(1);
+      }
+      .panel[data-dragging],
+      .panel[data-resizing] {
+        transition: none;
+        user-select: none;
+      }
+      :host([minimized]) .panel {
+        height: auto !important;
+        min-height: 0 !important;
+      }
+
+      /* Draggable title bar with subtle surface tint and centered horizontal grabber.
+         Top, bottom and end padding are equal (--_header-padding) so the close button
+         sits equidistant from the top, end and divider edges, with concentric corners. */
+      .header {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: center;
+        gap: var(--_gap);
+        padding: var(--_header-padding) var(--_header-padding) var(--_header-padding) 0.75rem;
+        border-bottom: 1px solid var(--_line);
+        border-radius: var(--_radius) var(--_radius) 0 0;
+        background: var(--_header-bg);
+        touch-action: none;
+        cursor: grab;
+        flex: none;
+      }
+      .header:active { cursor: grabbing; }
+      :host([minimized]) .header {
+        border-bottom-color: transparent;
+        border-radius: var(--_radius);
+      }
+
+      .title {
+        justify-self: start;
+        min-width: 0;
+        max-width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+      }
+      .title ::slotted(*) {
+        margin: 0;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .handle {
+        justify-self: center;
+        display: inline-grid;
+        place-items: center;
+        padding: 0.25rem 0.45rem;
+        border: 0;
+        border-radius: var(--_control-radius);
+        background: transparent;
+        color: var(--_handle-color);
+        opacity: 0.65;
+        cursor: inherit;
+        transition: opacity 140ms var(--_easing), color 140ms var(--_easing);
+      }
+      .header:hover .handle,
+      .handle:focus-visible {
+        opacity: 1;
+        color: var(--_text);
+      }
+      .handle:focus-visible {
+        outline: 2px solid var(--_focus);
+        outline-offset: 2px;
+      }
+      .handle svg {
+        width: 1rem;
+        height: 1rem;
+        transform: rotate(90deg);
+      }
+
+      .controls {
+        justify-self: end;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.2rem;
+        flex: none;
+        cursor: default;
+      }
+      .ctrl-btn {
+        display: inline-grid;
+        place-items: center;
+        width: var(--_control-size);
+        height: var(--_control-size);
+        padding: 0;
+        border: 0;
+        border-radius: var(--_control-radius);
+        background: transparent;
+        color: var(--kakao-color-muted, #62626c);
+        cursor: pointer;
+        transition: background-color 140ms var(--_easing), color 140ms var(--_easing);
+      }
+      .ctrl-btn:hover {
+        background: var(--kakao-color-subtle-strong, #e6e6e8);
+        color: var(--_text);
+      }
+      .ctrl-btn:focus-visible {
+        outline: 2px solid var(--_focus);
+        outline-offset: 2px;
+      }
+      .ctrl-btn[hidden] { display: none; }
+      .ctrl-btn svg { width: 0.95rem; height: 0.95rem; }
+
+      .body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+        padding: var(--_padding);
+        overscroll-behavior: contain;
+      }
+      :host([minimized]) .body,
+      :host([minimized]) .footer,
+      :host([minimized]) .resizer { display: none; }
+
+      .footer {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        align-items: center;
+        gap: var(--_footer-gap);
+        padding: var(--_footer-padding);
+        border-top: 1px solid var(--_line);
+        flex: none;
+      }
+      .footer[hidden] { display: none; }
+
+      /* Corner resizer: a concentric arc hugging the outside of the bottom-end
+         rounded corner at an even gap, clear of footer buttons inside the window. */
+      .resizer {
+        position: absolute;
+        inset-inline-end: -9px;
+        bottom: -9px;
+        width: 23px;
+        height: 23px;
+        display: block;
+        color: var(--_handle-color);
+        opacity: 0.5;
+        cursor: nwse-resize;
+        touch-action: none;
+        transition: opacity 140ms var(--_easing), color 140ms var(--_easing);
+      }
+      .resizer:hover { opacity: 1; color: var(--_text); }
+      .resizer[hidden] { display: none; }
+      .resizer svg { display: block; width: 100%; height: 100%; overflow: visible; }
+      :host(:dir(rtl)) .resizer svg { transform: scaleX(-1); }
+
+      @media (prefers-reduced-motion: reduce) {
+        :host, .panel, .handle, .ctrl-btn, .resizer { transition: none; }
+      }
+      @media (forced-colors: active) {
+        .panel { border: 1px solid CanvasText; }
+      }
+    </style>
+    <div class="panel" part="panel" role="dialog">
+      <div class="header" part="header">
+        <div class="title" part="title"><slot name="header"></slot></div>
+        <button type="button" class="handle" part="handle" aria-roledescription="drag handle">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="4.5" r="1.2"/><circle cx="10.5" cy="4.5" r="1.2"/><circle cx="5.5" cy="8" r="1.2"/><circle cx="10.5" cy="8" r="1.2"/><circle cx="5.5" cy="11.5" r="1.2"/><circle cx="10.5" cy="11.5" r="1.2"/></svg>
+        </button>
+        <div class="controls" part="controls">
+          <button type="button" class="ctrl-btn minimize" part="minimize" hidden>
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3.5 11h9"/></svg>
+          </button>
+          <button type="button" class="ctrl-btn close" part="close">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="body" part="body"><slot></slot></div>
+      <div class="footer" part="footer" hidden><slot name="footer"></slot></div>
+      <div class="resizer" part="resizer" aria-hidden="true" hidden>
+        <svg viewBox="0 0 23 23" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19.9 3.5A20.25 20.25 0 0 1 3.5 19.9"/></svg>
+      </div>
+    </div></template>

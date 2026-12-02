@@ -1018,6 +1018,28 @@ npm test
       </div>
     </article>
 
+    <!-- ============================== Floating window ============================== -->
+    <article class="card">
+      <div class="component-head">
+        <h2>Floating window</h2>
+        <code>&lt;kakao-floating-window&gt;</code>
+        <a href="components/floating-window/construction.html">Construction</a>
+        <a href="components/floating-window/demo.html">Open demo →</a>
+      </div>
+      <p class="component-desc">A draggable, non-modal utility panel that stays open while the page remains usable. Top drag handle (pointer, touch and arrow keys), viewport clamping, optional corner resize (<code>resizable</code>), title-bar collapse (<code>minimizable</code>) and <code>localStorage</code> position persistence (<code>persist</code>).</p>
+      <div class="examples wide">
+        <div class="example full">
+          <h3>Contained preview · <code>contained</code> <code>minimizable</code></h3>
+          <div style="position:relative;height:14rem;border:1px dashed var(--line);border-radius:10px;background:var(--bg);overflow:hidden;">
+            <kakao-floating-window open contained minimizable placement="center" label="Preview window" style="--kakao-floating-window-width:19rem;">
+              <h3 slot="header">Inspector</h3>
+              <p style="margin:0;font-size:0.9rem;">Drag the top handle or header to move this window inside the frame.</p>
+            </kakao-floating-window>
+          </div>
+        </div>
+      </div>
+    </article>
+
     <!-- ============================== Flow ============================== -->
     <article class="card">
       <div class="component-head">

@@ -31,14 +31,54 @@
   ];
   const MENU_MAX = 5;
   const ALL = { href: 'examples.html', label: 'All examples' };
+  const DEBUG_KEY = 'kakao-site-debug-bar';
+  const SCRIPT_URL = document.currentScript ? new URL('debug-bar.js', document.currentScript.src).href : 'shared/debug-bar.js';
 
   window.kakaoSiteExamples = EXAMPLES.slice();
+
+  function isDebugBarEnabled() {
+    try { return localStorage.getItem(DEBUG_KEY) === '1'; } catch (_) { return false; }
+  }
+
+  function loadDebugBar() {
+    if (window.kakaoDebugBar) {
+      window.kakaoDebugBar.mount();
+      return;
+    }
+    if (document.querySelector('script[data-kakao-debug-loader]')) return;
+    const s = document.createElement('script');
+    s.src = SCRIPT_URL;
+    s.defer = true;
+    s.setAttribute('data-kakao-debug-loader', '');
+    document.head.append(s);
+  }
 
   function menuItems() {
     const items = EXAMPLES.slice(0, MENU_MAX).map(({ href, label }) => ({ label, value: href, href }));
     if (EXAMPLES.length > MENU_MAX) items.push('-', { label: ALL.label, value: ALL.href, href: ALL.href });
+    items.push('-', { type: 'checkbox', label: 'Debug bar', value: 'debug-bar', checked: isDebugBarEnabled() });
     return items;
   }
+
+  function syncMenu() {
+    const menu = document.querySelector('kakao-menu[data-site-examples]');
+    if (!menu) return;
+    menu.setAttribute('list-data', JSON.stringify(menuItems()));
+  }
+
+  function setDebugBarEnabled(on) {
+    const enabled = Boolean(on);
+    try { localStorage.setItem(DEBUG_KEY, enabled ? '1' : '0'); } catch (_) {}
+    if (enabled) loadDebugBar();
+    else if (window.kakaoDebugBar) window.kakaoDebugBar.unmount();
+    queueMicrotask(syncMenu);
+    window.dispatchEvent(new CustomEvent('kakao-debug-bar-change', { detail: { enabled } }));
+  }
+
+  window.kakaoSiteDebugBar = {
+    isEnabled: isDebugBarEnabled,
+    setEnabled: setDebugBarEnabled,
+  };
 
   const fileOf = (url) => new URL(url, location.href).pathname.split('/').pop() || 'index.html';
 
@@ -55,9 +95,16 @@
 
   function setup() {
     const menu = document.querySelector('kakao-menu[data-site-examples]');
-    if (!menu) return;
-    menu.setAttribute('list-data', JSON.stringify(menuItems()));
-    markCurrent();
+    if (menu) {
+      menu.setAttribute('list-data', JSON.stringify(menuItems()));
+      menu.addEventListener('menu-select', (e) => {
+        if (e.detail && e.detail.value === 'debug-bar') {
+          setDebugBarEnabled(e.detail.checked);
+        }
+      });
+      markCurrent();
+    }
+    if (isDebugBarEnabled()) loadDebugBar();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup);

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>kakao-floating-window - Demo</title>
+<link rel="stylesheet" href="../../shared/tokens.css" />
+<link rel="stylesheet" href="../../shared/font.css" />
+<link rel="stylesheet" href="../../shared/themes.css" />
+<script src="../../shared/component-api.js"></script>
+<script src="../../shared/page-cloak.js"></script>
+<script src="../../components/theme-switch/theme-switch.js"></script>
+<link rel="stylesheet" href="../../shared/demo.css" />
+<link rel="stylesheet" href="../button/button.css" />
+<script src="../../shared/demo.js"></script>
+<script src="../button/button.js" defer></script>
+<script src="floating-window.js" defer></script>
+<style>
+  .row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  .log { margin: 0.75rem 0 0; font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .stage {
+    position: relative;
+    height: 20rem;
+    border: 1px dashed var(--line);
+    border-radius: 10px;
+    background: var(--bg);
+    overflow: hidden;
+  }
+</style>
+<script src="../card/card.js" defer></script>
+<script src="../accordion/accordion.js" defer></script>
+<script src="../breadcrumb/breadcrumb.js" defer></script>
+<script src="../header-bar/header-bar.js" defer></script>
+</head>
+<body class="demo-page">
+<kakao-header-bar>
+  <kakao-theme-switch slot="end"></kakao-theme-switch>
+</kakao-header-bar>
+<main>
+  <header>
+    <div class="demo-nav">
+      <kakao-breadcrumb start-text="Home" start-url="../../index.html" list-data='[["Components", "../../components.html"], ["Floating window"]]'></kakao-breadcrumb>
+      <a class="back" href="construction.html">Construction page →</a>
+    </div>
+    <h1>Floating window</h1>
+    <p><code>&lt;kakao-floating-window&gt;</code> - a draggable, non-modal utility panel with a top drag handle, optional corner resizing, minimize toggle, and <code>localStorage</code> position persistence. The page stays usable while it is open.</p>
+  </header>
+
+  <h2>Persistent draggable window · <code>persist</code>, <code>resizable</code>, <code>minimizable</code></h2>
+  <p>Open the window, drag it by the top handle or header (or focus the handle and press arrow keys), resize it from the corner, reload the page and open it again: it returns to the same spot.</p>
+  <div class="grid">
+    <kakao-card data-code-with="demo-win">
+      <h3 slot="header">Inspector window</h3>
+      <div class="row" data-demo-only>
+        <kakao-button id="open-win" label="Open window" size="sm"></kakao-button>
+        <kakao-button id="reset-win" label="Reset position" variant="secondary" size="sm"></kakao-button>
+      </div>
+      <p class="log" id="win-log">Closed</p>
+      <template data-code>
+        <script>
+          const win = document.getElementById('demo-win');
+          win.open();
+          win.addEventListener('window-move', (e) => console.log(e.detail));
+        </script>
+      </template>
+    </kakao-card>
+  </div>
+
+  <h2>Contained preview · <code>contained</code></h2>
+  <p>With <code>contained</code>, the window drags and clamps inside its nearest positioned ancestor instead of the whole viewport.</p>
+  <div class="grid">
+    <kakao-card>
+      <h3 slot="header">Inside a frame</h3>
+      <div class="stage" data-demo-wrap>
+        <kakao-floating-window open contained minimizable placement="center" label="Notes" style="--kakao-floating-window-width: 18rem;">
+          <h3 slot="header">Quick notes</h3>
+          <p style="margin:0;font-size:0.9rem;">Drag me around inside this dashed box. Try arrow keys on the top handle too.</p>
+        </kakao-floating-window>
+      </div>
+    </kakao-card>
+  </div>
+</main>
+
+<kakao-floating-window id="demo-win" resizable minimizable placement="bottom-end" persist="kakao-demo-floating-window" label="Floating inspector">
+  <h2 slot="header">Inspector</h2>
+  <p style="margin:0;">This window is non-modal: you can keep clicking the page behind it while dragging or resizing it. Its position and size are saved in <code>localStorage</code>.</p>
+  <div slot="footer">
+    <kakao-button label="Close" variant="secondary" size="sm" data-close="done"></kakao-button>
+  </div>
+</kakao-floating-window>
+
+<script>
+  customElements.whenDefined('kakao-floating-window').then(() => {
+    const win = document.getElementById('demo-win');
+    const log = document.getElementById('win-log');
+    document.getElementById('open-win').addEventListener('kakao-button-action', () => win.toggle());
+    document.getElementById('reset-win').addEventListener('kakao-button-action', () => win.resetPosition());
+    win.addEventListener('window-open', (e) => { log.textContent = `Open at (${e.detail.x}, ${e.detail.y})`; });
+    win.addEventListener('window-move', (e) => { log.textContent = `Moved to (${e.detail.x}, ${e.detail.y}) via ${e.detail.source}`; });
+    win.addEventListener('window-resize', (e) => { log.textContent = `Resized to ${e.detail.width} × ${e.detail.height}`; });
+    win.addEventListener('window-close', (e) => { log.textContent = `Closed (${e.detail.reason})`; });
+  });
+</script>
+</body>
+</html>

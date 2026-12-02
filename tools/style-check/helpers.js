@@ -72,6 +72,7 @@ const VALUES = {
   'kakao-description-list': { layout: LAYOUT, size: SIZES_SM },
   'kakao-dialog': { size: SIZES, 'button-position': ['left', 'center', 'right'] },
   'kakao-empty-state': { size: SIZES_SM },
+  'kakao-floating-window': { placement: ['center', 'bottom-end', 'bottom-start', 'top-end', 'top-start'] },
   'kakao-flow': { gap: SIZES },
   'kakao-grid': { min: SIZES, gap: SIZES },
   'kakao-image': { fit: ['cover', 'contain'], loading: ['lazy', 'eager'] },

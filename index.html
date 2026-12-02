@@ -232,6 +232,46 @@
   }
   .mini-price kakao-animated-number { --kakao-animated-number-font-size: 1.375rem; --kakao-animated-number-font-weight: 600; }
   .mini-price small { font-size: 0.8125rem; font-weight: 400; color: var(--muted); letter-spacing: 0; }
+
+  /* ---- recently added spotlight ---- */
+  .spotlight { margin-top: 4.5rem; }
+  .spotlight-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 1rem;
+  }
+  .spotlight-desc {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--kakao-color-text-soft);
+  }
+  .spotlight-stage {
+    position: relative;
+    height: 9.5rem;
+    border: 1px dashed var(--kakao-color-line);
+    border-radius: var(--kakao-radius-md, 10px);
+    background: var(--kakao-color-page);
+    overflow: hidden;
+  }
+  .spotlight-chat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .spotlight-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid var(--kakao-color-line);
+    border-radius: var(--kakao-radius-md, 10px);
+    background: var(--kakao-color-page);
+    font-size: 0.875rem;
+  }
+  .spotlight-toggle-row span { color: var(--kakao-color-text); font-weight: 500; }
 </style>
 </head>
 <body>
@@ -254,14 +294,14 @@
     <section>
       <p class="eyebrow">A small library, taken seriously</p>
       <h1>The parts of the app people <u>actually touch</u>.</h1>
-      <p class="lede">Seventy-two web components for forms, navigation, overlays and feedback. Plain JavaScript, no framework, no dependencies - and a theme system whose contrast is checked on every commit.</p>
+      <p class="lede">Seventy-three web components for forms, navigation, overlays and feedback. Plain JavaScript, no framework, no dependencies - and a theme system whose contrast is checked on every commit.</p>
       <div class="actions">
         <kakao-button label="Browse the components" icon="fas fa-arrow-right" icon-position="right" href="components.html"></kakao-button>
         <kakao-button label="Kitchen sink" variant="ghost" href="kitchen-sink.html"></kakao-button>
         <kakao-button label="Style guide" variant="ghost" href="styleguide.html"></kakao-button>
       </div>
       <ul class="facts">
-        <li><b>72</b> components</li>
+        <li><b>73</b> components</li>
         <li><b>7</b> themes</li>
         <li><b>0</b> dependencies</li>
         <li><b>v0.14.0</b> <a class="facts-link" href="changelog.html">changelog</a></li>
@@ -352,6 +392,66 @@
       </kakao-card>
     </section>
   </div>
+
+  <section class="spotlight">
+    <kakao-flow gap="md">
+      <kakao-section-header heading="Recently added" count="4" description="New components and interactive examples from the latest releases.">
+        <kakao-button slot="actions" label="Full changelog" variant="ghost" size="sm" href="changelog.html"></kakao-button>
+      </kakao-section-header>
+      <kakao-grid min="md" gap="md">
+        <kakao-card>
+          <h3 slot="header" class="spotlight-head">Breakdown bar <kakao-badge tone="primary">New</kakao-badge></h3>
+          <kakao-flow gap="sm">
+            <kakao-breakdown-bar size="sm" label="Issues by status" interactive show-value format="both"
+              list-data='[{"id":"open","label":"Open","value":4,"tone":"ink"},{"id":"in-progress","label":"In progress","value":2,"tone":"primary"},{"id":"closed","label":"Closed","value":2,"tone":"success"}]'></kakao-breakdown-bar>
+            <p class="spotlight-desc">Multi-part proportional slices in one bar. Hover a slice to round it off and preview its share; click to select.</p>
+          </kakao-flow>
+          <kakao-button slot="footer" label="Open demo" variant="secondary" size="sm" href="components/breakdown-bar/demo.html"></kakao-button>
+        </kakao-card>
+
+        <kakao-card>
+          <h3 slot="header" class="spotlight-head">Floating window <kakao-badge tone="primary">New</kakao-badge></h3>
+          <kakao-flow gap="sm">
+            <div class="spotlight-stage">
+              <kakao-floating-window open contained minimizable placement="center" label="Mini inspector" style="--kakao-floating-window-width:16.5rem;--kakao-floating-window-padding:0.7rem;">
+                <h4 slot="header" style="font-size:0.88rem;">Inspector</h4>
+                <p style="margin:0;font-size:0.82rem;color:var(--kakao-color-text-soft);">Drag the centered grip to move me around.</p>
+              </kakao-floating-window>
+            </div>
+            <p class="spotlight-desc">Non-modal draggable utility panel with centered grip handle, corner resize and <code>localStorage</code> position persistence.</p>
+          </kakao-flow>
+          <kakao-button slot="footer" label="Open demo" variant="secondary" size="sm" href="components/floating-window/demo.html"></kakao-button>
+        </kakao-card>
+
+        <kakao-card>
+          <h3 slot="header" class="spotlight-head">Speech bubble <kakao-badge outline>v0.14</kakao-badge></h3>
+          <kakao-flow gap="sm">
+            <div class="spotlight-chat" role="log" aria-label="Sample conversation">
+              <kakao-speech-bubble>Attachments and reactions shipped in v0.14.</kakao-speech-bubble>
+              <kakao-speech-bubble side="end">
+                Looks sharp in every theme!
+                <span slot="reactions">🎉 3</span>
+              </kakao-speech-bubble>
+            </div>
+            <p class="spotlight-desc">Chat bubbles with tails, typing indicator reveal, corner-fitted attachments and reaction pills.</p>
+          </kakao-flow>
+          <kakao-button slot="footer" label="Open demo" variant="secondary" size="sm" href="components/speech-bubble/demo.html"></kakao-button>
+        </kakao-card>
+
+        <kakao-card>
+          <h3 slot="header" class="spotlight-head">Issue triage &amp; Debug bar <kakao-badge outline>Examples</kakao-badge></h3>
+          <kakao-flow gap="sm">
+            <p class="spotlight-desc">A full issue triage inbox built from the library alone, plus a toggleable site-wide debug bar backed by a floating window.</p>
+            <div class="spotlight-toggle-row">
+              <span>Try the Debug bar on this page</span>
+              <kakao-switch-group id="spotlight-debug-toggle" label="Debug bar" list-data='[{"name":"debug-bar","label":"","checked":false}]'></kakao-switch-group>
+            </div>
+          </kakao-flow>
+          <kakao-button slot="footer" label="Open issue triage" variant="secondary" size="sm" href="issue-triage.html"></kakao-button>
+        </kakao-card>
+      </kakao-grid>
+    </kakao-flow>
+  </section>
 </main>
 <script>
   // The wall's theme picker walks Light, Umber, Dark and Forest so the page
@@ -635,6 +735,20 @@
       seen.observe(root, { attributes: true, attributeFilter: ['data-kakao-cloak'] });
     }
   });
+
+  // Sync the spotlight Debug bar switch with the header Examples menu.
+  (() => {
+    const toggle = document.getElementById('spotlight-debug-toggle');
+    const dbg = window.kakaoSiteDebugBar;
+    if (!toggle || !dbg) return;
+    customElements.whenDefined('kakao-switch-group').then(() => {
+      if (typeof toggle.setChecked === 'function') toggle.setChecked(0, dbg.isEnabled());
+    });
+    toggle.addEventListener('switch-change', (e) => dbg.setEnabled(e.detail.checked));
+    window.addEventListener('kakao-debug-bar-change', (e) => {
+      if (typeof toggle.setChecked === 'function') toggle.setChecked(0, Boolean(e.detail.enabled));
+    });
+  })();
 </script>
 </body>
 </html>

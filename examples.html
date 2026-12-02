@@ -16,7 +16,8 @@
   .example-card h2 { margin: 0; font-size: 1.05rem; }
   .example-card h2 a { color: inherit; text-decoration: none; }
   .example-card h2 a:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .example-card p { margin: 0; color: var(--kakao-color-text-soft, #3f3f46); font-size: 0.92rem; }
+  .example-card p { margin: 0; color: var(--kakao-color-text-soft); font-size: 0.92rem; }
+  .example-card-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
 </style>
 </head>
 <body>
@@ -51,13 +52,32 @@
   {
     const list = document.getElementById('example-list');
     const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const dbg = window.kakaoSiteDebugBar;
+    const dbgOn = Boolean(dbg && dbg.isEnabled());
     list.innerHTML = (window.kakaoSiteExamples || []).map((e) => `
       <kakao-card class="example-card">
         <kakao-flow gap="sm">
           <h2><a href="${escapeHtml(e.href)}">${escapeHtml(e.label)}</a></h2>
           <p>${escapeHtml(e.text)}</p>
         </kakao-flow>
-      </kakao-card>`).join('');
+      </kakao-card>`).join('') + `
+      <kakao-card class="example-card">
+        <kakao-flow gap="sm">
+          <div class="example-card-head">
+            <h2>Debug bar</h2>
+            <kakao-switch-group id="examples-debug-toggle" label="Debug bar" list-data='[{"name":"debug-bar","label":"","checked":${dbgOn ? 'true' : 'false'}}]'></kakao-switch-group>
+          </div>
+          <p>Floating site-wide inspector built from the library: live theme tokens, page component inventory, breakdown bar and event log. Toggle here or from the Examples menu.</p>
+        </kakao-flow>
+      </kakao-card>`;
+
+    const toggle = document.getElementById('examples-debug-toggle');
+    if (toggle && dbg) {
+      toggle.addEventListener('switch-change', (e) => dbg.setEnabled(e.detail.checked));
+      window.addEventListener('kakao-debug-bar-change', (e) => {
+        if (typeof toggle.setChecked === 'function') toggle.setChecked(0, Boolean(e.detail.enabled));
+      });
+    }
   }
 </script>
 </body>

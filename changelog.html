@@ -29,6 +29,29 @@
   .release p { margin: 0.75rem 0 0; max-width: 68ch; }
   .release ul { margin: 0; padding-left: 1.15rem; display: grid; gap: 0.35rem; max-width: 72ch; }
   .release li strong { color: var(--kakao-color-text, #18181b); }
+  .release a.comp-link {
+    color: var(--kakao-color-text);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--kakao-color-primary) 45%, transparent);
+    text-underline-offset: 3px;
+    border-radius: 3px;
+  }
+  .release a.comp-link:hover {
+    color: var(--kakao-color-primary);
+    text-decoration-color: var(--kakao-color-primary);
+  }
+  .release a.comp-link:focus-visible {
+    outline: 2px solid var(--kakao-color-focus);
+    outline-offset: 2px;
+  }
+  .release a.comp-subject { font-weight: 600; }
+  .release a.comp-link code {
+    color: inherit;
+    transition: background-color 140ms ease;
+  }
+  .release a.comp-link:hover code {
+    background: color-mix(in srgb, var(--kakao-color-primary) 14%, transparent);
+  }
   .changelog-error { margin-top: 2rem; }
 </style>
 </head>
@@ -73,15 +96,165 @@
     const box = document.getElementById('releases');
 
     const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     // Only web and relative links: never javascript: or data:.
     const safeUrl = (u) => (/^(https?:\/\/|[\w./#-])/i.test(u) && !/^(javascript|data|vbscript):/i.test(u) ? u : '#');
 
-    function inline(text) {
-      let s = escapeHtml(text);
-      s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
-      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-      s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, label, url) => `<a href="${escapeHtml(safeUrl(url))}">${label}</a>`);
-      return s;
+    // Built from custom-elements.json: maps tag names and component titles to demo URLs.
+    const tagLinks = new Map();
+    const nameLinks = new Map();
+    let multiNameRe = null;
+    const SITE_PAGES = new Set([
+      'index.html', 'components.html', 'examples.html', 'kitchen-sink.html',
+      'bmi-calculator.html', 'issue-triage.html', 'styleguide.html', 'tokens.html', 'changelog.html',
+    ]);
+
+    function buildComponentIndex(manifest) {
+      if (!manifest || !Array.isArray(manifest.modules)) return;
+      const multiNames = [];
+      for (const mod of manifest.modules) {
+        const m = String(mod.path || '').match(/^components\/([^/]+)\//);
+        if (!m) continue;
+        const folder = m[1];
+        const url = `components/${folder}/demo.html`;
+        const plain = folder.replace(/-/g, ' ');
+        nameLinks.set(plain.toLowerCase(), url);
+        if (folder.includes('-')) {
+          nameLinks.set(folder.toLowerCase(), url);
+          multiNames.push(plain);
+        }
+        for (const decl of mod.declarations || []) {
+          if (decl.tagName) tagLinks.set(decl.tagName.toLowerCase(), url);
+        }
+      }
+      // Common singular/plural aliases used in CHANGELOG.md headings.
+      const aliases = [
+        ['buttons', 'button'],
+        ['cards', 'card'],
+        ['chips', 'chip'],
+        ['badges', 'badge'],
+        ['dialogs', 'dialog'],
+        ['sheets', 'aside-sheet'],
+        ['toasts', 'toast'],
+        ['sliders', 'slider'],
+        ['switches', 'switch-group'],
+        ['tables', 'table'],
+        ['tooltips', 'tooltip'],
+        ['popovers', 'popover'],
+        ['menus', 'menu'],
+        ['avatars', 'avatar'],
+        ['accordions', 'accordion'],
+        ['alerts', 'alert'],
+        ['breadcrumbs', 'breadcrumb'],
+        ['checkboxes', 'checkbox'],
+        ['progress bar', 'progress'],
+        ['steppers', 'stepper'],
+      ];
+      aliases.forEach(([alias, folder]) => {
+        const url = nameLinks.get(folder.replace(/-/g, ' '));
+        if (url && !nameLinks.has(alias)) nameLinks.set(alias, url);
+      });
+      if (multiNames.length) {
+        multiNames.sort((a, b) => b.length - a.length);
+        multiNameRe = new RegExp(`\\b(${multiNames.map(escapeRe).join('|')})\\b`, 'gi');
+      }
+    }
+
+    function linkTagCode(rawCode) {
+      const trimmed = rawCode.trim();
+      const tagMatch = trimmed.match(/^<?(kakao-[a-z0-9-]+)>?$/i);
+      if (tagMatch) {
+        const url = tagLinks.get(tagMatch[1].toLowerCase());
+        if (url) return `<a class="comp-link" href="${escapeHtml(url)}"><code>${escapeHtml(rawCode)}</code></a>`;
+      }
+      if (SITE_PAGES.has(trimmed)) {
+        return `<a class="comp-link" href="${escapeHtml(trimmed)}"><code>${escapeHtml(rawCode)}</code></a>`;
+      }
+      return `<code>${escapeHtml(rawCode)}</code>`;
+    }
+
+    function linkProse(escaped) {
+      let out = escaped.replace(/\b(kakao-[a-z0-9-]+)\b/gi, (match, tag) => {
+        const url = tagLinks.get(tag.toLowerCase());
+        return url ? `<a class="comp-link" href="${escapeHtml(url)}">${match}</a>` : match;
+      });
+      if (multiNameRe) {
+        out = out.replace(multiNameRe, (match) => {
+          const url = nameLinks.get(match.toLowerCase());
+          return url ? `<a class="comp-link" href="${escapeHtml(url)}">${match}</a>` : match;
+        });
+      }
+      return out;
+    }
+
+    function linkSubject(rawText) {
+      // Turn leading "Component name:" (or "A and B:") on a bullet into clickable link(s).
+      const colon = rawText.indexOf(':');
+      if (colon <= 0 || colon > 42) return null;
+      const head = rawText.slice(0, colon);
+      if (/[`[\]*<>]/.test(head)) return null;
+      const direct = nameLinks.get(head.trim().toLowerCase());
+      if (direct) {
+        return {
+          html: `<a class="comp-link comp-subject" href="${escapeHtml(direct)}">${escapeHtml(head)}</a>:`,
+          rest: rawText.slice(colon + 1),
+        };
+      }
+      // Handle "Dialog and aside sheet:" / "Slider, number input:" style prefixes.
+      const parts = head.split(/(\s+and\s+|,\s*)/i);
+      if (parts.length > 1) {
+        let matched = false;
+        const rendered = parts.map((part, i) => {
+          if (i % 2 === 1) return escapeHtml(part);
+          const url = nameLinks.get(part.trim().toLowerCase());
+          if (!url) return escapeHtml(part);
+          matched = true;
+          return `<a class="comp-link comp-subject" href="${escapeHtml(url)}">${escapeHtml(part)}</a>`;
+        }).join('');
+        if (matched) return { html: `${rendered}:`, rest: rawText.slice(colon + 1) };
+      }
+      return null;
+    }
+
+    function inline(text, isItem) {
+      let prefix = '';
+      let body = text;
+      if (isItem) {
+        const subj = linkSubject(text);
+        if (subj) {
+          prefix = subj.html;
+          body = subj.rest;
+        }
+      }
+      // Tokenize code spans and markdown links first so component linking never
+      // nests inside existing <a> or unrelated <code> tags.
+      const tokens = [];
+      const tokenRe = /`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)/g;
+      let last = 0;
+      let m;
+      while ((m = tokenRe.exec(body)) !== null) {
+        if (m.index > last) tokens.push({ type: 'text', value: body.slice(last, m.index) });
+        if (m[1] !== undefined) tokens.push({ type: 'code', value: m[1] });
+        else tokens.push({ type: 'link', label: m[2], url: m[3] });
+        last = tokenRe.lastIndex;
+      }
+      if (last < body.length) tokens.push({ type: 'text', value: body.slice(last) });
+
+      const rendered = tokens.map((tok) => {
+        if (tok.type === 'code') return linkTagCode(tok.value);
+        if (tok.type === 'link') {
+          return `<a href="${escapeHtml(safeUrl(tok.url))}">${escapeHtml(tok.label)}</a>`;
+        }
+        let s = escapeHtml(tok.value);
+        s = s.replace(/\*\*([^*]+)\*\*/g, (_, inner) => `<strong>${linkProse(inner)}</strong>`);
+        // Link component names only outside <strong> we just processed: split on tags.
+        return s.split(/(<[^>]+>)/g).map((seg, i, arr) => {
+          if (seg.startsWith('<')) return seg;
+          if (arr[i - 1] === '<strong>') return seg;
+          return linkProse(seg);
+        }).join('');
+      }).join('');
+      return prefix + rendered;
     }
 
     function parse(md) {
@@ -148,12 +321,12 @@
 
     function renderBlocks(blocks) {
       return blocks.map((b) => (b.type === 'p'
-        ? `<p>${inline(b.text)}</p>`
-        : `<ul>${b.items.map((i) => `<li>${inline(i)}</li>`).join('')}</ul>`)).join('');
+        ? `<p>${inline(b.text, false)}</p>`
+        : `<ul>${b.items.map((i) => `<li>${inline(i, true)}</li>`).join('')}</ul>`)).join('');
     }
 
     function render({ intro, releases }) {
-      if (intro.length) document.getElementById('intro').innerHTML = intro.map(inline).join(' ');
+      if (intro.length) document.getElementById('intro').innerHTML = intro.map((t) => inline(t, false)).join(' ');
       const shown = releases.filter((r) => r.blocks.length || r.groups.some((g) => g.blocks.length));
       box.innerHTML = shown.map((r) => {
         const title = r.version === 'Unreleased' ? 'Unreleased' : `v${escapeHtml(r.version)}`;
@@ -171,9 +344,17 @@
       box.innerHTML = '<div class="card changelog-error"><p>The changelog could not be loaded. Browsers don\'t let a page read files when it is opened straight from disk; run <code>node tools/construct-server.js</code> and open the page from there, or read <a href="CHANGELOG.md">CHANGELOG.md</a> directly.</p></div>';
     }
 
-    const loading = fetch('CHANGELOG.md', { cache: 'no-cache' })
-      .then((res) => { if (!res.ok) throw new Error(res.status); return res.text(); })
-      .then((md) => render(parse(md)))
+    const manifestPromise = fetch('custom-elements.json', { cache: 'no-cache' })
+      .then((res) => (res.ok ? res.json() : null))
+      .catch(() => null);
+    const mdPromise = fetch('CHANGELOG.md', { cache: 'no-cache' })
+      .then((res) => { if (!res.ok) throw new Error(res.status); return res.text(); });
+
+    const loading = Promise.all([mdPromise, manifestPromise])
+      .then(([md, manifest]) => {
+        buildComponentIndex(manifest);
+        render(parse(md));
+      })
       .catch(fail);
     // Keep the page hidden until the releases are in, so nothing pops in.
     if (window.kakaoCloak) window.kakaoCloak.wait(loading);

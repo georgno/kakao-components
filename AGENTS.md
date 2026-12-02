@@ -71,12 +71,13 @@ render into a shadow root (with slots where they take content).
   don't flicker. A page with any unframed component takes that fallback. It's for this
   project's pages only, not part of any component.
 - The top-level pages (index, components, styleguide, tokens, changelog, examples and the
-  example pages kitchen-sink and bmi-calculator) share one shell: loader head and the same
+  example pages kitchen-sink, bmi-calculator and issue-triage) share one shell: loader head and the same
   header bar (`data-site-bar`: site links, the Examples menu, theme menu, settings; its
   styles in `shared/site-shell.css`). Links between pages are ordinary navigations (page
   transitions were dropped). A new top-level page copies that shell. The example pages are
   listed once, in `shared/site-nav.js`: the bar's Examples menu shows the first five and,
-  once there are more, "All examples" (`examples.html`, which lists them all).
+  once there are more, "All examples" (`examples.html`, which lists them all), followed by
+  a checkbox entry that toggles the site-wide Debug bar (`shared/debug-bar.js`).
 - Demo pages (`<body class="demo-page">`) show every example as a `<kakao-card>`, title in
   `<h3 slot="header">`, one card per row (a `.grid` of them is one column there). A layout
   the example needs inside the card (a row of buttons, a form) goes in a `data-demo-wrap`

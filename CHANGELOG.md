@@ -16,12 +16,22 @@ upgrade is safe; the entries below them give the detail.
 
 ### Added
 
+- `<kakao-floating-window>`: a draggable, non-modal floating utility panel (inspector, tool
+  palette, mini tool) with a subtle tinted header bar, centered horizontal 6-dot drag handle
+  (pointer, touch, and keyboard arrow keys), automatic `ResizeObserver` viewport clamping,
+  concentric footer corner fitting, optional `resizable` outer curved corner-arc grip,
+  `minimizable` title-bar collapse, and `persist` `localStorage` position/size persistence.
 - `<kakao-breakdown-bar>`: a proportional multi-part bar with a legend (storage by type,
   issues by status or priority). Supports `list-data` segments with semantic tones
   (`neutral`, `primary`, `success`, `warning`, `danger`, `ink`) or custom `color`, optional
   `max` remainder track, `format` (`value`, `percent`, `both`), `size` (`sm`, `md`, `lg`),
-  hover highlighting with live value preview (`segment-hover`), and `interactive` clickable
-  slices and legend items (`selected`, cancelable `segment-select`, Escape to clear).
+  hover highlighting with pill rounding, grayscale dimming of inactive slices and live value
+  preview (`segment-hover`), and `interactive` clickable slices and legend items (`selected`,
+  cancelable `segment-select`, Escape to clear).
+- Button: labelled toggle buttons inside `.kakao-button-segment` now size to their label
+  with horizontal padding instead of keeping the square icon-only width.
+- Consumer skill (`skills/kakao-ui/`, 1.3): added guidance for `kakao-breakdown-bar` and
+  `kakao-floating-window`.
 
 ### Fixed
 
@@ -32,9 +42,22 @@ upgrade is safe; the entries below them give the detail.
 
 ### Site only
 
-- Examples: a new Issue triage page (`issue-triage.html`), built with a selectable table,
-  bulk action bar, filter chips, slide-over detail sheet with speech-bubble comments,
-  new-issue and delete dialogs, empty state, command palette and toasts.
+- Landing page (`index.html`): added a **Recently added** spotlight section with live
+  miniature previews for `kakao-breakdown-bar`, `kakao-floating-window`,
+  `kakao-speech-bubble`, and the new examples (including a live Debug bar toggle).
+- Changelog (`changelog.html`): component names, tag references and site page filenames now
+  render as clickable links straight to each component's demo page (built dynamically from
+  `custom-elements.json`).
+- Examples: a toggleable **Debug bar** (`shared/debug-bar.js`), switched on or off from a
+  checkbox entry in the header bar's Examples menu (or on `examples.html`) and persisted
+  across pages. Shows live theme, component count, viewport, load timing and captured
+  events with active-section highlighting, and opens a draggable `<kakao-floating-window>`
+  inspector (persisted in `localStorage`) with Overview, Components (with page highlighting),
+  live Event log and computed Theme tokens.
+- Examples: a new Issue triage page (`issue-triage.html`), built with interactive breakdown
+  bars, portrait avatars, a selectable table, bulk action bar, filter chips, slide-over
+  detail sheet with speech-bubble comments, new-issue and delete dialogs, empty state,
+  command palette and toasts.
 - Toc: the marker bar no longer shoots past the clicked entry on a long jump down in Firefox.
   It moves by `top` and `height` instead of `transform` and `height`, which Firefox draws
   on different threads, so the bar's two edges drifted apart while the page scrolled.

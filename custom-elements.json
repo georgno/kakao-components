@@ -6374,6 +6374,332 @@
     },
     {
       "kind": "javascript-module",
+      "path": "components/floating-window/floating-window.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "KakaoFloatingWindow",
+          "tagName": "kakao-floating-window",
+          "summary": "A draggable, non-modal floating utility panel (inspector, tool palette) that remembers its position.",
+          "description": "A draggable, non-modal floating utility panel: a debug inspector, tool palette, mini calculator or live preview that stays open while the visitor interacts with the page. Includes a drag handle (pointer, touch and arrow keys), viewport clamping, optional corner resizing and localStorage position persistence. Vanilla JS, Shadow DOM, no deps.",
+          "attributes": [
+            {
+              "name": "open",
+              "description": "Boolean. Present = shown. Kept in sync with open() / close().",
+              "type": {
+                "text": "boolean"
+              }
+            },
+            {
+              "name": "label",
+              "description": "Accessible name when there is no slot=\"header\" element."
+            },
+            {
+              "name": "placement",
+              "description": "center (default) · bottom-end · bottom-start · top-end · top-start: initial position when no saved position exists.",
+              "type": {
+                "text": "'center' | 'bottom-end' | 'bottom-start' | 'top-end' | 'top-start'"
+              },
+              "default": "'center'"
+            },
+            {
+              "name": "persist",
+              "description": "Saves and restores the window's position (and size when resizable) in localStorage. Give a storage key string, or leave empty to use \"kakao-floating-window:<id>\"."
+            },
+            {
+              "name": "resizable",
+              "description": "Adds a bottom-end corner handle to resize the window."
+            },
+            {
+              "name": "minimizable",
+              "description": "Adds a button in the header to collapse the window to its title bar."
+            },
+            {
+              "name": "minimized",
+              "description": "Boolean. Present while collapsed to its title bar.",
+              "type": {
+                "text": "boolean"
+              }
+            },
+            {
+              "name": "no-dismiss",
+              "description": "Escape does not close the window."
+            },
+            {
+              "name": "no-close-button",
+              "description": "Hides the built-in close button in the header."
+            },
+            {
+              "name": "close-label",
+              "description": "Accessible name of the close button. Default \"Close\"."
+            },
+            {
+              "name": "handle-label",
+              "description": "Accessible name of the drag handle. Default \"Move window\"."
+            },
+            {
+              "name": "minimize-label",
+              "description": "Accessible name of the minimize button. Default \"Minimize\"."
+            },
+            {
+              "name": "contained",
+              "description": "Render inside the nearest positioned ancestor instead of the viewport (for previews)."
+            },
+            {
+              "name": "hidden",
+              "description": "Hides the component."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "isOpen",
+              "description": "true while open (read-only)."
+            },
+            {
+              "kind": "field",
+              "name": "minimized",
+              "description": "Reflects the minimized attribute (boolean)."
+            },
+            {
+              "kind": "field",
+              "name": "position",
+              "description": "Current { x, y } in pixels relative to the viewport (read-only)."
+            },
+            {
+              "kind": "method",
+              "name": "open",
+              "description": "Show the window (restoring persisted position if set)."
+            },
+            {
+              "kind": "method",
+              "name": "close",
+              "description": "Hide the window; returnValue reaches window-close.",
+              "parameters": [
+                {
+                  "name": "returnValue?"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "toggle",
+              "description": "Open or close the window."
+            },
+            {
+              "kind": "method",
+              "name": "setPosition",
+              "description": "Move the window (clamped to viewport) and persist.",
+              "parameters": [
+                {
+                  "name": "x"
+                },
+                {
+                  "name": "y"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "resetPosition",
+              "description": "Clear saved storage and move back to placement."
+            }
+          ],
+          "events": [
+            {
+              "name": "window-open",
+              "description": "{ x, y } the window opened.",
+              "type": {
+                "text": "CustomEvent<{ x, y }>"
+              }
+            },
+            {
+              "name": "window-close",
+              "description": "{ reason, returnValue } the window closed. reason: button · escape · method · attribute.",
+              "type": {
+                "text": "CustomEvent<{ reason, returnValue }>"
+              }
+            },
+            {
+              "name": "window-move",
+              "description": "{ x, y, source } the window moved. source: drag · keyboard · api.",
+              "type": {
+                "text": "CustomEvent<{ x, y, source }>"
+              }
+            },
+            {
+              "name": "window-resize",
+              "description": "{ width, height } the window was resized.",
+              "type": {
+                "text": "CustomEvent<{ width, height }>"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "The scrollable body."
+            },
+            {
+              "name": "header",
+              "description": "The title row, e.g. <h2 slot=\"header\">; names the window."
+            },
+            {
+              "name": "footer",
+              "description": "Optional action row at the bottom of the window."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--kakao-floating-window-bg",
+              "default": "var(--kakao-color-raised, #ffffff)"
+            },
+            {
+              "name": "--kakao-floating-window-header-bg",
+              "default": "var(--kakao-color-subtle, #f0f0f1)"
+            },
+            {
+              "name": "--kakao-floating-window-text",
+              "default": "var(--kakao-color-text, #18181b)"
+            },
+            {
+              "name": "--kakao-floating-window-line",
+              "default": "var(--kakao-color-line, #e5e7eb)"
+            },
+            {
+              "name": "--kakao-floating-window-handle-color",
+              "default": "var(--kakao-color-border, #82828b)"
+            },
+            {
+              "name": "--kakao-floating-window-focus",
+              "default": "var(--kakao-color-focus, #2563eb)"
+            },
+            {
+              "name": "--kakao-floating-window-radius",
+              "default": "var(--kakao-radius-lg, 14px)"
+            },
+            {
+              "name": "--kakao-floating-window-padding",
+              "default": "1rem"
+            },
+            {
+              "name": "--kakao-floating-window-header-padding",
+              "default": "6px"
+            },
+            {
+              "name": "--kakao-floating-window-footer-padding",
+              "default": "8px"
+            },
+            {
+              "name": "--kakao-floating-window-gap",
+              "default": "0.5rem"
+            },
+            {
+              "name": "--kakao-floating-window-footer-gap",
+              "default": "0.5rem"
+            },
+            {
+              "name": "--kakao-floating-window-width",
+              "default": "34rem"
+            },
+            {
+              "name": "--kakao-floating-window-min-width",
+              "default": "18rem"
+            },
+            {
+              "name": "--kakao-floating-window-max-width",
+              "default": "56rem"
+            },
+            {
+              "name": "--kakao-floating-window-min-height",
+              "default": "12rem"
+            },
+            {
+              "name": "--kakao-floating-window-max-height",
+              "default": "78dvh"
+            },
+            {
+              "name": "--kakao-floating-window-margin",
+              "default": "12px"
+            },
+            {
+              "name": "--kakao-floating-window-control-size",
+              "default": "1.75rem"
+            },
+            {
+              "name": "--kakao-floating-window-control-radius",
+              "default": "calc(var(--kakao-radius-lg, 14px) - var(--kakao-floating-window-header-padding, 6px))"
+            },
+            {
+              "name": "--kakao-floating-window-shadow",
+              "default": "0 12px 32px rgb(0 0 0 / .14), 0 0 0 1px color-mix(in srgb, var(--kakao-color-text, #18181b) 10%, transparent)"
+            },
+            {
+              "name": "--kakao-floating-window-z",
+              "default": "55"
+            },
+            {
+              "name": "--kakao-floating-window-duration",
+              "default": "180ms"
+            },
+            {
+              "name": "--kakao-floating-window-easing",
+              "default": "var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1))"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "panel"
+            },
+            {
+              "name": "header"
+            },
+            {
+              "name": "handle"
+            },
+            {
+              "name": "title"
+            },
+            {
+              "name": "controls"
+            },
+            {
+              "name": "minimize"
+            },
+            {
+              "name": "close"
+            },
+            {
+              "name": "body"
+            }
+          ],
+          "kakao": {
+            "script": "components/floating-window/floating-window.js",
+            "css": [],
+            "frames": [
+              "components/floating-window/floating-window.frame.html"
+            ],
+            "lightDom": false,
+            "requires": [],
+            "enhancedBy": [],
+            "notFor": "A modal confirmation: kakao-dialog; an edge-docked panel: kakao-aside-sheet."
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "kakao-floating-window",
+          "declaration": {
+            "name": "KakaoFloatingWindow",
+            "module": "components/floating-window/floating-window.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "components/flow/flow.js",
       "declarations": [
         {

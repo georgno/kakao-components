@@ -4,7 +4,7 @@ description: Build web pages with kakao-components (kakao-* web components, plai
 license: MIT
 metadata:
   author: kakao-components
-  version: "1.2"
+  version: "1.3"
 ---
 
 kakao-components: web components for server-rendered pages (PHP, Python, plain HTML). Plain JS, no build step, no framework, light and dark themes. Use it for every UI piece it has; write your own markup only for what CATALOG.md lists nothing for.
@@ -97,6 +97,8 @@ node tools/vendor.js ../myproject/web/kakao toast tabs  # only these and what th
 - `kakao-number-input` sends `change` once a stepper press ends (like a native field); update live from `input`.
 - `kakao-speech-bubble`: put the bubbles in an element with `role="log"` (it announces new messages; the bubble does not). For a reply that is still being written, add the bubble with `typing`; when the message arrives, fill it and remove `typing` (or `await bubble.reveal()`) in the same task, in either order. Give every `kakao-image` in `slot="attachments"` a size (`width` and `ratio`) so the bubble grows to the right size; its corners are set by the bubble, never give it `radius`. Scroll the log on `bubble-reveal`, not before.
 - A pile of photos is `<kakao-stack direction="end">` of `kakao-image`; inside a speech bubble's `slot="attachments"` it fans out to the bubble's width by itself.
+- `kakao-breakdown-bar`: proportional multi-part slices in one bar (`list-data` or `.items`); add `interactive` for clickable selection (`selected`, cancelable `segment-select`) and `max` when showing remaining capacity on the track.
+- `kakao-floating-window`: non-modal draggable utility panel (`open`, `close()`, `toggle()`); use `persist="key"` to remember `{ x, y }` (and `{ width, height }` with `resizable`) in `localStorage`, `minimizable` for title-bar collapse, and `placement` for the first-open corner.
 - `kakao/tools/` holds the checkers (`api.js`, `style-check.js`, `visual-check.js`): run them from the project, as `node kakao/tools/…`. visual-check needs Playwright, which is not vendored.
 
 ## Before you finish

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>kakao-floating-window - Construction</title>
+<link rel="stylesheet" href="../../shared/tokens.css" />
+<link rel="stylesheet" href="../../shared/font.css" />
+<link rel="stylesheet" href="../../shared/themes.css" />
+<script src="../../shared/component-api.js"></script>
+<script src="../../shared/page-cloak.js"></script>
+<script src="../../components/theme-switch/theme-switch.js"></script>
+<link rel="stylesheet" href="../../shared/construction.css" />
+<link rel="stylesheet" href="../button/button.css" />
+<script src="../button/button.js" defer></script>
+<script src="floating-window.js" defer></script>
+<script src="../../shared/construction.js" defer></script>
+<style>
+  .stage {
+    position: relative;
+    height: 18rem;
+    border: 1px dashed var(--kakao-color-line, #e5e7eb);
+    border-radius: 10px;
+    background: var(--kakao-color-page, #f6f7f9);
+    overflow: hidden;
+  }
+</style>
+<script src="../header-bar/header-bar.js" defer></script>
+</head>
+<body>
+<kakao-header-bar>
+  <kakao-theme-switch slot="end"></kakao-theme-switch>
+</kakao-header-bar>
+<main data-construction data-target="floating-window" data-source="floating-window.js" data-title="Floating window">
+  <div class="construction-preview">
+    <figure>
+      <figcaption>Contained preview · drag handle, minimize, resize</figcaption>
+      <div class="stage">
+        <kakao-floating-window open contained resizable minimizable placement="center" label="Preview" style="--kakao-floating-window-width: 20rem;">
+          <h2 slot="header">Inspector</h2>
+          <p style="margin:0;">Drag the handle or header to reposition, or pull the bottom-end corner to resize.</p>
+          <div slot="footer">
+            <kakao-button label="Close" variant="secondary" size="sm" data-close></kakao-button>
+          </div>
+        </kakao-floating-window>
+      </div>
+    </figure>
+  </div>
+
+  <script type="application/json" class="construction-manifest">
+  [
+    { "property": "--kakao-floating-window-bg", "label": "Surface", "group": "Colour", "type": "color" },
+    { "property": "--kakao-floating-window-header-bg", "label": "Header bar", "group": "Colour", "type": "color" },
+    { "property": "--kakao-floating-window-text", "label": "Text", "group": "Colour", "type": "color" },
+    { "property": "--kakao-floating-window-line", "label": "Divider", "group": "Colour", "type": "color" },
+    { "property": "--kakao-floating-window-handle-color", "label": "Handle", "group": "Colour", "type": "color" },
+    { "property": "--kakao-floating-window-focus", "label": "Focus ring", "group": "Colour", "type": "color" },
+    { "property": "--kakao-floating-window-shadow", "label": "Shadow", "group": "Elevation", "type": "shadow" },
+    { "property": "--kakao-floating-window-z", "label": "Z-index", "group": "Elevation", "type": "number", "min": 10, "max": 200, "step": 5 },
+    { "property": "--kakao-floating-window-radius", "label": "Radius", "group": "Shape", "type": "radius" },
+    { "property": "--kakao-floating-window-control-radius", "label": "Control radius", "group": "Shape", "type": "radius" },
+    { "property": "--kakao-floating-window-width", "label": "Default width", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-floating-window-min-width", "label": "Min width", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-floating-window-max-width", "label": "Max width", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-floating-window-min-height", "label": "Min height", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-floating-window-max-height", "label": "Max height", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-floating-window-padding", "label": "Body padding", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-floating-window-header-padding", "label": "Header padding", "group": "Size & spacing", "type": "length", "hint": "top, end and bottom inset" },
+    { "property": "--kakao-floating-window-footer-padding", "label": "Footer padding", "group": "Size & spacing", "type": "length", "hint": "even inset around footer buttons" },
+    { "property": "--kakao-floating-window-gap", "label": "Header gap", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-floating-window-footer-gap", "label": "Footer gap", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-floating-window-margin", "label": "Viewport margin", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-floating-window-control-size", "label": "Header button size", "group": "Handle", "type": "length" },
+    { "property": "--kakao-floating-window-duration", "label": "Duration", "group": "Motion", "type": "duration" },
+    { "property": "--kakao-floating-window-easing", "label": "Easing", "group": "Motion", "type": "easing" }
+  ]
+  </script>
+</main>
+</body>
+</html>
