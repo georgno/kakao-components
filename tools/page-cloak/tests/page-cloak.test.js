@@ -68,3 +68,26 @@ test('viewportTags picks visible undrawn tags down through limit, skipping hidde
   // Only header-bar, visible card, tree-view, and accordion needed getBoundingClientRect
   assert.equal(rectCalls, 4);
 });
+
+test('the preloaded fonts exist and are the ones the site CSS uses', () => {
+  const fs = require('fs');
+  const { FONTS } = require(path.join(__dirname, '../../../shared/page-cloak.js'));
+  const shared = path.join(__dirname, '../../../shared');
+  const css = fs.readFileSync(path.join(shared, 'font.css'), 'utf8') + fs.readFileSync(path.join(shared, 'vendor/fontawesome/css/subset.css'), 'utf8');
+  for (const file of FONTS) {
+    assert.ok(fs.existsSync(path.join(shared, file)), `${file} exists`);
+    assert.ok(css.includes(path.basename(file)), `${file} is used by font.css or the icon subset`);
+  }
+});
+
+test('the render hold waits for an id no page has, and ends before the safety reveal', () => {
+  const fs = require('fs');
+  const { HOLD_ID, HOLD_MAX } = require(path.join(__dirname, '../../../shared/page-cloak.js'));
+  const root = path.join(__dirname, '../../..');
+  for (const page of fs.readdirSync(root).filter((f) => f.endsWith('.html'))) {
+    assert.ok(!fs.readFileSync(path.join(root, page), 'utf8').includes(`id="${HOLD_ID}"`), `${page} has no #${HOLD_ID}`);
+  }
+  const source = fs.readFileSync(path.join(root, 'shared/page-cloak.js'), 'utf8');
+  const safety = Number(/setTimeout\(reveal, (\d+)\)/.exec(source)[1]);
+  assert.ok(HOLD_MAX < safety, 'the hold is released before the safety reveal');
+});

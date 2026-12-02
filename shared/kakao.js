@@ -31,6 +31,21 @@
  * files the page already loads itself, are skipped: pages that load single
  * files keep working, with or without the loader.
  *
+ * First-screen memory (opt-in, data-first-screen on this script tag): the
+ * loader remembers, per page and browser tab (sessionStorage), the tags on the
+ * page's first screen (outside [hidden], top above 1.25 viewport heights).
+ * On the next visit it loads them from <head>, before the body is parsed, as
+ * render-blocking files, so the browser keeps the previous page on screen
+ * until they have run instead of drawing a page still waiting for them. The
+ * elements they define are not defined before parsing ends: the definitions
+ * are held and made when the document stops loading, in the parser's last
+ * task, before any frame, so every component upgrades with its children
+ * parsed, as with defer. The hold on rendering ends after HOLD_MAX (2 s)
+ * whatever happens. Browsers without render-blocking load the files early
+ * all the same.
+ *
+ *   <script src="kakao/shared/kakao.js" data-first-screen><\/script>
+ *
  * Code that calls a component's methods waits for it:
  *
  *   kakaoLoader.load('kakao-toast').then(() => …);   // also loads it
@@ -128,6 +143,8 @@
   const THEME_SWITCH = 'kakao-theme-switch';
   const PICKER = 'theme-picker'; // an attribute theme-switch.js wires up
   const REVEAL_AFTER = 3000; // ms: show a tag that is still not defined
+  const HOLD_MAX = 2000; // ms: the latest render-blocking first-screen files stop blocking
+  const MEMORY = 'kakao-loader:'; // sessionStorage key prefix, + the page's path
 
   const root = document.documentElement;
   const me = document.currentScript || document.querySelector('script[src*="kakao.js"]');
@@ -211,9 +228,16 @@
     });
   }
 
-  function addLink(file) {
+  /** Stop render-blocking after HOLD_MAX, so a stalled file never freezes the page. */
+  function block(el) {
+    el.setAttribute('blocking', 'render');
+    setTimeout(() => el.removeAttribute('blocking'), HOLD_MAX);
+  }
+
+  function addLink(file, blocking) {
     return new Promise((resolve) => {
       const link = document.createElement('link');
+      if (blocking) block(link);
       link.rel = 'stylesheet';
       link.href = url(file);
       link.onload = () => resolve();
@@ -223,9 +247,10 @@
     });
   }
 
-  function addScript(file) {
+  function addScript(file, blocking) {
     return new Promise((resolve) => {
       const script = document.createElement('script');
+      if (blocking) block(script);
       script.src = url(file);
       script.async = false; // run in insertion order: dependencies first
       script.onload = () => resolve();
@@ -234,8 +259,13 @@
     });
   }
 
-  /** Load `tags` and everything they need; resolves once all of it has run. */
-  function request(tags) {
+  /**
+   * Load `tags` and everything they need; resolves once all of it has run.
+   * `blocking` (the first-screen memory, from <head>): insert every file now,
+   * render-blocking, instead of each script after its CSS; nothing upgrades
+   * before parsing ends (holdDefinitions), so the order no longer matters.
+   */
+  function request(tags, blocking) {
     const order = [];
     const visit = (t) => {
       if (requested.has(t) || !MAP[t]) return;
@@ -275,7 +305,13 @@
     setTimeout(() => reveal(order), REVEAL_AFTER);
     // Files download in parallel; scripts go in after their CSS and after the
     // previous batch's scripts, so the insertion order is the dependency order.
-    inserted = Promise.all([inserted, ...styles.map(addLink), ...waits]).then(() => scripts.map(addScript));
+    if (blocking) {
+      const links = styles.map((f) => addLink(f, true));
+      const runs = scripts.map((f) => addScript(f, true));
+      inserted = Promise.all([inserted, ...links, ...waits]).then(() => runs);
+    } else {
+      inserted = Promise.all([inserted, ...styles.map(addLink), ...waits]).then(() => scripts.map(addScript));
+    }
     loaded = Promise.all([loaded, inserted.then((runs) => Promise.all(runs))]);
     return loaded;
   }
@@ -305,6 +341,66 @@
     const deferred = new Set();
     collect(root, visible, deferred);
     return request(merge(visible, deferred));
+  }
+
+  // ---- first-screen memory (data-first-screen) ------------------------------
+  const remember = !!(me && me.hasAttribute('data-first-screen'));
+  const memoryKey = MEMORY + location.pathname;
+
+  /** Tag names on the first screen: outside [hidden], drawn (not display: none), top above `limit`. */
+  function firstScreen(elements, limit) {
+    const tags = new Set();
+    for (const el of elements) {
+      const tag = el.localName;
+      if (!MAP[tag] || tags.has(tag) || el.closest('[hidden]')) continue;
+      if (!el.getClientRects().length) continue; // display: none, here or above
+      if (el.getBoundingClientRect().top < limit) tags.add(tag);
+    }
+    return [...tags];
+  }
+
+  /**
+   * Until parsing ends, keep the classes passed to customElements.define and
+   * define them on the first readystatechange ("interactive"), which the
+   * parser fires in its last task: elements upgrade with their children
+   * parsed, before any frame. get() answers from the held classes too (a
+   * component extending another reads its class).
+   */
+  function holdDefinitions(registry) {
+    const define = registry.define.bind(registry);
+    const get = registry.get.bind(registry);
+    const held = new Map();
+    registry.define = (name, cls, options) => {
+      if (document.readyState !== 'loading') return define(name, cls, options);
+      if (get(name) || held.has(name)) throw new DOMException(`"${name}" has already been defined`, 'NotSupportedError');
+      held.set(name, [cls, options]);
+      return undefined;
+    };
+    registry.get = (name) => get(name) || (held.has(name) ? held.get(name)[0] : undefined);
+    const release = () => {
+      document.removeEventListener('readystatechange', release);
+      registry.define = define;
+      registry.get = get;
+      held.forEach(([cls, options], name) => define(name, cls, options));
+    };
+    document.addEventListener('readystatechange', release);
+    return release;
+  }
+
+  if (remember && !document.body) {
+    let known = [];
+    try { known = JSON.parse(sessionStorage.getItem(memoryKey) || '[]'); } catch { /* storage blocked */ }
+    known = Array.isArray(known) ? known.filter((t) => MAP[t]) : [];
+    if (known.length) {
+      holdDefinitions(window.customElements);
+      request(known, true);
+    }
+  }
+  if (remember) {
+    document.addEventListener('DOMContentLoaded', () => {
+      const tags = firstScreen(document.body.querySelectorAll(TAGS.join(',')), (window.innerHeight || 800) * 1.25);
+      try { sessionStorage.setItem(memoryKey, JSON.stringify(tags)); } catch { /* storage blocked */ }
+    }, { once: true });
   }
 
   new MutationObserver((records) => {

@@ -23,6 +23,12 @@ use (also tags added later): component-api.js, the components it needs, its ligh
 script, in order; tags stay hidden until defined (at most 3 s, or until a file fails). Before calling a component's methods:
 `kakaoLoader.ready.then(…)` (everything the page uses) or `kakaoLoader.load('kakao-toast').then(…)`.
 
+For sites whose pages link to each other, add `data-first-screen` to the loader's script tag: it
+remembers each page's first-screen components (per browser tab) and on the next visit loads them from
+`<head>`, holding rendering until they have run (at most 2 s), so the browser keeps the previous page on
+screen instead of showing one still waiting for its components. Components still upgrade after their
+children are parsed, as with `defer`.
+
 Or load single files (the loader skips what a page loads itself):
 
 ```html

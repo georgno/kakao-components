@@ -14,6 +14,32 @@ upgrade is safe; the entries below them give the detail.
 
 **Upgrade:** none.
 
+### Added
+
+- Loader: `data-first-screen` on the `kakao.js` script tag, for sites whose pages link to
+  each other. The loader remembers, per page and browser tab (sessionStorage), the
+  components on the page's first screen (outside `[hidden]`, drawn, top above 1.25 viewport
+  heights) and on the next visit loads them from `<head>`, before the body is parsed, as
+  render-blocking files: the browser keeps the previous page on screen until they have run
+  instead of drawing a page still waiting for them. Their `customElements.define()` calls
+  are held until parsing ends, so every component still upgrades with its children parsed,
+  as with `defer`. The hold ends after 2 s whatever happens. Without the attribute nothing
+  changes.
+
+### Site only
+
+- No empty page between the site's pages. `shared/page-cloak.js` hid the new page's body
+  and the browser drew that empty page about 0.1 s after a click, until the components and
+  fonts were ready. The cloak now holds rendering until the page is parsed
+  (`<link rel="expect" blocking="render">`, released after 2 s), so the browser keeps the
+  previous page on screen, and the top-level pages use the loader's `data-first-screen`.
+  The cloak no longer waits for the web fonts (that wait often ran to its 1.5 s cap on the
+  components list, cached or not); it preloads Inter Tight and the icon subset instead.
+  Measured on a cached click (4x CPU, fast 4G): the empty page lasted about 0.2 s before
+  the landing page, 0.8–2.6 s before the components list and 0.1 s before the examples
+  page; now the previous page goes straight to the finished new one. Finished pages look
+  the same. Browsers without render-blocking (Firefox) keep the cloak, minus the font wait.
+
 ## [0.12.0] - 2026-12-01
 
 **Upgrade:**

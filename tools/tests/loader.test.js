@@ -73,3 +73,39 @@ test('--check fails on a stale kakao.css and names it; a write fixes it', () => 
 test('kakao.js stays inlineable: no closing script tag', () => {
   assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'shared/kakao.js'), 'utf8'), /<\/script/i);
 });
+
+/* First-screen memory: the two functions read out of shared/kakao.js and run
+   on stubs (the loader itself only runs in a browser). */
+const LOADER = fs.readFileSync(path.join(ROOT, 'shared/kakao.js'), 'utf8');
+const fn = (name) => new RegExp(`\\n  function ${name}\\([\\s\\S]*?\\n  }\\n`).exec(LOADER)[0];
+
+test('firstScreen: tags outside [hidden] with a top above the limit, each once', () => {
+  const firstScreen = new Function('MAP', `${fn('firstScreen')} return firstScreen;`)({ 'kakao-badge': [], 'kakao-chip': [], 'kakao-tabs': [] });
+  const el = (localName, top, hidden = false, boxes = 1) => ({
+    localName, closest: () => (hidden ? {} : null), getClientRects: () => ({ length: boxes }), getBoundingClientRect: () => ({ top }),
+  });
+  const tags = firstScreen([
+    el('kakao-badge', 10), el('kakao-badge', 20), el('kakao-chip', 2000), el('kakao-tabs', 5, true), el('kakao-unknown', 0),
+    el('kakao-chip', 0, false, 0), // display: none reads top 0
+  ], 1000);
+  assert.deepEqual(tags, ['kakao-badge']);
+});
+
+test('holdDefinitions: define waits for the end of parsing, get answers meanwhile', () => {
+  const listeners = [];
+  const doc = { readyState: 'loading', addEventListener: (t, f) => listeners.push(f), removeEventListener: () => listeners.pop() };
+  const holdDefinitions = new Function('document', 'DOMException', `${fn('holdDefinitions')} return holdDefinitions;`)(doc, Error);
+  const defined = new Map();
+  const registry = { define: (n, c) => defined.set(n, c), get: (n) => defined.get(n) };
+  holdDefinitions(registry);
+  class Stack {}
+  registry.define('kakao-stack', Stack);
+  assert.equal(defined.size, 0, 'not defined while parsing');
+  assert.equal(registry.get('kakao-stack'), Stack, 'a component extending it can read the class');
+  assert.throws(() => registry.define('kakao-stack', class {}), 'a second definition fails as it would');
+  doc.readyState = 'interactive';
+  listeners[0]();
+  assert.equal(defined.get('kakao-stack'), Stack, 'defined when parsing ends');
+  registry.define('kakao-toast', class {});
+  assert.ok(defined.has('kakao-toast'), 'later definitions go straight through');
+});

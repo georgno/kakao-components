@@ -29,6 +29,7 @@ Paths below assume the library sits in `kakao/` (relative to the page and to whe
 - `kakao.js` loads every `<kakao-*>` tag the page uses (also tags added later), with its dependencies and CSS. Add no other kakao script or link tags.
 - `kakao.css` brings tokens, font, themes and the page base (body, h1, links). Its rules have no specificity, so your own CSS always wins.
 - Before calling a component's methods from a script: `kakaoLoader.ready.then(() => …)`, or `kakaoLoader.load('kakao-toast').then(() => …)`.
+- Pages that link to each other: `<script src="kakao/shared/kakao.js" data-first-screen>`. On a repeat visit in the same tab the loader loads the page's first-screen components early and, where the browser supports render-blocking (Chromium, Safari), keeps the previous page up until they are ready, for at most 2 s. First visits and other browsers load as before. Nothing else to change.
 
 Shell of every page:
 

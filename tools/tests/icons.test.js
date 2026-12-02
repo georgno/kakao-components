@@ -45,6 +45,11 @@ test('only the classes the sources use are kept; the font face points at the sub
   assert.match(r.css, /^\/\*!\n \* Font Awesome Free [\d.]+ .*\n \* License - .*CC BY 4\.0.*SIL OFL 1\.1/m, 'the licence header stays');
 });
 
+test('a file path is not an icon class', () => {
+  assert.deepEqual([...scan([['a.js', "const f = 'vendor/fontawesome/webfonts/fa-solid-subset.woff2';"]]).tokens.keys()], []);
+  assert.deepEqual([...scan([['a.html', '<i class="fas fa-gear">']]).tokens.keys()], ['fa-gear']);
+});
+
 test('"fa" and "far" count only next to an fa-* class in one string, not as words', () => {
   assert.deepEqual(scan([['a.html', 'as far as I know <i class="fas fa-gear">']]).prefixes, new Set(['fas']));
   const r = sub('<p>so far</p><i class="fas fa-gear"></i>');

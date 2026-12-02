@@ -111,7 +111,8 @@ function scan(files) {
     tokens.get(t).add(file);
   };
   for (const [file, text] of files) {
-    for (const m of text.matchAll(/(^|[^\w$.\\-])(-?-?)(fa-[a-z0-9]+(?:-[a-z0-9]+)*)(?![\w-])/g)) {
+    // Not after a slash: a file path (webfonts/fa-solid-subset.woff2), never a class.
+    for (const m of text.matchAll(/(^|[^\w$.\\/-])(-?-?)(fa-[a-z0-9]+(?:-[a-z0-9]+)*)(?![\w-])/g)) {
       if (m[2] === '--') vars.add(m[3]);
       else if (!m[2]) add(m[3], file);
     }

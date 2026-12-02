@@ -18,11 +18,8 @@
  * - Every kakao-* element in the page came drawn: it has a shadow root (the
  *   parser attached the declarative one), is already defined, or is a
  *   kakao-button holding its server-written button.kakao-button-inner. Then
- *   the page is shown at once, without waiting for scripts or fonts. The fonts
- *   swap in when they arrive, as their font-display: swap says (preload them
- *   to make that rare); waiting for them would bring back the delay the frames
- *   remove. A page with no kakao-* element at all is not early: it waits for
- *   the fonts as below.
+ *   the page is shown at once, without waiting for scripts. A page with no
+ *   kakao-* element at all is not early: it waits as below.
  * - Any other kakao-* element (no frame pasted, a light DOM component other
  *   than the button, description-list and avatar-group, which have no frame,
  *   a name no script defines): everything below, exactly as without frames.
@@ -45,14 +42,26 @@
  * tag so the cloak waits only for the visible, undrawn kakao-* tags from the
  * top of the page down through the viewport (raced with kakaoLoader.ready so a
  * failed script never stalls it), falling back to full kakaoLoader.ready when
- * location.hash is set so fragment jumps land at final height. It also waits
- * for the web fonts (Inter Tight and the Font Awesome icons, both served from
- * shared/): otherwise the text redraws in the new font and the icons appear a
- * moment after the reveal, which reads as popping too. That wait is capped at
- * 1.5 s, and never runs past the 2.5 s safety reveal.
+ * location.hash is set so fragment jumps land at final height.
+ *
+ * Holding the previous page: hiding the body still paints a frame (the empty
+ * page background), and the browser drops the previous page for it about
+ * 0.1 s after a click. So the cloak also holds rendering until the page is
+ * parsed (<link rel="expect" blocking="render"> for an id no element has),
+ * and the browser keeps the previous page on screen meanwhile. With the
+ * loader's data-first-screen (shared/kakao.js) the first screen's components
+ * are held for too, so on a repeat visit the previous page goes straight to
+ * the finished new one. Both holds are released after HOLD_MAX (2 s) whatever
+ * happens. Browsers without render-blocking ignore it and show the cloak.
+ *
+ * Fonts: not waited for. document.fonts.ready waits for every font the layout
+ * touches and routinely ran to its cap on long pages, cached or not. Inter
+ * Tight swaps in (font-display: swap) and the icon subset draws its glyphs
+ * when it has them (block); the cloak preloads both files (FONTS) so they are
+ * usually there for the first paint.
  *
  * Safety net: the page is revealed after 2.5 s whatever happens, so a slow or
- * failing script or font can never leave it blank. Hidden with opacity, so
+ * failing script can never leave it blank. Hidden with opacity, so
  * assistive technology can still read the page. Without JavaScript nothing is hidden.
  *
  * A page that loads its own content (e.g. changelog.html fetching
@@ -97,20 +106,47 @@
     return [...tags];
   }
 
+  /** Fonts preloaded for the first paint, relative to shared/. */
+  const FONTS = ['fonts/inter-tight/inter-tight-latin-normal.woff2', 'vendor/fontawesome/webfonts/fa-solid-subset.woff2'];
+  /** No element has this id: the render hold lasts until parsing ends. */
+  const HOLD_ID = 'kakao-cloak-parsed';
+  /** ms: the latest a render hold is released. */
+  const HOLD_MAX = 2000;
+
   if (typeof document === 'undefined') {
-    // Node (tools' tests): only the checks above.
-    module.exports = { drawn, allDrawn, viewportTags };
+    // Node (tools' tests): only the checks and constants above.
+    module.exports = { drawn, allDrawn, viewportTags, FONTS, HOLD_ID, HOLD_MAX };
     return;
   }
 
   const root = document.documentElement;
   if (root.hasAttribute('data-kakao-cloak')) return;
   root.setAttribute('data-kakao-cloak', '');
-  const viewportOnly = !!(document.currentScript && document.currentScript.hasAttribute('data-viewport'));
+  const me = document.currentScript;
+  const viewportOnly = !!(me && me.hasAttribute('data-viewport'));
 
   const style = document.createElement('style');
   style.textContent = 'html[data-kakao-cloak] body { opacity: 0; pointer-events: none; }';
   document.head.appendChild(style);
+
+  // Keep the previous page on screen until this one is parsed (see above).
+  const hold = document.createElement('link');
+  hold.rel = 'expect';
+  hold.href = `#${HOLD_ID}`;
+  hold.setAttribute('blocking', 'render');
+  document.head.appendChild(hold);
+  setTimeout(() => hold.remove(), HOLD_MAX);
+
+  const shared = new URL('.', me ? me.src : document.baseURI);
+  for (const file of FONTS) {
+    const link = document.createElement('link');
+    link.rel = 'preload';
+    link.as = 'font';
+    link.type = 'font/woff2';
+    link.crossOrigin = '';
+    link.href = new URL(file, shared).href;
+    document.head.appendChild(link);
+  }
 
   let revealed = false;
   function reveal() {
@@ -120,7 +156,6 @@
     style.remove();
   }
 
-  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const pending = [];
   window.kakaoCloak = {
     /** Keep the page hidden until this promise settles (still capped by the safety reveal). */
@@ -137,8 +172,8 @@
     if (!pending.length && allDrawn(document.body.getElementsByTagName('*'))) reveal();
   });
 
-  // Deferred component scripts have run by DOMContentLoaded. Then wait for the
-  // fonts (capped), and reveal on the next frame so anything set up in a
+  // Deferred component scripts have run by DOMContentLoaded. Then wait for
+  // what was asked for, and reveal on the next frame so anything set up in a
   // microtask is in place too. A background tab paints nothing: reveal at once.
   document.addEventListener('DOMContentLoaded', () => {
     if (revealed) return;
@@ -154,8 +189,7 @@
         : window.kakaoLoader.ready;
       window.kakaoCloak.wait(ready);
     }
-    const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
-    Promise.all([Promise.race([fonts, wait(1500)]), ...pending]).then(() => {
+    Promise.all(pending).then(() => {
       if (revealed) return;
       if (hadCustomWait && window.kakaoLoader) {
         const added = viewportTags(document.body.getElementsByTagName('*'), limit);
