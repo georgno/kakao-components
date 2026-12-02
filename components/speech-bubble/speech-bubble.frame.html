@@ -31,14 +31,41 @@
         --_reveal-duration: var(--kakao-speech-bubble-reveal-duration, 560ms);
         --_reveal-easing: var(--kakao-speech-bubble-reveal-easing, var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)));
         --_fade-duration: var(--kakao-speech-bubble-fade-duration, 180ms);
+        --_attachment-inset: var(--kakao-speech-bubble-attachment-inset, 4px);
+        --_attachment-gap: var(--kakao-speech-bubble-attachment-gap, 2px);
+        --_attachment-inner-radius: var(--kakao-speech-bubble-attachment-inner-radius, var(--kakao-radius-xs, 4px));
+        --_reactions-bg: var(--kakao-speech-bubble-reactions-bg, var(--kakao-color-raised, #ffffff));
+        --_reactions-text: var(--kakao-speech-bubble-reactions-text, var(--kakao-color-text, #18181b));
+        --_reactions-ring-color: var(--kakao-speech-bubble-reactions-ring-color, var(--kakao-color-bg, #ffffff));
+        --_reactions-ring-width: var(--kakao-speech-bubble-reactions-ring-width, 2px);
+        --_reactions-radius: var(--kakao-speech-bubble-reactions-radius, var(--kakao-radius-pill, 999px));
+        --_reactions-padding-y: var(--kakao-speech-bubble-reactions-padding-y, 0.15rem);
+        --_reactions-padding-x: var(--kakao-speech-bubble-reactions-padding-x, 0.45rem);
+        --_reactions-gap: var(--kakao-speech-bubble-reactions-gap, 0.3rem);
+        --_reactions-offset: var(--kakao-speech-bubble-reactions-offset, 0.5rem);
+        --_reactions-font-size: var(--kakao-speech-bubble-reactions-font-size, 0.8rem);
+        --_reactions-shadow: var(--kakao-speech-bubble-reactions-shadow, 0 1px 4px rgb(0 0 0 / .12));
         /* @kakao-settings:end */
         --_fill: var(--_bg);
         --_ink: var(--_text);
         display: flex;
         justify-content: flex-start;
         min-width: 0;
+        position: relative;
       }
       :host([hidden]) { display: none; }
+      /* The widest the attachments can get (the bubble at its max width,
+         minus the insets): measured and handed to a photo pile as
+         --kakao-stack-room, so it can fan out past the text's width. */
+      .room {
+        position: absolute;
+        inset-inline-start: 0;
+        top: 0;
+        width: max(0px, calc(min(var(--_max-width), 100% - var(--_tail-size)) - 2 * var(--_attachment-inset)));
+        height: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
       :host([side="end"]) { justify-content: flex-end; --_fill: var(--_end-bg); --_ink: var(--_end-text); }
       :host([tone="primary"]) { --_fill: var(--_primary-bg); --_ink: var(--_primary-text); }
       :host([tone="muted"]) { --_fill: var(--_muted-bg); --_ink: var(--_muted-text); }
@@ -112,6 +139,84 @@
       :host([no-tail]) .bubble { border-radius: var(--_radius); }
 
       .content { display: block; }
+
+      /* Attachments: above the text, an inset inside the bubble's edge, the
+         outer corners concentric with the bubble's (nesting rule: bubble
+         corner − inset, never below 0). Physical corners, chosen like the
+         tail's side: --_a-tl / --_a-tr are the top corners, --_a-bottom the
+         bottom ones (the inner radius above text, the outer one without). */
+      .attachments { display: none; }
+      .bubble {
+        --_a-outer: max(0px, calc(var(--_radius) - var(--_attachment-inset)));
+        --_a-tail: max(0px, calc(var(--_tail-radius) - var(--_attachment-inset)));
+        --_a-inner: var(--_attachment-inner-radius);
+        --_a-tl: var(--_a-tail);
+        --_a-tr: var(--_a-outer);
+        --_a-bottom: var(--_a-inner);
+      }
+      :host([side="end"]) .bubble,
+      :host(:not([side="end"]):dir(rtl)) .bubble { --_a-tl: var(--_a-outer); --_a-tr: var(--_a-tail); }
+      :host([side="end"]:dir(rtl)) .bubble { --_a-tl: var(--_a-tail); --_a-tr: var(--_a-outer); }
+      :host([no-tail]) .bubble { --_a-tl: var(--_a-outer); --_a-tr: var(--_a-outer); }
+      .bubble[data-has-attachments]:not([data-has-text]) { --_a-bottom: var(--_a-outer); }
+      .bubble {
+        /* Shapes handed to each attachment (see _syncAttachments): the only,
+           first, middle and last one. */
+        --_a-only: var(--_a-tl) var(--_a-tr) var(--_a-bottom) var(--_a-bottom);
+        --_a-first: var(--_a-tl) var(--_a-tr) var(--_a-inner) var(--_a-inner);
+        --_a-middle: var(--_a-inner);
+        --_a-last: var(--_a-inner) var(--_a-inner) var(--_a-bottom) var(--_a-bottom);
+      }
+      .bubble[data-has-attachments] .attachments {
+        display: flex;
+        flex-direction: column;
+        gap: var(--_attachment-gap);
+        margin:
+          calc(var(--_attachment-inset) - var(--_padding-y))
+          calc(var(--_attachment-inset) - var(--_padding-x))
+          var(--_padding-y);
+        border-radius: var(--_a-only);
+        overflow: clip;
+      }
+      .bubble[data-has-attachments]:not([data-has-text]) .attachments {
+        margin-bottom: calc(var(--_attachment-inset) - var(--_padding-y));
+      }
+      .bubble[data-has-attachments]:not([data-has-text]) .text { display: none; }
+      ::slotted([slot="attachments"]) { display: block; max-width: none; }
+      /* The corners clip a focus ring drawn outside: draw it inside. */
+      ::slotted([slot="attachments"]:focus-visible) { outline-offset: -3px; }
+
+      /* Reactions: a small pill on the bubble's bottom edge, at the end away
+         from the tail; the space it hangs into is reserved below the bubble
+         (--_reactions-half, measured) so the next message starts after it. */
+      .reactions {
+        display: none;
+        position: absolute;
+        inset-block-end: 0;
+        inset-inline-end: var(--_reactions-offset);
+        translate: 0 50%;
+        z-index: 1;
+        align-items: center;
+        gap: var(--_reactions-gap);
+        padding: var(--_reactions-padding-y) var(--_reactions-padding-x);
+        border-radius: var(--_reactions-radius);
+        background: var(--_reactions-bg);
+        color: var(--_reactions-text);
+        font-size: var(--_reactions-font-size);
+        line-height: 1.4;
+        white-space: nowrap;
+        box-shadow: 0 0 0 var(--_reactions-ring-width) var(--_reactions-ring-color), var(--_reactions-shadow);
+      }
+      :host([side="end"]) .reactions { inset-inline-end: auto; inset-inline-start: var(--_reactions-offset); }
+      .wrap[data-has-reactions] .bubble[data-state="shown"] .reactions { display: flex; }
+      .wrap[data-has-reactions]:has(> .bubble[data-state="shown"]) {
+        padding-bottom: var(--_reactions-half, 0.75rem);
+      }
+      /* The half of the pill inside the bubble needs room of its own, so it
+         never covers the last line. */
+      .wrap[data-has-reactions] .bubble:not([data-state="typing"]) {
+        padding-bottom: max(var(--_padding-y), calc(var(--_reactions-half, 0.75rem) + var(--_padding-y) / 2));
+      }
       ::slotted(*) { max-width: 100%; }
       .meta {
         display: block;
@@ -210,15 +315,18 @@
 
       @media (forced-colors: active) {
         .bubble { border: 1px solid CanvasText; }
+        .reactions { border: 1px solid CanvasText; }
         .tail { --_fill: CanvasText; forced-color-adjust: none; }
         .typing-dot { background: CanvasText; forced-color-adjust: none; }
       }
     </style>
+    <span class="room" aria-hidden="true"></span>
     <div class="wrap" part="wrap">
       <span class="tail" part="tail" aria-hidden="true"></span>
       <div class="bubble" part="bubble">
         <span class="dots" part="dots" aria-hidden="true"><span class="typing-dot" part="dot"></span><span class="typing-dot" part="dot"></span><span class="typing-dot" part="dot"></span></span>
-        <div class="content" part="content"><slot></slot><span class="meta" part="meta"><slot name="meta"></slot></span></div>
+        <div class="content" part="content"><div class="attachments" part="attachments"><slot name="attachments"></slot></div><div class="text" part="text"><slot></slot><span class="meta" part="meta"><slot name="meta"></slot></span></div></div>
+        <div class="reactions" part="reactions" role="group" aria-label="Reactions"><slot name="reactions"></slot></div>
         <span class="sr"></span>
       </div>
     </div></template>

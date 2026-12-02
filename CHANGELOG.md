@@ -16,6 +16,18 @@ upgrade is safe; the entries below them give the detail.
 
 ### Added
 
+- Speech bubble: `slot="attachments"` for photos (`kakao-image`), a photo pile
+  (`kakao-stack direction="end"`), file rows and link previews, above the text. The area
+  sits 4px inside the bubble's edge and its outer corners follow the nesting rule (bubble
+  corner − inset: 10px by default, 0 at the tail corner; the bottom corners too when there
+  is no text); each `kakao-image` gets its corners as `--kakao-image-radius`, so its
+  skeleton fits as well, and a pile can fan out to the bubble's full width
+  (`--kakao-stack-room`). Attachments are hidden while typing and revealed with the text.
+- Speech bubble: `slot="reactions"`, a small pill on the bottom edge at the end away from
+  the tail, ringed in the surface colour, with room reserved below so the next message
+  never sits under it; a group named by `reactions-label` ("Reactions"). It fades in after a
+  reveal.
+
 - Stack: `direction` (`down`, `up`, `start`, `end`) sets where the cards behind peek out.
   Without it nothing changes (down inline and in top corners, up in bottom corners).
   `start` / `end` pile sideways, following the writing direction: the pile is as tall as

@@ -62,8 +62,10 @@
  *             pile is as tall as the front card and as wide as it plus the
  *             peeks, each card as wide as --kakao-stack-width unless it sets
  *             its own width; fanned out, the cards stand in a row that fits
- *             the container, overlapping evenly when it is too narrow. A
- *             pile of photos: <kakao-stack direction="end"> of kakao-image.
+ *             the container, overlapping evenly when it is too narrow (a
+ *             container can give the room in px as --kakao-stack-room; the
+ *             speech bubble does). A pile of photos:
+ *             <kakao-stack direction="end"> of kakao-image.
  *  max        How many cards are visible at once (default 3). Older ones
  *             wait hidden behind the pile.
  *  label      Accessible name; with it the stack is a named region.
@@ -602,6 +604,9 @@
        that is wider than the pile does. Walks the flat tree (slots, shadow
        hosts). */
     _room() {
+      // A container that knows better says so (the speech bubble does).
+      const hint = getComputedStyle(this).getPropertyValue('--kakao-stack-room').trim();
+      if (/^[\d.]+px$/.test(hint)) return parseFloat(hint);
       const own = this.getBoundingClientRect().width;
       let limit = Infinity;
       let el = this;

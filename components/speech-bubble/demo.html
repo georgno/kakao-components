@@ -13,6 +13,9 @@
 <link rel="stylesheet" href="../../shared/demo.css" />
 <link rel="stylesheet" href="../button/button.css" />
 <script src="../../shared/demo.js"></script>
+<script src="../skeleton/skeleton.js" defer></script>
+<script src="../image/image.js" defer></script>
+<script src="../stack/stack.js" defer></script>
 <script src="speech-bubble.js" defer></script>
 <style>
   .chat { display: grid; gap: 0.35rem; }
@@ -20,6 +23,10 @@
   .row { display: flex; align-items: flex-start; gap: 0.5rem; }
   .row kakao-speech-bubble { flex: 1; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
+  .file { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0.7rem; background: color-mix(in srgb, currentColor 8%, transparent); color: inherit; text-decoration: none; }
+  .file small { display: block; opacity: 0.75; }
+  .preview { display: block; padding: 0.6rem 0.7rem; background: color-mix(in srgb, currentColor 8%, transparent); color: inherit; text-decoration: none; }
+  .preview strong { display: block; }
 </style>
 <script src="../button/button.js" defer></script>
 <script src="../card/card.js" defer></script>
@@ -95,6 +102,88 @@
       <div class="chat" role="log" aria-label="محادثة" dir="rtl" lang="ar" data-demo-wrap>
         <kakao-speech-bubble>هل ستأتي الليلة؟</kakao-speech-bubble>
         <kakao-speech-bubble side="end">نعم، في الثامنة.</kakao-speech-bubble>
+      </div>
+    </kakao-card>
+  </div>
+
+  <h2>Attachments and reactions</h2>
+  <p>Photos, a photo pile, files and link previews go in <code>slot="attachments"</code>, above the text. The attachment area sits 4px inside the bubble's edge and its corners follow the nesting rule: bubble corner − inset (14 − 4 = 10px, and 0 at the tail corner), so photo and bubble stay concentric, also while the photo loads. Reactions go in <code>slot="reactions"</code>: a pill on the bottom edge, away from the tail, with room reserved below it.</p>
+  <div class="grid">
+    <kakao-card>
+      <h3 slot="header">A photo · <code>slot="attachments"</code></h3>
+      <p class="muted">Without text the bottom corners follow the bubble too. Give the image a size (<code>width</code> and <code>ratio</code>) so the bubble knows it before the photo has loaded.</p>
+      <div class="chat" role="log" aria-label="Chat with Mina" data-demo-wrap>
+        <kakao-speech-bubble>
+          <kakao-image slot="attachments" src="../../shared/demo-images/landscape-1.svg" alt="Green hills in front of blue mountains under a low sun" width="260" ratio="4/3"></kakao-image>
+        </kakao-speech-bubble>
+      </div>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">A photo with text</h3>
+      <div class="chat" role="log" aria-label="Chat with Mina" data-demo-wrap>
+        <kakao-speech-bubble side="end">
+          <kakao-image slot="attachments" src="../../shared/demo-images/landscape-2.svg" alt="The sun setting over a calm sea, a dark rock in front" width="260" ratio="4/3"></kakao-image>
+          Evening at the coast, seen from the rocks.
+          <span slot="meta">19:42 · Read</span>
+        </kakao-speech-bubble>
+      </div>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">Two photos</h3>
+      <p class="muted">The outer corners belong to the first and last; between them the small inner radius.</p>
+      <div class="chat" role="log" aria-label="Chat with Mina" data-demo-wrap>
+        <kakao-speech-bubble>
+          <kakao-image slot="attachments" src="../../shared/demo-images/portrait-1.svg" alt="A portrait, green jumper" width="200" ratio="1"></kakao-image>
+          <kakao-image slot="attachments" src="../../shared/demo-images/portrait-2.svg" alt="A portrait, red jumper" width="200" ratio="1"></kakao-image>
+          The two of them at the wedding
+        </kakao-speech-bubble>
+      </div>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">A pile of photos · <code>kakao-stack direction="end"</code></h3>
+      <p class="muted">Point at the pile: the photos fan out within the bubble's width.</p>
+      <div class="chat" role="log" aria-label="Chat with Jonas" data-demo-wrap>
+        <kakao-speech-bubble side="end">
+          <kakao-stack slot="attachments" direction="end" label="Three photos from the trip" style="--kakao-stack-width: 8rem">
+            <kakao-image src="../../shared/demo-images/portrait-3.svg" alt="A portrait, blue jumper" ratio="1"></kakao-image>
+            <kakao-image src="../../shared/demo-images/landscape-2.svg" alt="The sun setting over the sea" ratio="1"></kakao-image>
+            <kakao-image src="../../shared/demo-images/landscape-1.svg" alt="Green hills in front of mountains" ratio="1"></kakao-image>
+          </kakao-stack>
+          Three from the trip
+        </kakao-speech-bubble>
+      </div>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">Files and links</h3>
+      <p class="muted">Any element works; the bubble clips it to the fitted corners. A link draws its focus ring inside its edge.</p>
+      <div class="chat" role="log" aria-label="Chat with Jonas" data-demo-wrap>
+        <kakao-speech-bubble>
+          <a class="file" slot="attachments" href="#budget"><span aria-hidden="true">📄</span><span>budget-2027.xlsx<small>310 KB</small></span></a>
+          Here are the numbers.
+        </kakao-speech-bubble>
+        <kakao-speech-bubble side="end">
+          <a class="preview" slot="attachments" href="#venue"><strong>Café am Markt</strong>Breakfast, lunch and cakes, open from 8</a>
+          Shall we meet here?
+        </kakao-speech-bubble>
+      </div>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">Reactions · <code>slot="reactions"</code></h3>
+      <p class="muted">On the bottom edge, at the end away from the tail. The next message starts below the pill. Screen readers find a group "Reactions" after the message.</p>
+      <div class="chat" role="log" aria-label="Chat with Mina" data-demo-wrap>
+        <kakao-speech-bubble>The table is booked for eight!<span slot="reactions">👍 2 ❤️ 1</span></kakao-speech-bubble>
+        <kakao-speech-bubble side="end">Perfect, thank you<span slot="reactions">🎉 1</span></kakao-speech-bubble>
+        <kakao-speech-bubble>See you there.</kakao-speech-bubble>
+      </div>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">Right to left</h3>
+      <div class="chat" role="log" aria-label="محادثة" dir="rtl" lang="ar" data-demo-wrap>
+        <kakao-speech-bubble>
+          <kakao-image slot="attachments" src="../../shared/demo-images/landscape-1.svg" alt="تلال خضراء أمام الجبال" width="240" ratio="4/3"></kakao-image>
+          المنظر من البيت
+          <span slot="reactions">👍 1</span>
+        </kakao-speech-bubble>
       </div>
     </kakao-card>
   </div>

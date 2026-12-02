@@ -11349,7 +11349,7 @@
           "customElement": true,
           "name": "KakaoSpeechBubble",
           "tagName": "kakao-speech-bubble",
-          "summary": "One chat message, with a typing indicator that turns into it.",
+          "summary": "One chat message with attachments and reactions, and typing dots.",
           "description": "One chat message as a bubble, with a tail on its sender's side. While the message is still being written (typing) the bubble is a small pill with three dots that jump one after the other. When the message arrives, the bubble grows to the size of the message, the dots fade away and a circle opening from the dot that was moving uncovers the text. Vanilla JS, Shadow DOM, no deps.",
           "attributes": [
             {
@@ -11379,6 +11379,10 @@
             {
               "name": "typing-label",
               "description": "What assistive technology hears while typing. Default \"Typing\"."
+            },
+            {
+              "name": "reactions-label",
+              "description": "Name of the reactions group. Default \"Reactions\"."
             },
             {
               "name": "hidden",
@@ -11414,11 +11418,19 @@
           "slots": [
             {
               "name": "",
-              "description": "The message: text, links, an image, a short list."
+              "description": "The message: text, links, a short list."
             },
             {
               "name": "meta",
               "description": "A small muted line under the message: time, \"Read\"."
+            },
+            {
+              "name": "attachments",
+              "description": "Photos (kakao-image), a photo pile (kakao-stack direction=\"end\"), file rows, link previews: above the text, fitted to the bubble's corners (see ATTACHMENTS)."
+            },
+            {
+              "name": "reactions",
+              "description": "Emoji and counts, chips or small buttons: a pill on the bubble's bottom edge (see REACTIONS)."
             }
           ],
           "cssProperties": [
@@ -11541,6 +11553,62 @@
             {
               "name": "--kakao-speech-bubble-fade-duration",
               "default": "180ms"
+            },
+            {
+              "name": "--kakao-speech-bubble-attachment-inset",
+              "default": "4px"
+            },
+            {
+              "name": "--kakao-speech-bubble-attachment-gap",
+              "default": "2px"
+            },
+            {
+              "name": "--kakao-speech-bubble-attachment-inner-radius",
+              "default": "var(--kakao-radius-xs, 4px)"
+            },
+            {
+              "name": "--kakao-speech-bubble-reactions-bg",
+              "default": "var(--kakao-color-raised, #ffffff)"
+            },
+            {
+              "name": "--kakao-speech-bubble-reactions-text",
+              "default": "var(--kakao-color-text, #18181b)"
+            },
+            {
+              "name": "--kakao-speech-bubble-reactions-ring-color",
+              "default": "var(--kakao-color-bg, #ffffff)"
+            },
+            {
+              "name": "--kakao-speech-bubble-reactions-ring-width",
+              "default": "2px"
+            },
+            {
+              "name": "--kakao-speech-bubble-reactions-radius",
+              "default": "var(--kakao-radius-pill, 999px)"
+            },
+            {
+              "name": "--kakao-speech-bubble-reactions-padding-y",
+              "default": "0.15rem"
+            },
+            {
+              "name": "--kakao-speech-bubble-reactions-padding-x",
+              "default": "0.45rem"
+            },
+            {
+              "name": "--kakao-speech-bubble-reactions-gap",
+              "default": "0.3rem"
+            },
+            {
+              "name": "--kakao-speech-bubble-reactions-offset",
+              "default": "0.5rem"
+            },
+            {
+              "name": "--kakao-speech-bubble-reactions-font-size",
+              "default": "0.8rem"
+            },
+            {
+              "name": "--kakao-speech-bubble-reactions-shadow",
+              "default": "0 1px 4px rgb(0 0 0 / .12)"
             }
           ],
           "cssParts": [
@@ -11561,6 +11629,12 @@
             },
             {
               "name": "content"
+            },
+            {
+              "name": "attachments"
+            },
+            {
+              "name": "text"
             },
             {
               "name": "meta"
@@ -11778,7 +11852,7 @@
             },
             {
               "name": "direction",
-              "description": "down · up · start · end. Where the cards behind peek out of the front card. Without it: down inline and in top corners, up in bottom corners. start / end pile sideways (towards the inline start or end, following the writing direction): the pile is as tall as the front card and as wide as it plus the peeks, each card as wide as --kakao-stack-width unless it sets its own width; fanned out, the cards stand in a row that fits the container, overlapping evenly when it is too narrow. A pile of photos: <kakao-stack direction=\"end\"> of kakao-image.",
+              "description": "down · up · start · end. Where the cards behind peek out of the front card. Without it: down inline and in top corners, up in bottom corners. start / end pile sideways (towards the inline start or end, following the writing direction): the pile is as tall as the front card and as wide as it plus the peeks, each card as wide as --kakao-stack-width unless it sets its own width; fanned out, the cards stand in a row that fits the container, overlapping evenly when it is too narrow (a container can give the room in px as --kakao-stack-room; the speech bubble does). A pile of photos: <kakao-stack direction=\"end\"> of kakao-image.",
               "type": {
                 "text": "'down' | 'up' | 'start' | 'end'"
               }

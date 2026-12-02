@@ -13,6 +13,8 @@
 <link rel="stylesheet" href="../../shared/construction.css" />
 <link rel="stylesheet" href="../button/button.css" />
 <script src="../button/button.js" defer></script>
+<script src="../skeleton/skeleton.js" defer></script>
+<script src="../image/image.js" defer></script>
 <script src="speech-bubble.js" defer></script>
 <script src="../../shared/construction.js" defer></script>
 <style>
@@ -40,6 +42,14 @@
       <div class="chat">
         <kakao-speech-bubble tone="primary">Primary</kakao-speech-bubble>
         <kakao-speech-bubble tone="muted">Muted</kakao-speech-bubble>
+      </div>
+    </figure>
+    <figure>
+      <figcaption>Attachments and reactions</figcaption>
+      <div class="chat">
+        <kakao-speech-bubble><kakao-image slot="attachments" src="../../shared/demo-images/landscape-1.svg" alt="Green hills in front of mountains" width="240" ratio="4/3"></kakao-image></kakao-speech-bubble>
+        <kakao-speech-bubble side="end"><kakao-image slot="attachments" src="../../shared/demo-images/landscape-2.svg" alt="The sun setting over the sea" width="240" ratio="4/3"></kakao-image>Evening at the coast<span slot="reactions">👍 2 ❤️ 1</span></kakao-speech-bubble>
+        <kakao-speech-bubble>Beautiful!</kakao-speech-bubble>
       </div>
     </figure>
     <figure>
@@ -85,7 +95,21 @@
     { "property": "--kakao-speech-bubble-dot-stagger", "label": "Dot stagger", "group": "Motion", "type": "duration", "hint": "between one dot's jump and the next" },
     { "property": "--kakao-speech-bubble-reveal-duration", "label": "Reveal", "group": "Motion", "type": "duration" },
     { "property": "--kakao-speech-bubble-reveal-easing", "label": "Reveal easing", "group": "Motion", "type": "easing" },
-    { "property": "--kakao-speech-bubble-fade-duration", "label": "Fade", "group": "Motion", "type": "duration", "hint": "each half of the cross-fade under reduced motion" }
+    { "property": "--kakao-speech-bubble-fade-duration", "label": "Fade", "group": "Motion", "type": "duration", "hint": "each half of the cross-fade under reduced motion" },
+    { "property": "--kakao-speech-bubble-attachment-inset", "label": "Inset", "group": "Attachments", "type": "length", "hint": "between bubble edge and attachments; their corners are bubble corner − inset" },
+    { "property": "--kakao-speech-bubble-attachment-gap", "label": "Gap", "group": "Attachments", "type": "length" },
+    { "property": "--kakao-speech-bubble-attachment-inner-radius", "label": "Inner radius", "group": "Attachments", "type": "radius", "hint": "between attachments and towards the text" },
+    { "property": "--kakao-speech-bubble-reactions-bg", "label": "Fill", "group": "Reactions", "type": "color" },
+    { "property": "--kakao-speech-bubble-reactions-text", "label": "Text", "group": "Reactions", "type": "color" },
+    { "property": "--kakao-speech-bubble-reactions-ring-color", "label": "Ring", "group": "Reactions", "type": "color", "hint": "the surface the chat sits on" },
+    { "property": "--kakao-speech-bubble-reactions-ring-width", "label": "Ring width", "group": "Reactions", "type": "length" },
+    { "property": "--kakao-speech-bubble-reactions-radius", "label": "Radius", "group": "Reactions", "type": "radius" },
+    { "property": "--kakao-speech-bubble-reactions-shadow", "label": "Shadow", "group": "Reactions", "type": "shadow" },
+    { "property": "--kakao-speech-bubble-reactions-padding-y", "label": "Padding (vertical)", "group": "Reactions", "type": "length" },
+    { "property": "--kakao-speech-bubble-reactions-padding-x", "label": "Padding (horizontal)", "group": "Reactions", "type": "length" },
+    { "property": "--kakao-speech-bubble-reactions-gap", "label": "Gap", "group": "Reactions", "type": "length" },
+    { "property": "--kakao-speech-bubble-reactions-offset", "label": "Offset", "group": "Reactions", "type": "length", "hint": "from the bubble's end" },
+    { "property": "--kakao-speech-bubble-reactions-font-size", "label": "Font size", "group": "Reactions", "type": "length" }
   ]
   </script>
 </main>
