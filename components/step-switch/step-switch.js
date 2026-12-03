@@ -114,8 +114,10 @@
  * EVENTS (all bubble and are composed, so they cross the shadow boundary)
  * ----------------------------------------------------------------------------
  *  step-ready       { count }
- *  step-change      { value, label, index, previousValue, previousIndex,
- *                     source }   source: "pointer" (tap/drag) | "keyboard"
+ *  step-change      { value, label, index, previous, previousValue,
+ *                     previousIndex, source }   previous is the value it
+ *                                left (previousValue too, kept beside it).
+ *                                source: "pointer" (tap/drag) | "keyboard"
  *                                (arrows, Home, End) | "click" (Space/Enter,
  *                                label click, assistive tech) | "api" |
  *                                "attribute"
@@ -1213,6 +1215,7 @@
         value: step.value,
         label: step.label,
         index,
+        previous: previous ? previous.value : null,
         previousValue: previous ? previous.value : null,
         previousIndex,
         source,

@@ -43,8 +43,14 @@
  * ----------------------------------------------------------------------------
  * EVENTS (bubble, composed)
  * ----------------------------------------------------------------------------
- *  kakao-animated-number-complete  { value }  the digits have finished rolling
+ *  animated-number-complete  { value }  the digits have finished rolling
  *                 to a new value (at once under reduced motion).
+ *
+ * ----------------------------------------------------------------------------
+ * DEPRECATED (works until the release after next)
+ * ----------------------------------------------------------------------------
+ * kakao-animated-number-complete → animated-number-complete. The old event is
+ * still dispatched right after the new one, with the same detail.
  *
  * ----------------------------------------------------------------------------
  * CSS CUSTOM PROPERTIES (defaults in the settings block; edit on construction.html)
@@ -62,6 +68,8 @@
  * ============================================================================
  */
 
+/** The complete event's old name (see DEPRECATED), sent beside the new one. */
+const OLD_COMPLETE = 'kakao-animated-number-complete';
 const BLANK = 10; // strip slot after the last digit: rolls a digit out of view
 
 /* The first frame: the initial shadow markup, the one render source for the
@@ -435,11 +443,10 @@ class KakaoAnimatedNumber extends HTMLElement {
   }
 
   _emitChange() {
-    this.dispatchEvent(new CustomEvent('kakao-animated-number-complete', {
-      bubbles: true,
-      composed: true,
-      detail: { value: this._targetValue },
-    }));
+    const detail = { value: this._targetValue };
+    this.dispatchEvent(new CustomEvent('animated-number-complete', { bubbles: true, composed: true, detail }));
+    // Deprecated name, dispatched until the release after next.
+    this.dispatchEvent(new CustomEvent(OLD_COMPLETE, { bubbles: true, composed: true, detail }));
   }
 }
 

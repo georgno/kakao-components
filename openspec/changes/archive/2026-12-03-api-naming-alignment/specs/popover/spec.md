@@ -7,4 +7,4 @@ The popover SHALL dispatch bubbling, composed `popover-open` when it opens, `pop
 
 #### Scenario: Item picked
 - **WHEN** a user picks an item in an open popover menu
-- **THEN** `popover-select` fires with that item, followed by `popover-close`
+- **THEN** `popover-select` fires with `{ name, index, label, value }` for that item

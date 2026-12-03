@@ -59,7 +59,8 @@
  * ----------------------------------------------------------------------------
  * EVENTS (bubble, composed)
  * ----------------------------------------------------------------------------
- *  slider-change   { value, min, max, step, percent }   every committed change
+ *  slider-change   { value, min, max, step, percent, previous }   every committed
+ *                   change; previous is the value it replaced
  *  slider-input    { value, min, max, step, percent }   continuously while dragging, and
  *                   while typing a number inside min…max into the field
  *  slider-focus    { value }   the thumb received focus
@@ -575,6 +576,7 @@ class KakaoSlider extends HTMLElement {
     this._bindDOM();
     this._initialized = true;
     this._syncFromAttributes();
+    this._committed = this._value; // slider-change's previous
 
     for (const [method, args] of this._pending) this[method](...args);
     this._pending = [];
@@ -612,7 +614,7 @@ class KakaoSlider extends HTMLElement {
       case 'min':      this._min   = this._parseNum(newVal, 0); break;
       case 'max':      this._max   = this._parseNum(newVal, 100); break;
       case 'step':     this._step  = Math.max(0.0001, this._parseNum(newVal, 1)); break;
-      case 'value':    this._value = this._clamp(this._parseNum(newVal, 0)); break;
+      case 'value':    this._value = this._clamp(this._parseNum(newVal, 0)); this._committed = this._value; break;
       case 'unit':     this._unit  = newVal ?? ''; break;
       case 'label':    this._label = newVal || 'Value'; break;
       case 'disabled': break; // visual handled by :host([disabled])
@@ -929,23 +931,25 @@ class KakaoSlider extends HTMLElement {
   _onThumbKeyDown(e) {
     if (this.hasAttribute('disabled')) return;
     const big     = this._step * 10;
-    let   changed = true;
+    const before  = this._value;
+    let   handled = true;
 
+    // One slider-change per key press, and none at the end of the range.
     switch (e.key) {
       case 'ArrowLeft':
-      case 'ArrowDown':  this._setValue(this._snap(this._value - this._step)); break;
+      case 'ArrowDown':  this._setValue(this._snap(this._value - this._step), true); break;
       case 'ArrowRight':
-      case 'ArrowUp':    this._setValue(this._snap(this._value + this._step)); break;
-      case 'PageDown':   this._setValue(this._snap(this._value - big)); break;
-      case 'PageUp':     this._setValue(this._snap(this._value + big)); break;
-      case 'Home':       this._setValue(this._min); break;
-      case 'End':        this._setValue(this._max); break;
-      default:           changed = false;
+      case 'ArrowUp':    this._setValue(this._snap(this._value + this._step), true); break;
+      case 'PageDown':   this._setValue(this._snap(this._value - big), true); break;
+      case 'PageUp':     this._setValue(this._snap(this._value + big), true); break;
+      case 'Home':       this._setValue(this._min, true); break;
+      case 'End':        this._setValue(this._max, true); break;
+      default:           handled = false;
     }
 
-    if (changed) {
+    if (handled) {
       e.preventDefault();
-      this._dispatch('slider-change');
+      if (this._value !== before) this._dispatch('slider-change');
     }
   }
 
@@ -981,17 +985,20 @@ class KakaoSlider extends HTMLElement {
 
   _dispatch(name) {
     const pct = this._percent();
-    this.dispatchEvent(new CustomEvent(name, {
-      bubbles:  true,
-      composed: true,
-      detail: {
-        value:   this._value,
-        min:     this._min,
-        max:     this._max,
-        step:    this._step,
-        percent: parseFloat(pct.toFixed(4)),
-      }
-    }));
+    const detail = {
+      value:   this._value,
+      min:     this._min,
+      max:     this._max,
+      step:    this._step,
+      percent: parseFloat(pct.toFixed(4)),
+    };
+    // A change names the value it replaced: the one of the last change (or
+    // the value attribute).
+    if (name === 'slider-change') {
+      detail.previous = this._committed;
+      this._committed = this._value;
+    }
+    this.dispatchEvent(new CustomEvent(name, { bubbles: true, composed: true, detail }));
   }
 
   // ─── Public API ─────────────────────────────────────────────────────────────

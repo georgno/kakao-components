@@ -723,7 +723,7 @@
           ],
           "events": [
             {
-              "name": "kakao-animated-number-complete",
+              "name": "animated-number-complete",
               "description": "{ value }  the digits have finished rolling to a new value (at once under reduced motion).",
               "type": {
                 "text": "CustomEvent<{ value }>"
@@ -1026,7 +1026,7 @@
           "attributes": [
             {
               "name": "open",
-              "description": "Boolean. Present = shown. Observed; kept in sync with show() / hide() / Escape / the scrim / the close button.",
+              "description": "Boolean. Present = shown. Observed; kept in sync with open() / close() / Escape / the scrim / the close button.",
               "type": {
                 "text": "boolean"
               }
@@ -1053,7 +1053,7 @@
             },
             {
               "name": "no-dismiss",
-              "description": "Escape, the scrim and the close button do nothing (the close button is not shown). Only data-close or hide()."
+              "description": "Escape, the scrim and the close button do nothing (the close button is not shown). Only data-close or close()."
             },
             {
               "name": "no-close-button",
@@ -1076,13 +1076,13 @@
           "members": [
             {
               "kind": "method",
-              "name": "show",
+              "name": "open",
               "description": "Open it."
             },
             {
               "kind": "method",
-              "name": "hide",
-              "description": "Close it (cancelable through sheet-hide).",
+              "name": "close",
+              "description": "Close it (cancelable through sheet-close).",
               "parameters": [
                 {
                   "name": "returnValue?"
@@ -1102,22 +1102,22 @@
           ],
           "events": [
             {
-              "name": "sheet-show",
+              "name": "sheet-open",
               "description": "{ side }                 it opened.",
               "type": {
                 "text": "CustomEvent<{ side }>"
               }
             },
             {
-              "name": "sheet-hide",
-              "description": "{ reason, returnValue }  cancelable, before a close by the user or hide(). reason: escape · scrim · button (close button or data-close) · swipe · method.",
+              "name": "sheet-close",
+              "description": "{ reason, returnValue }  cancelable, before a close by the user or close(). reason: escape · scrim · button (close button or data-close) · swipe · method.",
               "type": {
                 "text": "CustomEvent<{ reason, returnValue }>"
               }
             },
             {
-              "name": "sheet-hidden",
-              "description": "{ reason, returnValue }  it has left (after the slide out). Removing the open attribute directly skips sheet-hide; sheet-hidden then has reason \"attribute\".",
+              "name": "sheet-closed",
+              "description": "{ reason, returnValue }  it has left (after the slide out). Removing the open attribute directly skips sheet-close; sheet-closed then has reason \"attribute\".",
               "type": {
                 "text": "CustomEvent<{ reason, returnValue }>"
               }
@@ -1255,15 +1255,15 @@
             "notFor": "A short confirmation: kakao-dialog; site navigation: kakao-aside-menu.",
             "triggers": [
               {
-                "name": "sheet-show",
+                "name": "sheet-open",
                 "description": "The same details as the events."
               },
               {
-                "name": "sheet-hide",
+                "name": "sheet-close",
                 "description": "The same details as the events."
               },
               {
-                "name": "sheet-hidden",
+                "name": "sheet-closed",
                 "description": "The same details as the events."
               }
             ]
@@ -10348,21 +10348,21 @@
           ],
           "events": [
             {
-              "name": "kakao-popover-open",
+              "name": "popover-open",
               "description": "{ name, trigger }  Fired after the popover opens.",
               "type": {
                 "text": "CustomEvent<{ name, trigger }>"
               }
             },
             {
-              "name": "kakao-popover-close",
+              "name": "popover-close",
               "description": "{ name, trigger }  Fired after the popover closes.",
               "type": {
                 "text": "CustomEvent<{ name, trigger }>"
               }
             },
             {
-              "name": "kakao-popover-item-select",
+              "name": "popover-select",
               "description": "{ name, index, label, value }  Fired when a list-data row is activated (click or Enter/Space while focused).",
               "type": {
                 "text": "CustomEvent<{ name, index, label, value }>"
@@ -12303,8 +12303,12 @@
               "description": "Link and action rows: short muted text before the chevron (\"English\", \"2 devices\")."
             },
             {
-              "name": "variant",
-              "description": "danger: label (and chevron) in the danger colour. For \"Delete account\", \"Sign out everywhere\"."
+              "name": "tone",
+              "description": "none (default) · danger: danger puts the label (and chevron) in the danger colour. For \"Delete account\", \"Sign out everywhere\".",
+              "type": {
+                "text": "'none' | 'danger'"
+              },
+              "default": "'none'"
             },
             {
               "name": "disabled",
@@ -12652,9 +12656,9 @@
           "events": [
             {
               "name": "slider-change",
-              "description": "{ value, min, max, step, percent }   every committed change",
+              "description": "{ value, min, max, step, percent, previous }   every committed change; previous is the value it replaced",
               "type": {
-                "text": "CustomEvent<{ value, min, max, step, percent }>"
+                "text": "CustomEvent<{ value, min, max, step, percent, previous }>"
               }
             },
             {
@@ -13182,8 +13186,12 @@
               "description": "Also shows the label, beside the ring."
             },
             {
-              "name": "stacked",
-              "description": "With show-label: the label goes under the ring, centred."
+              "name": "layout",
+              "description": "auto (default) · stacked: with show-label, stacked puts the label under the ring, centred; auto keeps it beside the ring.",
+              "type": {
+                "text": "'auto' | 'stacked'"
+              },
+              "default": "'auto'"
             },
             {
               "name": "delay",
@@ -13648,9 +13656,9 @@
             },
             {
               "name": "step-change",
-              "description": "{ value, label, index, previousValue, previousIndex, source }   source: \"pointer\" (tap/drag) | \"keyboard\" (arrows, Home, End) | \"click\" (Space/Enter, label click, assistive tech) | \"api\" | \"attribute\"",
+              "description": "{ value, label, index, previous, previousValue, previousIndex, source }   previous is the value it left (previousValue too, kept beside it). source: \"pointer\" (tap/drag) | \"keyboard\" (arrows, Home, End) | \"click\" (Space/Enter, label click, assistive tech) | \"api\" | \"attribute\"",
               "type": {
-                "text": "CustomEvent<{ value, label, index, previousValue, previousIndex, source }>"
+                "text": "CustomEvent<{ value, label, index, previous, previousValue, previousIndex, source }>"
               }
             },
             {
@@ -13974,17 +13982,17 @@
           ],
           "events": [
             {
-              "name": "step-select",
-              "description": "{ index, value, label, previousIndex }  cancelable. A clickable step was activated (click, Enter, Space). Unless preventDefault() is called the stepper moves to that step.",
+              "name": "stepper-select",
+              "description": "{ index, value, label, previous, previousIndex } cancelable. A clickable step was activated (click, Enter, Space). Unless preventDefault() is called the stepper moves to that step. previous is the index of the current step (previousIndex too, kept beside it).",
               "type": {
-                "text": "CustomEvent<{ index, value, label, previousIndex }>"
+                "text": "CustomEvent<{ index, value, label, previous, previousIndex }>"
               }
             },
             {
               "name": "stepper-change",
-              "description": "{ index, value, label, previousIndex, source }  the current step changed; source is \"select\" (a clicked step) or \"api\" (next / previous / goTo / the current property). Changing the attribute does not fire it.",
+              "description": "{ index, value, label, previous, previousIndex, source } the current step changed; previous is the index it left. source is \"select\" (a clicked step) or \"api\" (next / previous / goTo / the current property). Changing the attribute does not fire it.",
               "type": {
-                "text": "CustomEvent<{ index, value, label, previousIndex, source }>"
+                "text": "CustomEvent<{ index, value, label, previous, previousIndex, source }>"
               }
             }
           ],
@@ -14340,9 +14348,9 @@
           "events": [
             {
               "name": "switch-change",
-              "description": "detail: { name, index, checked } Fired whenever a switch is toggled by the user or via setChecked().",
+              "description": "detail: { name, index, checked, previous } Fired whenever a switch is toggled by the user or via setChecked(); previous is the checked state before the change.",
               "type": {
-                "text": "CustomEvent<{ name, index, checked }>"
+                "text": "CustomEvent<{ name, index, checked, previous }>"
               }
             },
             {

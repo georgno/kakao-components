@@ -191,8 +191,9 @@
  * ----------------------------------------------------------------------------
  * EVENTS (bubble, composed: they cross the Shadow DOM)
  * ----------------------------------------------------------------------------
- *  "switch-change"   detail: { name, index, checked }
- *      Fired whenever a switch is toggled by the user or via setChecked().
+ *  "switch-change"   detail: { name, index, checked, previous }
+ *      Fired whenever a switch is toggled by the user or via setChecked();
+ *      previous is the checked state before the change.
  *
  *  "switch-focus"    detail: { name, index }
  *      Fired when keyboard/roving focus moves to a switch.
@@ -1328,9 +1329,10 @@
     _toggle(index, checked, animate) {
       const item = this._items[index];
       if (!item) return;
+      const previous = !!item.checked;
       item.checked = checked;
       this._moveTrack(index, checked, animate);
-      this._dispatch('switch-change', { name: item.name, index, checked });
+      this._dispatch('switch-change', { name: item.name, index, checked, previous });
     }
 
     /**
@@ -1394,8 +1396,9 @@
 
       Promise.resolve(promise).then(
         () => {
+          const previous = !!item.checked;
           item.checked = checked;
-          this._dispatch('switch-change', { name: item.name, index, checked });
+          this._dispatch('switch-change', { name: item.name, index, checked, previous });
           settle((loaderWasShown) => {
             if (!loaderWasShown) {
               this._busy.delete(index); // fast: it simply stays, no checkmark needed

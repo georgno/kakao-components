@@ -81,12 +81,12 @@
     <div class="log" id="log" role="log" aria-label="Event log"></div>
   </kakao-card>
 
-  <footer>Attributes: <code>value</code>, <code>locale</code>, <code>decimals</code>, <code>duration</code>, <code>sign-display</code>. Method <code>update(n)</code>, event <code>kakao-animated-number-complete</code>. Full reference in the header of <code>animated-number.js</code>.</footer>
+  <footer>Attributes: <code>value</code>, <code>locale</code>, <code>decimals</code>, <code>duration</code>, <code>sign-display</code>. Method <code>update(n)</code>, event <code>animated-number-complete</code>. Full reference in the header of <code>animated-number.js</code>.</footer>
 </main>
 
 <script>
   const num = document.getElementById('num');
-  logEvents(document.getElementById('log'), ['kakao-animated-number-complete']);
+  logEvents(document.getElementById('log'), ['animated-number-complete']);
 
   document.getElementById('apiInc').addEventListener('click', () => num.update(Number(num.value) + 1));
   document.getElementById('apiAdd').addEventListener('click', () => num.update(Number(num.value) + 125));

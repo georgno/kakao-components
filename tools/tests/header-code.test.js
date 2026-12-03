@@ -29,6 +29,9 @@ const ALLOW = {
     'label-low': 'deprecated name of low-label, still read; the header names it under low-label instead of listing it (the vocabulary forbids label-<thing>)',
     'label-high': 'see label-low',
   },
+  'settings-group': {
+    variant: 'kakao-setting: deprecated variant="danger" (read when tone is absent, until the release after next); the header names it under DEPRECATED, not ATTRIBUTES',
+  },
   'number-input': {
     input: 'light DOM: re-sent on the wrapped native <input> the page wrote, as the native field would',
     change: 'see input',

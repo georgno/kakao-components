@@ -151,11 +151,11 @@
     if (!link) return;
     event.preventDefault();
     fill(link.dataset.order);
-    kakaoLoader.ready.then(() => sheet.show());
+    kakaoLoader.ready.then(() => sheet.open());
   });
 
   // The sheet closed with "Mark as shipped": a real page posts it to the server.
-  sheet.addEventListener('sheet-hidden', (event) => {
+  sheet.addEventListener('sheet-closed', (event) => {
     if (event.detail.returnValue !== 'ship') return;
     orders[current].status = 'Shipped';
     orders[current].tone = 'success';

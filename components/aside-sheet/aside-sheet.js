@@ -47,7 +47,7 @@
  * ATTRIBUTES
  * ----------------------------------------------------------------------------
  *   open          Boolean. Present = shown. Observed; kept in sync with
- *                 show() / hide() / Escape / the scrim / the close button.
+ *                 open() / close() / Escape / the scrim / the close button.
  *   side          "bottom" (default) | "top" | "start" | "end". start and end
  *                 follow the writing direction (dir="rtl" swaps them);
  *                 "left" / "right" are physical aliases. Read on every open.
@@ -59,7 +59,7 @@
  *                 lock; the page stays usable. Escape still closes it while
  *                 focus is inside. Read when the sheet opens.
  *   no-dismiss    Escape, the scrim and the close button do nothing (the
- *                 close button is not shown). Only data-close or hide().
+ *                 close button is not shown). Only data-close or close().
  *   no-close-button  Hide the built-in close button in the header.
  *   close-label   Accessible name of the close button. Default "Close".
  *   handle        Bottom sheets: a drag handle above the header. Dragging it
@@ -78,9 +78,9 @@
  * ----------------------------------------------------------------------------
  * METHODS
  * ----------------------------------------------------------------------------
- *   show()               Open it.
- *   hide(returnValue?)   Close it (cancelable through sheet-hide).
- *   toggle()              Open it when closed, close it when open.
+ *   open()               Open it.
+ *   close(returnValue?)  Close it (cancelable through sheet-close).
+ *   toggle()             Open it when closed, close it when open.
  *   isOpen               Getter, boolean.
  *
  * ----------------------------------------------------------------------------
@@ -93,19 +93,28 @@
  * ----------------------------------------------------------------------------
  * EVENTS (bubble, composed; also emitted as triggers)
  * ----------------------------------------------------------------------------
- *   sheet-show     { side }                 it opened.
- *   sheet-hide     { reason, returnValue }  cancelable, before a close by the
- *                  user or hide(). reason: escape · scrim · button (close
+ *   sheet-open     { side }                 it opened.
+ *   sheet-close    { reason, returnValue }  cancelable, before a close by the
+ *                  user or close(). reason: escape · scrim · button (close
  *                  button or data-close) · swipe · method.
- *   sheet-hidden   { reason, returnValue }  it has left (after the slide out).
- *                  Removing the open attribute directly skips sheet-hide;
- *                  sheet-hidden then has reason "attribute".
+ *   sheet-closed   { reason, returnValue }  it has left (after the slide out).
+ *                  Removing the open attribute directly skips sheet-close;
+ *                  sheet-closed then has reason "attribute".
  *
  * ----------------------------------------------------------------------------
  * TRIGGERS
  * ----------------------------------------------------------------------------
  * Through KakaoComponents (shared/component-api.js):
- *  sheet-show · sheet-hide · sheet-hidden  The same details as the events.
+ *  sheet-open · sheet-close · sheet-closed  The same details as the events.
+ *
+ * ----------------------------------------------------------------------------
+ * DEPRECATED (work until the release after next)
+ * ----------------------------------------------------------------------------
+ * show() → open(), hide(returnValue) → close(returnValue): the old methods
+ * still work, with one console warning per page. sheet-show → sheet-open,
+ * sheet-hide → sheet-close, sheet-hidden → sheet-closed: each old event (and
+ * trigger) is still sent right after the new one, with the same detail;
+ * preventDefault() on sheet-close or sheet-hide keeps the sheet open.
  *
  * ----------------------------------------------------------------------------
  * STACKING AND MOTION
@@ -141,6 +150,8 @@
   'use strict';
 
   const TAG_NAME = 'kakao-aside-sheet';
+  /** The events' old names (see DEPRECATED), sent after the new ones. */
+  const OLD = { open: 'sheet-show', close: 'sheet-hide', closed: 'sheet-hidden' };
   if (customElements.get(TAG_NAME)) return;
 
   const FOCUSABLE =
@@ -597,28 +608,47 @@
       return this.hasAttribute('open');
     }
 
-    show() {
+    open() {
       this.setAttribute('open', '');
     }
 
-    hide(returnValue = '') {
+    close(returnValue = '') {
       return this._requestHide('method', returnValue);
     }
 
-    toggle() {
-      if (this.isOpen) this.hide();
-      else this.show();
+    /** Deprecated: open(). */
+    show() {
+      if (typeof KakaoComponents !== 'undefined') KakaoComponents.deprecated(this, 'show()', 'open()');
+      this.open();
     }
 
-    /** A close by the user or hide(): ask first (sheet-hide is cancelable). */
+    /** Deprecated: close(returnValue). */
+    hide(returnValue = '') {
+      if (typeof KakaoComponents !== 'undefined') KakaoComponents.deprecated(this, 'hide()', 'close()');
+      return this.close(returnValue);
+    }
+
+    toggle() {
+      if (this.isOpen) this.close();
+      else this.open();
+    }
+
+    /** A close by the user or close(): ask first (sheet-close is cancelable). */
     _requestHide(reason, returnValue = '') {
       if (!this.isOpen) return false;
       const detail = { reason, returnValue: returnValue == null ? '' : String(returnValue) };
-      const ok = this.dispatchEvent(new CustomEvent('sheet-hide', {
+      const ok = this.dispatchEvent(new CustomEvent('sheet-close', {
         detail, bubbles: true, composed: true, cancelable: true,
       }));
-      if (!ok) return false;
-      if (typeof KakaoComponents !== 'undefined') KakaoComponents.emit(this, 'sheet-hide', detail);
+      // The deprecated name follows; cancelling either keeps the sheet open.
+      const oldOk = this.dispatchEvent(new CustomEvent(OLD.close, {
+        detail, bubbles: true, composed: true, cancelable: true,
+      }));
+      if (!ok || !oldOk) return false;
+      if (typeof KakaoComponents !== 'undefined') {
+        KakaoComponents.emit(this, 'sheet-close', detail);
+        KakaoComponents.emit(this, OLD.close, detail);
+      }
       this._pending = detail;
       this.removeAttribute('open');
       return true;
@@ -650,7 +680,7 @@
         }
         this._syncTriggers();
         requestAnimationFrame(this._syncEdges);
-        this._dispatch('sheet-show', { side: this._side() });
+        this._dispatch('sheet-open', { side: this._side() }, OLD.open);
         return;
       }
 
@@ -671,11 +701,11 @@
         }
       }
       this._syncTriggers();
-      // sheet-hidden once the slide out is over (read from the computed style,
+      // sheet-closed once the slide out is over (read from the computed style,
       // so a changed duration or reduced motion just works).
       const wait = longestMs(getComputedStyle(this._panel).transitionDuration) + 30;
       this._hiddenTimer = setTimeout(() => {
-        if (!this._applied) this._dispatch('sheet-hidden', detail);
+        if (!this._applied) this._dispatch('sheet-closed', detail, OLD.closed);
       }, wait);
     }
 
@@ -882,9 +912,12 @@
 
     /* ----------------------------- Events ------------------------------ */
 
-    _dispatch(name, detail) {
-      this.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));
-      if (typeof KakaoComponents !== 'undefined') KakaoComponents.emit(this, name, detail);
+    /** The event and trigger `name`, then (deprecated) the same under `oldName`. */
+    _dispatch(name, detail, oldName) {
+      for (const n of oldName ? [name, oldName] : [name]) {
+        this.dispatchEvent(new CustomEvent(n, { detail, bubbles: true, composed: true }));
+        if (typeof KakaoComponents !== 'undefined') KakaoComponents.emit(this, n, detail);
+      }
     }
   }
 
@@ -895,7 +928,7 @@
 
   if (typeof KakaoComponents !== 'undefined') {
     KakaoComponents.register(TAG_NAME, {
-      triggers: ['sheet-show', 'sheet-hide', 'sheet-hidden'],
+      triggers: ['sheet-open', 'sheet-close', 'sheet-closed'],
     });
   }
 })();

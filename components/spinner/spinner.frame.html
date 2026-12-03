@@ -45,7 +45,8 @@
       }
       /* Waiting out the delay: invisible, but the space is already taken. */
       .spinner[data-waiting] { visibility: hidden; animation: none; }
-      :host([stacked]) .spinner { flex-direction: column; text-align: center; }
+      :host([layout="stacked"]) .spinner,
+      :host(:not([layout])[stacked]) .spinner { flex-direction: column; text-align: center; }
 
       .ring {
         display: block;

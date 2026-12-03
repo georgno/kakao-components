@@ -86,7 +86,7 @@
       <div class="demo-row" data-demo-wrap style="margin-top:.75rem"><kakao-button id="open-player" label="Now playing" variant="secondary" size="sm"></kakao-button></div>
     </kakao-card>
     <kakao-card data-code-with="draft discard">
-      <h3 slot="header">Cancelable close · <code>sheet-hide</code></h3>
+      <h3 slot="header">Cancelable close · <code>sheet-close</code></h3>
       <p class="small muted" style="margin:0">Type something, then try to close: a dialog asks first and opens over the sheet.</p>
       <div class="demo-row" data-demo-wrap style="margin-top:.75rem"><kakao-button id="open-draft" label="Write a note" variant="secondary" size="sm"></kakao-button></div>
       <template data-code>
@@ -95,7 +95,7 @@
           const draft = document.getElementById('draft');
           const discard = document.getElementById('discard');
           const draftText = document.getElementById('draft-text');
-          draft.addEventListener('sheet-hide', (e) => {
+          draft.addEventListener('sheet-close', (e) => {
             if (e.detail.returnValue === 'save' || !draftText.value) return;
             e.preventDefault();
             discard.open();
@@ -103,7 +103,7 @@
           discard.addEventListener('dialog-close', (e) => {
             if (e.detail.returnValue !== 'discard') return;
             draftText.value = '';
-            draft.hide('discard');
+            draft.close('discard');
           });
         </script>
       </template>
@@ -125,7 +125,7 @@
   </div>
 
   <h2>Playground</h2>
-  <p>Every sheet reports <code>sheet-show</code>, the cancelable <code>sheet-hide</code> and <code>sheet-hidden</code> (after the slide out), with the reason and the <code>data-close</code> value.</p>
+  <p>Every sheet reports <code>sheet-open</code>, the cancelable <code>sheet-close</code> and <code>sheet-closed</code> (after the slide out), with the reason and the <code>data-close</code> value.</p>
   <kakao-card>
     <div class="log" id="log" role="log" aria-label="Event log"></div>
   </kakao-card>
@@ -244,7 +244,7 @@
 </kakao-aside-sheet>
 
 <script>
-  logEvents(document.getElementById('log'), ['sheet-show', 'sheet-hide', 'sheet-hidden']);
+  logEvents(document.getElementById('log'), ['sheet-open', 'sheet-close', 'sheet-closed']);
 
   // Filler, so the long sheet actually scrolls.
   const terms = document.getElementById('terms');
@@ -279,7 +279,7 @@
   const draft = document.getElementById('draft');
   const discard = document.getElementById('discard');
   const draftText = document.getElementById('draft-text');
-  draft.addEventListener('sheet-hide', (e) => {
+  draft.addEventListener('sheet-close', (e) => {
     if (e.detail.returnValue === 'save' || !draftText.value) return;
     e.preventDefault();
     discard.open();
@@ -287,7 +287,7 @@
   discard.addEventListener('dialog-close', (e) => {
     if (e.detail.returnValue !== 'discard') return;
     draftText.value = '';
-    draft.hide('discard');
+    draft.close('discard');
   });
 </script>
 </body>

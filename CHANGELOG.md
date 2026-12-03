@@ -12,10 +12,29 @@ upgrade is safe; the entries below them give the detail.
 
 ## [Unreleased]
 
-**Upgrade:** none.
+**Upgrade:** renamed API. Every old name below still works in this release (old events are sent
+right after the new ones, old attributes and methods are read and called, with one console
+warning per page) and goes in the release after next. Switch all listeners of a component at
+once, or a handler that listens to both names runs twice.
+- `<kakao-popover>` events: `kakao-popover-open` → `popover-open`, `kakao-popover-close` →
+  `popover-close`, `kakao-popover-item-select` → `popover-select`.
+- `<kakao-animated-number>` event: `kakao-animated-number-complete` → `animated-number-complete`.
+- `<kakao-stepper>` event: `step-select` → `stepper-select` (cancelling either keeps the step).
+- `<kakao-aside-sheet>`: `show()` → `open()`, `hide(value)` → `close(value)`; events and triggers
+  `sheet-show` → `sheet-open`, `sheet-hide` → `sheet-close` (cancelable, as before),
+  `sheet-hidden` → `sheet-closed`.
+- `<kakao-setting>`: `variant="danger"` → `tone="danger"`.
+- `<kakao-spinner>`: `stacked` → `layout="stacked"`.
 
 ### Added
 
+- `previous` in change events: `stepper-change` and `stepper-select` (the earlier step's
+  index), `step-change` (the earlier value), `switch-change` (the earlier checked state) and
+  `slider-change` (the earlier value). `previousIndex` / `previousValue` stay.
+- `KakaoComponents.deprecated(el, oldName, newName)` in `shared/component-api.js`: one console
+  warning per page and name, for components keeping a renamed attribute or method working.
+  A new style-checker rule, `deprecated-names`, warns on `variant="danger"` on kakao-setting and
+  `stacked` on kakao-spinner.
 - `<kakao-switch-group>`: `requestToggle(index, checked?)` toggles a switch the way a tap does
   (with `async`: `switch-request`, the loader, the spring back on failure) but never moves focus
   and sends no click, so scripted demos and remote controls leave open menus and popovers alone.
@@ -32,6 +51,9 @@ upgrade is safe; the entries below them give the detail.
   token budget.
 
 ### Fixed
+
+- `<kakao-slider>`: an arrow, Page, Home or End key sent `slider-change` twice; now once, and
+  not at all when the value stays (End at the maximum).
 
 - `custom-elements.json` (and so `tools/api.js` and the vocabulary checks) now lists API that
   component headers documented but the generator dropped without a word: switch-group's methods,

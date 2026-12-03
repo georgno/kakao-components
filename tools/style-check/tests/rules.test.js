@@ -19,7 +19,10 @@ const EXPECTED_FAILS = {
   'icon-button-has-name': 3,
   'attribute-values': 6,
   'page-loads-dependencies': 5,
+  'deprecated-names': 2,
 };
+/** Rules that warn instead of failing. */
+const LEVEL = { 'deprecated-names': 'warning' };
 
 const rules = fs.readdirSync(path.join(__dirname, '../../style-rules')).map((f) => f.replace(/\.js$/, '')).sort();
 
@@ -38,10 +41,11 @@ for (const id of Object.keys(EXPECTED_FAILS)) {
   });
   test(`${id}: failing fixture`, () => {
     const r = run(`${id}.fail.html`);
-    assert.equal(r.errors, EXPECTED_FAILS[id]);
+    const level = LEVEL[id] || 'error';
+    assert.equal(level === 'error' ? r.errors : r.warnings, EXPECTED_FAILS[id]);
     for (const f of r.findings) {
       assert.equal(f.rule, id);
-      assert.equal(f.level, 'error');
+      assert.equal(f.level, level);
       assert.equal(f.path, `${id}.fail.html`);
     }
   });

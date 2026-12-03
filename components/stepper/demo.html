@@ -140,7 +140,7 @@
   </kakao-card>
 
   <h2>Clickable steps</h2>
-  <p>By default nothing in a stepper is focusable. With <code>clickable</code> the steps before the current one become buttons; with <code>clickable="all"</code> every step but the current one. A button fires a cancelable <code>step-select</code>; unless it is cancelled the stepper moves there and fires <code>stepper-change</code>. Tab to a step, Enter or Space to pick it; the arrow keys, Home and End move between the buttons.</p>
+  <p>By default nothing in a stepper is focusable. With <code>clickable</code> the steps before the current one become buttons; with <code>clickable="all"</code> every step but the current one. A button fires a cancelable <code>stepper-select</code>; unless it is cancelled the stepper moves there and fires <code>stepper-change</code>. Tab to a step, Enter or Space to pick it; the arrow keys, Home and End move between the buttons.</p>
   <kakao-card>
     <h3 slot="header">Back to finished steps · <code>clickable</code></h3>
     <kakao-stepper id="back" clickable current="2" list-data='["Account", "Plan", "Payment", "Confirm"]'></kakao-stepper>
@@ -168,9 +168,9 @@
     <div class="log" id="log-all" role="log" aria-label="Event log" style="margin-top:1rem"></div>
     <template data-code>
       <script>
-        document.getElementById('all').addEventListener('step-select', (e) => {
+        document.getElementById('all').addEventListener('stepper-select', (e) => {
           // only one step forward at a time; going back is always fine
-          if (e.detail.index > e.detail.previousIndex + 1) e.preventDefault();
+          if (e.detail.index > e.detail.previous + 1) e.preventDefault();
         });
       </script>
     </template>
@@ -198,7 +198,7 @@
         backButton.addEventListener('kakao-button-action', () => wizard.previous());
         continueButton.addEventListener('kakao-button-action', () => wizard.next());
         wizard.addEventListener('stepper-change', (e) => {
-          showStep(e.detail.index); // e.detail: { index, value, label, previousIndex, source }
+          showStep(e.detail.index); // e.detail: { index, value, label, previous, source }
         });
       </script>
     </template>
@@ -245,16 +245,16 @@
     const byId = (id) => document.getElementById(id);
 
     const back = byId('back');
-    ['step-select', 'stepper-change'].forEach((name) => {
+    ['stepper-select', 'stepper-change'].forEach((name) => {
       back.addEventListener(name, (e) => logLine(byId('log-back'), name, e.detail));
     });
     byId('back-reset').addEventListener('kakao-button-action', () => back.goTo(2));
 
     const all = byId('all');
-    all.addEventListener('step-select', (e) => {
-      const blocked = e.detail.index > e.detail.previousIndex + 1;
+    all.addEventListener('stepper-select', (e) => {
+      const blocked = e.detail.index > e.detail.previous + 1;
       if (blocked) e.preventDefault();
-      logLine(byId('log-all'), blocked ? 'step-select (cancelled)' : 'step-select', e.detail);
+      logLine(byId('log-all'), blocked ? 'stepper-select (cancelled)' : 'stepper-select', e.detail);
     });
     all.addEventListener('stepper-change', (e) => logLine(byId('log-all'), 'stepper-change', e.detail));
 

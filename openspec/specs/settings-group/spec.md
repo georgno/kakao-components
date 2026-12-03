@@ -39,11 +39,15 @@ A row with `href` SHALL render as one link to that address with a chevron at the
 - **THEN** one `setting-action` event with `detail.label` "Sign out" reaches the document
 
 ### Requirement: Danger and disabled
-`variant="danger"` SHALL colour the row's label (and a link or action row's chevron) in the danger colour. `disabled` SHALL dim the row, make a link or action row inert, and set `disabled` on its control.
+`tone="danger"` SHALL colour the row's label (and a link or action row's chevron) in the danger colour. `disabled` SHALL dim the row, make a link or action row inert, and set `disabled` on its control.
 
 #### Scenario: Disabled link row
 - **WHEN** a link row is disabled
 - **THEN** it is not focusable and does not navigate
+
+#### Scenario: Danger row
+- **WHEN** a page writes `<kakao-setting label="Delete account" tone="danger" action>`
+- **THEN** the label and chevron are in the danger colour and the style checker accepts it
 
 ### Requirement: Narrow layout
 Below a row width of 30rem (a container query on the row, not the viewport) the control SHALL drop below the label, wide controls taking the full width, except rows whose control is a switch group or checkbox. `layout="inline"` or `"stacked"` SHALL force one layout; `"stack"`, the older name, SHALL keep working.

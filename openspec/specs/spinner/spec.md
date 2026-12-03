@@ -35,7 +35,7 @@ Without `tone` the ring SHALL be drawn in the surrounding text colour. `tone` SH
 - **THEN** the ring is in the primary colour and the label in the text colour
 
 ### Requirement: Label and status
-The component SHALL expose a status (`role="status"`) whose text is `label`, or "Loading" when `label` is absent or empty, and SHALL hide the ring from assistive technology. With `show-label` the label SHALL also be visible beside the ring, and with `stacked` under it, centred. The label SHALL not be read twice.
+The component SHALL expose a status (`role="status"`) whose text is `label`, or "Loading" when `label` is absent or empty, and SHALL hide the ring from assistive technology. With `show-label` the label SHALL also be visible beside the ring, and with `layout="stacked"` under it, centred. The label SHALL not be read twice.
 
 #### Scenario: Default name
 - **WHEN** a screen reader meets `<kakao-spinner>`
@@ -44,6 +44,10 @@ The component SHALL expose a status (`role="status"`) whose text is `label`, or 
 #### Scenario: Visible label
 - **WHEN** a spinner has `label="Saving draft"` and `show-label`
 - **THEN** "Saving draft" is shown beside the ring and read once
+
+#### Scenario: Stacked label
+- **WHEN** a spinner has `show-label` and `layout="stacked"`
+- **THEN** the label is under the ring, centred
 
 ### Requirement: Delay
 `delay` SHALL be a time in milliseconds (a plain number, or with `ms` or `s`); default 0. For that time after the element is connected, and after each removal of `hidden`, the spinner SHALL be invisible, SHALL have an empty status text and SHALL occupy its final space. When the time has passed it SHALL become visible and the status text SHALL be written. Setting `hidden` before then SHALL cancel the wait. The read-only `shown` property SHALL be true only while the spinner is visible.

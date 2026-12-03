@@ -90,16 +90,26 @@
  * ----------------------------------------------------------------------------
  * EVENTS (bubble, composed)
  * ----------------------------------------------------------------------------
- *  step-select     { index, value, label, previousIndex }  cancelable. A
- *                  clickable step was activated (click, Enter, Space). Unless
- *                  preventDefault() is called the stepper moves to that step.
- *  stepper-change  { index, value, label, previousIndex, source }  the current
- *                  step changed; source is "select" (a clicked step) or "api"
- *                  (next / previous / goTo / the current property). Changing
- *                  the attribute does not fire it.
+ *  stepper-select  { index, value, label, previous, previousIndex }
+ *                  cancelable. A clickable step was activated (click, Enter,
+ *                  Space). Unless preventDefault() is called the stepper moves
+ *                  to that step. previous is the index of the current step
+ *                  (previousIndex too, kept beside it).
+ *  stepper-change  { index, value, label, previous, previousIndex, source }
+ *                  the current step changed; previous is the index it left.
+ *                  source is "select" (a clicked step) or "api" (next /
+ *                  previous / goTo / the current property). Changing the
+ *                  attribute does not fire it.
  *
  * Keyboard (clickable): Tab to a step, Enter or Space to activate; the arrow
  * keys, Home and End move between the clickable steps.
+ *
+ * ----------------------------------------------------------------------------
+ * DEPRECATED (works until the release after next)
+ * ----------------------------------------------------------------------------
+ * step-select → stepper-select (step-* names are step-switch's). The old
+ * event is still dispatched right after the new one, with the same detail;
+ * preventDefault() on either keeps the step.
  *
  * ----------------------------------------------------------------------------
  * CSS CUSTOM PROPERTIES (defaults in the settings block; edit on construction.html)
@@ -128,6 +138,8 @@
   'use strict';
 
   const TAG_NAME = 'kakao-stepper';
+  /** The select event's old name (see DEPRECATED), sent after stepper-select. */
+  const OLD_SELECT = 'step-select';
   if (customElements.get(TAG_NAME)) return;
 
   /** The built-in words. Change them for every stepper with KakaoStepper.texts. */
@@ -554,7 +566,7 @@
       this.dispatchEvent(new CustomEvent('stepper-change', {
         bubbles: true,
         composed: true,
-        detail: { index: next, value: step ? step.value : null, label: step ? step.label : '', previousIndex, source },
+        detail: { index: next, value: step ? step.value : null, label: step ? step.label : '', previous: previousIndex, previousIndex, source },
       }));
       return true;
     }
@@ -690,13 +702,12 @@
       const index = Number(button.dataset.index);
       const step = this._steps[index];
       if (!step) return;
-      const allowed = this.dispatchEvent(new CustomEvent('step-select', {
-        bubbles: true,
-        composed: true,
-        cancelable: true,
-        detail: { index, value: step.value, label: step.label, previousIndex: this._current },
-      }));
-      if (allowed) this._move(index, 'select');
+      const detail = { index, value: step.value, label: step.label, previous: this._current, previousIndex: this._current };
+      const allowed = this.dispatchEvent(new CustomEvent('stepper-select', { bubbles: true, composed: true, cancelable: true, detail }));
+      // The deprecated name follows with the same detail; cancelling either keeps the step.
+      const old = new CustomEvent(OLD_SELECT, { bubbles: true, composed: true, cancelable: true, detail });
+      const oldAllowed = this.dispatchEvent(old);
+      if (allowed && oldAllowed) this._move(index, 'select');
     }
 
     /** Arrow keys, Home and End move between the clickable steps. */

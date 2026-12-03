@@ -72,9 +72,12 @@ Or load single files (the loader skips what a page loads itself):
   `muted` (spinner). Write `danger`, not `error`.
 - `list-data`: JSON configuration, never `data`.
 - `hidden`: hides a component (all of them honour it; kakao-tooltip drops it when its script runs).
-  Overlays (dialog, aside-sheet, menu, popover, toast) open and close through their API.
+  Overlays (dialog, aside-sheet, floating-window, popover, menu, command-palette) use
+  `open()` / `close()` and send `<thing>-open` / `<thing>-close`; notices in the page (alert,
+  toast) use `show()` / `hide()`.
 - Events: `<thing>-<verb>` in kebab-case (`tab-change`), no `kakao-` prefix (old exception:
-  the button's `kakao-button-*`). They bubble, are composed, carry `event.detail`. Fields
+  the button's `kakao-button-*`); a change's detail names the earlier value `previous`. They
+  bubble, are composed, carry `event.detail`. Fields
   also send `input` / `change` and are form-associated (`name`, `value`; `form.reset()` resets them).
 - Text in sentence case, never all caps; components never transform it.
 - JSON in an attribute: escape it as HTML, then either quote style is safe.

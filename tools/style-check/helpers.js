@@ -96,7 +96,7 @@ const VALUES = {
   'kakao-rating': { size: SIZES, step: ['1', '0.5'] },
   'kakao-select': { size: SIZES },
   'kakao-section-header': { level: ['2', '3', '4', '5', '6'], 'count-tone': ['neutral', 'primary', 'success', 'warning', 'danger'] },
-  'kakao-setting': { layout: ['auto', 'inline', 'stacked'] },
+  'kakao-setting': { layout: ['auto', 'inline', 'stacked'], tone: ['none', 'danger'] },
   'kakao-settings-group': { variant: ['box', 'plain'] },
   'kakao-skeleton': {
     shape: ['text', 'circle', 'block', 'row', 'card'],
@@ -104,7 +104,7 @@ const VALUES = {
   },
   'kakao-slider': { 'scroll-input': BOOL_TEXT },
   'kakao-speech-bubble': { side: ['start', 'end'], tone: ['none', 'primary', 'muted'] },
-  'kakao-spinner': { size: SIZES, tone: ['none', 'primary', 'success', 'warning', 'danger', 'muted'] },
+  'kakao-spinner': { size: SIZES, tone: ['none', 'primary', 'success', 'warning', 'danger', 'muted'], layout: ['auto', 'stacked'] },
   'kakao-stack': { position: ['inline', 'bottom-right', 'bottom-left', 'top-right', 'top-left'], direction: ['down', 'up', 'start', 'end'] },
   'kakao-stepper': { orientation: ORIENTATION, collapse: COLLAPSE, clickable: ['', 'done', 'all'] },
   'kakao-switch-group': { orientation: ORIENTATION },

@@ -24,10 +24,10 @@ The sheet SHALL round only the corners that face into the page and keep the corn
 - **THEN** its top-left and top-right corners are rounded and its bottom corners are square
 
 ### Requirement: Opening and closing
-The `open` attribute SHALL reflect the state. `show()`, `hide(returnValue)` and `toggle()` SHALL open and close it and `isOpen` SHALL report it; setting or removing `open` directly SHALL also open or close it. Methods called before the element is connected SHALL take effect once it connects.
+The `open` attribute SHALL reflect the state. `open()`, `close(returnValue)` and `toggle()` SHALL open and close it and `isOpen` SHALL report it; setting or removing `open` directly SHALL also open or close it. Methods called before the element is connected SHALL take effect once it connects.
 
 #### Scenario: Opened from script
-- **WHEN** a script calls `sheet.show()`
+- **WHEN** a script calls `sheet.open()`
 - **THEN** the sheet gets the `open` attribute and slides in
 
 ### Requirement: Declarative triggers
@@ -120,11 +120,11 @@ The sheet SHALL slide in from its edge on the spring curve and the motion durati
 - **THEN** it fades in at its final position without moving
 
 ### Requirement: Events
-The sheet SHALL dispatch `sheet-show` when it opens; `sheet-hide`, cancelable, before a close by the user or by `hide()`, with `{ reason, returnValue }` (reason `escape`, `scrim`, `button`, `swipe` or `method`); and `sheet-hidden` with the same detail once it has left (reason `attribute` when `open` was removed directly). Events SHALL bubble and be composed and SHALL also be emitted as triggers.
+The sheet SHALL dispatch `sheet-open` when it opens; `sheet-close`, cancelable, before a close by the user or by `close()`, with `{ reason, returnValue }` (reason `escape`, `scrim`, `button`, `swipe` or `method`); and `sheet-closed` with the same detail once it has left (reason `attribute` when `open` was removed directly). Events SHALL bubble and be composed and SHALL also be emitted as triggers.
 
 #### Scenario: Cancelled close
-- **WHEN** a `sheet-hide` listener calls `preventDefault()` and the user presses Escape
-- **THEN** the sheet stays open and no `sheet-hidden` is dispatched
+- **WHEN** a `sheet-close` listener calls `preventDefault()` and the user presses Escape
+- **THEN** the sheet stays open and no `sheet-closed` is dispatched
 
 ### Requirement: Stacking
 The sheet SHALL sit above the header bar (30) and the aside menu (40) and below the dialog (60), toasts (70) and popovers (1000), through `--kakao-aside-sheet-z` (default 50).

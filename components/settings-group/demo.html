@@ -96,11 +96,11 @@
   </div>
 
   <h2>Danger zone</h2>
-  <p><code>variant="danger"</code> colours the label. A row can hold a danger button, or with <code>action</code> be one button itself (it sends <code>setting-action</code>). Give a short button label a full <code>aria-label</code>.</p>
+  <p><code>tone="danger"</code> colours the label. A row can hold a danger button, or with <code>action</code> be one button itself (it sends <code>setting-action</code>). Give a short button label a full <code>aria-label</code>.</p>
   <div class="stack" data-example>
     <kakao-settings-group heading="Danger zone">
       <kakao-setting label="Sign out everywhere" hint="Ends every session except this one" action></kakao-setting>
-      <kakao-setting label="Delete account" hint="Removes your data. This can't be undone." variant="danger">
+      <kakao-setting label="Delete account" hint="Removes your data. This can't be undone." tone="danger">
         <kakao-button label="Delete" variant="danger" size="sm" aria-label="Delete account"></kakao-button>
       </kakao-setting>
     </kakao-settings-group>

@@ -35,7 +35,7 @@
  *       <kakao-select name="lang" value="en" list-data='[{"value":"en","label":"English"}]'></kakao-select>
  *     </kakao-setting>
  *     <kakao-setting label="Connected accounts" href="accounts.html" value="2"></kakao-setting>
- *     <kakao-setting label="Delete account" variant="danger" action></kakao-setting>
+ *     <kakao-setting label="Delete account" tone="danger" action></kakao-setting>
  *   </kakao-settings-group>
  *
  * Why two elements: a row has its own options (label, hint, href, action,
@@ -78,8 +78,9 @@
  *  action     The whole row is a button; activating it sends setting-action.
  *  value      Link and action rows: short muted text before the chevron
  *             ("English", "2 devices").
- *  variant    danger: label (and chevron) in the danger colour. For "Delete
- *             account", "Sign out everywhere".
+ *  tone       none (default) · danger: danger puts the label (and chevron)
+ *             in the danger colour. For "Delete account", "Sign out
+ *             everywhere".
  *  disabled   Dims the row; link and action rows stop working, and the
  *             control gets disabled too (removed again when the row is
  *             enabled, if the row set it).
@@ -129,6 +130,12 @@
  *  state doesn't reach slotted controls).
  *  Link rows are named by label and value, described by the hint; the
  *  chevron is decoration.
+ *
+ * ----------------------------------------------------------------------------
+ * DEPRECATED (works until the release after next)
+ * ----------------------------------------------------------------------------
+ * kakao-setting variant="danger" → tone="danger". The old attribute is still
+ * read when tone is absent, with one console warning per page.
  *
  * ----------------------------------------------------------------------------
  * NARROW ROWS
@@ -519,8 +526,10 @@
       :host(:dir(rtl)) .chevron svg { transform: scaleX(-1); }
 
       /* ---- danger and disabled ---- */
-      :host([variant="danger"]) .label,
-      :host([variant="danger"]) .chevron { color: var(--_danger); }
+      :host([tone="danger"]) .label,
+      :host([tone="danger"]) .chevron,
+      :host(:not([tone])[variant="danger"]) .label,
+      :host(:not([tone])[variant="danger"]) .chevron { color: var(--_danger); }
       /* The control dims itself through its own disabled state. */
       :host([disabled]) :is(.icon, .text, .value, .chevron) { opacity: var(--_disabled-opacity); }
 
@@ -572,7 +581,7 @@
 
   class KakaoSetting extends HTMLElement {
     static get observedAttributes() {
-      return ['label', 'hint', 'href', 'target', 'rel', 'action', 'value', 'disabled', 'layout', 'variant'];
+      return ['label', 'hint', 'href', 'target', 'rel', 'action', 'value', 'disabled', 'layout', 'tone', 'variant'];
     }
 
     constructor() {
@@ -619,7 +628,10 @@
       this._unname();
     }
 
-    attributeChangedCallback() {
+    attributeChangedCallback(name, oldValue, value) {
+      if (name === 'variant' && value === 'danger' && typeof KakaoComponents !== 'undefined') {
+        KakaoComponents.deprecated(this, 'variant="danger"', 'tone="danger"');
+      }
       if (this.isConnected) this._render();
     }
 

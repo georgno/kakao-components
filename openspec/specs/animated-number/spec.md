@@ -11,3 +11,10 @@ The component SHALL format `value` with `Intl.NumberFormat` using `locale` (defa
 #### Scenario: Price change
 - **WHEN** `update(19.99)` is called on an element showing 9.99 with `decimals="2"`
 - **THEN** the digits roll to 19.99
+
+### Requirement: Complete event
+The component SHALL dispatch a bubbling, composed `animated-number-complete` event with `{ value }` when the digits have finished rolling to a new value.
+
+#### Scenario: Roll finished
+- **WHEN** `update(19.99)` is called and the roll ends
+- **THEN** `animated-number-complete` fires with `{ value: 19.99 }`

@@ -155,15 +155,21 @@
  * ---------------------------------------------------------------------
  * EVENTS (bubble, composed: an ancestor's addEventListener hears them)
  * ---------------------------------------------------------------------
- *   kakao-popover-open         { name, trigger }  Fired after the popover opens.
- *   kakao-popover-close        { name, trigger }  Fired after the popover closes.
- *   kakao-popover-item-select  { name, index, label, value }  Fired when a
- *                         list-data row is activated (click or Enter/Space
- *                         while focused).
+ *   popover-open    { name, trigger }  Fired after the popover opens.
+ *   popover-close   { name, trigger }  Fired after the popover closes.
+ *   popover-select  { name, index, label, value }  Fired when a list-data
+ *                   row is activated (click or Enter/Space while focused).
  *
  * `name` in each detail is the popover's `for` attribute value (or
  * the host's id, if set, as a fallback), so a single listener on
  * document can disambiguate multiple popovers.
+ *
+ * ---------------------------------------------------------------------
+ * DEPRECATED (work until the release after next)
+ * ---------------------------------------------------------------------
+ * kakao-popover-open → popover-open, kakao-popover-close → popover-close,
+ * kakao-popover-item-select → popover-select. Each old event is still
+ * dispatched right after the new one, with the same detail.
  *
  * ---------------------------------------------------------------------
  * ACCESSIBILITY
@@ -870,13 +876,7 @@
       if (rows.length) this._setActiveRow(rows, 0);
 
       if (!silent) {
-        this.dispatchEvent(
-          new CustomEvent('kakao-popover-open', {
-            bubbles: true,
-            composed: true,
-            detail: { name: this._eventName(), trigger: this._triggerMode() },
-          })
-        );
+        this._dispatch('popover-open', { name: this._eventName(), trigger: this._triggerMode() }, 'kakao-popover-open');
       }
     }
 
@@ -896,14 +896,17 @@
       this._activeRowIndex = -1;
 
       if (!silent) {
-        this.dispatchEvent(
-          new CustomEvent('kakao-popover-close', {
-            bubbles: true,
-            composed: true,
-            detail: { name: this._eventName(), trigger: this._triggerMode() },
-          })
-        );
+        this._dispatch('popover-close', { name: this._eventName(), trigger: this._triggerMode() }, 'kakao-popover-close');
       }
+    }
+
+    /**
+     * Dispatches `name` (bubbling, composed) and then, while the rename is
+     * deprecated, the old name with the same detail.
+     */
+    _dispatch(name, detail, oldName) {
+      this.dispatchEvent(new CustomEvent(name, { bubbles: true, composed: true, detail }));
+      if (oldName) this.dispatchEvent(new CustomEvent(oldName, { bubbles: true, composed: true, detail }));
     }
 
     _eventName() {
@@ -983,13 +986,7 @@
         li.appendChild(value);
 
         const activate = () => {
-          this.dispatchEvent(
-            new CustomEvent('kakao-popover-item-select', {
-              bubbles: true,
-              composed: true,
-              detail: { name: this._eventName(), index, label: row.label, value: row.value },
-            })
-          );
+          this._dispatch('popover-select', { name: this._eventName(), index, label: row.label, value: row.value }, 'kakao-popover-item-select');
         };
         li.addEventListener('click', activate);
 

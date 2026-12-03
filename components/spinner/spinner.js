@@ -29,7 +29,7 @@
  *
  *   <kakao-spinner></kakao-spinner>                              announced as "Loading"
  *   <kakao-spinner label="Saving draft" show-label></kakao-spinner>
- *   <kakao-spinner size="lg" tone="primary" stacked show-label label="Loading invoices"></kakao-spinner>
+ *   <kakao-spinner size="lg" tone="primary" layout="stacked" show-label label="Loading invoices"></kakao-spinner>
  *   <kakao-spinner delay="400"></kakao-spinner>                  stays invisible for 400 ms
  *
  *   Show and hide it with the `hidden` attribute, or add and remove the element.
@@ -44,7 +44,8 @@
  *              the text colour.
  *  label       What is loading, for assistive technology. Default "Loading".
  *  show-label  Also shows the label, beside the ring.
- *  stacked     With show-label: the label goes under the ring, centred.
+ *  layout      auto (default) · stacked: with show-label, stacked puts the
+ *              label under the ring, centred; auto keeps it beside the ring.
  *  delay       Milliseconds to wait before the spinner shows (also "0.4s",
  *              "400ms"). Default 0. Until then it is invisible and silent but
  *              keeps its space, so nothing moves when it appears; a load that
@@ -52,6 +53,12 @@
  *              the element is added to the page and again each time `hidden`
  *              is removed.
  *  hidden      The native attribute: no spinner, no space, nothing announced.
+ *
+ * ----------------------------------------------------------------------------
+ * DEPRECATED (works until the release after next)
+ * ----------------------------------------------------------------------------
+ * stacked → layout="stacked". The boolean is still read when layout is
+ * absent, with one console warning per page.
  *
  * ----------------------------------------------------------------------------
  * PROPERTIES
@@ -163,7 +170,8 @@
       }
       /* Waiting out the delay: invisible, but the space is already taken. */
       .spinner[data-waiting] { visibility: hidden; animation: none; }
-      :host([stacked]) .spinner { flex-direction: column; text-align: center; }
+      :host([layout="stacked"]) .spinner,
+      :host(:not([layout])[stacked]) .spinner { flex-direction: column; text-align: center; }
 
       .ring {
         display: block;
@@ -262,6 +270,9 @@
     }
 
     connectedCallback() {
+      if (this.hasAttribute('stacked') && !this.hasAttribute('layout') && typeof KakaoComponents !== 'undefined') {
+        KakaoComponents.deprecated(this, 'stacked', 'layout="stacked"');
+      }
       this._start();
     }
 

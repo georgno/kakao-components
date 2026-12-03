@@ -27,12 +27,20 @@
  *
  * Everything is optional: components check `typeof KakaoComponents`, so they
  * still work on pages that don't load this file.
+ *
+ * A renamed attribute or method keeps working for one minor release; the
+ * component calls this from the old name's branch, which warns once per page
+ * and name (events get no warning: listeners can't be seen):
+ *
+ *   KakaoComponents.deprecated(this, 'stacked', 'layout="stacked"');
+ *   // console: kakao-spinner: stacked is deprecated, use layout="stacked" …
  * ============================================================================
  */
 (function (global) {
   'use strict';
 
   const listeners = new WeakMap(); // handler → wrapper
+  const warned = new Set(); // "<tag> <old name>" already warned about on this page
   const registry = {};
 
   const type = (trigger) => `kakao-trigger:${trigger}`;
@@ -59,6 +67,20 @@
       // A detached source never reaches the document, so emit there as well.
       if (source && typeof source.dispatchEvent === 'function' && source.isConnected) source.dispatchEvent(event);
       else document.dispatchEvent(event);
+    },
+
+    /**
+     * Warn, once per page for each tag and old name, that `oldName` is
+     * deprecated and `newName` replaces it. `el` is the element (or its tag).
+     * Returns whether it warned.
+     */
+    deprecated(el, oldName, newName) {
+      const tag = typeof el === 'string' ? el : String((el && el.localName) || 'kakao');
+      const key = `${tag} ${oldName}`;
+      if (warned.has(key)) return false;
+      warned.add(key);
+      console.warn(`${tag}: ${oldName} is deprecated, use ${newName}. The old name goes in the release after next.`);
+      return true;
     },
 
     /** Subscribe to a trigger. Returns an unsubscribe function. */

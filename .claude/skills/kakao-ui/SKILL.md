@@ -71,7 +71,7 @@ Space comes from `kakao-flow` (vertical gaps) and `kakao-grid` (columns that wra
 - Every action is a `<kakao-button>` (variant primary · secondary · ghost · danger); links in text stay `<a>`.
 - No hard-coded colours, no margins between blocks (use kakao-flow), no CSS for things a component already draws.
 - Text in sentence case, never uppercase. No thick coloured stripe on one side of a box; use a tint, a full thin border or weight.
-- Events have no `kakao-` prefix (`tab-change`, `sheet-show`), except the button's: `kakao-button-action`. `api.js` lists each tag's events.
+- Events have no `kakao-` prefix (`tab-change`, `sheet-open`), except the button's: `kakao-button-action`. `api.js` lists each tag's events. Overlays (dialog, aside-sheet, popover, …) use `open()` / `close()`; a change event's detail has the earlier value as `previous`.
 - A bar's size matches its buttons: `<kakao-action-bar size="sm">` holds `size="sm"` buttons.
 
 ## Without the loader

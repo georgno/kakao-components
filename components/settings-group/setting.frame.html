@@ -133,8 +133,10 @@
       :host(:dir(rtl)) .chevron svg { transform: scaleX(-1); }
 
       /* ---- danger and disabled ---- */
-      :host([variant="danger"]) .label,
-      :host([variant="danger"]) .chevron { color: var(--_danger); }
+      :host([tone="danger"]) .label,
+      :host([tone="danger"]) .chevron,
+      :host(:not([tone])[variant="danger"]) .label,
+      :host(:not([tone])[variant="danger"]) .chevron { color: var(--_danger); }
       /* The control dims itself through its own disabled state. */
       :host([disabled]) :is(.icon, .text, .value, .chevron) { opacity: var(--_disabled-opacity); }
 
