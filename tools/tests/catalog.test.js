@@ -7,7 +7,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { render, componentLines, CatalogError } = require('../catalog');
+const { render, componentLines, budgetWarning, BUDGET, CatalogError } = require('../catalog');
 const { build } = require('../manifest');
 
 const ROOT = path.join(__dirname, '../..');
@@ -19,7 +19,8 @@ test('one line per component, with what for, not for, DOM and dependencies', () 
   assert.equal(lines.length, manifest.modules.length);
   assert.match(line('kakao-badge'), /: A short read-only status label.* Not for clickable.*kakao-chip\.$/);
   assert.match(line('kakao-tabs'), /^- `kakao-tabs` \+ `kakao-tab`: .*\(light DOM, tabs\.css\)$/);
-  assert.match(line('kakao-toast'), /\(light DOM; after kakao-stack, kakao-alert\)$/);
+  assert.match(line('kakao-toast'), /\(after kakao-stack, kakao-alert\)$/, 'shadow DOM (from kakao-stack): no light DOM mark');
+  assert.doesNotMatch(line('kakao-toast'), /light DOM/);
   assert.match(line('kakao-grid-view'), /\(light DOM, grid-view\.css; after kakao-table\)$/);
   assert.doesNotMatch(line('kakao-badge'), /\(/, 'a shadow-DOM component without dependencies is unmarked');
 });
@@ -79,4 +80,12 @@ test('--check passes on the repo and fails on a stale list', () => {
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+test('a catalog over its token budget gets a warning, and --check still passes', () => {
+  assert.equal(budgetWarning('x'.repeat(BUDGET * 4)), null);
+  assert.match(budgetWarning('x'.repeat(BUDGET * 4 + 40)), /about 3510 tokens, over its 3500-token budget/);
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'tools/catalog.js'), '--check'], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  if (fs.readFileSync(path.join(ROOT, 'CATALOG.md'), 'utf8').length > BUDGET * 4) assert.match(r.stderr, /warning: CATALOG\.md is about \d+ tokens/);
 });

@@ -97,11 +97,13 @@ function describe(decl, root, { css = false } = {}) {
   out += entries('Attributes', (decl.attributes || []).map((a) => ({ name: a.name, text: a.description })));
   out += entries('Slots', (decl.slots || []).map((s) => ({ name: s.name || '(default)', text: s.description })));
   out += entries('Events', (decl.events || []).map((e) => ({ name: e.name, text: e.description })));
-  const members = (decl.members || []).map((m) => ({
-    name: m.kind === 'method' ? `${m.name}(${(m.parameters || []).map((p) => p.name).join(', ')})` : m.name,
+  const member = (m) => ({
+    name: `${m.static ? `${decl.name}.` : ''}${m.kind === 'method' ? `${m.name}(${(m.parameters || []).map((p) => p.name).join(', ')})` : m.name}`,
     text: m.description,
-  }));
-  out += entries('Methods and properties', members, 22);
+  });
+  out += entries('Methods and properties', (decl.members || []).filter((m) => !m.static).map(member), 22);
+  out += entries('Static (on the class or global)', (decl.members || []).filter((m) => m.static).map(member), 22);
+  out += entries('Triggers (KakaoComponents.on)', (k.triggers || []).map((t) => ({ name: t.name, text: t.description })));
   if (css) out += entries('CSS properties', (decl.cssProperties || []).map((p) => ({ name: p.name, text: p.default ? `default ${p.default}` : '' })), 36);
   if (k.script) {
     const file = path.join(root, k.script);

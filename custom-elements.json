@@ -230,7 +230,14 @@
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
-            "notFor": "Parallel views of one area: kakao-tabs."
+            "notFor": "Parallel views of one area: kakao-tabs.",
+            "triggers": [
+              {
+                "name": "accordion-toggle",
+                "description": "{ open, name }  The same as the event.",
+                "detail": "{ open, name }"
+              }
+            ]
           }
         }
       ],
@@ -287,7 +294,8 @@
             },
             {
               "name": "label",
-              "description": "Accessible name of the bar (a region). Default \"Selection actions\"."
+              "description": "Accessible name of the bar (a region). Default \"Selection actions\".",
+              "default": "'Selection actions'"
             },
             {
               "name": "hidden",
@@ -459,7 +467,8 @@
             },
             {
               "name": "close-label",
-              "description": "Accessible name of the close button. Default \"Close\"."
+              "description": "Accessible name of the close button. Default \"Close\".",
+              "default": "'Close'"
             },
             {
               "name": "duration",
@@ -632,7 +641,21 @@
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
-            "notFor": "Brief feedback: kakao-toast; a form's errors: kakao-error-summary."
+            "notFor": "Brief feedback: kakao-toast; a form's errors: kakao-error-summary.",
+            "triggers": [
+              {
+                "name": "alert-show",
+                "description": "The same details as the events."
+              },
+              {
+                "name": "alert-hide",
+                "description": "The same details as the events."
+              },
+              {
+                "name": "alert-hidden",
+                "description": "The same details as the events."
+              }
+            ]
           }
         }
       ],
@@ -665,7 +688,8 @@
             },
             {
               "name": "locale",
-              "description": "BCP 47 locale for Intl.NumberFormat (default en-US)."
+              "description": "BCP 47 locale for Intl.NumberFormat (default en-US).",
+              "default": "'en-US'"
             },
             {
               "name": "decimals",
@@ -673,7 +697,8 @@
             },
             {
               "name": "duration",
-              "description": "Roll duration in ms (default 600)."
+              "description": "Roll duration in ms (default 600).",
+              "default": "600"
             },
             {
               "name": "sign-display",
@@ -765,7 +790,8 @@
           "attributes": [
             {
               "name": "label",
-              "description": "Accessible name / visible title of the panel. Default \"Menu\"."
+              "description": "Accessible name / visible title of the panel. Default \"Menu\".",
+              "default": "'Menu'"
             },
             {
               "name": "position",
@@ -785,7 +811,8 @@
             },
             {
               "name": "width",
-              "description": "Panel width as a CSS length, e.g. \"320px\" or \"18rem\". Default 280px. Also settable via the --kakao-aside-width custom property; the attribute wins while present."
+              "description": "Panel width as a CSS length, e.g. \"320px\" or \"18rem\". Default 280px. Also settable via the --kakao-aside-width custom property; the attribute wins while present.",
+              "default": "'280px'"
             },
             {
               "name": "open",
@@ -953,7 +980,24 @@
               "kakao-button"
             ],
             "enhancedBy": [],
-            "notFor": "Content beside the page: kakao-aside-sheet; actions: kakao-menu."
+            "notFor": "Content beside the page: kakao-aside-sheet; actions: kakao-menu.",
+            "triggers": [
+              {
+                "name": "aside-open",
+                "description": "detail: { position, width, clearance } - fired when the menu opens. clearance is how far a fixed element in the same viewport corner should move down so it does not block the panel's close button; it applies to both effects, since the panel covers that corner either way.",
+                "detail": "{ position, width, clearance }"
+              },
+              {
+                "name": "aside-close",
+                "description": "detail: { position } - fired when it starts sliding back.",
+                "detail": "{ position }"
+              },
+              {
+                "name": "aside-select",
+                "description": "detail: { value } - a nav item was picked.",
+                "detail": "{ value }"
+              }
+            ]
           }
         }
       ],
@@ -1017,7 +1061,8 @@
             },
             {
               "name": "close-label",
-              "description": "Accessible name of the close button. Default \"Close\"."
+              "description": "Accessible name of the close button. Default \"Close\".",
+              "default": "'Close'"
             },
             {
               "name": "handle",
@@ -1207,7 +1252,21 @@
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
-            "notFor": "A short confirmation: kakao-dialog; site navigation: kakao-aside-menu."
+            "notFor": "A short confirmation: kakao-dialog; site navigation: kakao-aside-menu.",
+            "triggers": [
+              {
+                "name": "sheet-show",
+                "description": "The same details as the events."
+              },
+              {
+                "name": "sheet-hide",
+                "description": "The same details as the events."
+              },
+              {
+                "name": "sheet-hidden",
+                "description": "The same details as the events."
+              }
+            ]
           }
         }
       ],
@@ -1499,7 +1558,8 @@
             },
             {
               "name": "more-label",
-              "description": "The text read for \"+N\". Default \"{count} more\"."
+              "description": "The text read for \"+N\". Default \"{count} more\".",
+              "default": "'{count} more'"
             }
           ],
           "kakao": {
@@ -1702,11 +1762,13 @@
             },
             {
               "name": "start-url",
-              "description": "Where the start item links. Default \"/\"."
+              "description": "Where the start item links. Default \"/\".",
+              "default": "'/'"
             },
             {
               "name": "label",
-              "description": "Accessible name of the navigation landmark. Default \"Breadcrumb\"."
+              "description": "Accessible name of the navigation landmark. Default \"Breadcrumb\".",
+              "default": "'Breadcrumb'"
             }
           ],
           "members": [
@@ -2084,7 +2146,14 @@
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
-            "notFor": "A single value in a range: kakao-meter; task progress: kakao-progress."
+            "notFor": "A single value in a range: kakao-meter; task progress: kakao-progress.",
+            "triggers": [
+              {
+                "name": "segment-select",
+                "description": "{ id, index, item, selected, percentage }  The same as the event.",
+                "detail": "{ id, index, item, selected, percentage }"
+              }
+            ]
           }
         }
       ],
@@ -2958,7 +3027,8 @@
             },
             {
               "name": "remove-label",
-              "description": "Accessible name of the remove button. Default \"Remove <label>\"."
+              "description": "Accessible name of the remove button. Default \"Remove <label>\".",
+              "default": "'Remove <label>'"
             },
             {
               "name": "value",
@@ -3302,7 +3372,8 @@
             },
             {
               "name": "max-lines",
-              "description": "Log mode: the most lines it keeps; older ones are dropped. Default 1000; 0 keeps all."
+              "description": "Log mode: the most lines it keeps; older ones are dropped. Default 1000; 0 keeps all.",
+              "default": "1000"
             },
             {
               "name": "no-copy",
@@ -3314,7 +3385,8 @@
             },
             {
               "name": "latest-label",
-              "description": "The button that scrolls a log back to its end. Default \"Jump to latest\"."
+              "description": "The button that scrolls a log back to its end. Default \"Jump to latest\".",
+              "default": "'Jump to latest'"
             },
             {
               "name": "announce",
@@ -3525,7 +3597,8 @@
           "attributes": [
             {
               "name": "length",
-              "description": "Number of boxes, 4 to 8 (default 6; out of range is clamped)."
+              "description": "Number of boxes, 4 to 8 (default 6; out of range is clamped).",
+              "default": "6"
             },
             {
               "name": "type",
@@ -4198,11 +4271,16 @@
             },
             {
               "name": "autocomplete",
-              "description": "\"list\" (default): typing filters the list. \"both\": also completes the first match in the field, the added part selected so typing on replaces it. \"none\": the list is not filtered."
+              "description": "list (default) · both · none: list: typing filters the list. both: also completes the first match in the field, the added part selected so typing on replaces it. none: the list is not filtered.",
+              "type": {
+                "text": "'list' | 'both' | 'none'"
+              },
+              "default": "'list'"
             },
             {
               "name": "create-label",
-              "description": "Text of the free-text row; {text} is the typed text. Default \"Use “{text}”\"."
+              "description": "Text of the free-text row; {text} is the typed text. Default \"Use “{text}”\".",
+              "default": "'Use “{text}”'"
             },
             {
               "name": "no-create",
@@ -4214,7 +4292,8 @@
             },
             {
               "name": "empty-text",
-              "description": "Shown when nothing matches. Default \"No matches\"."
+              "description": "Shown when nothing matches. Default \"No matches\".",
+              "default": "'No matches'"
             },
             {
               "name": "size",
@@ -4533,15 +4612,18 @@
             },
             {
               "name": "label",
-              "description": "Accessible name of the palette. Default \"Command palette\"."
+              "description": "Accessible name of the palette. Default \"Command palette\".",
+              "default": "'Command palette'"
             },
             {
               "name": "placeholder",
-              "description": "Placeholder of the search field. Default \"Search commands…\"."
+              "description": "Placeholder of the search field. Default \"Search commands…\".",
+              "default": "'Search commands…'"
             },
             {
               "name": "empty-text",
-              "description": "Shown when nothing matches. Default \"No matching commands\"."
+              "description": "Shown when nothing matches. Default \"No matching commands\".",
+              "default": "'No matching commands'"
             },
             {
               "name": "no-hints",
@@ -4591,6 +4673,12 @@
               "kind": "method",
               "name": "toggle",
               "description": "open or close"
+            },
+            {
+              "kind": "field",
+              "static": true,
+              "name": "texts",
+              "description": "the words it uses (label, placeholder, empty, recent, listbox, count, one, move, run, close)"
             }
           ],
           "events": [
@@ -4771,7 +4859,14 @@
             "enhancedBy": [
               "kakao-kbd"
             ],
-            "notFor": "The actions of one control: kakao-menu."
+            "notFor": "The actions of one control: kakao-menu.",
+            "triggers": [
+              {
+                "name": "command-select",
+                "description": "{ id, value, command }  The same as the event.",
+                "detail": "{ id, value, command }"
+              }
+            ]
           }
         }
       ],
@@ -4816,11 +4911,13 @@
             },
             {
               "name": "copied-label",
-              "description": "Shown in place of the label and announced after a successful copy. Default \"Copied\"."
+              "description": "Shown in place of the label and announced after a successful copy. Default \"Copied\".",
+              "default": "'Copied'"
             },
             {
               "name": "error-label",
-              "description": "The same when copying failed. Default \"Copy failed\"."
+              "description": "The same when copying failed. Default \"Copy failed\".",
+              "default": "'Copy failed'"
             },
             {
               "name": "variant",
@@ -4840,7 +4937,8 @@
             },
             {
               "name": "reset-delay",
-              "description": "Milliseconds the confirmation (or the failure) stays before the button is a copy button again. Default 1600. 0 keeps it until reset() is called."
+              "description": "Milliseconds the confirmation (or the failure) stays before the button is a copy button again. Default 1600. 0 keeps it until reset() is called.",
+              "default": "1600"
             },
             {
               "name": "disabled",
@@ -5402,11 +5500,13 @@
             },
             {
               "name": "empty-text",
-              "description": "Shown for an empty value, default \"—\"."
+              "description": "Shown for an empty value, default \"—\".",
+              "default": "'—'"
             },
             {
               "name": "empty-label",
-              "description": "What a screen reader hears for an empty value while empty-text has no letter or digit in it, default \"Not set\"."
+              "description": "What a screen reader hears for an empty value while empty-text has no letter or digit in it, default \"Not set\".",
+              "default": "'Not set'"
             },
             {
               "name": "label",
@@ -5720,7 +5820,17 @@
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
-            "notFor": "Longer content: kakao-aside-sheet; a notice: kakao-toast."
+            "notFor": "Longer content: kakao-aside-sheet; a notice: kakao-toast.",
+            "triggers": [
+              {
+                "name": "dialog-open",
+                "description": "The same details as the events."
+              },
+              {
+                "name": "dialog-close",
+                "description": "The same details as the events."
+              }
+            ]
           }
         }
       ],
@@ -5955,7 +6065,8 @@
             },
             {
               "name": "reference-label",
-              "description": "Its label. Default \"Reference\"."
+              "description": "Its label. Default \"Reference\".",
+              "default": "'Reference'"
             },
             {
               "name": "time",
@@ -5963,7 +6074,8 @@
             },
             {
               "name": "time-label",
-              "description": "Its label. Default \"Time\"."
+              "description": "Its label. Default \"Time\".",
+              "default": "'Time'"
             },
             {
               "name": "list-data",
@@ -6158,7 +6270,8 @@
             },
             {
               "name": "heading",
-              "description": "Title of the box. Default \"There is a problem with the following fields\"."
+              "description": "Title of the box. Default \"There is a problem with the following fields\".",
+              "default": "'There is a problem with the following fields'"
             },
             {
               "name": "heading-level",
@@ -6317,7 +6430,17 @@
               "kakao-alert"
             ],
             "enhancedBy": [],
-            "notFor": "A single message: kakao-alert; one field's error: its error attribute."
+            "notFor": "A single message: kakao-alert; one field's error: its error attribute.",
+            "triggers": [
+              {
+                "name": "error-summary-show",
+                "description": "The same details as the events."
+              },
+              {
+                "name": "error-summary-clear",
+                "description": "The same details as the events."
+              }
+            ]
           }
         }
       ],
@@ -6346,7 +6469,8 @@
           "attributes": [
             {
               "name": "label",
-              "description": "Visible label above the drop area. Default \"Files\"."
+              "description": "Visible label above the drop area. Default \"Files\".",
+              "default": "'Files'"
             },
             {
               "name": "hint",
@@ -6681,15 +6805,18 @@
             },
             {
               "name": "close-label",
-              "description": "Accessible name of the close button. Default \"Close\"."
+              "description": "Accessible name of the close button. Default \"Close\".",
+              "default": "'Close'"
             },
             {
               "name": "handle-label",
-              "description": "Accessible name of the drag handle. Default \"Move window\"."
+              "description": "Accessible name of the drag handle. Default \"Move window\".",
+              "default": "'Move window'"
             },
             {
               "name": "minimize-label",
-              "description": "Accessible name of the minimize button. Default \"Minimize\"."
+              "description": "Accessible name of the minimize button. Default \"Minimize\".",
+              "default": "'Minimize'"
             },
             {
               "name": "contained",
@@ -6932,7 +7059,25 @@
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
-            "notFor": "A modal confirmation: kakao-dialog; an edge-docked panel: kakao-aside-sheet."
+            "notFor": "A modal confirmation: kakao-dialog; an edge-docked panel: kakao-aside-sheet.",
+            "triggers": [
+              {
+                "name": "window-open",
+                "description": "The same details as the events."
+              },
+              {
+                "name": "window-close",
+                "description": "The same details as the events."
+              },
+              {
+                "name": "window-move",
+                "description": "The same details as the events."
+              },
+              {
+                "name": "window-resize",
+                "description": "The same details as the events."
+              }
+            ]
           }
         }
       ],
@@ -7122,11 +7267,13 @@
             },
             {
               "name": "page",
-              "description": "The page shown, 1-based. Default 1."
+              "description": "The page shown, 1-based. Default 1.",
+              "default": "1"
             },
             {
               "name": "page-size",
-              "description": "Rows per page, default 20. \"0\": no paging."
+              "description": "Rows per page, default 20. \"0\": no paging.",
+              "default": "20"
             },
             {
               "name": "page-sizes",
@@ -7142,7 +7289,8 @@
             },
             {
               "name": "filter-name",
-              "description": "Field name template of generated filters, \"{key}\" replaced: \"UserSearch[{key}]\" for Yii2. Default \"{key}\"."
+              "description": "Field name template of generated filters, \"{key}\" replaced: \"UserSearch[{key}]\" for Yii2. Default \"{key}\".",
+              "default": "'{key}'"
             },
             {
               "name": "filter-url",
@@ -7150,7 +7298,8 @@
             },
             {
               "name": "filter-delay",
-              "description": "Milliseconds of no typing before a search filters in the browser. Default 300."
+              "description": "Milliseconds of no typing before a search filters in the browser. Default 300.",
+              "default": "300"
             },
             {
               "name": "action-url",
@@ -7284,6 +7433,12 @@
               "kind": "method",
               "name": "refresh",
               "description": "Draws again (after rows were changed in place)."
+            },
+            {
+              "kind": "field",
+              "static": true,
+              "name": "texts",
+              "description": "The words: { summary, filtered, none, filters, filterLabel, all, clearFilters, noMatches, noMatchesMessage, actionLabel, view, update, delete, confirmDelete, confirmTitle, cancel }."
             }
           ],
           "events": [
@@ -7468,7 +7623,8 @@
           "attributes": [
             {
               "name": "nav-label",
-              "description": "Accessible name of the navigation region. Default \"Main\"."
+              "description": "Accessible name of the navigation region. Default \"Main\".",
+              "default": "'Main'"
             },
             {
               "name": "scrolled",
@@ -7855,7 +8011,8 @@
             },
             {
               "name": "then-label",
-              "description": "The word between the steps of a sequence. Default \"then\"."
+              "description": "The word between the steps of a sequence. Default \"then\".",
+              "default": "'then'"
             },
             {
               "name": "list-data",
@@ -7978,19 +8135,23 @@
           "attributes": [
             {
               "name": "width",
-              "description": "Component width in px (default 260)."
+              "description": "Component width in px (default 260).",
+              "default": "260"
             },
             {
               "name": "height",
-              "description": "Component height in px (default 360)."
+              "description": "Component height in px (default 360).",
+              "default": "360"
             },
             {
               "name": "item-height",
-              "description": "Row height in px (default 44)."
+              "description": "Row height in px (default 44).",
+              "default": "44"
             },
             {
               "name": "max-tilt",
-              "description": "Max perspective tilt in degrees (default 65)."
+              "description": "Max perspective tilt in degrees (default 65).",
+              "default": "65"
             },
             {
               "name": "groups",
@@ -8276,6 +8437,12 @@
                   "name": "anchorEl?"
                 }
               ]
+            },
+            {
+              "kind": "field",
+              "static": true,
+              "name": "texts",
+              "description": "{ menu: \"Menu\" }, the default accessible name"
             }
           ],
           "events": [
@@ -8733,7 +8900,8 @@
           "attributes": [
             {
               "name": "label",
-              "description": "Visible label. Default \"Value\"."
+              "description": "Visible label. Default \"Value\".",
+              "default": "'Value'"
             },
             {
               "name": "type",
@@ -8753,7 +8921,8 @@
             },
             {
               "name": "placeholder",
-              "description": "Text of empty boxes. Default \"Please select\". Boxes too narrow for it fall back to each segment's short placeholder."
+              "description": "Text of empty boxes. Default \"Please select\". Boxes too narrow for it fall back to each segment's short placeholder.",
+              "default": "'Please select'"
             },
             {
               "name": "allow-unknown",
@@ -8761,7 +8930,8 @@
             },
             {
               "name": "min-year",
-              "description": "type=\"date\": first year in the list. Default 1900."
+              "description": "type=\"date\": first year in the list. Default 1900.",
+              "default": "1900"
             },
             {
               "name": "max-year",
@@ -9268,7 +9438,8 @@
           "attributes": [
             {
               "name": "page",
-              "description": "The current page, 1-based. Default 1. Clamped to the number of pages; the attribute reflects the state."
+              "description": "The current page, 1-based. Default 1. Clamped to the number of pages; the attribute reflects the state.",
+              "default": "1"
             },
             {
               "name": "total-pages",
@@ -9280,7 +9451,8 @@
             },
             {
               "name": "page-size",
-              "description": "items per page (default 20). The page count is derived, and the summary can say \"21–40 of 143\". With neither total the pager is open-ended: the compact form with \"Page 3\", and next stays available until `last` is set."
+              "description": "items per page (default 20). The page count is derived, and the summary can say \"21–40 of 143\". With neither total the pager is open-ended: the compact form with \"Page 3\", and next stays available until `last` is set.",
+              "default": "20"
             },
             {
               "name": "last",
@@ -9288,11 +9460,13 @@
             },
             {
               "name": "siblings",
-              "description": "Pages shown on each side of the current one. Default 1."
+              "description": "Pages shown on each side of the current one. Default 1.",
+              "default": "1"
             },
             {
               "name": "boundaries",
-              "description": "Pages always shown at the start and at the end. Default 1. The number of slots stays the same on every page, so the pager does not change width while paging."
+              "description": "Pages always shown at the start and at the end. Default 1. The number of slots stays the same on every page, so the pager does not change width while paging.",
+              "default": "1"
             },
             {
               "name": "url",
@@ -9336,7 +9510,8 @@
             },
             {
               "name": "label",
-              "description": "Accessible name of the navigation landmark. Default \"Pagination\". Give each pager on a page its own when there are several."
+              "description": "Accessible name of the navigation landmark. Default \"Pagination\". Give each pager on a page its own when there are several.",
+              "default": "'Pagination'"
             }
           ],
           "members": [
@@ -9409,6 +9584,12 @@
                   "name": "page"
                 }
               ]
+            },
+            {
+              "kind": "field",
+              "static": true,
+              "name": "texts",
+              "description": "The words for every pager: { label, previous, next, first, last, page, range, pageOf, pageOnly, empty, pageSize }."
             }
           ],
           "events": [
@@ -9991,7 +10172,11 @@
           "attributes": [
             {
               "name": "marker",
-              "description": "auto (default: bullets for <ul>, numbers for <ol>) · none. Leads replace the markers either way."
+              "description": "auto (default) · none: auto is bullets for <ul>, numbers for <ol>. Leads replace the markers either way.",
+              "type": {
+                "text": "'auto' | 'none'"
+              },
+              "default": "'auto'"
             },
             {
               "name": "size",
@@ -10110,14 +10295,16 @@
               "description": "Milliseconds to wait before closing on \"hover\" trigger, so users can move the pointer from the anchor into the popover. Default: 150.",
               "type": {
                 "text": "number"
-              }
+              },
+              "default": "150"
             },
             {
               "name": "offset",
               "description": "Pixel gap between the anchor and the popover. Default: 8.",
               "type": {
                 "text": "number"
-              }
+              },
+              "default": "8"
             },
             {
               "name": "list-data",
@@ -10312,7 +10499,8 @@
             },
             {
               "name": "segments",
-              "description": "Number of segments, 1…100, default 4. \"1\" = one plain bar."
+              "description": "Number of segments, 1…100, default 4. \"1\" = one plain bar.",
+              "default": "4"
             },
             {
               "name": "label",
@@ -10505,7 +10693,14 @@
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
-            "notFor": "A measurement: kakao-meter; unknown duration: kakao-spinner."
+            "notFor": "A measurement: kakao-meter; unknown duration: kakao-spinner.",
+            "triggers": [
+              {
+                "name": "progress-segment-complete",
+                "description": "{ index, segments, value }  The same as the event.",
+                "detail": "{ index, segments, value }"
+              }
+            ]
           }
         }
       ],
@@ -10791,15 +10986,18 @@
             },
             {
               "name": "step",
-              "description": "Step (default 1). Also sets the friction points: one tick per step, drawn when there are 2 to 60 of them."
+              "description": "Step (default 1). Also sets the friction points: one tick per step, drawn when there are 2 to 60 of them.",
+              "default": "1"
             },
             {
               "name": "value",
-              "description": "\"low,high\", e.g. \"20,80\" (comma-separated, like kakao-select multiple). Default: \"min,max\". Missing or unreadable parts fall back to min / max. The values are sorted, snapped to step and kept min-gap apart. Form reset goes back to this attribute."
+              "description": "\"low,high\", e.g. \"20,80\" (comma-separated, like kakao-select multiple). Default: \"min,max\". Missing or unreadable parts fall back to min / max. The values are sorted, snapped to step and kept min-gap apart. Form reset goes back to this attribute.",
+              "default": "'min,max'"
             },
             {
               "name": "min-gap",
-              "description": "Smallest distance between low and high (default 0, so the thumbs may meet). Capped at max - min."
+              "description": "Smallest distance between low and high (default 0, so the thumbs may meet). Capped at max - min.",
+              "default": "0"
             },
             {
               "name": "unit",
@@ -10807,7 +11005,8 @@
             },
             {
               "name": "label",
-              "description": "Visible label (default \"Range\")."
+              "description": "Visible label (default \"Range\").",
+              "default": "'Range'"
             },
             {
               "name": "low-label",
@@ -11123,11 +11322,16 @@
             },
             {
               "name": "max",
-              "description": "Number of symbols, 1 to 20. Default 5."
+              "description": "Number of symbols, 1 to 20. Default 5.",
+              "default": "5"
             },
             {
               "name": "step",
-              "description": "\"1\" (default) | \"0.5\" for half symbols."
+              "description": "1 (default) · 0.5: 0.5 for half symbols.",
+              "type": {
+                "text": "'1' | '0.5'"
+              },
+              "default": "'1'"
             },
             {
               "name": "name",
@@ -11175,7 +11379,8 @@
             },
             {
               "name": "value-text",
-              "description": "Pattern for that text and for each option's name. Default \"{value} of {max}\"."
+              "description": "Pattern for that text and for each option's name. Default \"{value} of {max}\".",
+              "default": "'{value} of {max}'"
             },
             {
               "name": "aria-label",
@@ -11543,7 +11748,8 @@
             },
             {
               "name": "placeholder",
-              "description": "Text while nothing is selected. Default \"Please select\"."
+              "description": "Text while nothing is selected. Default \"Please select\".",
+              "default": "'Please select'"
             },
             {
               "name": "multiple",
@@ -11559,11 +11765,13 @@
             },
             {
               "name": "search-placeholder",
-              "description": "Placeholder of the search field. Default \"Search\"."
+              "description": "Placeholder of the search field. Default \"Search\".",
+              "default": "'Search'"
             },
             {
               "name": "empty-text",
-              "description": "Shown when the search matches nothing. Default \"No matches\"."
+              "description": "Shown when the search matches nothing. Default \"No matches\".",
+              "default": "'No matches'"
             },
             {
               "name": "size",
@@ -12371,19 +12579,23 @@
           "attributes": [
             {
               "name": "min",
-              "description": "Minimum value (default 0)."
+              "description": "Minimum value (default 0).",
+              "default": "0"
             },
             {
               "name": "max",
-              "description": "Maximum value (default 100)."
+              "description": "Maximum value (default 100).",
+              "default": "100"
             },
             {
               "name": "value",
-              "description": "Current value (default 0)."
+              "description": "Current value (default 0).",
+              "default": "0"
             },
             {
               "name": "step",
-              "description": "Step increment (default 1; sets the friction point density)."
+              "description": "Step increment (default 1; sets the friction point density).",
+              "default": "1"
             },
             {
               "name": "unit",
@@ -12391,7 +12603,8 @@
             },
             {
               "name": "label",
-              "description": "Accessible label for the slider (default \"Value\")."
+              "description": "Accessible label for the slider (default \"Value\").",
+              "default": "'Value'"
             },
             {
               "name": "disabled",
@@ -12636,11 +12849,13 @@
             },
             {
               "name": "typing-label",
-              "description": "What assistive technology hears while typing. Default \"Typing\"."
+              "description": "What assistive technology hears while typing. Default \"Typing\".",
+              "default": "'Typing'"
             },
             {
               "name": "reactions-label",
-              "description": "Name of the reactions group. Default \"Reactions\"."
+              "description": "Name of the reactions group. Default \"Reactions\".",
+              "default": "'Reactions'"
             },
             {
               "name": "hidden",
@@ -12907,7 +13122,14 @@
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
-            "notFor": "A hint on hover: kakao-tooltip; a box of content: kakao-card."
+            "notFor": "A hint on hover: kakao-tooltip; a box of content: kakao-card.",
+            "triggers": [
+              {
+                "name": "bubble-reveal",
+                "description": "{}  The same as the event.",
+                "detail": "{}"
+              }
+            ]
           }
         }
       ],
@@ -12952,7 +13174,8 @@
             },
             {
               "name": "label",
-              "description": "What is loading, for assistive technology. Default \"Loading\"."
+              "description": "What is loading, for assistive technology. Default \"Loading\".",
+              "default": "'Loading'"
             },
             {
               "name": "show-label",
@@ -12964,7 +13187,8 @@
             },
             {
               "name": "delay",
-              "description": "Milliseconds to wait before the spinner shows (also \"0.4s\", \"400ms\"). Default 0. Until then it is invisible and silent but keeps its space, so nothing moves when it appears; a load that finishes sooner never flashes a spinner. The wait starts when the element is added to the page and again each time `hidden` is removed."
+              "description": "Milliseconds to wait before the spinner shows (also \"0.4s\", \"400ms\"). Default 0. Until then it is invisible and silent but keeps its space, so nothing moves when it appears; a load that finishes sooner never flashes a spinner. The wait starts when the element is added to the page and again each time `hidden` is removed.",
+              "default": "0"
             },
             {
               "name": "hidden",
@@ -13117,7 +13341,8 @@
             },
             {
               "name": "max",
-              "description": "How many cards are visible at once (default 3). Older ones wait hidden behind the pile."
+              "description": "How many cards are visible at once (default 3). Older ones wait hidden behind the pile.",
+              "default": "3"
             },
             {
               "name": "label",
@@ -13250,7 +13475,21 @@
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
-            "notFor": "Page layout: kakao-page, kakao-grid; vertical spacing: kakao-flow."
+            "notFor": "Page layout: kakao-page, kakao-grid; vertical spacing: kakao-flow.",
+            "triggers": [
+              {
+                "name": "stack-add",
+                "description": "The same details as the events."
+              },
+              {
+                "name": "stack-removed",
+                "description": "The same details as the events."
+              },
+              {
+                "name": "stack-expand",
+                "description": "The same details as the events."
+              }
+            ]
           }
         }
       ],
@@ -13279,7 +13518,8 @@
           "attributes": [
             {
               "name": "label",
-              "description": "Accessible name of the radiogroup. Default \"Step switch\"."
+              "description": "Accessible name of the radiogroup. Default \"Step switch\".",
+              "default": "'Step switch'"
             },
             {
               "name": "list-data",
@@ -13655,7 +13895,8 @@
             },
             {
               "name": "current",
-              "description": "The current step: its 0-based index, or the value of a step that has one. Default 0. Steps before it are done, steps after it upcoming. An index equal to the number of steps means the flow is finished: every step is done, none is current. The attribute always reflects the state."
+              "description": "The current step: its 0-based index, or the value of a step that has one. Default 0. Steps before it are done, steps after it upcoming. An index equal to the number of steps means the flow is finished: every step is done, none is current. The attribute always reflects the state.",
+              "default": "0"
             },
             {
               "name": "orientation",
@@ -13679,7 +13920,8 @@
             },
             {
               "name": "label",
-              "description": "Accessible name of the list. Default \"Progress\"."
+              "description": "Accessible name of the list. Default \"Progress\".",
+              "default": "'Progress'"
             }
           ],
           "members": [
@@ -13722,6 +13964,12 @@
                   "name": "indexOrValue"
                 }
               ]
+            },
+            {
+              "kind": "field",
+              "static": true,
+              "name": "texts",
+              "description": "The words for every stepper: { done, error, summary, complete }. summary and complete take {current} and {total}."
             }
           ],
           "events": [
@@ -13941,7 +14189,8 @@
               "description": "Accessible group label (used as aria-label on the group container). Default: \"Switch group\".",
               "type": {
                 "text": "string"
-              }
+              },
+              "default": "'Switch group'"
             },
             {
               "name": "list-data",
@@ -13991,7 +14240,8 @@
               "description": "Default 300. Milliseconds an async toggle waits before showing its loader. Requests that finish sooner show no loader and no checkmark, the switch just stays (failures always show red + X). Once shown, the loader stays at least 400ms. 0 shows it immediately. JS property: loadingDelay.",
               "type": {
                 "text": "number"
-              }
+              },
+              "default": "300"
             }
           ],
           "members": [
@@ -14317,7 +14567,8 @@
             },
             {
               "name": "row-key",
-              "description": "The row property that holds the id, default \"id\"."
+              "description": "The row property that holds the id, default \"id\".",
+              "default": "'id'"
             },
             {
               "name": "sort",
@@ -14377,15 +14628,18 @@
             },
             {
               "name": "empty-text",
-              "description": "Shown in an empty cell, default \"—\"."
+              "description": "Shown in an empty cell, default \"—\".",
+              "default": "'—'"
             },
             {
               "name": "empty-label",
-              "description": "What a screen reader hears for it while empty-text has no letter or digit, default \"Not set\"."
+              "description": "What a screen reader hears for it while empty-text has no letter or digit, default \"Not set\".",
+              "default": "'Not set'"
             },
             {
               "name": "empty-heading",
-              "description": "Heading of the empty state (no rows), default \"Nothing to show\"."
+              "description": "Heading of the empty state (no rows), default \"Nothing to show\".",
+              "default": "'Nothing to show'"
             },
             {
               "name": "empty-message",
@@ -14450,6 +14704,18 @@
               "kind": "method",
               "name": "refresh",
               "description": "Reads the table again."
+            },
+            {
+              "kind": "field",
+              "static": true,
+              "name": "texts",
+              "description": "The words: { label, sortBy, notSorted, ascending, descending, selectAll, selectRow, selectRowPlain, emptyHeading, loading }."
+            },
+            {
+              "kind": "field",
+              "static": true,
+              "name": "types",
+              "description": "Column types: { align, compare(a, b), format(value, row, column) }. Add your own (\"date\", \"money\")."
             }
           ],
           "events": [
@@ -14900,7 +15166,8 @@
             },
             {
               "name": "delimiters",
-              "description": "Characters that end a tag while typing, each one on its own. Default \",\". Enter always ends a tag. Pasted text is split on these and on line breaks and tabs."
+              "description": "Characters that end a tag while typing, each one on its own. Default \",\". Enter always ends a tag. Pasted text is split on these and on line breaks and tabs.",
+              "default": "','"
             },
             {
               "name": "max-tags",
@@ -15542,7 +15809,8 @@
             },
             {
               "name": "rows",
-              "description": "Initial visible rows (default 3)."
+              "description": "Initial visible rows (default 3).",
+              "default": "3"
             },
             {
               "name": "maxlength",
@@ -15780,7 +16048,8 @@
             },
             {
               "name": "storage-key",
-              "description": "localStorage key for the choice. Default \"kakao-theme\". Empty (\"\") = don't remember."
+              "description": "localStorage key for the choice. Default \"kakao-theme\". Empty (\"\") = don't remember.",
+              "default": "'kakao-theme'"
             },
             {
               "name": "show-label",
@@ -15824,6 +16093,26 @@
                   "name": "options?"
                 }
               ]
+            },
+            {
+              "kind": "method",
+              "static": true,
+              "name": "setTheme",
+              "description": "Sets the theme on <html>. options: { x, y, animate? }. Any theme in shared/themes.css, also one not in a switch's list (the switch then shows the icon of its colour scheme).",
+              "parameters": [
+                {
+                  "name": "value"
+                },
+                {
+                  "name": "options"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "static": true,
+              "name": "current",
+              "description": "The theme on <html>."
             }
           ],
           "events": [
@@ -15926,7 +16215,22 @@
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
-            "notFor": "Other settings: kakao-switch-group."
+            "notFor": "Other settings: kakao-switch-group.",
+            "triggers": [
+              {
+                "name": "theme-change",
+                "description": "{ theme, previous, scheme, source, color }  The same report as the event.",
+                "detail": "{ theme, previous, scheme, source, color }"
+              },
+              {
+                "name": "theme-transition-start",
+                "description": "Right before an animated switch (ripple or fade) begins."
+              },
+              {
+                "name": "theme-transition-end",
+                "description": "Once it is over (back-to-back ripples count as one)."
+              }
+            ]
           }
         }
       ],
@@ -15983,7 +16287,8 @@
             },
             {
               "name": "step",
-              "description": "In seconds (default 60). Below 60, or not whole minutes, the field shows seconds and the value carries them."
+              "description": "In seconds (default 60). Below 60, or not whole minutes, the field shows seconds and the value carries them.",
+              "default": "60"
             },
             {
               "name": "name",
@@ -16289,15 +16594,53 @@
             },
             {
               "name": "max",
-              "description": "How many toasts are visible at once (default 3). Older ones wait hidden behind the stack; their timers don't run."
+              "description": "How many toasts are visible at once (default 3). Older ones wait hidden behind the stack; their timers don't run.",
+              "default": "3"
             },
             {
               "name": "label",
-              "description": "Accessible name of the region. Default \"Notifications\"."
+              "description": "Accessible name of the region. Default \"Notifications\".",
+              "default": "'Notifications'"
             },
             {
               "name": "expanded",
               "description": "Set while the stack is fanned out (the region toggles it)."
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "static": true,
+              "name": "show",
+              "description": "Adds a toast to options.region (an element or a selector), else the first <kakao-toast> in the page, else to one it adds to the body. Returns its handle.",
+              "parameters": [
+                {
+                  "name": "options"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "show",
+              "description": "Adds a toast to this region. Returns its handle.",
+              "parameters": [
+                {
+                  "name": "options"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "dismiss",
+              "description": "Closes the toast el (an alert in the region); reason defaults to \"method\". Returns its closed promise.",
+              "parameters": [
+                {
+                  "name": "el"
+                },
+                {
+                  "name": "reason"
+                }
+              ]
             }
           ],
           "events": [
@@ -16369,8 +16712,10 @@
           "kakao": {
             "script": "components/toast/toast.js",
             "css": [],
-            "frames": [],
-            "lightDom": true,
+            "frames": [
+              "components/toast/toast.frame.html"
+            ],
+            "lightDom": false,
             "requires": [
               "kakao-stack",
               "kakao-alert"
@@ -16378,7 +16723,17 @@
             "enhancedBy": [
               "kakao-button"
             ],
-            "notFor": "Lasting messages: kakao-alert; a decision: kakao-dialog."
+            "notFor": "Lasting messages: kakao-alert; a decision: kakao-dialog.",
+            "triggers": [
+              {
+                "name": "toast-show",
+                "description": "The same details as the events."
+              },
+              {
+                "name": "toast-hidden",
+                "description": "The same details as the events."
+              }
+            ]
           }
         }
       ],
@@ -16431,7 +16786,8 @@
             },
             {
               "name": "heading-level",
-              "description": "Its heading level, default 2."
+              "description": "Its heading level, default 2.",
+              "default": "2"
             },
             {
               "name": "offset",
@@ -16462,7 +16818,8 @@
             },
             {
               "name": "collapse-below",
-              "description": "CSS length for collapse=\"auto\". Default \"48rem\"."
+              "description": "CSS length for collapse=\"auto\". Default \"48rem\".",
+              "default": "'48rem'"
             },
             {
               "name": "data-folded",
@@ -16494,6 +16851,12 @@
                   "name": "id"
                 }
               ]
+            },
+            {
+              "kind": "field",
+              "static": true,
+              "name": "texts",
+              "description": "{ label }: the default words for every toc."
             }
           ],
           "events": [
@@ -16635,7 +16998,14 @@
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
-            "notFor": "Site navigation: kakao-aside-menu."
+            "notFor": "Site navigation: kakao-aside-menu.",
+            "triggers": [
+              {
+                "name": "section-change",
+                "description": "{ id, title }  The section in view changed.",
+                "detail": "{ id, title }"
+              }
+            ]
           }
         }
       ],
@@ -16704,6 +17074,35 @@
               "kind": "method",
               "name": "hide",
               "description": "Show or hide a dedicated tooltip."
+            },
+            {
+              "kind": "method",
+              "static": true,
+              "name": "show",
+              "description": "Shows a tooltip on anchor now.",
+              "parameters": [
+                {
+                  "name": "anchor"
+                },
+                {
+                  "name": "text"
+                },
+                {
+                  "name": "placement?"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "static": true,
+              "name": "hide",
+              "description": "Hides the one showing."
+            },
+            {
+              "kind": "field",
+              "static": true,
+              "name": "delays",
+              "description": "{ hover, longPress, touchHide } in milliseconds."
             }
           ],
           "events": [
@@ -16800,7 +17199,13 @@
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
-            "notFor": "Rich or interactive content: kakao-popover."
+            "notFor": "Rich or interactive content: kakao-popover.",
+            "triggers": [
+              {
+                "name": "tooltip-ready",
+                "description": "Once the element is defined; kakao-button reacts to it."
+              }
+            ]
           }
         }
       ],
@@ -16853,7 +17258,8 @@
             },
             {
               "name": "label",
-              "description": "Accessible name of the tree. Default \"Tree\"."
+              "description": "Accessible name of the tree. Default \"Tree\".",
+              "default": "'Tree'"
             },
             {
               "name": "disabled",
@@ -16938,6 +17344,12 @@
               "kind": "method",
               "name": "refresh",
               "description": "Reads list-data or the nested list again."
+            },
+            {
+              "kind": "field",
+              "static": true,
+              "name": "texts",
+              "description": "The words for every tree: { label, loading }."
             }
           ],
           "events": [

@@ -88,7 +88,7 @@
  * ----------------------------------------------------------------------------
  * STATIC
  * ----------------------------------------------------------------------------
- *  KakaoToc.texts = { label }  Changes the default words for every toc.
+ *  KakaoToc.texts  { label }: the default words for every toc.
  *
  * ----------------------------------------------------------------------------
  * BEHAVIOUR
@@ -112,8 +112,8 @@
  * ----------------------------------------------------------------------------
  * TRIGGERS
  * ----------------------------------------------------------------------------
- *  Trigger "section-change" { id, title } through KakaoComponents
- *  (shared/component-api.js), registered for discovery.
+ * Through KakaoComponents (shared/component-api.js):
+ *  section-change  { id, title }  The section in view changed.
  *
  * ----------------------------------------------------------------------------
  * CSS CUSTOM PROPERTIES (defaults in the settings block; edit on construction.html)

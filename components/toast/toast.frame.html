@@ -1,0 +1,154 @@
+<template shadowrootmode="open"><style>
+      :host([hidden]) { display: none; }
+      :host {
+        /* @kakao-settings:start prefix=--kakao-stack- (written by construction.html, edit there) */
+        --_width: var(--kakao-stack-width, 22rem);
+        --_gutter: var(--kakao-stack-gutter, 1rem);
+        --_gap: var(--kakao-stack-gap, 0.5rem);
+        --_peek: var(--kakao-stack-peek, 10px);
+        --_scale-step: var(--kakao-stack-scale-step, 0.05);
+        --_fade-step: var(--kakao-stack-fade-step, 0.18);
+        --_tilt: var(--kakao-stack-tilt, 6deg);
+        --_perspective: var(--kakao-stack-perspective, 1000px);
+        --_radius: var(--kakao-stack-radius, var(--kakao-radius-lg, 14px));
+        --_shadow: var(--kakao-stack-shadow, 0 8px 24px rgb(0 0 0 / .08));
+        --_z-index: var(--kakao-stack-z-index, 70);
+        --_motion-duration: var(--kakao-stack-motion-duration, var(--kakao-motion-duration, 320ms));
+        --_ease: var(--kakao-stack-ease, var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)));
+        /* @kakao-settings:end */
+        /* The card radius, resolved here, for image cards (a card's own
+           shadow root may define --_radius too, so it is handed on under
+           a name only the stack uses). */
+        --_stack-card-radius: var(--_radius);
+        --_inset-x: calc(var(--_gutter) + env(safe-area-inset-right, 0px));
+        --_inset-x-start: calc(var(--_gutter) + env(safe-area-inset-left, 0px));
+        position: relative;
+        box-sizing: border-box;
+        display: block;
+        width: min(100%, var(--_width));
+        height: var(--_stack-height, 0px);
+        perspective: var(--_perspective);
+        transition: height var(--_motion-duration) var(--_ease);
+        font-family: inherit;
+      }
+      /* Sideways piles: as wide as the front card plus the peeks (the script
+         writes --_stack-width), never wider than their place. */
+      :host([data-dir="start"]), :host([data-dir="end"]) {
+        width: var(--_stack-width, min(100%, var(--_width)));
+        max-width: 100%;
+      }
+      :host([data-v="top"]), :host([data-v="bottom"]) {
+        position: fixed;
+        z-index: var(--_z-index);
+        right: var(--_inset-x);
+        width: min(var(--_width), calc(100vw - 2 * var(--_gutter)));
+        pointer-events: var(--_hit, none);
+        translate: var(--_shift, 0px) 0;
+        transition: translate var(--_motion-duration) var(--_ease);
+        /* A page margin on the host (a card's "> * + * { margin-top }") would
+           shift the fixed box. Normal page declarations beat :host, so only
+           !important holds. */
+        margin: 0 !important;
+      }
+      :host([data-v="bottom"]) { bottom: calc(var(--_gutter) + env(safe-area-inset-bottom, 0px)); }
+      :host([data-v="top"]) {
+        top: calc(var(--_gutter) + env(safe-area-inset-top, 0px) + var(--kakao-header-bar-rendered-height, 0px));
+      }
+      :host([data-v][data-h="left"]) { right: auto; left: var(--_inset-x-start); }
+      @media (max-width: 30rem) {
+        :host([data-v]), :host([data-v][data-h="left"]) { left: var(--_inset-x-start); right: var(--_inset-x); width: auto; }
+      }
+
+      /* A sideways pile in a corner: as wide as the pile, not the corner width
+         (also on a phone, where corner stacks otherwise span the viewport). */
+      :host([data-v][data-dir="start"]), :host([data-v][data-dir="end"]) {
+        width: var(--_stack-width, min(var(--_width), calc(100vw - 2 * var(--_gutter))));
+      }
+      @media (max-width: 30rem) {
+        :host([data-v][data-h="right"][data-dir="start"]), :host([data-v][data-h="right"][data-dir="end"]) { left: auto; }
+        :host([data-v][data-h="left"][data-dir="start"]), :host([data-v][data-h="left"][data-dir="end"]) { right: auto; }
+      }
+
+      ::slotted(*) { display: none; }
+      ::slotted([data-stack-item]) {
+        display: block;
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        margin: 0;
+        box-sizing: border-box;
+        pointer-events: auto;
+        border-radius: var(--_radius);
+        /* An image card (kakao-image) rounds its frame and skeleton the same. */
+        --kakao-image-radius: var(--_stack-card-radius);
+        box-shadow: var(--_shadow);
+        transform-origin: 50% 100%;
+        transform:
+          translate3d(var(--_stack-x, 0px), var(--_stack-y, 0px), 0)
+          rotateX(var(--_stack-tilt, 0deg))
+          rotateY(var(--_stack-tilt-y, 0deg))
+          scale(var(--_stack-s, 1));
+        opacity: var(--_stack-o, 1);
+        z-index: var(--_stack-z, 1);
+        clip-path: var(--_stack-clip, none);
+        filter: var(--_stack-filter, none);
+        transition:
+          transform var(--_motion-duration) var(--_ease),
+          opacity var(--_motion-duration) var(--_ease),
+          clip-path var(--_motion-duration) var(--_ease),
+          filter var(--_motion-duration) var(--_ease),
+          visibility 0s;
+      }
+      :host([data-dir="up"]) ::slotted([data-stack-item]) { top: auto; bottom: 0; transform-origin: 50% 0; }
+      /* Sideways: cards keep their width (the width setting, or their own)
+         and are moved along x by the script; they scale towards the side
+         they peek out of (data-peek: the physical side). */
+      :host([data-dir="start"]) ::slotted([data-stack-item]),
+      :host([data-dir="end"]) ::slotted([data-stack-item]) { right: auto; width: var(--_width); transform-origin: 100% 50%; }
+      :host([data-peek="left"]) ::slotted([data-stack-item]) { transform-origin: 0% 50%; }
+      ::slotted([data-stack-state="hidden"]) {
+        visibility: hidden;
+        pointer-events: none;
+        transition:
+          transform var(--_motion-duration) var(--_ease),
+          opacity var(--_motion-duration) var(--_ease),
+          clip-path var(--_motion-duration) var(--_ease),
+          filter var(--_motion-duration) var(--_ease),
+          visibility 0s linear var(--_motion-duration);
+      }
+      ::slotted([data-stack-state="leaving"]) { pointer-events: none; }
+      ::slotted([hidden]) { display: none; }
+
+      /* Lengths from the settings, measured in px by the script. */
+      .probe { position: absolute; visibility: hidden; pointer-events: none; height: 0; overflow: hidden; }
+      .probe > span { display: block; height: 0; }
+      .p-gap { width: var(--_gap); }
+      .p-peek { width: var(--_peek); }
+
+      @media (prefers-reduced-motion: reduce) {
+        :host, ::slotted([data-stack-item]), ::slotted([data-stack-state="hidden"]) { transition: none; }
+      }
+      @media (forced-colors: active) {
+        ::slotted([data-stack-item]) { box-shadow: none; }
+      }
+  </style><style class="extra">
+      :host([hidden]) { display: none; }
+      :host {
+        /* @kakao-settings:start prefix=--kakao-toast- (written by construction.html, edit there) */
+        --_width: var(--kakao-toast-width, 22rem);
+        --_gutter: var(--kakao-toast-gutter, 1rem);
+        --_gap: var(--kakao-toast-gap, 0.5rem);
+        --_peek: var(--kakao-toast-peek, 10px);
+        --_scale-step: var(--kakao-toast-scale-step, 0.05);
+        --_fade-step: var(--kakao-toast-fade-step, 0.18);
+        --_tilt: var(--kakao-toast-tilt, 6deg);
+        --_perspective: var(--kakao-toast-perspective, 1000px);
+        --_shadow: var(--kakao-toast-shadow, 0 8px 24px rgb(0 0 0 / .08));
+        --_z-index: var(--kakao-toast-z-index, 70);
+        --_motion-duration: var(--kakao-toast-motion-duration, var(--kakao-motion-duration, 320ms));
+        --_ease: var(--kakao-toast-ease, var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)));
+        /* @kakao-settings:end */
+        --_radius: var(--kakao-alert-radius, var(--kakao-radius-md, 10px));
+      }
+  </style><style class="dyn"></style><div class="probe" aria-hidden="true"><span class="p-gap"></span><span class="p-peek"></span></div><slot></slot></template>

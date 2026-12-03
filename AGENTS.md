@@ -28,10 +28,13 @@ render into a shadow root (with slots where they take content).
   runs `--check`. New CSS syntax in a settings block makes the exporter stop: extend
   `tools/export-tokens/parse.js` (with a test), don't work around it.
 - Every component header follows one format, because `tools/manifest.js` reads it into
-  `custom-elements.json`: sections are a title between two dash lines (ATTRIBUTES, PROPERTIES,
-  METHODS, EVENTS, SLOTS, CATALOG, FILES; prose sections are free); an entry is `name  description`
-  indented 1-4 spaces, several names joined with ` · `, allowed values as `a (default) · b · c`,
-  an event's detail as `{ … }`. The FILES section names the script, its light-DOM CSS, the
+  `custom-elements.json`: sections are a title on one line between two dash lines (ATTRIBUTES,
+  PROPERTIES, METHODS, EVENTS, SLOTS, STATIC, TRIGGERS, CATALOG, FILES; prose sections are free);
+  an entry is `name  description` indented 1-4 spaces (prose at indent 0), several names joined
+  with ` · `, allowed values as `a (default) · b · c`, an event's or trigger's detail as `{ … }`,
+  a static member as `KakaoX.name` / `KakaoX.name(args)`, and TRIGGERS lists what the component
+  registers with `KakaoComponents`. A header problem stops the manifest run, `--check` and the
+  commit, with file and line. The FILES section names the script, its light-DOM CSS, the
   components it `requires` (load first, in order) and the ones it is `enhanced` by. Fix a header
   that doesn't parse; never special-case it in the tool. The pre-commit hook and the deploy run
   `node tools/manifest.js --check`.
@@ -60,7 +63,8 @@ render into a shadow root (with slots where they take content).
 - A new component is added to `components.html` (the list page), to the styleguide's
   component audit and, if it fits, to `kitchen-sink.html`. `index.html` is the hero page.
 - A new shadow component defines `static firstFrame()` from the same string as its
-  template (or says in its header why not). Its `<name>.frame.html` is generated
+  template (or says in its header why not: "No first frame: …"; `--check` below fails on
+  one with neither). Its `<name>.frame.html` is generated
   (`node tools/export-first-frames.js`): the pre-commit hook regenerates it and the
   deploy runs `--check`; never edit `*.frame.html` by hand.
 - Every page loads `shared/page-cloak.js` synchronously right after `shared/component-api.js`

@@ -27,6 +27,10 @@
  * Both modes also check the whole file: every kakao-<name> it mentions must be
  * a tag (or an event) in the manifest, so a renamed or removed component can't linger in
  * the hand-written parts either.
+ *
+ * And both warn (without failing) when the file is over its budget: AGENTS.md
+ * keeps it about 3k tokens, and past BUDGET (estimated as characters / 4) it
+ * is time to shorten the hand-written parts or the CATALOG lines.
  * ============================================================================
  */
 'use strict';
@@ -96,6 +100,15 @@ function render(current, manifest) {
   return text;
 }
 
+/** The token budget (AGENTS.md: about 3k tokens), with some slack before it warns. */
+const BUDGET = 3500;
+
+/** A warning when the text is over BUDGET tokens (characters / 4), else null. */
+function budgetWarning(text) {
+  const tokens = Math.round(text.length / 4);
+  return tokens > BUDGET ? `${OUT} is about ${tokens} tokens, over its ${BUDGET}-token budget: shorten the hand-written parts or the CATALOG lines` : null;
+}
+
 function main(argv, root = ROOT) {
   const file = path.join(root, OUT);
   let current;
@@ -111,6 +124,8 @@ function main(argv, root = ROOT) {
     }
     throw e;
   }
+  const over = budgetWarning(text);
+  if (over) process.stderr.write(`catalog: warning: ${over}.\n`);
   if (argv.includes('--check')) {
     if (current === text) {
       process.stdout.write(`${OUT} is up to date.\n`);
@@ -129,4 +144,4 @@ if (require.main === module) {
   process.exitCode = main(process.argv.slice(2), r > 0 ? path.resolve(process.argv[r + 1]) : ROOT);
 }
 
-module.exports = { render, componentLines, unknownTags, main, CatalogError };
+module.exports = { render, componentLines, unknownTags, budgetWarning, BUDGET, main, CatalogError };

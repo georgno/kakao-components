@@ -30,6 +30,13 @@
  * customElements, HTMLElement, and document / window listeners that never
  * fire); firstFrame() must not need more.
  *
+ * A class that extends another component's class (KakaoToast extends
+ * KakaoStack) is run after the components its FILES section requires, and
+ * gets a frame from the inherited firstFrame(), called on the subclass.
+ *
+ * Every shadow component has a frame, or says in its header why not
+ * ("No first frame: …"); one with neither stops the run and --check.
+ *
  * Each element with a firstFrame() gets its own file, named after its tag
  * without "kakao-" (a file defining two elements writes two frames). A root
  * created with delegatesFocus declares it as a static shadowRootOptions
@@ -49,8 +56,18 @@ const frameFile = (name, base = name) => `components/${name}/${base}.frame.html`
 const wrap = (markup, options = {}) =>
   `<template shadowrootmode="open"${options.delegatesFocus ? ' shadowrootdelegatesfocus' : ''}>${markup}</template>\n`;
 
-/** The component classes a component file defines, run in a minimal DOM sandbox. */
-function loadClasses(file) {
+/** The components a header's FILES section requires, in load order. */
+function requiresOf(src) {
+  const m = /^\s*\*\s+requires\s{2,}(\S.*?)(?:\s{2,}\(.*\))?\s*$/m.exec(src);
+  return m && m[1] !== 'none' ? m[1].split(/,\s*/) : [];
+}
+
+/**
+ * The component classes a component file defines, run in a minimal DOM
+ * sandbox. `before` are files run first in the same sandbox (the components
+ * it requires, whose classes it may extend); their own elements are left out.
+ */
+function loadClasses(file, before = []) {
   const defined = [];
   class HTMLElement {}
   const sandbox = {
@@ -71,8 +88,15 @@ function loadClasses(file) {
   };
   sandbox.window = sandbox;
   sandbox.globalThis = sandbox;
-  vm.runInNewContext(fs.readFileSync(file, 'utf8'), sandbox, { filename: file });
-  return defined;
+  const context = vm.createContext(sandbox);
+  for (const f of before) {
+    vm.runInContext(fs.readFileSync(f, 'utf8'), context, { filename: f });
+    // A required component publishes its class as window.KakaoX; the file
+    // under test reads it as a global, which the context already is.
+  }
+  const own = defined.length;
+  vm.runInContext(fs.readFileSync(file, 'utf8'), context, { filename: file });
+  return defined.slice(own);
 }
 
 /** { name, file, text } for every component that defines firstFrame(). */
@@ -82,10 +106,15 @@ function frames(root) {
   for (const name of fs.readdirSync(dir).sort()) {
     const src = path.join(dir, name, `${name}.js`);
     if (!fs.existsSync(src)) continue;
-    if (!/\bfirstFrame\b/.test(fs.readFileSync(src, 'utf8'))) continue;
+    const text = fs.readFileSync(src, 'utf8');
+    // A class extending a required component's class inherits its firstFrame
+    // (KakaoToast extends KakaoStack): run the required files first.
+    const base = /class\s+\w+\s+extends\s+(Kakao\w+)/.exec(text.replace(/\/\*[\s\S]*?\*\//g, ''));
+    const before = base ? requiresOf(text).map((n) => path.join(dir, n, `${n}.js`)) : [];
+    if (!/\bfirstFrame\b/.test(text) && !before.length) continue;
     let defined;
     try {
-      defined = loadClasses(src);
+      defined = loadClasses(src, before);
     } catch (err) {
       throw new FrameError(`components/${name}/${name}.js cannot run in the frame sandbox: ${err.message}`);
     }
@@ -104,6 +133,27 @@ function frames(root) {
   return out;
 }
 
+/**
+ * Shadow components (per the manifest) with no frame and no header note
+ * saying why: a component without one paints nothing until its script runs.
+ */
+function unframed(root, list) {
+  const { build } = require('./manifest');
+  const have = new Set(list.map((f) => f.file));
+  const out = [];
+  for (const m of build(root).modules) {
+    const header = (/\/\*[\s\S]*?\*\//.exec(fs.readFileSync(path.join(root, m.path), 'utf8')) || [''])[0];
+    for (const d of m.declarations) {
+      if (d.kakao.lightDom) continue;
+      const name = path.basename(path.dirname(m.path));
+      if (have.has(frameFile(name, d.tagName.replace(/^kakao-/, '')))) continue;
+      if (/\bno first frame\b/i.test(header)) continue;
+      out.push({ tag: d.tagName, file: m.path });
+    }
+  }
+  return out;
+}
+
 function main(argv) {
   const check = argv.includes('--check');
   const r = argv.indexOf('--root');
@@ -116,7 +166,11 @@ function main(argv) {
     console.error(`export-first-frames: ${err.message}`);
     return 1;
   }
-  let stale = 0;
+  const missing = unframed(root, list);
+  for (const m of missing) {
+    console.error(`export-first-frames: ${m.tag} renders into a shadow root but has no first frame; define static firstFrame(), or say why not in its header ("No first frame: …")`);
+  }
+  let stale = missing.length;
   for (const f of list) {
     const abs = path.join(root, f.file);
     const now = fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : null;
@@ -132,6 +186,6 @@ function main(argv) {
   return stale ? 1 : 0;
 }
 
-module.exports = { frames, frameFile, FrameError };
+module.exports = { frames, frameFile, unframed, FrameError };
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));

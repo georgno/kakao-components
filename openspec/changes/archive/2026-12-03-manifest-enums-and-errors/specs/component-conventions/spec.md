@@ -14,4 +14,4 @@ A component that extends another component's class SHALL get a first frame built
 
 #### Scenario: Toast frame
 - **WHEN** `node tools/export-first-frames.js` runs
-- **THEN** it writes `components/toast/toast.frame.html` with the toast's styles, and a page with a pasted toast frame and a written `<kakao-alert>` shows the toast at its final place before toast.js runs
+- **THEN** it writes `components/toast/toast.frame.html` with the toast's styles, and a page with a pasted toast frame and a written `<kakao-alert>` shows no alert across the page before toast.js runs; the toast appears in its corner on upgrade

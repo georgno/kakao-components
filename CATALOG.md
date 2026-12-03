@@ -176,7 +176,7 @@ Or load single files (the loader skips what a page loads itself):
 - `kakao-textarea`: A multi-line text field, optional counter and auto-grow. Not for one line: kakao-text-input.
 - `kakao-theme-switch`: Switches the colour theme; load its script early in the head. Not for other settings: kakao-switch-group.
 - `kakao-time-input`: A time field with the browser's picker; the value is ISO 24-hour. Not for dates: kakao-date-input.
-- `kakao-toast`: Brief notices in a corner that go away by themselves. Not for lasting messages: kakao-alert; a decision: kakao-dialog. (light DOM; after kakao-stack, kakao-alert)
+- `kakao-toast`: Brief notices in a corner that go away by themselves. Not for lasting messages: kakao-alert; a decision: kakao-dialog. (after kakao-stack, kakao-alert)
 - `kakao-toc`: "On this page" contents for a long page, with a scrollspy. Not for site navigation: kakao-aside-menu.
 - `kakao-tooltip`: A short label next to a control, also on keyboard focus. Not for rich or interactive content: kakao-popover.
 - `kakao-tree-view`: Nested, collapsible rows: folders, permission groups. Not for flat rows: kakao-table; collapsible content: kakao-accordion.

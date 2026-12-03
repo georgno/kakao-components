@@ -157,9 +157,9 @@
  *                       noMatchesMessage, actionLabel, view, update, delete,
  *                       confirmDelete, confirmTitle, cancel }.
  *
- *  Confirmations use a kakao-dialog (title confirmTitle, the action's question,
- *  Cancel and the action's own label, danger for a danger action) when
- *  dialog.js and button.js are on the page; otherwise the browser's confirm().
+ * Confirmations use a kakao-dialog (title confirmTitle, the action's question,
+ * Cancel and the action's own label, danger for a danger action) when
+ * dialog.js and button.js are on the page; otherwise the browser's confirm().
  *
  * ----------------------------------------------------------------------------
  * EVENTS (bubble, composed)

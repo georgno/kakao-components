@@ -78,11 +78,13 @@
  * ----------------------------------------------------------------------------
  * STATIC
  * ----------------------------------------------------------------------------
- *  Page-level, for other controls (e.g. a <kakao-button> menu of themes):
- *    customElements.get('kakao-theme-switch').setTheme(value, { x, y, animate? })
- *    customElements.get('kakao-theme-switch').current()   → the theme on <html>
- *  Any theme in shared/themes.css can be set this way, also one that is not
- *  in a switch's list (the switch then shows the icon of its colour scheme).
+ * Page-level, for other controls (e.g. a <kakao-button> menu of themes), on
+ * the class: customElements.get('kakao-theme-switch').setTheme(…).
+ *  KakaoThemeSwitch.setTheme(value, options)  Sets the theme on <html>.
+ *                options: { x, y, animate? }. Any theme in shared/themes.css,
+ *                also one not in a switch's list (the switch then shows the
+ *                icon of its colour scheme).
+ *  KakaoThemeSwitch.current()  The theme on <html>.
  *
  * ----------------------------------------------------------------------------
  * THEME PICKER (a <kakao-step-switch> as the theme switcher)
@@ -138,6 +140,14 @@
  * begins, "theme-transition-end" once it is over. Ripples that follow each
  * other directly count as one. Components whose look can't be carried through
  * the transition (a backdrop blur) use them to step aside for its duration.
+ *
+ * ----------------------------------------------------------------------------
+ * TRIGGERS
+ * ----------------------------------------------------------------------------
+ * Through KakaoComponents (shared/component-api.js):
+ *  theme-change            { theme, previous, scheme, source, color }  The same report as the event.
+ *  theme-transition-start  Right before an animated switch (ripple or fade) begins.
+ *  theme-transition-end    Once it is over (back-to-back ripples count as one).
  *
  * ----------------------------------------------------------------------------
  * FADE (fade: true, used by the theme pickers)

@@ -102,6 +102,12 @@
  *                  sheet-hidden then has reason "attribute".
  *
  * ----------------------------------------------------------------------------
+ * TRIGGERS
+ * ----------------------------------------------------------------------------
+ * Through KakaoComponents (shared/component-api.js):
+ *  sheet-show · sheet-hide · sheet-hidden  The same details as the events.
+ *
+ * ----------------------------------------------------------------------------
  * STACKING AND MOTION
  * ----------------------------------------------------------------------------
  * z-index 50: above the header bar (30) and the aside menu (40), below the

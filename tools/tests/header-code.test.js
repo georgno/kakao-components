@@ -1,8 +1,9 @@
 'use strict';
 /*
  * Every component's header against its code: each observed attribute is a
- * documented attribute, and each event the component dispatches is a
- * documented event. The manifest is built from the headers, so this is what
+ * documented attribute, each event the component dispatches is a documented
+ * event, and each trigger it registers with KakaoComponents is in its
+ * TRIGGERS section. The manifest is built from the headers, so this is what
  * keeps custom-elements.json (and the catalog, api.js, the vocabulary test)
  * from silently missing API.
  *
@@ -89,11 +90,17 @@ function gaps() {
     for (const e of dispatched(src)) {
       if (!fileEvents.has(e) && !allow[e]) out.push(`${name}: dispatches "${e}", which the header's EVENTS doesn't list`);
     }
+    // triggers: the names registered for discovery, both ways
+    const reg = /KakaoComponents\.register\(\s*[^,]+,\s*(?:\{\s*triggers:\s*)?\[([^\]]*)\]/.exec(src);
+    const registered = reg ? [...reg[1].matchAll(/['"]([a-z][a-z0-9-]*)['"]/g)].map((m) => m[1]) : [];
+    const documented = new Set([...declOf.values()].filter((d) => d.kakao.script === `components/${name}/${name}.js`).flatMap((d) => (d.kakao.triggers || []).map((t) => t.name)));
+    for (const t of registered) if (!documented.has(t)) out.push(`${name}: registers trigger "${t}", which the header's TRIGGERS doesn't list`);
+    for (const t of documented) if (!registered.includes(t)) out.push(`${name}: the header's TRIGGERS lists "${t}", which it doesn't register`);
   }
   return out;
 }
 
-test('every observed attribute and every dispatched event is in the header', () => {
+test('every observed attribute, dispatched event and registered trigger is in the header', () => {
   assert.deepEqual(gaps(), []);
 });
 

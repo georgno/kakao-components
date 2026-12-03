@@ -88,6 +88,12 @@
  * alert-hidden.
  *
  * ----------------------------------------------------------------------------
+ * TRIGGERS
+ * ----------------------------------------------------------------------------
+ * Through KakaoComponents (shared/component-api.js):
+ *  alert-show · alert-hide · alert-hidden  The same details as the events.
+ *
+ * ----------------------------------------------------------------------------
  * CSS CUSTOM PROPERTIES (defaults in the settings block; edit on construction.html)
  * ----------------------------------------------------------------------------
  *  --kakao-alert-radius / -padding-y / -padding-x / -gap / -font-size

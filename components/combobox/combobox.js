@@ -52,10 +52,10 @@
  *  list-data       JSON array of suggestions (never "data"): strings,
  *                  { value, label?, disabled?, selected? }, or groups
  *                  { label, options: [...] }. Wins over child elements.
- *  autocomplete    "list" (default): typing filters the list.
- *                  "both": also completes the first match in the field, the
- *                  added part selected so typing on replaces it.
- *                  "none": the list is not filtered.
+ *  autocomplete    list (default) · both · none: list: typing filters the
+ *                  list. both: also completes the first match in the field,
+ *                  the added part selected so typing on replaces it. none:
+ *                  the list is not filtered.
  *  create-label    Text of the free-text row; {text} is the typed text.
  *                  Default "Use “{text}”".
  *  no-create       No free-text row (free text is still kept on Enter / Tab).

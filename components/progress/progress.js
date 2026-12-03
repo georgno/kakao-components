@@ -92,6 +92,12 @@
  *      fill. Also emitted as a trigger (shared/component-api.js).
  *
  * ----------------------------------------------------------------------------
+ * TRIGGERS
+ * ----------------------------------------------------------------------------
+ * Through KakaoComponents (shared/component-api.js):
+ *  progress-segment-complete  { index, segments, value }  The same as the event.
+ *
+ * ----------------------------------------------------------------------------
  * CSS CUSTOM PROPERTIES (defaults in the settings block; edit on construction.html)
  * ----------------------------------------------------------------------------
  *  --kakao-progress-height / -sm-height / -lg-height / -gap / -radius

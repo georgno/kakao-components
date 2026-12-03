@@ -77,6 +77,12 @@
  *                     check event.target.
  *
  * ----------------------------------------------------------------------------
+ * TRIGGERS
+ * ----------------------------------------------------------------------------
+ * Through KakaoComponents (shared/component-api.js):
+ *  accordion-toggle  { open, name }  The same as the event.
+ *
+ * ----------------------------------------------------------------------------
  * NESTING
  * ----------------------------------------------------------------------------
  *  The look steps down with the number of kakao-accordion ancestors, so an

@@ -93,6 +93,12 @@
  *                  { id: null, index: -1, item: null, percentage: 0 } on leave.
  *
  * ----------------------------------------------------------------------------
+ * TRIGGERS
+ * ----------------------------------------------------------------------------
+ * Through KakaoComponents (shared/component-api.js):
+ *  segment-select  { id, index, item, selected, percentage }  The same as the event.
+ *
+ * ----------------------------------------------------------------------------
  * MOTION
  * ----------------------------------------------------------------------------
  *  Slice widths transition over --kakao-breakdown-bar-duration with standard

@@ -21,6 +21,7 @@ test('toast brings stack, alert and its enhancers, nothing else', () => {
     'components/button/button.js',
     'components/stack/stack.frame.html',
     'components/stack/stack.js',
+    'components/toast/toast.frame.html',
     'components/toast/toast.js',
     'components/tooltip/tooltip.frame.html',
     'components/tooltip/tooltip.js',

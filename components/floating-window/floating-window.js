@@ -91,6 +91,13 @@
  *  window-resize   { width, height } the window was resized.
  *
  * ----------------------------------------------------------------------------
+ * TRIGGERS
+ * ----------------------------------------------------------------------------
+ * Through KakaoComponents (shared/component-api.js):
+ *  window-open · window-close   The same details as the events.
+ *  window-move · window-resize  The same details as the events.
+ *
+ * ----------------------------------------------------------------------------
  * ACCESSIBILITY
  * ----------------------------------------------------------------------------
  *  The panel uses role="dialog" without aria-modal (non-modal, so the page

@@ -8,8 +8,8 @@
  *
  *   node tools/manifest.js           write custom-elements.json
  *   node tools/manifest.js --check   exit 1 when it is out of date
- *   node tools/manifest.js --strict  list every header problem (file:line)
- *                                    and exit 1 when there is any
+ *   Both stop (exit 1, nothing written) on any header problem, listed by
+ *   file and line. --strict, once needed for that, is accepted and does nothing.
  *
  * What it reads, per components/<name>/<name>.js:
  *  - The header comment (the first block comment). Sections are a title
@@ -47,11 +47,11 @@
  * frames are the generated first frames in the folder (<name>.frame.html,
  * tools/export-first-frames.js), declarative shadow roots for servers.
  * A header that doesn't follow the format is fixed in the header, never
- * special-cased here. --strict reports, with file and line, everything the
- * parser would otherwise skip: a non-canonical API title (PUBLIC API, API,
- * …), a title over two lines, an "EVENTS: …"-style heading outside a dashed
- * title, an indented line that is no entry, and a name its kind rejects.
- * (The default run and --check don't fail on these yet.)
+ * special-cased here. Every run reports, with file and line, everything the
+ * parser would otherwise skip, and stops: a non-canonical API title (PUBLIC
+ * API, API, …), a title over two lines, an "EVENTS: …"-style heading outside
+ * a dashed title, an indented line that is no entry, and a name its kind
+ * rejects (a static member on another class included).
  * ============================================================================
  */
 'use strict';
@@ -114,16 +114,20 @@ function sectionsOf(lines, report = () => {}) {
 }
 
 /** A canonical API title: the kind, then optionally "· kakao-x" and a (note). */
-const CANONICAL = /^(ATTRIBUTES|PROPERTIES|METHODS|EVENTS|SLOTS)(?: · kakao-[a-z-]+)?(?: \([^()]*\))?$/;
+const CANONICAL = /^(ATTRIBUTES|PROPERTIES|METHODS|EVENTS|SLOTS|STATIC|TRIGGERS)(?: · kakao-[a-z-]+)?(?: \([^()]*\))?$/;
 
 const KIND = [
-  [/^ATTRIBUTES\b|\bATTRIBUTES\b/, 'attributes'],
-  [/^EVENTS\b|\bEVENTS$/, 'events'],
-  [/^SLOTS\b|\bSLOTS$/, 'slots'],
+  [/^ATTRIBUTES\b/, 'attributes'],
+  [/^EVENTS\b/, 'events'],
+  [/^SLOTS\b/, 'slots'],
   [/^FILES$/, 'files'],
   [/^CATALOG$/, 'catalog'],
-  [/^(PROPERTIES|METHODS|PUBLIC API|PUBLIC METHODS|API)\b/, 'members'],
+  [/^STATIC\b/, 'static'],
+  [/^TRIGGERS\b/, 'triggers'],
+  [/^(PROPERTIES|METHODS)\b/, 'members'],
 ];
+/** A title that means API but has no kind (PUBLIC API, API, PUBLIC METHODS): its entries would be lost. */
+const ALIAS = /^(?:PUBLIC\b|API\b)/;
 
 function kindOf(title) {
   for (const [re, kind] of KIND) if (re.test(title)) return kind;
@@ -204,6 +208,30 @@ function entriesOf(lines, report = () => {}) {
   }));
 }
 
+/**
+ * A plain default written in the description: "(default 600)",
+ * "(default \"Value\")", "Default 1." or "Default: \"Close\"." → 600 or 'Value'
+ * (CEM's JavaScript-literal text). Only a number (with an optional unit) or a
+ * quoted string, or a single word inside "(default …)"; anything longer
+ * ("Default: the current year", "default 0 and 1") is left to the prose.
+ */
+function defaultOf(description) {
+  const lit = (v) => {
+    if (/^-?\d+(?:\.\d+)?$/.test(v)) return v;
+    if (/^-?\d+(?:\.\d+)?(?:px|rem|em|ms|s|%|deg)$/.test(v)) return `'${v}'`;
+    const q = /^"([^"]*)"$/.exec(v);
+    return q ? `'${q[1]}'` : null;
+  };
+  const value = '(-?\\d+(?:\\.\\d+)?[a-z%]*|"[^"]*")';
+  const paren = new RegExp(`\\(default:? ${value}(?:[;)]|, )`, 'i').exec(description);
+  if (paren) return lit(paren[1]);
+  const word = /\(default:? ([a-z][a-z0-9-]*)\)/i.exec(description);
+  if (word && !/^(on|off|none|unlimited)$/i.test(word[1])) return `'${word[1]}'`;
+  const sentence = new RegExp(`(?:^|[.;] |, )default:? ${value}(?:\\.(?:\\s|$)|$|;)`, 'i').exec(description);
+  if (sentence) return lit(sentence[1]);
+  return null;
+}
+
 /** "sm · md (default) · lg: …" → { values, default } */
 function enumOf(description) {
   const head = description.split(/: |\. |\.$|;/)[0];
@@ -218,7 +246,7 @@ function enumOf(description) {
       def = p.replace(/^"|"$/g, '');
     }
     p = p.replace(/^"|"$/g, '');
-    if (!/^[a-z0-9][a-z0-9-]*$/.test(p)) return null;
+    if (!/^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/.test(p)) return null; // 0.5 is a value, a trailing dot is not
     values.push(p);
   }
   return { values, default: def };
@@ -288,11 +316,14 @@ function tagsOf(src) {
 /* ---- build ------------------------------------------------------------------ */
 
 /**
- * Builds the manifest. Every header problem the format rules catch (see
- * --strict) is pushed onto `problems` as { file, line, message } instead of
- * being skipped silently.
+ * Builds the manifest. A header problem the format rules catch throws a
+ * ManifestError listing them all; a caller that passes a `problems` array
+ * gets them pushed there as { file, line, message } instead (main prints them
+ * by file).
  */
-function build(root = ROOT, problems = []) {
+function build(root = ROOT, problems) {
+  const collect = Array.isArray(problems);
+  if (!collect) problems = [];
   const settings = new Map(readComponents(root).map((c) => [c.component, c]));
   const dirs = fs.readdirSync(path.join(root, 'components')).filter((n) =>
     fs.existsSync(path.join(root, 'components', n, `${n}.js`)),
@@ -328,13 +359,14 @@ function build(root = ROOT, problems = []) {
     const decls = new Map(
       tags.map((t) => [
         t.tag,
-        { kind: 'class', customElement: true, name: t.className, tagName: t.tag, ...(t === primary ? { summary: catalog.summary } : {}), description: t === primary ? description : '', attributes: [], members: [], events: [], slots: [], cssProperties: [], cssParts: [] },
+        { kind: 'class', customElement: true, name: t.className, tagName: t.tag, ...(t === primary ? { summary: catalog.summary } : {}), description: t === primary ? description : '', attributes: [], members: [], events: [], slots: [], cssProperties: [], cssParts: [], triggers: [] },
       ]),
     );
     for (const s of sections) {
       const kind = kindOf(s.title);
+      if (!kind && ALIAS.test(s.title)) problem(s.line, `section title "${s.title}" is not canonical: use PROPERTIES, METHODS (or ATTRIBUTES, EVENTS, SLOTS, STATIC, TRIGGERS)`);
       if (!kind || kind === 'files' || kind === 'catalog') continue;
-      if (!CANONICAL.test(s.title)) problem(s.line, `section title "${s.title}" is not canonical (ATTRIBUTES, PROPERTIES, METHODS, EVENTS or SLOTS, optionally "· kakao-x" and a (note))`);
+      if (!CANONICAL.test(s.title)) problem(s.line, `section title "${s.title}" is not canonical (ATTRIBUTES, PROPERTIES, METHODS, EVENTS, SLOTS, STATIC or TRIGGERS, optionally "· kakao-x" and a (note))`);
       const at = (e) => s.first + e.index;
       const named = /\bkakao-[a-z-]+/.exec(s.title);
       const decl = decls.get(named ? named[0] : primary.tag);
@@ -351,6 +383,11 @@ function build(root = ROOT, problems = []) {
               if (en.default) a.default = `'${en.default}'`;
             } else if (e.type === 'boolean' || /^Boolean\b/.test(e.description)) a.type = { text: 'boolean' };
             else if (e.type) a.type = { text: e.type };
+            // A JSON attribute's description talks about its fields' defaults.
+            if (!en && n !== 'list-data' && e.type !== 'JSON') {
+              const dv = defaultOf(e.description);
+              if (dv !== null) a.default = dv;
+            }
             decl.attributes.push(a);
           } else if (kind === 'events') {
             if (!/^[a-z][a-z0-9-]*$/.test(n)) { reject(n, 'an event name'); continue; }
@@ -366,6 +403,20 @@ function build(root = ROOT, problems = []) {
             if (call) decl.members.push({ kind: 'method', name: call[1], description: e.description, ...(call[2] ? { parameters: splitTop(call[2], /^\s*,\s*/).map((p) => ({ name: p })) } : {}) });
             else if (/^[a-zA-Z_]\w*$/.test(n)) decl.members.push({ kind: 'field', name: n, description: e.description });
             else reject(n, 'a property or a method call');
+          } else if (kind === 'static') {
+            // KakaoX.name or KakaoX.name(args): on the class, or on the global
+            // object the file publishes under that name (KakaoToast).
+            const st = /^(Kakao\w+)\.([a-zA-Z_]\w*)(?:\s*\((.*)\))?$/.exec(n);
+            if (!st) { reject(n, 'a static member (KakaoX.name or KakaoX.name(args))'); continue; }
+            if (st[1] !== decl.name) { problem(at(e), `static: "${n}" is not on ${decl.name}`); continue; }
+            if (/\(/.test(n)) decl.members.push({ kind: 'method', static: true, name: st[2], description: e.description, ...(st[3] ? { parameters: splitTop(st[3], /^\s*,\s*/).map((p) => ({ name: p })) } : {}) });
+            else decl.members.push({ kind: 'field', static: true, name: st[2], description: e.description });
+          } else if (kind === 'triggers') {
+            if (!/^[a-z][a-z0-9-]*$/.test(n)) { reject(n, 'a trigger name'); continue; }
+            const tr = { name: n, description: e.description };
+            const d = detailOf(e.description);
+            if (d) tr.detail = d;
+            decl.triggers.push(tr);
           }
         }
       }
@@ -390,7 +441,8 @@ function build(root = ROOT, problems = []) {
       notFor: catalog.notFor,
     };
     for (const d of decls.values()) {
-      d.kakao = kakao;
+      d.kakao = d.triggers.length ? { ...kakao, triggers: d.triggers } : kakao;
+      delete d.triggers;
       for (const k of ['attributes', 'members', 'events', 'slots', 'cssProperties', 'cssParts']) if (!d[k].length) delete d[k];
       if (!d.description) delete d.description;
     }
@@ -401,6 +453,18 @@ function build(root = ROOT, problems = []) {
       exports: tags.map((t) => ({ kind: 'custom-element-definition', name: t.tag, declaration: { name: t.className, module: rel } })),
     });
   }
+  // A class that extends another component's class (KakaoToast extends
+  // KakaoStack) renders into that component's shadow root, though its own
+  // file never calls attachShadow: take lightDom from the base's module.
+  const moduleOfClass = new Map(modules.flatMap((m) => m.declarations.map((d) => [d.name, m])));
+  for (const m of modules) {
+    const src = fs.readFileSync(path.join(root, m.path), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const d of m.declarations) {
+      const base = new RegExp(`class\\s+${d.name}\\s+extends\\s+(\\w+)`).exec(src);
+      const baseModule = base && base[1] !== 'HTMLElement' && moduleOfClass.get(base[1]);
+      if (baseModule && baseModule !== m) d.kakao = { ...d.kakao, lightDom: baseModule.declarations[0].kakao.lightDom };
+    }
+  }
   // Every requires / enhanced name must be a component.
   const known = new Set(modules.flatMap((m) => m.exports.map((e) => e.name)));
   for (const m of modules) {
@@ -410,7 +474,12 @@ function build(root = ROOT, problems = []) {
       }
     }
   }
-  const version = (/<li><b>v(\d+\.\d+\.\d+)<\/b>/.exec(fs.readFileSync(path.join(root, 'index.html'), 'utf8')) || [])[1];
+  // The version is on the hero page; a copy without it (a test fixture of components/ only) has none.
+  const hero = path.join(root, 'index.html');
+  const version = fs.existsSync(hero) ? (/<li><b>v(\d+\.\d+\.\d+)<\/b>/.exec(fs.readFileSync(hero, 'utf8')) || [])[1] : undefined;
+  if (!collect && problems.length) {
+    throw new ManifestError(`${problems.length} header problem(s):\n${problems.map((p) => `  ${p.file}:${p.line}: ${p.message}`).join('\n')}`);
+  }
   return { schemaVersion: '2.1.0', readme: 'CATALOG.md', kakao: { version }, modules };
 }
 
@@ -427,11 +496,8 @@ function main(argv, root = ROOT) {
     }
     throw e;
   }
-  if (argv.includes('--strict')) {
-    if (!problems.length) {
-      process.stdout.write('manifest: every header follows the format.\n');
-      return 0;
-    }
+  // Header problems stop every run; --strict (once the opt-in) is accepted and changes nothing.
+  if (problems.length) {
     let last = '';
     for (const p of problems) {
       if (p.file !== last) process.stderr.write(`${p.file}\n`);
@@ -439,7 +505,7 @@ function main(argv, root = ROOT) {
       process.stderr.write(`  ${p.line}: ${p.message}\n`);
     }
     const files = new Set(problems.map((p) => p.file)).size;
-    process.stderr.write(`manifest: ${problems.length} header problem(s) in ${files} file(s).\n`);
+    process.stderr.write(`manifest: ${problems.length} header problem(s) in ${files} file(s). Fix the headers (the format is in this tool's doc comment).\n`);
     return 1;
   }
   if (argv.includes('--check')) {
@@ -461,4 +527,4 @@ if (require.main === module) {
   process.exitCode = main(process.argv.slice(2), r > 0 ? path.resolve(process.argv[r + 1]) : ROOT);
 }
 
-module.exports = { build, main, entriesOf, enumOf, sectionsOf, CANONICAL, ManifestError };
+module.exports = { build, main, entriesOf, enumOf, defaultOf, sectionsOf, CANONICAL, ManifestError };

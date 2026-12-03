@@ -66,7 +66,7 @@ const VALUES = {
   'kakao-chip': { tone: STATUS_TONES },
   'kakao-code-block': { mode: ['code', 'log'] },
   'kakao-code-input': { type: ['numeric', 'alphanumeric'], size: SIZES },
-  'kakao-combobox': { size: SIZES },
+  'kakao-combobox': { size: SIZES, autocomplete: ['list', 'both', 'none'] },
   'kakao-copy-button': { variant: ['secondary', 'ghost'], size: SIZES },
   'kakao-date-input': { type: ['date', 'time', 'datetime-local', 'month', 'week'], size: SIZES },
   'kakao-description-list': { layout: LAYOUT, size: SIZES_SM },

@@ -58,8 +58,8 @@
  * ----------------------------------------------------------------------------
  * ATTRIBUTES
  * ----------------------------------------------------------------------------
- *  marker    auto (default: bullets for <ul>, numbers for <ol>) · none.
- *            Leads replace the markers either way.
+ *  marker    auto (default) · none: auto is bullets for <ul>, numbers for
+ *            <ol>. Leads replace the markers either way.
  *  size      sm · md (default): sm is smaller text with tighter gaps, for
  *            dense reports.
  *  hidden    Not shown (also on a single <li>: it leaves no gap).

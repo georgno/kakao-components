@@ -20,6 +20,17 @@ upgrade is safe; the entries below them give the detail.
   (with `async`: `switch-request`, the loader, the spring back on failure) but never moves focus
   and sends no click, so scripted demos and remote controls leave open menus and popovers alone.
 
+### Changed
+
+- Component tooling: a header that doesn't follow the format now stops `node tools/manifest.js`,
+  its `--check` and the commit, naming file and line (`--strict` is no longer needed and does
+  nothing). Headers gain STATIC (`KakaoX.texts`, `KakaoToast.show()`, …) and TRIGGERS sections,
+  read into the manifest as static members and `kakao.triggers` and printed by `tools/api.js`;
+  plain defaults (`(default 600)`, `Default "Close".`) become attribute defaults.
+  `node tools/export-first-frames.js --check` fails for a shadow component with neither a frame
+  nor a "No first frame: …" note, and `node tools/catalog.js` warns when CATALOG.md is over its
+  token budget.
+
 ### Fixed
 
 - `custom-elements.json` (and so `tools/api.js` and the vocabulary checks) now lists API that
@@ -28,8 +39,14 @@ upgrade is safe; the entries below them give the detail.
   tooltip's events, `toggle()` on dialog and aside-sheet, the form-field methods, meter's
   `min`/`max`/`low`/`high`, checkbox `indeterminate` and others (about 190 entries in all).
   Headers use the canonical section titles (PROPERTIES, METHODS instead of PUBLIC API, API, …).
-  `node tools/manifest.js --strict` lists every header line the format rules can't read, and a
-  new test checks each component's observed attributes and dispatched events against its header.
+  A new test checks each component's observed attributes, dispatched events and registered
+  triggers against its header.
+- `<kakao-toast>` is described as shadow DOM (it was listed as light DOM, with no CSS file, in
+  the manifest, the catalog and `tools/api.js`), and has a generated first frame
+  (`toast.frame.html`): pasted into a server-written `<kakao-toast>`, its alerts no longer draw
+  across the page before the script puts them in their corner.
+- `<kakao-combobox autocomplete>`, `<kakao-plain-list marker>` and `<kakao-rating step>` list
+  their allowed values, so the style checker flags a misspelt one.
 - `<kakao-floating-window>`: a page's heading styles (e.g. `h2 { margin: 2.75rem 0 … }`) no
   longer thicken the title bar: the slotted header's margin and block padding are reset with
   `!important`, so the title always sits on the bar's one line.

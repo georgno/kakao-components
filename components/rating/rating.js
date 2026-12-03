@@ -39,7 +39,7 @@
  *  value         The rating, 0 (none) to max. Reflected when the user picks.
  *                Rounded to the step; read-only shows any fraction exactly.
  *  max           Number of symbols, 1 to 20. Default 5.
- *  step          "1" (default) | "0.5" for half symbols.
+ *  step          1 (default) · 0.5: 0.5 for half symbols.
  *  name          Form field name (form-associated).
  *  label         Visible label above the symbols.
  *  hint          Helper text under the symbols.

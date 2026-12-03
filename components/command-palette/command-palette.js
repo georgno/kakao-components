@@ -111,6 +111,12 @@
  *  command-palette-close   the palette closed
  *
  * ----------------------------------------------------------------------------
+ * TRIGGERS
+ * ----------------------------------------------------------------------------
+ * Through KakaoComponents (shared/component-api.js):
+ *  command-select  { id, value, command }  The same as the event.
+ *
+ * ----------------------------------------------------------------------------
  * PROPERTIES
  * ----------------------------------------------------------------------------
  *  isOpen         true while open

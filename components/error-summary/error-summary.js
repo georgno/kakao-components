@@ -134,6 +134,12 @@
  *  error-summary-clear   {}           the summary was emptied.
  *
  * ----------------------------------------------------------------------------
+ * TRIGGERS
+ * ----------------------------------------------------------------------------
+ * Through KakaoComponents (shared/component-api.js):
+ *  error-summary-show · error-summary-clear  The same details as the events.
+ *
+ * ----------------------------------------------------------------------------
  * CSS CUSTOM PROPERTIES (defaults in the settings block; edit on construction.html)
  * ----------------------------------------------------------------------------
  *  --kakao-error-summary-color                   title and list text: the danger

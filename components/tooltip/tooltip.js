@@ -96,8 +96,9 @@
  * ----------------------------------------------------------------------------
  * STATIC
  * ----------------------------------------------------------------------------
- *  KakaoTooltip.show(anchor, text, placement?) / KakaoTooltip.hide()
- *  KakaoTooltip.delays = { hover, longPress, touchHide }   (milliseconds)
+ *  KakaoTooltip.show(anchor, text, placement?)  Shows a tooltip on anchor now.
+ *  KakaoTooltip.hide()     Hides the one showing.
+ *  KakaoTooltip.delays     { hover, longPress, touchHide } in milliseconds.
  *
  * ----------------------------------------------------------------------------
  * EVENTS (on the anchor; bubble, composed)
@@ -108,9 +109,8 @@
  * ----------------------------------------------------------------------------
  * TRIGGERS
  * ----------------------------------------------------------------------------
- *  Trigger "tooltip-ready" through KakaoComponents (shared/component-api.js)
- *  when the element is defined, registered for discovery: kakao-button
- *  reacts to it.
+ * Through KakaoComponents (shared/component-api.js):
+ *  tooltip-ready   Once the element is defined; kakao-button reacts to it.
  *
  * ----------------------------------------------------------------------------
  * CSS CUSTOM PROPERTIES (defaults in the settings block; edit on construction.html)
