@@ -14,6 +14,20 @@ upgrade is safe; the entries below them give the detail.
 
 **Upgrade:** none.
 
+### Added
+
+- `<kakao-switch-group>`: `requestToggle(index, checked?)` toggles a switch the way a tap does
+  (with `async`: `switch-request`, the loader, the spring back on failure) but never moves focus
+  and sends no click, so scripted demos and remote controls leave open menus and popovers alone.
+
+### Site only
+
+- Landing page: the self-playing Playback switches no longer close the Examples menu (or any
+  other open menu or popover) on each flip; they use `requestToggle()` instead of clicking.
+- The Debug bar no longer opens on screens narrower than 640px, where its window covers the
+  page: turning it on there (Examples menu or the landing page switch) shows a toast saying
+  why, and the switch goes back to off.
+
 ## [0.15.0] - 2026-12-02
 
 **Upgrade:** none.

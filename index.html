@@ -670,45 +670,26 @@
       stopTimer();
     }
 
-    const tracks = () => (group.shadowRoot ? [...group.shadowRoot.querySelectorAll('.track')] : []);
-
-    // A flip is a click on the track, which takes focus, and an open button
-    // menu (the theme menu in the corner) closes when focus leaves it. So the
-    // demo holds still while any menu is open.
-    let menuOpen = false;
-    document.addEventListener('kakao-button-menu', (event) => {
-      menuOpen = Boolean(event.detail && event.detail.open);
-      if (menuOpen) stopTimer();
-      else play();
-    });
-
+    // A flip goes through requestToggle(): the same path as a tap (request,
+    // loader, spring back) but with no click and no focus change, so it never
+    // reaches another component - an open menu, popover or dialog elsewhere
+    // stays exactly as the visitor left it.
     const tick = () => {
-      if (menuOpen) return;
       if (over || step >= FLIPS.length) return stopDemo();
       const panel = group.closest('.panel');
       if (!panel || panel.hasAttribute('inert')) return; // not on screen yet: wait
-      const track = tracks()[FLIPS[step]];
+      const index = FLIPS[step];
       step += 1;
-      if (!track) return stopDemo();
-
-      // The component moves focus to the track it toggles; a demo must not take
-      // focus away from whatever the visitor is doing.
-      const before = document.activeElement;
+      if (typeof group.requestToggle !== 'function') return stopDemo();
       demoClick = true;
-      track.click();
+      group.requestToggle(index);
       demoClick = false;
       expected += 1;
-      const inner = group.shadowRoot && group.shadowRoot.activeElement;
-      if (before && before !== document.body && typeof before.focus === 'function') {
-        before.focus({ preventScroll: true });
-      } else if (inner) {
-        inner.blur();
-      }
       if (step >= FLIPS.length) stopTimer();
     };
 
     const play = () => {
-      if (timer || over || menuOpen) return;
+      if (timer || over) return;
       timer = setInterval(tick, INTERVAL);
     };
     portal.addEventListener('pointerenter', stopTimer);
@@ -741,13 +722,18 @@
     const toggle = document.getElementById('spotlight-debug-toggle');
     const dbg = window.kakaoSiteDebugBar;
     if (!toggle || !dbg) return;
-    customElements.whenDefined('kakao-switch-group').then(() => {
-      if (typeof toggle.setChecked === 'function') toggle.setChecked(0, dbg.isEnabled());
+    // Only pass on real differences: setChecked() fires switch-change too.
+    const show = (on) => {
+      if (typeof toggle.getData !== 'function') return;
+      const item = toggle.getData()[0];
+      if (item && item.checked !== on) toggle.setChecked(0, on);
+    };
+    customElements.whenDefined('kakao-switch-group').then(() => show(dbg.isEnabled()));
+    toggle.addEventListener('switch-change', (e) => {
+      if (e.detail.checked !== dbg.isEnabled()) dbg.setEnabled(e.detail.checked);
     });
-    toggle.addEventListener('switch-change', (e) => dbg.setEnabled(e.detail.checked));
-    window.addEventListener('kakao-debug-bar-change', (e) => {
-      if (typeof toggle.setChecked === 'function') toggle.setChecked(0, Boolean(e.detail.enabled));
-    });
+    // Also when the bar refused to open (a small screen): the switch goes back.
+    window.addEventListener('kakao-debug-bar-change', (e) => show(Boolean(e.detail.enabled)));
   })();
 </script>
 </body>

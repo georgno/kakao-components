@@ -168,6 +168,13 @@
  *      Programmatically set a single switch's checked state (fires change
  *      event just like a user interaction would).
  *
+ *  requestToggle(index: number, checked?: boolean): void
+ *      Toggles a switch the way a tap would (with async: switch-request, the
+ *      loader, the spring back on failure), but never moves focus and sends
+ *      no click, so an open menu or popover elsewhere stays open. checked
+ *      defaults to the opposite of the current state. For scripted demos and
+ *      remote controls; setChecked() is the silent, immediate setter.
+ *
  *  scrollBy(amount: number): void
  *      Scrolls the internal switch list by `amount` pixels (useful when the
  *      group overflows its container in horizontal orientation).
@@ -827,6 +834,21 @@
       const item = this._items[index];
       if (!item || item.disabled || this.disabled) return;
       this._toggle(index, !!checked, /* animate */ true);
+    }
+
+    /**
+     * A user-style toggle without focus or a click: see the header.
+     * @param {number} index
+     * @param {boolean} [checked] defaults to the opposite of the current state
+     */
+    requestToggle(index, checked) {
+      if (!this._connected) {
+        this._pending.push({ method: 'requestToggle', args: [index, checked] });
+        return;
+      }
+      const item = this._items[index];
+      if (!item || item.disabled || this.disabled) return;
+      this._requestToggle(index, checked === undefined ? !item.checked : !!checked, /* animate */ true);
     }
 
     /**

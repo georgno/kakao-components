@@ -36,7 +36,16 @@
 
   window.kakaoSiteExamples = EXAMPLES.slice();
 
+  // The bar's inspector is a 38rem floating window over a toolbar of metrics:
+  // narrower than this it covers the page and can't be used, so it doesn't open.
+  const DEBUG_MIN_WIDTH = '(min-width: 40rem)';
+  const debugBarFits = () => !window.matchMedia || window.matchMedia(DEBUG_MIN_WIDTH).matches;
+
+  // On a narrow screen the bar is off, whatever was stored: nothing mounts on
+  // load and the menu entry and switches show off. The stored choice is kept,
+  // so the bar is back on a wider screen.
   function isDebugBarEnabled() {
+    if (!debugBarFits()) return false;
     try { return localStorage.getItem(DEBUG_KEY) === '1'; } catch (_) { return false; }
   }
 
@@ -66,8 +75,27 @@
     menu.setAttribute('list-data', JSON.stringify(menuItems()));
   }
 
+  function tooSmallNotice() {
+    const options = {
+      tone: 'warning',
+      heading: 'Debug bar needs a wider screen',
+      message: 'It opens on screens at least 640 pixels wide: try a tablet in landscape or a desktop browser.',
+      duration: 6000,
+    };
+    const show = () => window.KakaoToast && window.KakaoToast.show(options);
+    if (window.KakaoToast) show();
+    else if (window.kakaoLoader) window.kakaoLoader.load('kakao-toast').then(show, () => {});
+  }
+
   function setDebugBarEnabled(on) {
     const enabled = Boolean(on);
+    if (enabled && !debugBarFits()) {
+      // refused: the switch and menu entry that asked go back to off
+      tooSmallNotice();
+      queueMicrotask(syncMenu);
+      window.dispatchEvent(new CustomEvent('kakao-debug-bar-change', { detail: { enabled: false } }));
+      return;
+    }
     try { localStorage.setItem(DEBUG_KEY, enabled ? '1' : '0'); } catch (_) {}
     if (enabled) loadDebugBar();
     else if (window.kakaoDebugBar) window.kakaoDebugBar.unmount();
