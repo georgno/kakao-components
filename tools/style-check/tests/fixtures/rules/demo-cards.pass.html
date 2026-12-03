@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<body class="demo-page">
+  <h2>Sizes</h2>
+  <kakao-card>
+    <h3 slot="header">Sizes · <code>size</code></h3>
+    <p>A note, left out of the code.</p>
+    <div class="row" data-demo-wrap>
+      <kakao-button label="Small" size="sm"></kakao-button>
+      <kakao-button label="Large" size="lg"></kakao-button>
+    </div>
+  </kakao-card>
+  <kakao-card data-example>
+    <h3 slot="header">A card as the example</h3>
+  </kakao-card>
+  <kakao-card data-demo-only>
+    <div class="toolbar"><kakao-button label="Reset" size="sm"></kakao-button></div>
+  </kakao-card>
+  <kakao-card>
+    <h3 slot="header">Nested</h3>
+    <kakao-card><h4 slot="header">Inner cards are example content</h4></kakao-card>
+  </kakao-card>
+</body>
+</html>

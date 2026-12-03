@@ -64,9 +64,9 @@
     </kakao-card>
   </div>
 
-  <h2>In a form</h2>
-  <p>With a <code>name</code> the files are submitted like a native file input; Reset clears the list.</p>
   <kakao-card>
+    <h3 slot="header">In a form</h3>
+    <p>With a <code>name</code> the files are submitted like a native file input; Reset clears the list.</p>
     <form id="form" data-demo-wrap>
       <kakao-file-upload name="documents" label="Documents" accept=".pdf,image/*" max-size="10MB"></kakao-file-upload>
       <div class="toolbar">
@@ -76,9 +76,9 @@
     </form>
   </kakao-card>
 
-  <h2>Playground</h2>
-  <p>Drive the first upload by hand.</p>
   <kakao-card>
+    <h3 slot="header">Playground</h3>
+    <p>Drive the first upload by hand.</p>
     <div class="toolbar">
       <kakao-button id="apiOpen" label="open()" variant="secondary" size="sm"></kakao-button>
       <kakao-button id="apiAdd" label="addFiles() - 3 generated files" variant="secondary" size="sm"></kakao-button>

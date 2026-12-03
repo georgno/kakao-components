@@ -38,11 +38,11 @@
     <p><code>&lt;kakao-progress&gt;</code> - a progress bar split into segments. The value fills them in order, and every segment the fill completes gives a short pop. Without a value it is indeterminate.</p>
   </header>
 
-  <h2>Step through it</h2>
-  <p>Step the value and watch each segment pop as the fill completes it. Jump past several and they pop one after the other. Going down and back up inside a segment doesn't pop again; a segment pops again only after it has emptied.</p>
   <div class="grid">
     <kakao-card>
-      <div class="bars">
+      <h3 slot="header">Step through it</h3>
+      <p>Step the value and watch each segment pop as the fill completes it. Jump past several and they pop one after the other. Going down and back up inside a segment doesn't pop again; a segment pops again only after it has emptied.</p>
+      <div class="bars" data-demo-wrap>
         <kakao-progress id="play" label="Uploading photos" value="0" max="12" show-value></kakao-progress>
       </div>
       <div class="row" data-demo-only>
@@ -70,10 +70,10 @@
     </kakao-card>
   </div>
 
-  <h2>Segments · <code>segments</code></h2>
-  <p>Default 4. <code>segments="1"</code> is one plain bar. The segment the value lands in fills partly.</p>
   <div class="grid">
     <kakao-card>
+      <h3 slot="header">Segments · <code>segments</code></h3>
+      <p>Default 4. <code>segments="1"</code> is one plain bar. The segment the value lands in fills partly.</p>
       <div class="bars" data-demo-wrap>
         <kakao-progress label="One segment" segments="1" value="0.62" show-value></kakao-progress>
         <kakao-progress label="Step 2 of 3" segments="3" value="2" max="3" show-value value-text="2 of 3"></kakao-progress>
@@ -83,10 +83,10 @@
     </kakao-card>
   </div>
 
-  <h2>Indeterminate</h2>
-  <p>No <code>value</code>: a highlight sweeps through the segments. With reduced motion it fades in place instead.</p>
   <div class="grid">
     <kakao-card>
+      <h3 slot="header">Indeterminate</h3>
+      <p>No <code>value</code>: a highlight sweeps through the segments. With reduced motion it fades in place instead.</p>
       <div class="bars" data-demo-wrap>
         <kakao-progress label="Loading"></kakao-progress>
         <kakao-progress label="Connecting" segments="1" show-value value-text="Waiting for the server"></kakao-progress>
@@ -94,9 +94,9 @@
     </kakao-card>
   </div>
 
-  <h2>Sizes · <code>size</code> and tones · <code>tone</code></h2>
   <div class="grid">
     <kakao-card>
+      <h3 slot="header">Sizes · <code>size</code></h3>
       <div class="bars" data-demo-wrap>
         <kakao-progress size="sm" label="Small" value="0.45" show-value></kakao-progress>
         <kakao-progress label="Medium (default)" value="0.45" show-value></kakao-progress>
@@ -104,6 +104,7 @@
       </div>
     </kakao-card>
     <kakao-card>
+      <h3 slot="header">Tones · <code>tone</code></h3>
       <div class="bars" data-demo-wrap>
         <kakao-progress label="Primary (default)" value="0.7" show-value></kakao-progress>
         <kakao-progress tone="success" label="Success" value="1" show-value></kakao-progress>
@@ -113,10 +114,10 @@
     </kakao-card>
   </div>
 
-  <h2>No visible label</h2>
-  <p>Without <code>label</code>, name the bar with <code>aria-label</code>.</p>
   <div class="grid">
     <kakao-card>
+      <h3 slot="header">No visible label</h3>
+      <p>Without <code>label</code>, name the bar with <code>aria-label</code>.</p>
       <div class="bars" data-demo-wrap>
         <kakao-progress aria-label="Profile completeness" value="3" max="4"></kakao-progress>
       </div>

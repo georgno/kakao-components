@@ -20,6 +20,7 @@ const EXPECTED_FAILS = {
   'attribute-values': 6,
   'page-loads-dependencies': 5,
   'deprecated-names': 2,
+  'demo-cards': 2,
 };
 /** Rules that warn instead of failing. */
 const LEVEL = { 'deprecated-names': 'warning' };
@@ -91,4 +92,8 @@ test('page-loads-dependencies: warnings in a template, nothing in a partial', ()
 
 test('page-loads-dependencies: a page with the loader (shared/kakao.js) loads everything', () => {
   assert.deepEqual(run('page-loads-dependencies.loader.html').findings, []);
+});
+
+test('demo-cards: pages without body.demo-page are not checked', () => {
+  assert.deepEqual(run('demo-cards.other.html').findings, []);
 });

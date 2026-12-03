@@ -39,11 +39,11 @@
     <p><code>&lt;kakao-toast&gt;</code> - short messages floating in a corner of the viewport, stacked like cards: the newest in front, the older ones behind it. Point at the stack or tab into it and the cards fan out. Every toast is a <code>&lt;kakao-alert&gt;</code>, so tones, icons, colours and the close button are the alert's.</p>
   </header>
 
-  <h2>Tones · <code>KakaoToast.show()</code></h2>
-  <p>Info and success leave after 8 seconds (<code>--kakao-alert-duration</code>); warning and danger stay until closed. Showing a toast never moves focus; the region is a polite live region and each toast keeps the alert's role.</p>
   <div class="grid">
     <kakao-card>
-      <div class="row">
+      <h3 slot="header">Tones · <code>KakaoToast.show()</code></h3>
+      <p>Info and success leave after 8 seconds (<code>--kakao-alert-duration</code>); warning and danger stay until closed. Showing a toast never moves focus; the region is a polite live region and each toast keeps the alert's role.</p>
+      <div class="row" data-demo-only>
         <kakao-button data-tone="info" label="Info" variant="secondary" size="sm"></kakao-button>
         <kakao-button data-tone="success" label="Success" variant="secondary" size="sm"></kakao-button>
         <kakao-button data-tone="warning" label="Warning" variant="secondary" size="sm"></kakao-button>
@@ -61,11 +61,11 @@
     </kakao-card>
   </div>
 
-  <h2>Stack · <code>max</code></h2>
-  <p>At most <code>max</code> toasts are visible (default 3); older ones wait hidden behind the stack, with their timers stopped, and come forward as newer ones leave. While the stack is fanned out (pointer or focus), every timer in it pauses. On touch, tap the stack to fan it out.</p>
   <div class="grid">
     <kakao-card>
-      <div class="row">
+      <h3 slot="header">Stack · <code>max</code></h3>
+      <p>At most <code>max</code> toasts are visible (default 3); older ones wait hidden behind the stack, with their timers stopped, and come forward as newer ones leave. While the stack is fanned out (pointer or focus), every timer in it pauses. On touch, tap the stack to fan it out.</p>
+      <div class="row" data-demo-only>
         <kakao-button id="burst-1" label="Show 1" size="sm"></kakao-button>
         <kakao-button id="burst-3" label="Show 3" size="sm"></kakao-button>
         <kakao-button id="burst-6" label="Show 6" size="sm"></kakao-button>
@@ -87,11 +87,11 @@
     </kakao-card>
   </div>
 
-  <h2>Corner · <code>position</code></h2>
-  <p><code>bottom-right</code> (default), <code>bottom-left</code>, <code>top-right</code>, <code>top-left</code>. The newest toast is nearest the corner. Top corners sit below the header bar; below 30rem the stack spans the screen. An aside menu opening on the same side pushes the stack beside its panel when there is room.</p>
   <div class="grid">
     <kakao-card>
-      <div class="row">
+      <h3 slot="header">Corner · <code>position</code></h3>
+      <p><code>bottom-right</code> (default), <code>bottom-left</code>, <code>top-right</code>, <code>top-left</code>. The newest toast is nearest the corner. Top corners sit below the header bar; below 30rem the stack spans the screen. An aside menu opening on the same side pushes the stack beside its panel when there is room.</p>
+      <div class="row" data-demo-only>
         <kakao-button data-position="bottom-right" label="Bottom right" variant="secondary" size="sm"></kakao-button>
         <kakao-button data-position="bottom-left" label="Bottom left" variant="secondary" size="sm"></kakao-button>
         <kakao-button data-position="top-right" label="Top right" variant="secondary" size="sm"></kakao-button>
@@ -103,11 +103,11 @@
     </kakao-card>
   </div>
 
-  <h2>Timer, action and handle</h2>
-  <p><code>duration</code> in ms sets the time for any tone; <code>0</code> keeps the toast. <code>action</code> adds a button under the message that closes the toast unless its <code>onClick</code> returns <code>false</code>. <code>show()</code> returns a handle with <code>close()</code> and a <code>closed</code> promise.</p>
-  <p class="note">A message that disappears can be gone before someone using a screen reader or magnifier, or reading slowly, gets to it. Keep toasts short, and don't put the only copy of important information in one.</p>
   <div class="grid">
     <kakao-card>
+      <h3 slot="header">Timer, action and handle</h3>
+      <p><code>duration</code> in ms sets the time for any tone; <code>0</code> keeps the toast. <code>action</code> adds a button under the message that closes the toast unless its <code>onClick</code> returns <code>false</code>. <code>show()</code> returns a handle with <code>close()</code> and a <code>closed</code> promise.</p>
+      <p class="note">A message that disappears can be gone before someone using a screen reader or magnifier, or reading slowly, gets to it. Keep toasts short, and don't put the only copy of important information in one.</p>
       <div class="row" data-demo-only>
         <kakao-button id="short" label="Info, 3s" variant="secondary" size="sm"></kakao-button>
         <kakao-button id="sticky" label="Success, stays" variant="secondary" size="sm"></kakao-button>
@@ -131,10 +131,10 @@
     </kakao-card>
   </div>
 
-  <h2>Written toasts</h2>
-  <p>A <code>&lt;kakao-alert&gt;</code> written into <code>&lt;kakao-toast&gt;</code> (server flash messages) or appended to it later becomes a toast; its own <code>duration</code> is the toast's time. Toasts already in the page at load are shown but not announced.</p>
   <div class="grid">
     <kakao-card data-code-with="toasts">
+      <h3 slot="header">Written toasts</h3>
+      <p>A <code>&lt;kakao-alert&gt;</code> written into <code>&lt;kakao-toast&gt;</code> (server flash messages) or appended to it later becomes a toast; its own <code>duration</code> is the toast's time. Toasts already in the page at load are shown but not announced.</p>
       <div class="row" data-demo-only>
         <kakao-button id="append" label="Append a kakao-alert" variant="secondary" size="sm"></kakao-button>
       </div>

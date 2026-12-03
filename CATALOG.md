@@ -23,11 +23,8 @@ use (also tags added later): component-api.js, the components it needs, its ligh
 script, in order; tags stay hidden until defined (at most 3 s, or until a file fails). Before calling a component's methods:
 `kakaoLoader.ready.then(…)` (everything the page uses) or `kakaoLoader.load('kakao-toast').then(…)`.
 
-For sites whose pages link to each other, add `data-first-screen` to the loader's script tag: it
-remembers each page's first-screen components (per browser tab) and on the next visit loads them from
-`<head>`, holding rendering until they have run (at most 2 s), so the browser keeps the previous page on
-screen instead of showing one still waiting for its components. Components still upgrade after their
-children are parsed, as with `defer`.
+Linked pages: `data-first-screen` on the loader's tag preloads each page's first-screen
+components on the next visit (at most 2 s), so navigation does not flash half-drawn pages.
 
 Or load single files (the loader skips what a page loads itself):
 
@@ -38,27 +35,21 @@ Or load single files (the loader skips what a page loads itself):
 <link rel="stylesheet" href="kakao/shared/base.css"><!-- optional: the page base -->
 <script src="kakao/shared/component-api.js"></script>
 <script src="kakao/components/theme-switch/theme-switch.js"></script><!-- not deferred -->
-<!-- Per component: its light-DOM CSS, the components it needs, its script. -->
+<!-- Per component: its light-DOM CSS, then what it requires, then its script (defer). -->
 <link rel="stylesheet" href="kakao/components/tabs/tabs.css">
 <script src="kakao/components/tabs/tabs.js" defer></script>
-<script src="kakao/components/stack/stack.js" defer></script>
-<script src="kakao/components/alert/alert.js" defer></script>
-<script src="kakao/components/toast/toast.js" defer></script>
 ```
 
-- The font (Inter Tight, `font.css`) is optional: leave it out, or set `--kakao-font-family`
-  (its files load only when used). Put `<kakao-theme-switch>` in the `<kakao-header-bar>`.
-  The page follows the OS (light or dark) until a visitor picks a theme; that choice is
-  saved and applied on every page that loads the loader or theme-switch.js.
+- The font (`font.css`) is optional, or set `--kakao-font-family`. Put `<kakao-theme-switch>`
+  in the `<kakao-header-bar>`; the page follows the OS until a visitor picks a theme.
 - Colours: the `--kakao-color-*` tokens; spacing: `--kakao-space-*`; monospace: `--kakao-font-mono`; per component
   `--kakao-<component>-*`.
 - Without JS: `kakao-table` styles a server-rendered `<table>` with `table.css` alone;
   `kakao-number-input`'s own `<input>` works (arrows need JS); `kakao-chip-list` wraps by
   CSS; `kakao-code` is drawn by `code.css` alone, the layout primitives `kakao-page`, `kakao-grid`,
   `kakao-flow` and the `<ul>` / `<ol>` in `kakao-plain-list` by their CSS. All other components need their script.
-- Server-rendered first frame: a shadow component's `components/<name>/<name>.frame.html`
-  (custom-elements.json `kakao.frames`) is a declarative shadow root; paste it inside the
-  element and it paints before any script runs, then is adopted on upgrade. Generated: never edit it.
+- First frame: paste a shadow component's generated `<name>.frame.html` (a declarative shadow
+  root) inside the element; it paints before any script runs and is adopted on upgrade.
 - `node tools/style-check.js <pages>` (`kakao/tools/` in a vendored copy) checks attribute
   values, names, list-data and, on pages without the loader, missing or misordered files.
 
@@ -103,6 +94,11 @@ Or load single files (the loader skips what a page loads itself):
 | select, combobox, multi-dropdown | select: only listed values, one or several. combobox: free text with suggestions. multi-dropdown: one value in parts (day, month, year). |
 | number-input, text-input `type="number"`, slider | number-input: a number people adjust by a step (age, quantity, height), with − / + at a 44px touch size. text-input `type="number"`: a number typed whole and never stepped (postcode-like ids, amounts to the cent). slider: a value on a bounded scale where the position matters more than the digits. |
 | tooltip, popover, menu | tooltip: a short label, also on focus. popover: richer anchored content. menu: actions. |
+| switch-group, checkbox, step-switch, radio-group | switch-group: on/off settings that apply at once. checkbox: a yes/no submitted with a form. step-switch: ordered positions on one track (low, medium, high). radio-group: one choice from a few options, all visible. |
+| slider, range-slider | slider: one value. range-slider: a from–to range (two thumbs). |
+| table, grid-view | table: a server-rendered `<table>` with sorting, selection and a phone layout. grid-view: a data grid with a filter row, sorting and paging. |
+| aside-menu, aside-sheet | aside-menu: the site's navigation, from the header bar's hamburger. aside-sheet: content or a task beside the page. |
+| text-input, textarea, tag-input | text-input: one line. textarea: several lines. tag-input: a list of short values (keywords, recipients). |
 
 ## Components
 

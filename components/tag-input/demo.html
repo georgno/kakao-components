@@ -90,8 +90,8 @@
     </kakao-card>
   </div>
 
-  <h2>In a form</h2>
   <kakao-card>
+    <h3 slot="header">In a form</h3>
     <form id="form" style="display:grid;gap:.9rem;max-width:28rem">
       <kakao-tag-input name="tags" label="Tags" required placeholder="Add a tag" value="news, berlin"></kakao-tag-input>
       <kakao-tag-input name="cc" label="Cc" delimiters=",; " placeholder="name@example.com"></kakao-tag-input>
@@ -103,8 +103,8 @@
     <p class="small" style="margin:.75rem 0 0;color:var(--muted);font-size:.85rem" id="formOut">Submit to see the FormData entries.</p>
   </kakao-card>
 
-  <h2>Playground</h2>
   <kakao-card>
+    <h3 slot="header">Playground</h3>
     <kakao-tag-input id="play" label="Playground" value="alpha, beta" placeholder="Add a tag"
       hint="Tags starting with “x” are refused by a tag-add listener."></kakao-tag-input>
     <div class="toolbar">

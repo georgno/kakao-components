@@ -88,7 +88,7 @@
     </kakao-card>
     <kakao-card>
       <h3 slot="header">Month · week</h3>
-      <div class="stack">
+      <div class="stack" data-demo-wrap>
         <kakao-date-input today type="month" label="Billing month"></kakao-date-input>
         <kakao-date-input today type="week" label="Sprint week"></kakao-date-input>
       </div>
@@ -107,7 +107,7 @@
     </kakao-card>
     <kakao-card>
       <h3 slot="header">Locale · <code>today-label</code></h3>
-      <div class="stack">
+      <div class="stack" data-demo-wrap>
         <kakao-date-input today lang="de-AT" label="Datum"></kakao-date-input>
         <kakao-date-input today today-label="Use today" label="Custom label"></kakao-date-input>
       </div>
@@ -115,9 +115,9 @@
   </div>
   <p class="locale-out" id="todayLog">Use a tag to see its events.</p>
 
-  <h2>Beside the other fields</h2>
   <kakao-card>
-    <div class="stack" style="max-width:22rem">
+    <h3 slot="header">Beside the other fields</h3>
+    <div class="stack" data-demo-wrap style="max-width:22rem">
       <kakao-select label="Room" value="b" list-data='[{"value":"a","label":"Room A"},{"value":"b","label":"Room B"}]'></kakao-select>
       <kakao-combobox label="Host" value="Ana" list-data='["Ana","Ben","Chiara"]'></kakao-combobox>
       <kakao-date-input label="Day" value="2026-03-04"></kakao-date-input>
@@ -125,8 +125,8 @@
     </div>
   </kakao-card>
 
-  <h2>Locale</h2>
   <kakao-card>
+    <h3 slot="header">Locale</h3>
     <p style="margin-top:0">The field passes the locale (the <code>locale</code> attribute, else the nearest <code>lang</code>) to the native input. <b>The browser still draws the field in its own format</b>: Chromium in the browser's language, Firefox in its language or the system's regional format, Safari in the system's region. None of them reads <code>lang</code>. What a page can format itself is shown below each field.</p>
     <div class="toolbar">
       <kakao-button class="loc" data-loc="en-US" label="en-US" variant="secondary" size="sm"></kakao-button>
@@ -154,7 +154,7 @@
   <div class="grid">
     <kakao-card>
       <h3 slot="header">Sizes</h3>
-      <div class="stack">
+      <div class="stack" data-demo-wrap>
         <kakao-date-input size="sm" label="Small" value="2026-03-04"></kakao-date-input>
         <kakao-date-input label="Medium" value="2026-03-04"></kakao-date-input>
         <kakao-date-input size="lg" label="Large" value="2026-03-04"></kakao-date-input>
@@ -162,7 +162,7 @@
     </kakao-card>
     <kakao-card>
       <h3 slot="header">Disabled · read only · error</h3>
-      <div class="stack">
+      <div class="stack" data-demo-wrap>
         <kakao-date-input disabled label="Disabled" value="2026-03-04"></kakao-date-input>
         <kakao-date-input readonly label="Read only" value="2026-03-04"></kakao-date-input>
         <kakao-date-input type="time" label="Check-in" error="Check-in starts at 15:00." value="11:00"></kakao-date-input>
@@ -170,8 +170,8 @@
     </kakao-card>
   </div>
 
-  <h2>In a form</h2>
   <kakao-card>
+    <h3 slot="header">In a form</h3>
     <form id="form" style="display:grid;gap:.9rem;max-width:28rem">
       <kakao-date-input name="arrival" label="Arrival" required min="2026-01-01"></kakao-date-input>
       <kakao-date-input name="time" type="time" label="Arrival time" value="15:00" min="15:00" max="22:00" hint="Between 15:00 and 22:00"></kakao-date-input>
@@ -184,8 +184,8 @@
     <p class="small" style="margin:.75rem 0 0;color:var(--muted);font-size:.85rem" id="formOut">Submit to see the FormData entries.</p>
   </kakao-card>
 
-  <h2>Playground</h2>
   <kakao-card>
+    <h3 slot="header">Playground</h3>
     <kakao-date-input id="play" label="Playground" type="date" value="2026-03-04" style="max-width:22rem"></kakao-date-input>
     <div class="toolbar">
       <kakao-button id="apiValue" label='value = "2026-12-24"' variant="secondary" size="sm"></kakao-button>

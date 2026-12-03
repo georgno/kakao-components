@@ -35,9 +35,9 @@
     <p><code>&lt;kakao-tabs&gt;</code> + <code>&lt;kakao-tab&gt;</code> - segmented tabs with a bouncing thumb. Each item's <code>controls</code> points at the panel it shows. Press and hold for the glow; disabled tabs shake.</p>
   </header>
 
-  <h2>Basic</h2>
-  <p>Light-DOM component: load <code>tabs.css</code> next to the script.</p>
   <kakao-card>
+    <h3 slot="header">Basic</h3>
+    <p>Light-DOM component: load <code>tabs.css</code> next to the script.</p>
     <kakao-tabs id="tabs" role="tablist">
       <kakao-tab controls="panel-one" selected>Tech</kakao-tab>
       <kakao-tab controls="panel-two">Photos</kakao-tab>
@@ -50,9 +50,9 @@
     <div id="panel-four" role="tabpanel" hidden>Travel (coming soon)</div>
   </kakao-card>
 
-  <h2>Playground</h2>
-  <p>Programmatic selection and adding/removing tabs at runtime.</p>
   <kakao-card>
+    <h3 slot="header">Playground</h3>
+    <p>Programmatic selection and adding/removing tabs at runtime.</p>
     <div class="toolbar">
       <kakao-button id="apiPhotos" label="select(&quot;panel-two&quot;)" variant="secondary" size="sm"></kakao-button>
       <kakao-button id="apiCrafts" label="select(&quot;panel-three&quot;)" variant="secondary" size="sm"></kakao-button>

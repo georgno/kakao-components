@@ -67,7 +67,7 @@
     </kakao-card>
     <kakao-card>
       <h3 slot="header">Themed components</h3>
-      <div class="row">
+      <div class="row" data-demo-wrap>
         <kakao-button label="Save"></kakao-button>
         <kakao-button label="Cancel" variant="secondary"></kakao-button>
       </div>
@@ -76,15 +76,15 @@
     </kakao-card>
   </div>
 
-  <h2>Accessibility</h2>
-  <p>Every theme has to pass <code>node tools/check-themes.js</code>: text 4.5:1, borders, focus and filled controls 3:1.</p>
   <kakao-card>
+    <h3 slot="header">Accessibility</h3>
+    <p>Every theme has to pass <code>node tools/check-themes.js</code>: text 4.5:1, borders, focus and filled controls 3:1.</p>
     <p>With <em>reduce motion</em> turned on in the system, the theme changes at once, without the ripple or the icon morph. Keyboard activation starts the ripple at the button. A polite live region announces the new theme. With the system's <em>increase contrast</em> setting, muted text and borders get stronger in every theme.</p>
   </kakao-card>
 
-  <h2>Playground</h2>
-  <p>Drive the first switch by hand.</p>
   <kakao-card>
+    <h3 slot="header">Playground</h3>
+    <p>Drive the first switch by hand.</p>
     <div class="toolbar">
       <kakao-button id="toLight" label="setTheme(&quot;light&quot;)" variant="secondary" size="sm"></kakao-button>
       <kakao-button id="toDark" label="setTheme(&quot;dark&quot;)" variant="secondary" size="sm"></kakao-button>

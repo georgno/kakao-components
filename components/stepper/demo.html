@@ -100,9 +100,9 @@
     ]'></kakao-stepper>
   </kakao-card>
 
-  <h2>Vertical</h2>
-  <p><code>orientation="vertical"</code> puts the markers in a column with the labels beside them. It suits a side column and longer descriptions.</p>
   <kakao-card>
+    <h3 slot="header">Vertical</h3>
+    <p><code>orientation="vertical"</code> puts the markers in a column with the labels beside them. It suits a side column and longer descriptions.</p>
     <div class="narrow" data-demo-wrap>
       <kakao-stepper orientation="vertical" current="2" list-data='[
         {"label": "Order placed", "description": "12 November, 09:41"},
@@ -176,9 +176,9 @@
     </template>
   </kakao-card>
 
-  <h2>A small wizard</h2>
-  <p><code>next()</code>, <code>previous()</code> and <code>goTo(indexOrValue)</code> move the stepper from script; <code>next()</code> on the last step finishes the flow. The page shows the content for <code>stepper-change</code> and moves focus to it.</p>
   <kakao-card>
+    <h3 slot="header">A small wizard</h3>
+    <p><code>next()</code>, <code>previous()</code> and <code>goTo(indexOrValue)</code> move the stepper from script; <code>next()</code> on the last step finishes the flow. The page shows the content for <code>stepper-change</code> and moves focus to it.</p>
     <kakao-stepper id="wizard" clickable current="0" label="Sign-up progress" list-data='[
       {"label": "Account", "description": "Name and email"},
       {"label": "Plan", "description": "Pick what fits"},
@@ -220,9 +220,9 @@
     </div>
   </kakao-card>
 
-  <h2>Other words</h2>
-  <p><code>KakaoStepper.texts</code> sets the words for every stepper: <code>done</code> and <code>error</code> (read by screen readers), <code>summary</code> and <code>complete</code> (the compact line).</p>
   <kakao-card>
+    <h3 slot="header">Other words</h3>
+    <p><code>KakaoStepper.texts</code> sets the words for every stepper: <code>done</code> and <code>error</code> (read by screen readers), <code>summary</code> and <code>complete</code> (the compact line).</p>
     <kakao-stepper id="words" collapse="always" current="1" list-data='["Konto", "Tarif", "Zahlung"]'></kakao-stepper>
     <div class="actions" style="margin-top:1rem" data-demo-only>
       <kakao-button id="words-de" label="German" variant="secondary" size="sm"></kakao-button>

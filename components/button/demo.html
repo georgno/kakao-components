@@ -35,9 +35,9 @@
     <p><code>&lt;kakao-button&gt;</code> - button with variants, sizes, icons, toggle state and an async loading → success/fail animation via <code>run(promise)</code>. Light DOM: load <code>button.css</code> next to the script.</p>
   </header>
 
-  <h2>Variants</h2>
-  <p><code>variant</code>: primary (default), secondary, ghost, danger.</p>
   <kakao-card>
+    <h3 slot="header">Variants</h3>
+    <p><code>variant</code>: primary (default), secondary, ghost, danger.</p>
     <div class="row" data-demo-wrap>
       <kakao-button label="Primary"></kakao-button>
       <kakao-button label="Secondary" variant="secondary"></kakao-button>
@@ -52,7 +52,7 @@
   <div class="grid">
     <kakao-card>
       <h3 slot="header">Sizes</h3>
-      <div class="row">
+      <div class="row" data-demo-wrap>
         <kakao-button label="Small" size="sm"></kakao-button>
         <kakao-button label="Medium" size="md"></kakao-button>
         <kakao-button label="Large" size="lg"></kakao-button>
@@ -60,7 +60,7 @@
     </kakao-card>
     <kakao-card>
       <h3 slot="header">Icons</h3>
-      <div class="row">
+      <div class="row" data-demo-wrap>
         <kakao-button label="Download" variant="secondary"><svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></kakao-button>
         <kakao-button label="Download" icon-position="right" variant="secondary"><svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></kakao-button>
         <kakao-button aria-label="Add" variant="secondary"><svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></kakao-button>
@@ -107,7 +107,7 @@
     </kakao-card>
     <kakao-card>
       <h3 slot="header">Actions · <code>no-chevron</code></h3>
-      <div class="row">
+      <div class="row" data-demo-wrap>
         <kakao-button icon="fas fa-ellipsis" aria-label="More actions" icon-position="only" variant="ghost" no-chevron
           list-data='[{"value":"edit","label":"Edit"},{"value":"duplicate","label":"Duplicate"},{"value":"delete","label":"Delete"}]'></kakao-button>
         <kakao-button icon="fas fa-ellipsis-vertical" aria-label="More actions" icon-position="only" variant="ghost" no-chevron
@@ -121,10 +121,10 @@
     </kakao-card>
   </div>
 
-  <h2>Playground</h2>
-  <p><code>run()</code> wires a promise to the loading animation; it resolves to a check, rejects back to the label.</p>
   <kakao-card>
-    <div class="row">
+    <h3 slot="header">Playground</h3>
+    <p><code>run()</code> wires a promise to the loading animation; it resolves to a check, rejects back to the label.</p>
+    <div class="row" data-demo-wrap>
       <kakao-button id="runOk" label="Save (succeeds)" icon="fas fa-cloud-arrow-up"></kakao-button>
       <kakao-button id="runFail" label="Save (fails)" variant="danger"></kakao-button>
     </div>

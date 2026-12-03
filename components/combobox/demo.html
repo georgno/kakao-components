@@ -111,8 +111,8 @@
     </kakao-card>
   </div>
 
-  <h2>In a form</h2>
   <kakao-card>
+    <h3 slot="header">In a form</h3>
     <form id="form" style="display:grid;gap:.9rem;max-width:28rem">
       <kakao-combobox name="city" label="City" required placeholder="Pick or type a city"
         list-data='[{"value":"ber","label":"Berlin"},{"value":"ham","label":"Hamburg"},{"value":"vie","label":"Wien"},{"value":"zrh","label":"Zürich"}]'></kakao-combobox>
@@ -127,8 +127,8 @@
     <p class="small" style="margin:.75rem 0 0;color:var(--muted);font-size:.85rem" id="formOut">Submit to see the FormData entries.</p>
   </kakao-card>
 
-  <h2>Playground</h2>
   <kakao-card>
+    <h3 slot="header">Playground</h3>
     <div class="toolbar" style="margin-top:0">
       <kakao-button id="apiValue" label='value = "Design"' variant="secondary" size="sm"></kakao-button>
       <kakao-button id="apiFree" label='value = "Onboarding"' variant="secondary" size="sm"></kakao-button>

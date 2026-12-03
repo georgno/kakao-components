@@ -53,7 +53,8 @@ render into a shadow root (with slots where they take content).
   three working from a vendored copy (they find custom-elements.json one folder up) and free of
   packages.
 - Every component honours `hidden` (shadow DOM: `:host([hidden]) { display: none; }`; light DOM:
-  `kakao-x[hidden] { display: none; }` in its CSS), and every form-associated field restores its
+  `kakao-x[hidden] { display: none; }` in its CSS; the one exception, kakao-tooltip, removes
+  `hidden` once its script takes over, so the attribute only hides the label until then), and every form-associated field restores its
   initial value in `formResetCallback()`.
 - The site's pages load a Font Awesome subset (`shared/vendor/fontawesome/css/subset.css`),
   never `all.min.css`. `node tools/icons.js` regenerates it from the icon classes the sources
@@ -61,7 +62,10 @@ render into a shadow root (with slots where they take content).
   `pyftsubset` (`pip install --user fonttools brotli`). The pre-commit hook and the deploy
   run it / its `--check`. The library itself needs no icon font and vendor.js copies none.
 - A new component is added to `components.html` (the list page), to the styleguide's
-  component audit and, if it fits, to `kitchen-sink.html`. `index.html` is the hero page.
+  component audit (`tools/tests/styleguide-audit.test.js` checks the row) and, if it fits, to
+  `kitchen-sink.html`. Not fitting its settings form: breakdown-bar, command-palette, empty-state,
+  error-page, floating-window, grid-view, skeleton, speech-bubble, spinner, stack, stepper, table,
+  theme-switch, tree-view. `index.html` is the hero page.
 - A new shadow component defines `static firstFrame()` from the same string as its
   template (or says in its header why not: "No first frame: …"; `--check` below fails on
   one with neither). Its `<name>.frame.html` is generated
@@ -73,7 +77,8 @@ render into a shadow root (with slots where they take content).
   first frame, a server-written button) it shows the page as soon as parsing ends;
   otherwise it keeps the page hidden until the component scripts have drawn, so reloads
   don't flicker. A page with any unframed component takes that fallback. It's for this
-  project's pages only, not part of any component.
+  project's pages only, not part of any component: the copy-paste pages in `recipes/` and
+  `templates/` leave it out, like a consumer's page would.
 - The top-level pages (index, components, styleguide, tokens, changelog, examples and the
   example pages kitchen-sink, bmi-calculator and issue-triage) share one shell: loader head and the same
   header bar (`data-site-bar`: site links, the Examples menu, theme menu, settings; its
@@ -97,6 +102,7 @@ render into a shadow root (with slots where they take content).
   `data-code-with="id …"`. For script-driven examples add `<template data-code>` with the
   real API call: markup in it replaces the snippet; a template holding only a `<script>`
   is appended to it.
+  The style checker's `demo-cards` rule (an error) holds the card title and the wrapper marks.
   This layout is the demo pages' own convention (in `shared/demo.css` under `.demo-page`),
   not a styleguide rule; the other pages that load `demo.css` are not affected.
 - The consumer skill's source is `skills/kakao-ui/` (the copy other repos take);

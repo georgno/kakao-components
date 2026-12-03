@@ -441,9 +441,9 @@
     </template>
   </kakao-card>
 
-  <h2>Other words</h2>
-  <p><code>KakaoTable.texts</code> sets the words for every table: <code>sortBy</code>, <code>notSorted</code>, <code>ascending</code> and <code>descending</code> (“{label}, ascending”), <code>selectAll</code>, <code>selectRow</code> (“Select {row}”), <code>emptyHeading</code>, <code>emptyLabel</code> and <code>loading</code>.</p>
   <kakao-card>
+    <h3 slot="header">Other words</h3>
+    <p><code>KakaoTable.texts</code> sets the words for every table: <code>sortBy</code>, <code>notSorted</code>, <code>ascending</code> and <code>descending</code> (“{label}, ascending”), <code>selectAll</code>, <code>selectRow</code> (“Select {row}”), <code>emptyHeading</code>, <code>emptyLabel</code> and <code>loading</code>.</p>
     <div class="phone" data-demo-wrap>
       <kakao-table id="words" selectable label="Dateien" list-data='{
         "columns": [{ "key": "name", "label": "Name", "sortable": true }, { "key": "size", "label": "Größe (MB)", "type": "number", "sortable": true }],

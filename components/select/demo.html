@@ -100,8 +100,8 @@
     </kakao-card>
   </div>
 
-  <h2>In a form</h2>
   <kakao-card>
+    <h3 slot="header">In a form</h3>
     <form id="form" style="display:grid;gap:.9rem;max-width:28rem">
       <kakao-select name="country" label="Country" required>
         <option value="">Please select</option>
@@ -119,8 +119,8 @@
     <p class="small" style="margin:.75rem 0 0;color:var(--muted);font-size:.85rem" id="formOut">Submit to see the FormData entries.</p>
   </kakao-card>
 
-  <h2>Playground</h2>
   <kakao-card>
+    <h3 slot="header">Playground</h3>
     <div class="toolbar" style="margin-top:0">
       <kakao-button id="apiValues" label='values = ["action","horror"]' variant="secondary" size="sm"></kakao-button>
       <kakao-button id="apiOpen" label="open()" variant="secondary" size="sm"></kakao-button>

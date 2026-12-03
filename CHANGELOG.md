@@ -93,6 +93,16 @@ once, or a handler that listens to both names runs twice.
 - The Debug bar no longer opens on screens narrower than 640px, where its window covers the
   page: turning it on there (Examples menu or the landing page switch) shows a toast saying
   why, and the switch goes back to off.
+- Demo pages: every example is one card with its title (`<h3 slot="header">`) and notes
+  inside; layout wrappers are marked `data-demo-wrap` or `data-demo-only`, so the Code tiles
+  show only the example. A new style-check rule, `demo-cards`, keeps it that way.
+- Styleguide: aside-menu has its row in the component audit, and a test checks that every
+  component has one.
+- Kitchen sink: now also shows avatar, kbd, copy-button, watch history with pagination,
+  a rating, a description list in the plan summary and a tooltip on Reset.
+- CATALOG.md: shorter page-head notes, and new "Which one?" rows (switch-group / checkbox /
+  step-switch / radio-group, slider / range-slider, table / grid-view, aside-menu /
+  aside-sheet, text-input / textarea / tag-input).
 
 ## [0.15.0] - 2026-12-02
 

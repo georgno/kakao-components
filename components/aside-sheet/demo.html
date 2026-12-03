@@ -57,9 +57,9 @@
     <p><code>&lt;kakao-aside-sheet&gt;</code> - a card that slides in from an edge of the viewport. Modal by default, built like the dialog: a plain fixed overlay, so it behaves the same on phones, tablets and desktops. Only the corners facing into the page are rounded. Shadow DOM, slots for header, body and footer.</p>
   </header>
 
-  <h2>Four sides</h2>
-  <p>Each button opens its sheet through the sheet's <code>for</code> attribute: no script. Escape, a click on the covered page or the close button ends it, and focus goes back to the button.</p>
   <kakao-card data-code-with="bottom top start end">
+    <h3 slot="header">Four sides</h3>
+    <p>Each button opens its sheet through the sheet's <code>for</code> attribute: no script. Escape, a click on the covered page or the close button ends it, and focus goes back to the button.</p>
     <div class="demo-row" data-demo-wrap>
       <kakao-button id="open-bottom" label="Bottom · share"></kakao-button>
       <kakao-button id="open-top" label="Top · search" variant="secondary"></kakao-button>
@@ -124,9 +124,9 @@
     </kakao-card>
   </div>
 
-  <h2>Playground</h2>
-  <p>Every sheet reports <code>sheet-open</code>, the cancelable <code>sheet-close</code> and <code>sheet-closed</code> (after the slide out), with the reason and the <code>data-close</code> value.</p>
   <kakao-card>
+    <h3 slot="header">Playground</h3>
+    <p>Every sheet reports <code>sheet-open</code>, the cancelable <code>sheet-close</code> and <code>sheet-closed</code> (after the slide out), with the reason and the <code>data-close</code> value.</p>
     <div class="log" id="log" role="log" aria-label="Event log"></div>
   </kakao-card>
 

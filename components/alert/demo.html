@@ -41,10 +41,10 @@
     <p><code>&lt;kakao-alert&gt;</code> - an inline message in the page content: an icon, an optional title and the message, in one of four tones. It can be closed, and info and success alerts fade out by themselves after 8 seconds.</p>
   </header>
 
-  <h2>Tones · <code>tone</code></h2>
-  <p>Info (default), success, warning and danger (<code>error</code> works too). Warning and danger get <code>role="alert"</code>, info and success <code>role="status"</code>. These examples have <code>duration="0"</code> so they stay.</p>
   <div class="grid">
     <kakao-card>
+      <h3 slot="header">Tones · <code>tone</code></h3>
+      <p>Info (default), success, warning and danger (<code>error</code> works too). Warning and danger get <code>role="alert"</code>, info and success <code>role="status"</code>. These examples have <code>duration="0"</code> so they stay.</p>
       <div class="stack" data-demo-wrap>
         <kakao-alert duration="0">A new version is available. It installs the next time you open the app.</kakao-alert>
         <kakao-alert tone="success" duration="0">Settings saved.</kakao-alert>
@@ -98,11 +98,11 @@
     </kakao-card>
   </div>
 
-  <h2>Fading out · <code>duration</code></h2>
-  <p>Info and success alerts hide after <code>--kakao-alert-duration</code> (8 seconds), warning and danger stay. <code>duration</code> sets the time in ms for any tone; <code>duration="0"</code> turns it off. The timer pauses while the pointer is over the alert, while focus is inside it, and while the tab is hidden. With reduced motion there is no fade; the alert still goes.</p>
-  <p class="note">A message that disappears can be gone before someone using a screen reader or magnifier, or reading slowly, gets to it. Don't put the only copy of important information in an alert that hides itself.</p>
   <div class="grid">
     <kakao-card>
+      <h3 slot="header">Fading out · <code>duration</code></h3>
+      <p>Info and success alerts hide after <code>--kakao-alert-duration</code> (8 seconds), warning and danger stay. <code>duration</code> sets the time in ms for any tone; <code>duration="0"</code> turns it off. The timer pauses while the pointer is over the alert, while focus is inside it, and while the tab is hidden. With reduced motion there is no fade; the alert still goes.</p>
+      <p class="note">A message that disappears can be gone before someone using a screen reader or magnifier, or reading slowly, gets to it. Don't put the only copy of important information in an alert that hides itself.</p>
       <div class="row" data-demo-only>
         <kakao-button id="add-success" label="Success (default 8s)" variant="secondary" size="sm"></kakao-button>
         <kakao-button id="add-info" label="Info, 3s" variant="secondary" size="sm"></kakao-button>
@@ -124,10 +124,10 @@
     </kakao-card>
   </div>
 
-  <h2>Playground</h2>
-  <p>One alert, driven by its attributes and methods. Every event lands in the log.</p>
   <div class="grid">
     <kakao-card>
+      <h3 slot="header">Playground</h3>
+      <p>One alert, driven by its attributes and methods. Every event lands in the log.</p>
       <kakao-alert id="play" heading="Heads up" dismissible duration="0">Change the tone, the timer or close it.</kakao-alert>
       <div class="row" data-demo-only>
         <kakao-button data-tone="info" label="Info" variant="secondary" size="sm"></kakao-button>

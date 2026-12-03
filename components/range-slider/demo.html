@@ -75,9 +75,9 @@
     </kakao-card>
   </div>
 
-  <h2>In a form</h2>
-  <p>One <code>name</code>, two entries: low first, then high.</p>
   <kakao-card>
+    <h3 slot="header">In a form</h3>
+    <p>One <code>name</code>, two entries: low first, then high.</p>
     <form id="form" style="display:grid;gap:.9rem;max-width:28rem">
       <kakao-range-slider name="price" min="0" max="500" step="25" value="100,300" min-gap="50" unit="€" label="Price"></kakao-range-slider>
       <div class="row">
@@ -88,9 +88,9 @@
     <p style="margin:.75rem 0 0;color:var(--muted);font-size:.85rem" id="formOut">Submit to see the FormData entries.</p>
   </kakao-card>
 
-  <h2>Playground</h2>
-  <p>Drive the API of the first range slider by hand.</p>
   <kakao-card>
+    <h3 slot="header">Playground</h3>
+    <p>Drive the API of the first range slider by hand.</p>
     <div class="toolbar">
       <kakao-button id="apiSet" label="setValue(60, 120)" variant="secondary" size="sm"></kakao-button>
       <kakao-button id="apiData" label="setData({max:1000,unit:&quot;ms&quot;})" variant="secondary" size="sm"></kakao-button>

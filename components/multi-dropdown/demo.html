@@ -72,9 +72,9 @@
     </kakao-card>
   </div>
 
-  <h2>In a form</h2>
-  <p>With <code>name</code> the joined value is submitted; <code>required</code> blocks submitting while a part is missing.</p>
   <kakao-card>
+    <h3 slot="header">In a form</h3>
+    <p>With <code>name</code> the joined value is submitted; <code>required</code> blocks submitting while a part is missing.</p>
     <form id="form" data-demo-wrap>
       <kakao-multi-dropdown type="date" name="since" label="Customer since" allow-unknown="day" required></kakao-multi-dropdown>
       <div class="toolbar">
@@ -84,9 +84,9 @@
     </form>
   </kakao-card>
 
-  <h2>Playground</h2>
-  <p>Drive the “Date of birth” field by hand.</p>
   <kakao-card>
+    <h3 slot="header">Playground</h3>
+    <p>Drive the “Date of birth” field by hand.</p>
     <div class="toolbar">
       <kakao-button id="apiSet" label="value = &quot;29.02.2024&quot;" variant="secondary" size="sm"></kakao-button>
       <kakao-button id="apiMonth" label="setPart(&quot;month&quot;, &quot;04&quot;)" variant="secondary" size="sm"></kakao-button>

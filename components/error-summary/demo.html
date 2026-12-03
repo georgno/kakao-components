@@ -66,10 +66,10 @@
     <p><code>&lt;kakao-error-summary&gt;</code> - the list of a form's errors at the top of the form, each one a link to its field. It replaces the browser's error bubbles: on submit it lists every invalid field, native or kakao, and takes focus so a screen reader reads it out. A link moves focus to the field and scrolls it into view below the header bar.</p>
   </header>
 
-  <h2>A form · inside it</h2>
-  <p>Submit the empty form. The summary lists the kakao text inputs, select, date input and checkbox (through their <code>ElementInternals</code> validity) and the native email field, number input and radio group (through the browser's). With <code>live</code>, a line goes away as soon as its field is fixed.</p>
   <div class="grid">
     <kakao-card>
+      <h3 slot="header">A form · inside it</h3>
+      <p>Submit the empty form. The summary lists the kakao text inputs, select, date input and checkbox (through their <code>ElementInternals</code> validity) and the native email field, number input and radio group (through the browser's). With <code>live</code>, a line goes away as soon as its field is fixed.</p>
       <form id="signup" class="form">
         <kakao-error-summary live></kakao-error-summary>
         <div class="fields">
@@ -107,10 +107,10 @@
     </kakao-card>
   </div>
 
-  <h2>Linked with <code>for</code> · server errors with <code>show()</code></h2>
-  <p>A summary outside the form names it with <code>for</code>. A kakao field that comes back from the server with an <code>error</code> attribute counts as invalid with that text. Errors the page knows itself go in with <code>show([{ field, message }])</code>; a line without a field has no link. <code>clear()</code> empties it.</p>
   <div class="grid">
     <kakao-card>
+      <h3 slot="header">Linked with <code>for</code> · server errors with <code>show()</code></h3>
+      <p>A summary outside the form names it with <code>for</code>. A kakao field that comes back from the server with an <code>error</code> attribute counts as invalid with that text. Errors the page knows itself go in with <code>show([{ field, message }])</code>; a line without a field has no link. <code>clear()</code> empties it.</p>
       <kakao-error-summary for="workspace" heading="The workspace was not created"></kakao-error-summary>
       <form id="workspace" class="form" novalidate>
         <div class="fields">
@@ -135,10 +135,10 @@
     </kakao-card>
   </div>
 
-  <h2>Around the form · <code>heading</code> · description</h2>
-  <p>The summary can also wrap its form; the form is its default slot and sits below the box. <code>slot="description"</code> adds a line between the title and the list.</p>
   <div class="grid">
     <kakao-card>
+      <h3 slot="header">Around the form · <code>heading</code> · description</h3>
+      <p>The summary can also wrap its form; the form is its default slot and sits below the box. <code>slot="description"</code> adds a line between the title and the list.</p>
       <kakao-error-summary heading="Check your answers">
         <p slot="description">Fix these to continue.</p>
         <form class="form">

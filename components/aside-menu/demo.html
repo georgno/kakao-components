@@ -66,9 +66,9 @@
     <p><code>&lt;kakao-aside-menu&gt;</code> - a completely hidden slide-in menu. The built-in hamburger button makes room for it - it pushes the whole page aside, or narrows it with <code>effect="squash"</code> - and slides the panel into the freed space; a close button in the panel header closes it again. Light DOM: load <code>aside-menu.css</code> next to the script.</p>
   </header>
 
-  <h2>Try it</h2>
-  <p>The menu below is a normal site menu. Open it and watch the page - including this text and the theme switch - slide to the right. The fixed ★ button in the corner (and the theme switch for right menus) ducks below the menu's close button.</p>
   <kakao-card>
+    <h3 slot="header">Try it</h3>
+    <p>The menu below is a normal site menu. Open it and watch the page - including this text and the theme switch - slide to the right. The fixed ★ button in the corner (and the theme switch for right menus) ducks below the menu's close button.</p>
     <div class="demo-row" data-demo-wrap>
       <kakao-aside-menu id="menu1" label="Site menu" class="menu-demo">
         <nav aria-label="Site menu">
@@ -160,9 +160,9 @@
     </kakao-card>
   </div>
 
-  <h2>Playground</h2>
-  <p>Changes bubble as <code>aside-change</code> events with <code>{ open }</code> in the detail.</p>
   <kakao-card>
+    <h3 slot="header">Playground</h3>
+    <p>Changes bubble as <code>aside-change</code> events with <code>{ open }</code> in the detail.</p>
     <div class="toolbar">
       <kakao-button id="optPosition" variant="secondary" size="sm" toggle></kakao-button>
       <kakao-button id="optWidth" variant="secondary" size="sm" toggle></kakao-button>

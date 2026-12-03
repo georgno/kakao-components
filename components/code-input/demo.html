@@ -78,8 +78,8 @@
     </kakao-card>
   </div>
 
-  <h2>In a form</h2>
   <kakao-card>
+    <h3 slot="header">In a form</h3>
     <form id="form" style="display:grid;gap:.9rem">
       <kakao-code-input id="formCode" name="otp" label="Verification code" required hint="Completing the code submits the form."></kakao-code-input>
       <div class="row">
@@ -96,8 +96,8 @@
     <p class="small" style="margin:.75rem 0 0;color:var(--muted);font-size:.85rem" id="formOut">Submit to see the FormData entries. A half-filled code does not submit.</p>
   </kakao-card>
 
-  <h2>Playground</h2>
   <kakao-card>
+    <h3 slot="header">Playground</h3>
     <kakao-code-input id="play" label="Playground"></kakao-code-input>
     <div class="toolbar">
       <kakao-button id="apiValue" label='value = "908172"' variant="secondary" size="sm"></kakao-button>

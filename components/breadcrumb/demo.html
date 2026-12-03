@@ -38,9 +38,9 @@
     <p><code>&lt;kakao-breadcrumb&gt;</code> - where the current page sits, built from title/url pairs. It starts with a home item and ends with the current page.</p>
   </header>
 
-  <h2>Start item</h2>
-  <p>A house icon by default (screen readers hear the start text). <code>start="text"</code> shows the text, <code>start="none"</code> leaves it out.</p>
   <kakao-card>
+    <h3 slot="header">Start item</h3>
+    <p>A house icon by default (screen readers hear the start text). <code>start="text"</code> shows the text, <code>start="none"</code> leaves it out.</p>
     <div class="stack" data-demo-wrap>
       <kakao-breadcrumb list-data='[["Settings", "#settings"], ["Plan"]]'></kakao-breadcrumb>
       <kakao-breadcrumb start="text" list-data='[["Settings", "#settings"], ["Plan"]]'></kakao-breadcrumb>
@@ -48,9 +48,9 @@
     </div>
   </kakao-card>
 
-  <h2>The start text is a constant</h2>
-  <p><code>KakaoBreadcrumb.startText</code> sets it for every breadcrumb at once (default <code>START_TEXT</code>, "Start"); <code>start-text</code> sets it for one.</p>
   <kakao-card>
+    <h3 slot="header">The start text is a constant</h3>
+    <p><code>KakaoBreadcrumb.startText</code> sets it for every breadcrumb at once (default <code>START_TEXT</code>, "Start"); <code>start-text</code> sets it for one.</p>
     <div class="stack" data-demo-wrap>
       <kakao-breadcrumb start="text" list-data='[["Library", "#library"], ["Sci-fi", "#sci-fi"], ["Arrival"]]'></kakao-breadcrumb>
       <kakao-breadcrumb start="text" start-text="Dashboard" list-data='[["Reports", "#reports"], ["November"]]'></kakao-breadcrumb>
@@ -92,17 +92,17 @@
     </kakao-card>
   </div>
 
-  <h2>Long trails</h2>
-  <p>The trail wraps; a very long title is cut off with an ellipsis and shows in full on hover.</p>
   <kakao-card>
+    <h3 slot="header">Long trails</h3>
+    <p>The trail wraps; a very long title is cut off with an ellipsis and shows in full on hover.</p>
     <div class="narrow" data-demo-wrap>
       <kakao-breadcrumb list-data='[["Library", "#library"], ["Documentaries about the deep sea and its strangest creatures", "#deep-sea"], ["Episodes", "#episodes"], ["The Abyss"]]'></kakao-breadcrumb>
     </div>
   </kakao-card>
 
-  <h2>Single-page apps</h2>
-  <p>Every link fires a cancelable <code>breadcrumb-navigate</code>. This one is cancelled, so the page stays and the log shows what an app would route to.</p>
   <kakao-card>
+    <h3 slot="header">Single-page apps</h3>
+    <p>Every link fires a cancelable <code>breadcrumb-navigate</code>. This one is cancelled, so the page stays and the log shows what an app would route to.</p>
     <kakao-breadcrumb id="spa" list-data='[["Settings", "/settings"], ["Plan", "/settings/plan"], ["Billing"]]'></kakao-breadcrumb>
     <div class="log" id="log" role="log" aria-label="Navigation log" style="margin-top:.75rem"></div>
     <template data-code>

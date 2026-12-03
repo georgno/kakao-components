@@ -39,9 +39,9 @@
     <p><code>&lt;kakao-dialog&gt;</code> - a modal that covers the page and keeps focus inside. Built on a plain fixed overlay rather than <code>&lt;dialog&gt;</code> and <code>showModal()</code>, so it looks and behaves the same on phones, tablets and desktops. Shadow DOM, slots for header, body and footer.</p>
   </header>
 
-  <h2>Try it</h2>
-  <p>The page behind scrolls normally while the dialog is closed and is locked while one is open. Escape or a click on the covered page closes it, and focus goes back to the button that opened it.</p>
   <kakao-card data-code-with="basic confirm long static">
+    <h3 slot="header">Try it</h3>
+    <p>The page behind scrolls normally while the dialog is closed and is locked while one is open. Escape or a click on the covered page closes it, and focus goes back to the button that opened it.</p>
     <div class="demo-row" data-demo-wrap>
       <kakao-button id="open-basic" label="Open dialog"></kakao-button>
       <kakao-button id="open-confirm" label="Delete account" variant="danger"></kakao-button>
@@ -94,9 +94,9 @@
     </kakao-card>
   </div>
 
-  <h2>Footer buttons</h2>
-  <p><code>button-position</code> puts them left, centred or right (default). <code>full-width</code> lets them share the whole width in equal parts. A bottom corner with a button in it rounds to match that button.</p>
   <kakao-card data-code-with="pos-left pos-center pos-right full-one full-two full-three">
+    <h3 slot="header">Footer buttons</h3>
+    <p><code>button-position</code> puts them left, centred or right (default). <code>full-width</code> lets them share the whole width in equal parts. A bottom corner with a button in it rounds to match that button.</p>
     <div class="demo-row" data-demo-wrap>
       <kakao-button id="open-pos-left" label="Left" variant="secondary" size="sm"></kakao-button>
       <kakao-button id="open-pos-center" label="Center" variant="secondary" size="sm"></kakao-button>
@@ -114,9 +114,9 @@
     </template>
   </kakao-card>
 
-  <h2>Playground</h2>
-  <p>Every open and close bubbles as <code>dialog-open</code> / <code>dialog-close</code>; <code>data-close</code> decides the return value.</p>
   <kakao-card>
+    <h3 slot="header">Playground</h3>
+    <p>Every open and close bubbles as <code>dialog-open</code> / <code>dialog-close</code>; <code>data-close</code> decides the return value.</p>
     <div class="log" id="log" role="log" aria-label="Event log"></div>
   </kakao-card>
 

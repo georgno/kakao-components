@@ -49,14 +49,14 @@
     </kakao-card>
     <kakao-card>
       <h3 slot="header">Hint · error</h3>
-      <div class="stack">
+      <div class="stack" data-demo-wrap>
         <kakao-password-input label="Password" hint="Case sensitive."></kakao-password-input>
         <kakao-password-input label="Password" value="hunter2" error="That password is not right."></kakao-password-input>
       </div>
     </kakao-card>
     <kakao-card>
       <h3 slot="header">Sizes</h3>
-      <div class="stack">
+      <div class="stack" data-demo-wrap>
         <kakao-password-input size="sm" label="Small" value="36px tall"></kakao-password-input>
         <kakao-password-input label="Medium" value="44px tall"></kakao-password-input>
         <kakao-password-input size="lg" label="Large" value="52px tall"></kakao-password-input>
@@ -64,7 +64,7 @@
     </kakao-card>
     <kakao-card>
       <h3 slot="header">Disabled · readonly · <code>hide-toggle</code></h3>
-      <div class="stack">
+      <div class="stack" data-demo-wrap>
         <kakao-password-input disabled label="Disabled" value="secret"></kakao-password-input>
         <kakao-password-input readonly label="Read only" value="secret"></kakao-password-input>
         <kakao-password-input hide-toggle label="No toggle" value="secret"></kakao-password-input>
@@ -123,8 +123,8 @@
     </kakao-card>
   </div>
 
-  <h2>Playground</h2>
   <kakao-card>
+    <h3 slot="header">Playground</h3>
     <div class="toolbar" style="margin-top:0">
       <kakao-button id="apiValue" label="value = &quot;Tr0ub4dor&quot;" variant="secondary" size="sm"></kakao-button>
       <kakao-button id="apiClear" label="value = &quot;&quot;" variant="secondary" size="sm"></kakao-button>

@@ -49,6 +49,12 @@
   #submitted { margin-block: 2.75rem 1rem; }
   .summary [slot="footer"] { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
+  .with-avatar { display: flex; align-items: center; gap: 0.75rem; }
+  .with-avatar kakao-text-input { flex: 1; min-width: 0; }
+  .invite { display: flex; align-items: center; gap: 0.5rem; }
+  .invite kakao-text-input { flex: 1; min-width: 0; }
+  #history { margin: 0 0 0.5rem; }
+  .summary kakao-description-list { max-width: 22rem; }
   .danger-zone { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
 </style>
 </head>
@@ -278,8 +284,11 @@
     <!-- ============================== Account ============================== -->
     <div id="tab-account" role="tabpanel" hidden>
       <div class="field">
-        <div><div class="field-label">Display name</div></div>
-        <div class="field-control"><kakao-text-input id="name" name="name" value="Kakao Fan" autocomplete="nickname" aria-label="Display name" required clearable></kakao-text-input></div>
+        <div>
+          <div class="field-label">Display name</div>
+          <p class="field-hint">Your initials stand in for a profile picture.</p>
+        </div>
+        <div class="field-control with-avatar"><kakao-avatar id="avatar" name="Kakao Fan" size="lg"></kakao-avatar><kakao-text-input id="name" name="name" value="Kakao Fan" autocomplete="nickname" aria-label="Display name" required clearable></kakao-text-input></div>
       </div>
 
       <div class="field">
@@ -388,11 +397,43 @@
       <div class="field">
         <div>
           <div class="field-label">Hidden keywords</div>
-          <p class="field-hint">Titles tagged with these never show up in your recommendations. Enter or comma adds one.</p>
+          <p class="field-hint">Titles tagged with these never show up in your recommendations. <kakao-kbd size="sm">Enter</kakao-kbd> or a comma adds one.</p>
         </div>
         <div class="field-control">
           <kakao-tag-input id="hidden-keywords" name="hiddenKeywords" aria-label="Hidden keywords" value="Spoilers" placeholder="Add a keyword" max-tags="10"
             list-data='["Horror","Gore","Reality TV","True crime","Spoilers","Jump scares","Cliffhangers"]'></kakao-tag-input>
+        </div>
+      </div>
+
+      <div class="field">
+        <div>
+          <div class="field-label">Invite a friend</div>
+          <p class="field-hint">They get a month free, you get one too.</p>
+        </div>
+        <div class="field-control invite">
+          <kakao-text-input id="invite-link" value="https://example.com/join/KF-7Q2M" readonly aria-label="Invite link"></kakao-text-input>
+          <kakao-copy-button for="invite-link" aria-label="Copy invite link"></kakao-copy-button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div>
+          <div class="field-label">Watch history</div>
+          <p class="field-hint">What you watched last, newest first.</p>
+        </div>
+        <div class="field-control">
+          <kakao-plain-list><ol id="history" role="list"></ol></kakao-plain-list>
+          <kakao-pagination id="history-pages" total-items="9" page-size="3" size="sm" label="Watch history pages"></kakao-pagination>
+        </div>
+      </div>
+
+      <div class="field">
+        <div>
+          <div class="field-label">Rate the app</div>
+          <p class="field-hint">Pick the same star again to take your rating back.</p>
+        </div>
+        <div class="field-control">
+          <kakao-rating id="app-rating" name="appRating" aria-label="Rate the app" clearable></kakao-rating>
         </div>
       </div>
 
@@ -443,6 +484,7 @@
         <kakao-animated-number id="price" value="13.49" decimals="2"></kakao-animated-number>
         <small id="price-period">/ month</small>
       </div>
+      <kakao-description-list id="plan-details" size="sm" label="Plan details" list-data='[["Renews", "1 Jan 2027"], ["Profiles", 3], ["Billing", "Monthly"]]'></kakao-description-list>
       <kakao-progress id="profile" label="Profile" value="0" max="4" show-value value-text="0 of 4"></kakao-progress>
       <kakao-meter label="Download space" value="14.2" max="20" low="10" high="16" optimum="0" show-value value-text="14.2 of 20 GB"></kakao-meter>
       <kakao-accordion variant="tile" heading="What's included">
@@ -457,7 +499,7 @@
     </kakao-flow>
     <div slot="footer">
       <kakao-button id="save" label="Save changes" icon="fas fa-check" type="submit" form="settings"></kakao-button>
-      <kakao-button id="reset" label="Reset" variant="ghost" title="Undo every change on this page"></kakao-button>
+      <kakao-button id="reset" label="Reset" variant="ghost" data-tooltip="Undo every change on this page"></kakao-button>
     </div>
   </kakao-card>
 
@@ -507,6 +549,7 @@
     const total = yearly ? monthly * 12 * 0.85 : monthly;
     $('price').update(Math.round(total * 100) / 100);
     $('price-period').textContent = yearly ? '/ year' : '/ month';
+    $('plan-details').setAttribute('list-data', JSON.stringify([['Renews', '1 Jan 2027'], ['Profiles', 3], ['Billing', yearly ? 'Yearly' : 'Monthly']]));
   }
 
   $('quality').addEventListener('step-change', updatePrice);
@@ -635,6 +678,7 @@
         dateOfBirth: $('dob').value,
         pauseUntil: $('pause').value,
         documents: $('documents').files.map((f) => f.name),
+        appRating: Number($('app-rating').value) || 0,
       },
     };
   }
@@ -731,6 +775,15 @@
     $('profile').setAttribute('value-text', `${done} of 4`);
   }
   ['name', 'email', 'bio'].forEach((id) => $(id).addEventListener('input', updateProfile));
+  $('name').addEventListener('input', () => $('avatar').setAttribute('name', String($('name').value || '').trim()));
+
+  // ---- watch history: three titles per page ----
+  const watched = ['Deep Sea Kitchens', 'Orbit 9', 'The Long Walk Home', 'Dogs of Lisbon', 'Night Shift', 'Paper Planets', 'Salt & Smoke', 'Quiet Valley', 'The Last Lighthouse'];
+  function showHistory(page) {
+    $('history').replaceChildren(...watched.slice((page - 1) * 3, page * 3).map((t) => Object.assign(document.createElement('li'), { textContent: t })));
+  }
+  showHistory(1);
+  $('history-pages').addEventListener('page-change', (e) => showHistory(e.detail.page));
   $('documents').addEventListener('files-change', updateProfile);
   Promise.all(['kakao-progress', 'kakao-text-input', 'kakao-textarea', 'kakao-file-upload'].map((t) => customElements.whenDefined(t))).then(updateProfile);
 

@@ -161,9 +161,9 @@
     <iframe id="select-frame" title="Pagination with kakao-select" data-demo-only></iframe>
   </kakao-card>
 
-  <h2>Sizes</h2>
-  <p><code>size</code> follows the button heights: <code>sm</code> 36px, <code>md</code> 44px (default) and <code>lg</code> 52px, so a pager lines up with the buttons and fields beside it.</p>
   <kakao-card>
+    <h3 slot="header">Sizes</h3>
+    <p><code>size</code> follows the button heights: <code>sm</code> 36px, <code>md</code> 44px (default) and <code>lg</code> 52px, so a pager lines up with the buttons and fields beside it.</p>
     <div class="stack" data-demo-wrap>
       <kakao-pagination size="sm" page="3" total-items="143" page-size="20" page-sizes="20,50" summary label="Small"></kakao-pagination>
       <kakao-pagination page="3" total-items="143" page-size="20" page-sizes="20,50" summary label="Medium"></kakao-pagination>
@@ -196,9 +196,9 @@
     </div>
   </kakao-card>
 
-  <h2>From script</h2>
-  <p><code>next()</code>, <code>previous()</code>, <code>first()</code>, <code>last()</code> and <code>goTo(page)</code> move the pager and fire <code>page-change</code> with <code>source: "api"</code>. Setting <code>page</code>, <code>pageSize</code>, <code>totalItems</code> or <code>totalPages</code> (or their attributes) is silent.</p>
   <kakao-card>
+    <h3 slot="header">From script</h3>
+    <p><code>next()</code>, <code>previous()</code>, <code>first()</code>, <code>last()</code> and <code>goTo(page)</code> move the pager and fire <code>page-change</code> with <code>source: "api"</code>. Setting <code>page</code>, <code>pageSize</code>, <code>totalItems</code> or <code>totalPages</code> (or their attributes) is silent.</p>
     <kakao-pagination id="api" page="5" total-pages="30" label="Script example"></kakao-pagination>
     <div class="actions" style="margin-top:1rem" data-demo-only>
       <kakao-button id="api-first" label="first()" variant="secondary" size="sm"></kakao-button>
@@ -219,9 +219,9 @@
     </template>
   </kakao-card>
 
-  <h2>Other words</h2>
-  <p><code>KakaoPagination.texts</code> sets the words for every pager: the labels of the controls, <code>range</code> (“{from}–{to} of {total}”), <code>pageOf</code>, <code>pageOnly</code>, <code>empty</code> and <code>pageSize</code>. <code>label</code> names one pager’s landmark.</p>
   <kakao-card>
+    <h3 slot="header">Other words</h3>
+    <p><code>KakaoPagination.texts</code> sets the words for every pager: the labels of the controls, <code>range</code> (“{from}–{to} of {total}”), <code>pageOf</code>, <code>pageOnly</code>, <code>empty</code> and <code>pageSize</code>. <code>label</code> names one pager’s landmark.</p>
     <kakao-pagination id="words" page="2" total-items="143" page-size="20" page-sizes="20,50" summary label="Seiten"></kakao-pagination>
     <div class="actions" style="margin-top:1rem" data-demo-only>
       <kakao-button id="words-de" label="German" variant="secondary" size="sm"></kakao-button>

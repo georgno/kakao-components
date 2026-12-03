@@ -34,3 +34,10 @@ The style guide's sections, the changelog's releases and the demo pages' example
 #### Scenario: Finding, printing, assistive technology
 - **WHEN** the reader searches the page, prints it, or a screen reader lists its headings
 - **THEN** skipped sections are found, printed and listed like the rest
+
+### Requirement: Component audit lists every component
+The styleguide's component audit (`<section id="audit">`) SHALL have one row per component in custom-elements.json, and a test SHALL fail when a component has no row.
+
+#### Scenario: New component without a row
+- **WHEN** a component is added and the styleguide's audit has no row for it
+- **THEN** `node --test` fails and names the component
