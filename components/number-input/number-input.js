@@ -63,9 +63,9 @@
  *                  group-position, whatever plus / minus say.
  *  group-position  left · right (default): the side of that group.
  *
- *  Defaults reproduce the first layout: | value | − + |, one joined pair on
- *  the right. On a fine pointer (a mouse) the arrows stay stacked on the right
- *  and only the hiding options apply; the sides are the touch layout's.
+ * Defaults reproduce the first layout: | value | − + |, one joined pair on
+ * the right. On a fine pointer (a mouse) the arrows stay stacked on the right
+ * and only the hiding options apply; the sides are the touch layout's.
  *
  * ----------------------------------------------------------------------------
  * BEHAVIOUR

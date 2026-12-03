@@ -67,15 +67,25 @@
  *               it nothing is focusable.
  *  label        Accessible name of the list. Default "Progress".
  *
- * PROPERTIES: steps (get / set, same shapes as list-data), current (index,
- * get / set), value (the current step's value, or null), compact (read-only:
- * whether the compact form is showing).
+ * ----------------------------------------------------------------------------
+ * PROPERTIES
+ * ----------------------------------------------------------------------------
+ *  steps     Get / set, same shapes as list-data.
+ *  current   Index, get / set.
+ *  value     The current step's value, or null.
+ *  compact   Read only: whether the compact form is showing.
  *
- * METHODS: next(), previous(), goTo(indexOrValue). Each returns true when the
- * current step changed. next() on the last step finishes the flow.
+ * ----------------------------------------------------------------------------
+ * METHODS
+ * ----------------------------------------------------------------------------
+ *  next() · previous() · goTo(indexOrValue)  Each returns true when the
+ *            current step changed. next() on the last step finishes the flow.
  *
- * KakaoStepper.texts: the words for every stepper: { done, error, summary,
- * complete }. summary and complete take {current} and {total}.
+ * ----------------------------------------------------------------------------
+ * STATIC
+ * ----------------------------------------------------------------------------
+ *  KakaoStepper.texts  The words for every stepper: { done, error, summary,
+ *            complete }. summary and complete take {current} and {total}.
  *
  * ----------------------------------------------------------------------------
  * EVENTS (bubble, composed)

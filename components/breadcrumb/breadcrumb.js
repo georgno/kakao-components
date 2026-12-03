@@ -55,7 +55,10 @@
  *  start-url   Where the start item links. Default "/".
  *  label       Accessible name of the navigation landmark. Default "Breadcrumb".
  *
- * PROPERTIES: items (get / set, same shapes as list-data).
+ * ----------------------------------------------------------------------------
+ * PROPERTIES
+ * ----------------------------------------------------------------------------
+ *  items       Get / set, same shapes as list-data.
  *
  * ----------------------------------------------------------------------------
  * EVENTS (bubble, composed)

@@ -67,11 +67,13 @@
  *             wait hidden behind the stack; their timers don't run.
  *  label      Accessible name of the region. Default "Notifications".
  *  expanded   Set while the stack is fanned out (the region toggles it).
- *  The stacking, fanning, max and motion are <kakao-stack>'s (stack.js);
- *  the toast adds the alerts, their timers, Escape and the live region. It
- *  fires toast-show / toast-hidden instead of the stack's events.
+ * The stacking, fanning, max and motion are <kakao-stack>'s (stack.js);
+ * the toast adds the alerts, their timers, Escape and the live region. It
+ * fires toast-show / toast-hidden instead of the stack's events.
  *
+ * ----------------------------------------------------------------------------
  * BEHAVIOUR
+ * ----------------------------------------------------------------------------
  *  - Fans out while the pointer is over the stack or focus is inside it; on
  *    touch a tap on the stack toggles it, a tap elsewhere collapses it.
  *  - The timers of the whole stack pause while it is fanned out and while

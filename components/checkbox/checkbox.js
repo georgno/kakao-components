@@ -36,21 +36,27 @@
  *  label         Visible label next to the box (also its accessible name).
  *  hint          Smaller line under the label.
  *  checked       Checked state; reflected when the user toggles.
- *  indeterminate Partial state (a dash); cleared as soon as the user clicks.
+ *  indeterminate  Partial state (a dash); cleared as soon as the user clicks.
  *  disabled · required · name · value   Form participation.
  *  size          "sm" | "md" (default) | "lg".
  *  error         Error text under the box (red) - also the validation message.
  *
- *  data-* attributes on the host are mirrored onto the inner checkbox.
+ * data-* attributes on the host are mirrored onto the inner checkbox.
  *
  * ----------------------------------------------------------------------------
- * PUBLIC API
+ * PROPERTIES
  * ----------------------------------------------------------------------------
  *  checked · indeterminate · disabled · value   Property mirrors.
- *  focus() · blur()
- *  checkValidity() · reportValidity() · validity · validationMessage · form
+ *  validity · validationMessage · form  As on native fields.
  *
- *  Calls made before the element is connected are queued.
+ * Calls made before the element is connected are queued.
+ *
+ * ----------------------------------------------------------------------------
+ * METHODS
+ * ----------------------------------------------------------------------------
+ *  focus() · blur()  As on native fields.
+ *  checkValidity() · reportValidity()  Constraint validation, as on native
+ *      fields.
  *
  * ----------------------------------------------------------------------------
  * EVENTS (bubble, composed)

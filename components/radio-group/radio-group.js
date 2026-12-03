@@ -47,15 +47,21 @@
  *  aria-label    Used when there is no visible label.
  *
  * ----------------------------------------------------------------------------
- * PUBLIC API
+ * PROPERTIES
  * ----------------------------------------------------------------------------
  *  value · disabled        Property mirrors.
+ *  validity · validationMessage · form  As on native fields.
+ *
+ * Calls made before the element is connected are queued.
+ *
+ * ----------------------------------------------------------------------------
+ * METHODS
+ * ----------------------------------------------------------------------------
  *  getData()               Deep copy of the options.
  *  setData(options)        Replace the options (same shape as list-data).
  *  focus()                 Focus the checked option (or the first one).
- *  checkValidity() · reportValidity() · validity · validationMessage · form
- *
- *  Calls made before the element is connected are queued.
+ *  checkValidity() · reportValidity()  Constraint validation, as on native
+ *      fields.
  *
  * ----------------------------------------------------------------------------
  * EVENTS (bubble, composed)

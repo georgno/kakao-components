@@ -112,14 +112,17 @@
  *  description  Text between the title and the list.
  *
  * ----------------------------------------------------------------------------
- * PROPERTIES AND METHODS
+ * PROPERTIES
  * ----------------------------------------------------------------------------
  *  form                  The form it watches (or null).
  *  errors                The listed errors: [{ field, label, message }].
+ *
+ * ----------------------------------------------------------------------------
+ * METHODS
+ * ----------------------------------------------------------------------------
  *  validate()            Checks the form now and shows or clears the
  *                        summary. Returns true when the form is valid.
- *  show(errors, { focus = true } = {})
- *                        Shows the given errors instead: [{ field, message,
+ *  show(errors, options?)  options: { focus = true }. Shows the given errors instead: [{ field, message,
  *                        label }]. field is an element, an id or omitted (a
  *                        line without a link); label defaults to the field's.
  *  clear()               Empties and hides the summary.

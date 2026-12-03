@@ -62,16 +62,20 @@
  *                take their own row under the label). Hold to repeat.
  *
  * ----------------------------------------------------------------------------
- * PUBLIC API
+ * PROPERTIES
  * ----------------------------------------------------------------------------
  *  value               Get / set "low,high".
  *  low · high          Get / set one end (clamped, kept apart).
- *  setValue(low, high) Set both ends.
+ *  name · disabled · form · validity  As on native fields.
+ * Setting values from script never fires events.
+ *
+ * ----------------------------------------------------------------------------
+ * METHODS
+ * ----------------------------------------------------------------------------
+ *  setValue(low, high)  Set both ends.
  *  getValue()          { low, high }
  *  setData(opts)       { min?, max?, step?, low?, high?, minGap?, unit?, label? }
- *  name · disabled · form · validity · checkValidity() · reportValidity()
- *
- *  Setting values from script never fires events.
+ *  checkValidity() · reportValidity()  As on native fields.
  *
  * ----------------------------------------------------------------------------
  * EVENTS (bubble, composed)

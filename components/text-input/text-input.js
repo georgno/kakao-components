@@ -60,8 +60,8 @@
  *  maxlength · minlength · pattern · min · max · step · autocomplete · inputmode · spellcheck
  *                Passed through to the field (and to its validity).
  *
- *  data-* attributes on the host are mirrored onto the field for form
- *  frameworks (Yii data-confirm and friends).
+ * data-* attributes on the host are mirrored onto the field for form
+ * frameworks (Yii data-confirm and friends).
  *
  * ----------------------------------------------------------------------------
  * SLOTS
@@ -74,22 +74,28 @@
  *                decoration, the label names the field.
  *
  * ----------------------------------------------------------------------------
- * PUBLIC API
+ * PROPERTIES
  * ----------------------------------------------------------------------------
  *  value                 Get / set the value.
- *  focus() · blur()      Forwarded to the field.
- *  checkValidity() · reportValidity() · validity · validationMessage · form
- *  select()              Select the whole value.
+ *  validity · validationMessage · form  As on native fields.
  *  disabled · readOnly   Property mirrors.
  *
- *  Calls made before the element is connected are queued.
+ * Calls made before the element is connected are queued.
+ *
+ * ----------------------------------------------------------------------------
+ * METHODS
+ * ----------------------------------------------------------------------------
+ *  focus() · blur()      Forwarded to the field.
+ *  checkValidity() · reportValidity()  Constraint validation, as on native
+ *      fields.
+ *  select()              Select the whole value.
  *
  * ----------------------------------------------------------------------------
  * EVENTS (bubble, composed)
  * ----------------------------------------------------------------------------
  *  input        every keystroke (value already updated)
  *  change       when the field loses focus or Enter is pressed
- *  text-input-clear   the clear button was pressed: { value, previous }
+ *  text-input-clear   { value, previous }  the clear button was pressed
  *
  * ----------------------------------------------------------------------------
  * ACCESSIBILITY

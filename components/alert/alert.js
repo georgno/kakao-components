@@ -71,7 +71,7 @@
  * METHODS
  * ----------------------------------------------------------------------------
  *  show()           Shows the alert (fades in) and restarts its timer.
- *  hide() / close() Requests hiding, reason "method".
+ *  hide() · close()  Requests hiding, reason "method".
  *
  * ----------------------------------------------------------------------------
  * EVENTS (bubble, composed)
@@ -80,8 +80,8 @@
  *  alert-hide     { reason }         cancelable, before hiding. reason is
  *                                    "close" (button), "timeout" or "method".
  *  alert-hidden   { reason }         after the fade, once hidden is set.
- *  The same names are emitted as triggers (shared/component-api.js); a
- *  cancelled alert-hide is not.
+ * The same names are emitted as triggers (shared/component-api.js); a
+ * cancelled alert-hide is not.
  *
  * Focus: if focus was inside the alert when it hides, it goes back to the
  * element it came from. Pages that want the element gone call remove() on

@@ -68,21 +68,28 @@
  *                  to free text (listed values always pass); maxlength also
  *                  limits typing.
  *
- *  data-* attributes on the host are mirrored onto the inner input.
+ * data-* attributes on the host are mirrored onto the inner input.
  *
  * ----------------------------------------------------------------------------
- * PUBLIC API
+ * PROPERTIES
  * ----------------------------------------------------------------------------
  *  value            Get / set the value (the option's value, or the free text).
  *  text             The text in the field right now (read only).
  *  selectedOption   { value, label } of the picked option, or null for free text.
  *  options          Get / set the suggestions (same shape as list-data). Wins
  *                   over list-data and child elements.
- *  open() · close() · isOpen   The list.
- *  focus() · blur()
- *  checkValidity() · reportValidity() · validity · validationMessage · form
+ *  isOpen                      The list.
+ *  validity · validationMessage · form  As on native fields.
  *
- *  Setting value / options never fires events.
+ * Setting value / options never fires events.
+ *
+ * ----------------------------------------------------------------------------
+ * METHODS
+ * ----------------------------------------------------------------------------
+ *  open() · close()            The list.
+ *  focus() · blur()  As on native fields.
+ *  checkValidity() · reportValidity()  Constraint validation, as on native
+ *      fields.
  *
  * ----------------------------------------------------------------------------
  * VALUE
@@ -101,7 +108,7 @@
  *  combobox-change  { value, label, option, previous } (option: null for free text)
  *  combobox-create  { value } a free-text value that is not in the list, so
  *                   an app can store it
- *  combobox-open · combobox-close
+ *  combobox-open · combobox-close  the list opened or closed
  *
  * ----------------------------------------------------------------------------
  * KEYBOARD (ARIA APG editable combobox)

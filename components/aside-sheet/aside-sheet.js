@@ -80,10 +80,13 @@
  * ----------------------------------------------------------------------------
  *   show()               Open it.
  *   hide(returnValue?)   Close it (cancelable through sheet-hide).
- *   toggle()
+ *   toggle()              Open it when closed, close it when open.
  *   isOpen               Getter, boolean.
  *
- * ANY ELEMENT WITH data-close CLOSES IT, as in the dialog:
+ * ----------------------------------------------------------------------------
+ * DECLARATIVE CLOSING
+ * ----------------------------------------------------------------------------
+ * Any element with data-close closes it, as in the dialog:
  *   data-close            closes, returnValue "".
  *   data-close="apply"    closes, returnValue "apply".
  *

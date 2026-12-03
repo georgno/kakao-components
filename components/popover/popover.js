@@ -132,7 +132,7 @@
  *   --kakao-popover-focus-ring-color  Focus-visible outline. Default #111
  *
  * ---------------------------------------------------------------------
- * PUBLIC METHODS
+ * METHODS
  * ---------------------------------------------------------------------
  *   open()                  Opens the popover.
  *   close()                 Closes the popover.
@@ -153,21 +153,17 @@
  * and flushed automatically once connectedCallback runs.
  *
  * ---------------------------------------------------------------------
- * EVENTS (all bubble, all composed - they cross the Shadow DOM
- * boundary so ordinary addEventListener on an ancestor works)
+ * EVENTS (bubble, composed: an ancestor's addEventListener hears them)
  * ---------------------------------------------------------------------
- *   kakao-popover-open     Fired after the popover opens.
- *                         detail: { name, trigger }
- *   kakao-popover-close    Fired after the popover closes.
- *                         detail: { name, trigger }
- *   kakao-popover-item-select
- *                         Fired when a list-data row is activated
- *                         (click or Enter/Space while focused).
- *                         detail: { name, index, label, value }
+ *   kakao-popover-open         { name, trigger }  Fired after the popover opens.
+ *   kakao-popover-close        { name, trigger }  Fired after the popover closes.
+ *   kakao-popover-item-select  { name, index, label, value }  Fired when a
+ *                         list-data row is activated (click or Enter/Space
+ *                         while focused).
  *
- *   `name` in each detail is the popover's `for` attribute value (or
- *   the host's id, if set, as a fallback), so a single listener on
- *   document can disambiguate multiple popovers.
+ * `name` in each detail is the popover's `for` attribute value (or
+ * the host's id, if set, as a fallback), so a single listener on
+ * document can disambiguate multiple popovers.
  *
  * ---------------------------------------------------------------------
  * ACCESSIBILITY

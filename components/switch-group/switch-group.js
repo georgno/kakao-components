@@ -156,37 +156,40 @@
  *                                      is in progress. Default: 80ms
  *
  * ----------------------------------------------------------------------------
- * PUBLIC METHODS
+ * PROPERTIES
  * ----------------------------------------------------------------------------
- *  setData(items: Array<{name,label,checked,disabled}>): void
- *      Replace the full set of switches. Triggers aria-busy during update.
+ *  disabled · orientation · thumbDrag · loadingDelay · async · colorLabels
+ *      Mirror the attributes of the same names (get / set).
  *
- *  getData(): Array<{name,label,checked,disabled}>
- *      Returns a deep copy of current switch state.
+ * ----------------------------------------------------------------------------
+ * METHODS
+ * ----------------------------------------------------------------------------
+ *  setData(items)  Replace the full set of switches (each item
+ *      { name, label, checked, disabled }). Triggers aria-busy during update.
  *
- *  setChecked(index: number, checked: boolean): void
- *      Programmatically set a single switch's checked state (fires change
- *      event just like a user interaction would).
+ *  getData()  Returns a deep copy of current switch state (the same shape).
  *
- *  requestToggle(index: number, checked?: boolean): void
- *      Toggles a switch the way a tap would (with async: switch-request, the
- *      loader, the spring back on failure), but never moves focus and sends
- *      no click, so an open menu or popover elsewhere stays open. checked
- *      defaults to the opposite of the current state. For scripted demos and
- *      remote controls; setChecked() is the silent, immediate setter.
+ *  setChecked(index, checked)  Programmatically set a single switch's
+ *      checked state (fires change event just like a user interaction would).
  *
- *  scrollBy(amount: number): void
- *      Scrolls the internal switch list by `amount` pixels (useful when the
- *      group overflows its container in horizontal orientation).
+ *  requestToggle(index, checked?)  Toggles a switch the way a tap would
+ *      (with async: switch-request, the loader, the spring back on failure),
+ *      but never moves focus and sends no click, so an open menu or popover
+ *      elsewhere stays open. checked defaults to the opposite of the current
+ *      state. For scripted demos and remote controls; setChecked() is the
+ *      silent, immediate setter.
  *
- *  focusSwitch(index: number): void
- *      Moves roving-tabindex focus to the switch at `index`.
+ *  scrollBy(amount)  Scrolls the internal switch list by `amount` pixels
+ *      (useful when the group overflows its container in horizontal
+ *      orientation).
+ *
+ *  focusSwitch(index)  Moves roving-tabindex focus to the switch at `index`.
  *
  * Methods called before the element is connected to the DOM are queued
  * internally (the `_pending` pattern) and flushed in connectedCallback.
  *
  * ----------------------------------------------------------------------------
- * EVENTS (all `bubbles:true, composed:true` so they cross the Shadow DOM)
+ * EVENTS (bubble, composed: they cross the Shadow DOM)
  * ----------------------------------------------------------------------------
  *  "switch-change"   detail: { name, index, checked }
  *      Fired whenever a switch is toggled by the user or via setChecked().
@@ -207,7 +210,7 @@
  *      pointer is within the track, and eases towards -1 (past the off end)
  *      or +1 (past the on end) the further the pointer goes beyond it.
  *
- *  "switch-drag-end" detail: { name, index, checked, changed, cancelled }
+ *  "switch-drag-end"  detail: { name, index, checked, changed, cancelled }
  *      Fired when the drag is released or cancelled. If the state changed,
  *      "switch-change" fires first.
  *

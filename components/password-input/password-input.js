@@ -82,10 +82,10 @@
  *                requirements are advice only and never block the form.
  *  hide-toggle   No show / hide button.
  *
- *  data-* attributes on the host are mirrored onto the inner input.
+ * data-* attributes on the host are mirrored onto the inner input.
  *
  * ----------------------------------------------------------------------------
- * PUBLIC API
+ * PROPERTIES
  * ----------------------------------------------------------------------------
  *  value               Get / set the value (setting fires no events).
  *  visible             Get / set whether the password is shown as text.
@@ -95,9 +95,16 @@
  *                      null goes back to it).
  *  met · total         How many requirements the value meets / are in use.
  *  valid               validity.valid, without firing an invalid event.
- *  checkValidity() · reportValidity() · validity · validationMessage
- *  willValidate · form · focus() · blur() · select()
+ *  validity · validationMessage  As on native fields.
+ *  willValidate · form                                As on native fields.
  *  disabled · readOnly · required · name   Property mirrors.
+ *
+ * ----------------------------------------------------------------------------
+ * METHODS
+ * ----------------------------------------------------------------------------
+ *  checkValidity() · reportValidity()  Constraint validation, as on native
+ *      fields.
+ *  focus() · blur() · select()                        As on native fields.
  *
  * ----------------------------------------------------------------------------
  * EVENTS (bubble, composed; from the host)
@@ -105,12 +112,12 @@
  *  input                       every edit (value already updated)
  *  change                      when the field loses focus after an edit
  *  password-input-toggle       { visible } the show / hide button was used
- *  password-input-requirements { met, total, requirements: [{ label, met }] }
+ *  password-input-requirements  { met, total, requirements: [{ label, met }] }
  *                              the set of met requirements changed (on edits
  *                              and when the requirements change)
  *
- *  Enter in the field submits its form (requestSubmit), as in a native
- *  sign-in form.
+ * Enter in the field submits its form (requestSubmit), as in a native
+ * sign-in form.
  *
  * ----------------------------------------------------------------------------
  * ACCESSIBILITY

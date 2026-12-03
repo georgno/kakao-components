@@ -111,15 +111,23 @@
  *  command-palette-close   the palette closed
  *
  * ----------------------------------------------------------------------------
- * METHODS / PROPERTIES
+ * PROPERTIES
  * ----------------------------------------------------------------------------
- *  open(query?)   open, optionally with a query filled in
- *  close()        close
- *  toggle()       open or close
  *  isOpen         true while open
  *  commands       the commands as an array (get / set; wins over list-data
  *                 until that changes)
  *  recentIds      ids of the remembered commands, newest first (read only)
+ *
+ * ----------------------------------------------------------------------------
+ * METHODS
+ * ----------------------------------------------------------------------------
+ *  open(query?)   open, optionally with a query filled in
+ *  close()        close
+ *  toggle()       open or close
+ *
+ * ----------------------------------------------------------------------------
+ * STATIC
+ * ----------------------------------------------------------------------------
  *  KakaoCommandPalette.texts   the words it uses (label, placeholder, empty,
  *                 recent, listbox, count, one, move, run, close)
  *

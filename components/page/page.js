@@ -53,7 +53,7 @@
  * ----------------------------------------------------------------------------
  * SLOTS
  * ----------------------------------------------------------------------------
- *  None: light DOM, the children are the page's content as written.
+ * None: light DOM, the children are the page's content as written.
  *
  * ----------------------------------------------------------------------------
  * BEHAVIOUR

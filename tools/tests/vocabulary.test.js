@@ -28,7 +28,13 @@ const TONE_EXTRAS = {
 const SIZES = ['xs', 'sm', 'md', 'lg', 'xl'];
 
 /* Event names from before the rules; renaming them would break pages. */
-const LEGACY_EVENTS = new Set(['kakao-button-action', 'kakao-button-select', 'kakao-button-menu', 'kakao-button-menu-hover']);
+const LEGACY_EVENTS = new Set([
+  'kakao-button-action', 'kakao-button-select', 'kakao-button-menu', 'kakao-button-menu-hover',
+  // Temporary: renamed in the change api-naming-alignment (popover-open, popover-close,
+  // popover-select, animated-number-complete), which takes them off this list.
+  'kakao-popover-open', 'kakao-popover-close', 'kakao-popover-item-select',
+  'kakao-animated-number-complete',
+]);
 
 test('VALUES lists every enumerated attribute of the manifest, with the same values', () => {
   for (const d of decls) {

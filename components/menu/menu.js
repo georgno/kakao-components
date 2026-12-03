@@ -106,7 +106,7 @@
  * ----------------------------------------------------------------------------
  * EVENTS (bubble, composed)
  * ----------------------------------------------------------------------------
- *  menu-select   an item was picked: { value, item, checked }. `item` is the
+ *  menu-select   { value, item, checked }  an item was picked. `item` is the
  *                entry from list-data, `checked` the new state of a checkbox or
  *                radio item. Cancelable: preventDefault() keeps the menu open,
  *                leaves the check as it was and stops a link.
@@ -114,14 +114,22 @@
  *  menu-close    the menu closed
  *
  * ----------------------------------------------------------------------------
- * METHODS / PROPERTIES
+ * PROPERTIES
+ * ----------------------------------------------------------------------------
+ *  items             the items as an array (get / set)
+ *  isOpen            true while open
+ *
+ * ----------------------------------------------------------------------------
+ * METHODS
  * ----------------------------------------------------------------------------
  *  open(anchorEl?)   open against an element (default: the trigger)
  *  openAt(x, y)      open at a point in the viewport
  *  close()           close
- *  toggle(anchorEl?) open or close
- *  items             the items as an array (get / set)
- *  isOpen            true while open
+ *  toggle(anchorEl?)  open or close
+ *
+ * ----------------------------------------------------------------------------
+ * STATIC
+ * ----------------------------------------------------------------------------
  *  KakaoMenu.texts   { menu: "Menu" }, the default accessible name
  *
  * ----------------------------------------------------------------------------

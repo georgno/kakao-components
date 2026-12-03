@@ -65,28 +65,35 @@
  *  size            "sm" | "md" (default) | "lg".
  *  name · required · disabled   Form participation.
  *
- *  data-* attributes on the host are mirrored onto the trigger button.
+ * data-* attributes on the host are mirrored onto the trigger button.
  *
  * ----------------------------------------------------------------------------
- * PUBLIC API
+ * PROPERTIES
  * ----------------------------------------------------------------------------
  *  value            Get / set the selection as a string (multiple: joined with ",").
  *  values           Get / set the selection as an array of values.
  *  selectedOptions  [{ value, label }] in list order.
  *  options          Get / set the options (same shape as list-data). Wins over
  *                   list-data and child elements.
- *  open() · close() · isOpen   The panel.
- *  focus()          Focus the trigger.
- *  checkValidity() · reportValidity() · validity · validationMessage · form
+ *  isOpen                      The panel.
+ *  validity · validationMessage · form  As on native fields.
  *
- *  Setting value / values / options never fires events.
+ * Setting value / values / options never fires events.
+ *
+ * ----------------------------------------------------------------------------
+ * METHODS
+ * ----------------------------------------------------------------------------
+ *  open() · close()            The panel.
+ *  focus()          Focus the trigger.
+ *  checkValidity() · reportValidity()  Constraint validation, as on native
+ *      fields.
  *
  * ----------------------------------------------------------------------------
  * EVENTS (bubble, composed)
  * ----------------------------------------------------------------------------
  *  input · change   after every change made by the user
  *  select-change    { value, values, previous } (previous: the values before)
- *  select-open · select-close
+ *  select-open · select-close  the list opened or closed
  *
  * ----------------------------------------------------------------------------
  * KEYBOARD

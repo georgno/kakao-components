@@ -88,23 +88,27 @@
  *               as the thumb moves. Without it the track keeps one colour
  *               (--kakao-step-switch-track-bg).
  *
- *  Attributes always win: setting one after a method call overrides it.
+ * Attributes always win: setting one after a method call overrides it.
  *
  * ----------------------------------------------------------------------------
- * PUBLIC API
+ * PROPERTIES
+ * ----------------------------------------------------------------------------
+ *  value                Property mirror of the "value" attribute.
+ *  thumbDrag · showLabels · showTicks · colorShift · disabled   Property mirrors.
+ *
+ * Calls made before the element is connected are queued and replayed in
+ * order once it is.
+ *
+ * ----------------------------------------------------------------------------
+ * METHODS
  * ----------------------------------------------------------------------------
  *  setData(steps)       Replace all steps (same shape as list-data). While it
  *                       works the host has aria-busy="true".
  *  getData()            Deep copy of the steps: [{value,label,disabled}].
  *  setValue(value)      Select a step by value. Ignored if disabled / unknown.
- *  value                Property mirror of the "value" attribute.
  *  getIndex()           Index of the selected step (-1 if there are none).
  *  stepBy(delta)        Move the selection by delta enabled steps (clamped).
  *  focusStep(index)     Move keyboard focus to a step.
- *  thumbDrag, showLabels, showTicks, colorShift, disabled   Property mirrors.
- *
- *  Calls made before the element is connected are queued and replayed in
- *  order once it is.
  *
  * ----------------------------------------------------------------------------
  * EVENTS (all bubble and are composed, so they cross the shadow boundary)

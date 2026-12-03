@@ -52,7 +52,7 @@
  * ----------------------------------------------------------------------------
  *  value       number, or null while indeterminate. Setting null removes the
  *              attribute (indeterminate).
- *  max, segments   numbers, reflect the attributes.
+ *  max · segments   numbers, reflect the attributes.
  *  position    value / max (0…1), or -1 while indeterminate (read-only).
  *
  * ----------------------------------------------------------------------------

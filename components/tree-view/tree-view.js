@@ -76,15 +76,27 @@
  * Nested list markup: <li> attributes data-id, data-icon, data-expanded,
  * data-selected, data-disabled, data-lazy; the label is the item's own text.
  *
- * PROPERTIES: nodes (get / set, the list-data shapes), value (get / set, an
- * array of selected ids; a string for one), loadChildren (a function
- * (node) => array or Promise of an array, called when a lazy node opens).
+ * ----------------------------------------------------------------------------
+ * PROPERTIES
+ * ----------------------------------------------------------------------------
+ *  nodes         Get / set, the list-data shapes.
+ *  value         Get / set, an array of selected ids; a string for one.
+ *  loadChildren  A function (node) => array or Promise of an array, called
+ *                when a lazy node opens.
  *
- * METHODS: expand(id), collapse(id), toggle(id), expandAll(), collapseAll(),
- * setChildren(id, nodes) (fills a lazy node), clear() (selects nothing),
- * refresh() (reads list-data or the nested list again).
+ * ----------------------------------------------------------------------------
+ * METHODS
+ * ----------------------------------------------------------------------------
+ *  expand(id) · collapse(id) · toggle(id)  Open, close or flip one node.
+ *  expandAll() · collapseAll()  Every node.
+ *  setChildren(id, nodes)  Fills a lazy node.
+ *  clear()       Selects nothing.
+ *  refresh()     Reads list-data or the nested list again.
  *
- * KakaoTreeView.texts: the words for every tree: { label, loading }.
+ * ----------------------------------------------------------------------------
+ * STATIC
+ * ----------------------------------------------------------------------------
+ *  KakaoTreeView.texts  The words for every tree: { label, loading }.
  *
  * ----------------------------------------------------------------------------
  * EVENTS (bubble, composed)

@@ -72,8 +72,8 @@
  *  no-chevron      Hide the chevron (e.g. a "⋯" actions button). An icon-only
  *                  dropdown then stays a circle; with the chevron it is a pill.
  *
- *  data-* attributes on the host are mirrored onto the inner <button> so Yii
- *  (data-confirm / data-method) and any custom data-* hooks keep working.
+ * data-* attributes on the host are mirrored onto the inner <button> so Yii
+ * (data-confirm / data-method) and any custom data-* hooks keep working.
  *
  * ----------------------------------------------------------------------------
  * SLOTS

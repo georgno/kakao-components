@@ -22,6 +22,14 @@ upgrade is safe; the entries below them give the detail.
 
 ### Fixed
 
+- `custom-elements.json` (and so `tools/api.js` and the vocabulary checks) now lists API that
+  component headers documented but the generator dropped without a word: switch-group's methods,
+  the properties and methods of pagination, stepper, toc, tree-view and breadcrumb, popover's and
+  tooltip's events, `toggle()` on dialog and aside-sheet, the form-field methods, meter's
+  `min`/`max`/`low`/`high`, checkbox `indeterminate` and others (about 190 entries in all).
+  Headers use the canonical section titles (PROPERTIES, METHODS instead of PUBLIC API, API, …).
+  `node tools/manifest.js --strict` lists every header line the format rules can't read, and a
+  new test checks each component's observed attributes and dispatched events against its header.
 - `<kakao-floating-window>`: a page's heading styles (e.g. `h2 { margin: 2.75rem 0 … }`) no
   longer thicken the title bar: the slotted header's margin and block padding are reset with
   `!important`, so the title always sits on the bar's one line.

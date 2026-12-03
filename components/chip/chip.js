@@ -37,6 +37,7 @@
  *                ink
  *  swatch        A CSS colour: a small square before the label.
  *  href          Renders the label as a real link; target and rel pass through.
+ *  target · rel  Passed to the link of an href chip.
  *  action        Renders the label as a button that fires chip-action (ignored with href).
  *  removable     Adds a remove button (see EVENTS).
  *  remove-label  Accessible name of the remove button. Default "Remove <label>".

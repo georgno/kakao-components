@@ -110,14 +110,18 @@
  *  action-url     Default link template for actions without a url:
  *                 "/user/{action}?id={id}" (Yii's ActionColumn).
  *  hide-summary   No summary line.
- *  label · row-key · selectable · selection-name · striped · dense ·
- *  bordered · sticky-header · scroll · layout · loading · loading-rows ·
+ *  label · row-key · selectable · selection-name · striped · dense
+ *                 Passed to the table the grid creates.
+ *  bordered · sticky-header · scroll · layout · loading · loading-rows
+ *                 Passed to the table the grid creates.
  *  empty-text · empty-label · empty-heading · empty-message · sort
  *                 Passed to the table the grid creates (sort only at the
  *                 start, and when the attribute changes). A kakao-table
  *                 written inside is used as it is.
  *
+ * ----------------------------------------------------------------------------
  * CHILDREN (server markup)
+ * ----------------------------------------------------------------------------
  *  <kakao-table>       Used instead of a created one. A second <thead> row
  *                      with class "filters" or data-filters is the filter
  *                      row: its fields (input, select, kakao-text-input,
@@ -128,7 +132,7 @@
  *  <kakao-pagination>  Used instead of a created one.
  *
  * ----------------------------------------------------------------------------
- * PUBLIC API
+ * PROPERTIES
  * ----------------------------------------------------------------------------
  *  columns · rows     Property form of list-data. Columns may carry
  *                     render(value, row, column) as on the table.
@@ -138,9 +142,16 @@
  *  sort               The table's sort ("name", "-name").
  *  selected           Ids of the selected rows, on every page. Settable.
  *  table · pager      The composed elements (read only).
+ *
+ * ----------------------------------------------------------------------------
+ * METHODS
+ * ----------------------------------------------------------------------------
  *  clearFilters()     Empties every filter and applies it (fires filter-change).
  *  refresh()          Draws again (after rows were changed in place).
  *
+ * ----------------------------------------------------------------------------
+ * STATIC
+ * ----------------------------------------------------------------------------
  *  KakaoGridView.texts  The words: { summary, filtered, none, filters,
  *                       filterLabel, all, clearFilters, noMatches,
  *                       noMatchesMessage, actionLabel, view, update, delete,
@@ -161,8 +172,8 @@
  *  row-action      { action, id, row, href } after a confirmation, if any.
  *                  row is the row object (null for server markup), href the
  *                  link (else null). Cancelable: a link is not followed.
- *  The table's sort-change and selection-change and the pager's page-change
- *  and page-size-change bubble through the grid as well.
+ * The table's sort-change and selection-change and the pager's page-change
+ * and page-size-change bubble through the grid as well.
  *
  * ----------------------------------------------------------------------------
  * CSS CUSTOM PROPERTIES (defaults in the settings block of grid-view.css)

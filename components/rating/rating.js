@@ -66,15 +66,21 @@
  *                Without it the empty one is the dimmed, greyed symbol.
  *
  * ----------------------------------------------------------------------------
- * PUBLIC API
+ * PROPERTIES
  * ----------------------------------------------------------------------------
  *  value                   Number, 0 when there is no rating. Setting it keeps
  *                          the form-reset default (the `value` attribute as
  *                          written by the page).
  *  max · disabled · readOnly   Property mirrors.
+ *  validity · validationMessage · form  As on native fields.
+ *
+ * ----------------------------------------------------------------------------
+ * METHODS
+ * ----------------------------------------------------------------------------
  *  clear()                 Remove the rating (no events).
  *  focus()                 Focus the checked option (or the first one).
- *  checkValidity() · reportValidity() · validity · validationMessage · form
+ *  checkValidity() · reportValidity()  Constraint validation, as on native
+ *      fields.
  *
  * ----------------------------------------------------------------------------
  * KEYBOARD

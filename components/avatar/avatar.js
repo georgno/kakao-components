@@ -65,8 +65,8 @@
  *                for the same name; without a name the tone is neutral.
  *  ring          Draws the ring a group draws, on a single avatar.
  *
- *  Fallback order: image, then an icon in slot="icon" if the page gave one,
- *  then the initials, then the built-in person glyph.
+ * Fallback order: image, then an icon in slot="icon" if the page gave one,
+ * then the initials, then the built-in person glyph.
  *
  * ----------------------------------------------------------------------------
  * ATTRIBUTES · kakao-avatar-group
@@ -81,8 +81,8 @@
  *  label         Names the group (role="group") for assistive technology.
  *  more-label    The text read for "+N". Default "{count} more".
  *
- *  Only <kakao-avatar> children are shown. Later avatars lie over earlier
- *  ones, so a status dot is partly covered: leave status off in a group.
+ * Only <kakao-avatar> children are shown. Later avatars lie over earlier
+ * ones, so a status dot is partly covered: leave status off in a group.
  *
  * ----------------------------------------------------------------------------
  * SLOTS
@@ -94,8 +94,8 @@
  * ----------------------------------------------------------------------------
  * EVENTS (bubble, composed)
  * ----------------------------------------------------------------------------
- *  avatar-load   the image has loaded and is shown. detail: { src }
- *  avatar-error  the image failed; the fallback stays. detail: { src }
+ *  avatar-load   { src }  the image has loaded and is shown.
+ *  avatar-error  { src }  the image failed; the fallback stays.
  *
  * ----------------------------------------------------------------------------
  * ACCESSIBILITY

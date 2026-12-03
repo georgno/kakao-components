@@ -41,8 +41,8 @@
  * ATTRIBUTES (all observed)
  * ----------------------------------------------------------------------------
  *  value       Current amount, default 0, clamped to min…max.
- *  min, max    The range, default 0 and 1 (as native). max below min = min.
- *  low, high   Region boundaries: low defaults to min (clamped to min…max),
+ *  min · max   The range, default 0 and 1 (as native). max below min = min.
+ *  low · high  Region boundaries: low defaults to min (clamped to min…max),
  *              high to max (clamped to low…max).
  *  optimum     Where the best value lies, default the middle of the range.
  *              Decides which region is good, as on native <meter>:
@@ -74,7 +74,7 @@
  * ----------------------------------------------------------------------------
  * PROPERTIES
  * ----------------------------------------------------------------------------
- *  value, min, max, low, high, optimum   numbers (clamped), reflect the attributes.
+ *  value · min · max · low · high · optimum   numbers (clamped), reflect the attributes.
  *  position    (value − min) / (max − min), 0…1 (read-only).
  *  region      "optimum" · "suboptimal" · "bad" (read-only).
  *  band        The band the value is in, { index, label, tone, from, to }, or

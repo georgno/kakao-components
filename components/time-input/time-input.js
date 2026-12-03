@@ -59,7 +59,7 @@
  *                `lang` (the element's own, an ancestor's, <html>) is used,
  *                and followed when it changes.
  *
- *  data-* attributes on the host are mirrored onto the inner input.
+ * data-* attributes on the host are mirrored onto the inner input.
  *
  * ----------------------------------------------------------------------------
  * 12 OR 24 HOURS: THE BROWSER DECIDES
@@ -75,19 +75,24 @@
  *  itself (Intl.DateTimeFormat). The value is always ISO 24-hour.
  *
  * ----------------------------------------------------------------------------
- * PUBLIC API
+ * PROPERTIES
  * ----------------------------------------------------------------------------
  *  value            Get / set the ISO value ('' when empty or incomplete).
  *  valueAsNumber    Milliseconds since midnight, or NaN.
  *  valueAsDate      The time on 1970-01-01 UTC, or null.
  *  locale           The locale in use (read only).
  *  min · max · step · name · required · disabled · readOnly   Mirror the attributes.
+ *  validity · validationMessage · form  As on native fields.
+ *
+ * ----------------------------------------------------------------------------
+ * METHODS
+ * ----------------------------------------------------------------------------
  *  showPicker()     Opens the native picker where the browser allows it,
  *                   otherwise focuses the field. Needs a user gesture.
- *  focus() · blur()
- *  checkValidity() · reportValidity() · validity · validationMessage · form
- *
- *  Setting value never fires events (the now tag does, as a user edit).
+ *  focus() · blur()  As on native fields.
+ *  checkValidity() · reportValidity()  Constraint validation, as on native
+ *      fields.
+ * Setting value never fires events (the now tag does, as a user edit).
  *
  * ----------------------------------------------------------------------------
  * EVENTS (bubble, composed; once each, from the host)

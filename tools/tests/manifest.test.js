@@ -6,20 +6,23 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { build, entriesOf, enumOf } = require('../manifest');
+const { build, entriesOf, enumOf, sectionsOf } = require('../manifest');
 
 const ROOT = path.join(__dirname, '../..');
 const manifest = build(ROOT);
 const decl = (tag) => manifest.modules.flatMap((m) => m.declarations).find((d) => d.tagName === tag);
 
+// entriesOf also returns each entry's line index (for problem reports); drop it to compare.
+const plain = (entries) => entries.map(({ index, ...e }) => e);
+
 test('entries: names, a type column, continuation lines, several names', () => {
-  const e = entriesOf([
+  const e = plain(entriesOf([
     '  label         string   Visible label.',
     '                         Default "Value".',
     '  name · value · form   Form participation.',
     '  run(promiseOrFactory, { successHold? })   loading → success',
     '  A prose line that is not an entry.',
-  ]);
+  ]));
   assert.deepEqual(e[0], { names: ['label'], type: 'string', description: 'Visible label. Default "Value".' });
   assert.deepEqual(e[1].names, ['name', 'value', 'form']);
   assert.deepEqual(e[2].names, ['run(promiseOrFactory, { successHold? })']);
@@ -27,11 +30,11 @@ test('entries: names, a type column, continuation lines, several names', () => {
 });
 
 test('entries: several names with the description on the next lines', () => {
-  const e = entriesOf([
+  const e = plain(entriesOf([
     '  name · required · disabled',
     '                  Form participation.',
     '  size            sm · md (default) · lg',
-  ]);
+  ]));
   assert.deepEqual(e[0], { names: ['name', 'required', 'disabled'], description: 'Form participation.' });
   assert.deepEqual(e[1].names, ['size']);
 });
@@ -78,4 +81,65 @@ test('--check passes on a fresh file and fails on a stale one', () => {
   const r = run('--check');
   assert.equal(r.status, 1);
   assert.match(r.stderr, /out of date/);
+});
+
+/* ---- --strict: header problems the parser would otherwise skip ---------- */
+
+const reported = (fn) => {
+  const out = [];
+  fn((index, message) => out.push({ index, message }));
+  return out;
+};
+
+test('strict: an indented line that is no entry is reported, prose at indent 0 is not', () => {
+  const r = reported((report) => entriesOf([
+    '  indeterminate Partial state (one space).',
+    '  checkValidity() · reportValidity() · validity · validationMessage · form',
+    'Calls made before the element is connected are queued.',
+    '  label         Visible label.',
+  ], report));
+  assert.deepEqual(r.map((p) => p.index), [0, 1]);
+  assert.match(r[0].message, /not an entry/);
+});
+
+test('strict: a section title over two lines and an inline API heading are reported', () => {
+  const dash = '-'.repeat(30);
+  const r = reported((report) => sectionsOf([
+    dash, 'EVENTS (all bubble, all composed - they cross the Shadow DOM', 'boundary so ordinary listeners work)', dash,
+    '  kakao-popover-open   Fired after the popover opens.',
+    '',
+    'PROPERTIES: items (get / set).',
+  ], report));
+  assert.equal(r.length, 2);
+  assert.match(r[0].message, /spans two lines/);
+  assert.match(r[1].message, /API heading outside a dashed title/);
+});
+
+test('strict: every header in the repo follows the format', () => {
+  const problems = [];
+  build(ROOT, problems);
+  assert.deepEqual(problems.map((p) => `${p.file}:${p.line} ${p.message}`), []);
+});
+
+test('--strict names the file and line of an old title, a comma name and a name of the wrong kind', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'manifest-strict-'));
+  fs.cpSync(path.join(ROOT, 'components'), path.join(dir, 'components'), { recursive: true });
+  fs.copyFileSync(path.join(ROOT, 'index.html'), path.join(dir, 'index.html'));
+  fs.mkdirSync(path.join(dir, 'shared'));
+  fs.copyFileSync(path.join(ROOT, 'shared/tokens.css'), path.join(dir, 'shared/tokens.css'));
+  const run = (...a) => spawnSync(process.execPath, [path.join(ROOT, 'tools/manifest.js'), '--root', dir, ...a], { encoding: 'utf8' });
+  assert.equal(run('--strict').status, 0);
+  assert.equal(run().status, 0);
+  const f = path.join(dir, 'components/meter/meter.js');
+  let src = fs.readFileSync(f, 'utf8');
+  src = src.replace(' *  min · max   The range', ' *  min, max    The range');
+  src = src.replace(/\n \* PROPERTIES\n/, '\n * PUBLIC API\n');
+  fs.writeFileSync(f, src);
+  const line = src.split('\n').findIndex((l) => l === ' * PUBLIC API') + 1;
+  const r = run('--strict');
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /components\/meter\/meter\.js/);
+  assert.match(r.stderr, new RegExp(`  ${line}: section title "PUBLIC API" is not canonical`));
+  assert.match(r.stderr, /"min, max" is not an attribute name \(join names with " · ", not ", "\)/);
+  assert.equal(run('--check').status, 1, 'the default run is unchanged: it only fails when the file is stale');
 });

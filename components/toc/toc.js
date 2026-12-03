@@ -72,10 +72,23 @@
  *  collapse-below  CSS length for collapse="auto". Default "48rem".
  *  data-folded    Set by the component while the list is folded (for page CSS).
  *
- * PROPERTIES: items (get / set, same shapes as list-data); activeId (get / set:
- *             setting it marks an entry by hand until the reader scrolls).
- * METHODS:    refresh() reads the headings again; scrollToId(id) goes there.
- * KakaoToc.texts = { label } changes the default words for every toc.
+ * ----------------------------------------------------------------------------
+ * PROPERTIES
+ * ----------------------------------------------------------------------------
+ *  items       Get / set, same shapes as list-data.
+ *  activeId    Get / set: setting it marks an entry by hand until the reader
+ *              scrolls.
+ *
+ * ----------------------------------------------------------------------------
+ * METHODS
+ * ----------------------------------------------------------------------------
+ *  refresh()       Reads the headings again.
+ *  scrollToId(id)  Goes there.
+ *
+ * ----------------------------------------------------------------------------
+ * STATIC
+ * ----------------------------------------------------------------------------
+ *  KakaoToc.texts = { label }  Changes the default words for every toc.
  *
  * ----------------------------------------------------------------------------
  * BEHAVIOUR
@@ -95,6 +108,10 @@
  * ----------------------------------------------------------------------------
  *  toc-change   { id, title, level, previousId }  the current section changed
  *               (id null before the first section).
+ *
+ * ----------------------------------------------------------------------------
+ * TRIGGERS
+ * ----------------------------------------------------------------------------
  *  Trigger "section-change" { id, title } through KakaoComponents
  *  (shared/component-api.js), registered for discovery.
  *

@@ -41,6 +41,12 @@
  *  update(n)      Animate to the number n (the same as setting value).
  *
  * ----------------------------------------------------------------------------
+ * EVENTS (bubble, composed)
+ * ----------------------------------------------------------------------------
+ *  kakao-animated-number-complete  { value }  the digits have finished rolling
+ *                 to a new value (at once under reduced motion).
+ *
+ * ----------------------------------------------------------------------------
  * CSS CUSTOM PROPERTIES (defaults in the settings block; edit on construction.html)
  * ----------------------------------------------------------------------------
  *  --kakao-animated-number-font-family / -font-size / -font-weight / -color / -duration

@@ -70,10 +70,10 @@
  *                    buttons, the text field is read-only.
  *  required          At least one tag (valueMissing otherwise).
  *
- *  data-* attributes on the host are mirrored onto the inner text field.
+ * data-* attributes on the host are mirrored onto the inner text field.
  *
  * ----------------------------------------------------------------------------
- * PUBLIC API
+ * PROPERTIES
  * ----------------------------------------------------------------------------
  *  value          Get / set the tags as one string: comma-joined, or a JSON
  *                 array when a tag contains a comma. Setting parses like the
@@ -81,16 +81,22 @@
  *  values         Get / set the tags as an array of strings.
  *  suggestions    Get / set the suggestions (array of strings). Wins over
  *                 list-data.
+ *  text           The text typed in the field right now (read only).
+ *  validity · validationMessage · form  As on native fields.
+ *
+ * Calls through the API never fire events.
+ *
+ * ----------------------------------------------------------------------------
+ * METHODS
+ * ----------------------------------------------------------------------------
  *  add(text)      Adds a tag as if typed (refused when empty, a duplicate or
  *                 over max-tags); returns true when it was added.
  *  remove(text)   Removes the first tag equal to text (ignoring case);
  *                 returns true when one was removed.
  *  clear()        Removes every tag.
- *  text           The text typed in the field right now (read only).
- *  focus() · blur()
- *  checkValidity() · reportValidity() · validity · validationMessage · form
- *
- *  Calls through the API never fire events.
+ *  focus() · blur()  As on native fields.
+ *  checkValidity() · reportValidity()  Constraint validation, as on native
+ *      fields.
  *
  * ----------------------------------------------------------------------------
  * EVENTS (bubble, composed)

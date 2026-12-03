@@ -34,15 +34,15 @@
  * ----------------------------------------------------------------------------
  *  value   The colour to paint. Without it, the text content is painted.
  *
- *  Any CSS <color> works: hex (3/4/6/8 digits), rgb(), hsl(), hwb(), lab(),
- *  lch(), oklab(), oklch(), color(), color-mix(), named colours,
- *  transparent, currentColor (the colour of the text around the element)
- *  and var(--…). The swatch has a 1px inset ring, so it shows on any fill,
- *  and sits on a checkerboard, so transparency reads. A value that is not a
- *  colour paints nothing: the swatch becomes an empty dashed box with a
- *  slash and the element gets the custom state :state(invalid). A var()
- *  that is not defined cannot be detected; it shows as transparent.
- *  The text and the value are watched: changing either repaints.
+ * Any CSS <color> works: hex (3/4/6/8 digits), rgb(), hsl(), hwb(), lab(),
+ * lch(), oklab(), oklch(), color(), color-mix(), named colours,
+ * transparent, currentColor (the colour of the text around the element)
+ * and var(--…). The swatch has a 1px inset ring, so it shows on any fill,
+ * and sits on a checkerboard, so transparency reads. A value that is not a
+ * colour paints nothing: the swatch becomes an empty dashed box with a
+ * slash and the element gets the custom state :state(invalid). A var()
+ * that is not defined cannot be detected; it shows as transparent.
+ * The text and the value are watched: changing either repaints.
  *
  * ----------------------------------------------------------------------------
  * SLOTS

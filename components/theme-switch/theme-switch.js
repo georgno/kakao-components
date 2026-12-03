@@ -54,10 +54,14 @@
  *  disabled     Blocks switching.
  *
  * ----------------------------------------------------------------------------
- * PUBLIC API
+ * PROPERTIES
  * ----------------------------------------------------------------------------
  *  theme                       Get / set the current theme by value (no ripple).
  *  themes                      The normalized theme list (read only).
+ *
+ * ----------------------------------------------------------------------------
+ * METHODS
+ * ----------------------------------------------------------------------------
  *  setTheme(value, options?)   options: { animate?: boolean, fade?: boolean,
  *                              x?, y?, storageKey?, source? } - x / y (viewport
  *                              px) is where the ripple starts; fade: true
@@ -69,13 +73,16 @@
  *                              reported on theme-change (see EVENTS).
  *  next(options?)              Switch to the following theme.
  *
+ * Calls made before the element is connected are queued.
+ *
+ * ----------------------------------------------------------------------------
+ * STATIC
+ * ----------------------------------------------------------------------------
  *  Page-level, for other controls (e.g. a <kakao-button> menu of themes):
  *    customElements.get('kakao-theme-switch').setTheme(value, { x, y, animate? })
  *    customElements.get('kakao-theme-switch').current()   → the theme on <html>
  *  Any theme in shared/themes.css can be set this way, also one that is not
  *  in a switch's list (the switch then shows the icon of its colour scheme).
- *
- *  Calls made before the element is connected are queued.
  *
  * ----------------------------------------------------------------------------
  * THEME PICKER (a <kakao-step-switch> as the theme switcher)
@@ -124,7 +131,7 @@
  * as a "theme-change" trigger, so components can react without knowing about
  * the switch:
  *
- *   KakaoComponents.on('theme-change', (detail) => { … detail.color … });
+ *       KakaoComponents.on('theme-change', (detail) => { … detail.color … });
  *
  * Two more triggers frame an animated switch (a ripple or a colour fade; none
  * for a theme that changes at once): "theme-transition-start" right before it

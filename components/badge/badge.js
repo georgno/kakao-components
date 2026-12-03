@@ -35,9 +35,9 @@
  *  tone      neutral (default) · primary · success · warning · danger · ink
  *  outline   Hairline border, muted text, no fill (ignores tone).
  *
- *  Soft tones (primary, success, warning, danger) tint the surface with the tone colour
- *  and pull the text towards the theme's text colour, so they stay readable in
- *  every theme. Write the text in sentence case; it is never transformed.
+ * Soft tones (primary, success, warning, danger) tint the surface with the tone colour
+ * and pull the text towards the theme's text colour, so they stay readable in
+ * every theme. Write the text in sentence case; it is never transformed.
  *
  * ----------------------------------------------------------------------------
  * SLOTS

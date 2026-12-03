@@ -479,6 +479,16 @@
               "kind": "method",
               "name": "show",
               "description": "Shows the alert (fades in) and restarts its timer."
+            },
+            {
+              "kind": "method",
+              "name": "hide",
+              "description": "Requests hiding, reason \"method\"."
+            },
+            {
+              "kind": "method",
+              "name": "close",
+              "description": "Requests hiding, reason \"method\"."
             }
           ],
           "events": [
@@ -684,6 +694,15 @@
                   "name": "n"
                 }
               ]
+            }
+          ],
+          "events": [
+            {
+              "name": "kakao-animated-number-complete",
+              "description": "{ value }  the digits have finished rolling to a new value (at once under reduced motion).",
+              "type": {
+                "text": "CustomEvent<{ value }>"
+              }
             }
           ],
           "cssProperties": [
@@ -1026,6 +1045,11 @@
               ]
             },
             {
+              "kind": "method",
+              "name": "toggle",
+              "description": "Open it when closed, close it when open."
+            },
+            {
               "kind": "field",
               "name": "isOpen",
               "description": "Getter, boolean."
@@ -1265,11 +1289,17 @@
           "events": [
             {
               "name": "avatar-load",
-              "description": "the image has loaded and is shown. detail: { src }"
+              "description": "{ src }  the image has loaded and is shown.",
+              "type": {
+                "text": "CustomEvent<{ src }>"
+              }
             },
             {
               "name": "avatar-error",
-              "description": "the image failed; the fallback stays. detail: { src }"
+              "description": "{ src }  the image failed; the fallback stays.",
+              "type": {
+                "text": "CustomEvent<{ src }>"
+              }
             }
           ],
           "slots": [
@@ -1677,6 +1707,13 @@
             {
               "name": "label",
               "description": "Accessible name of the navigation landmark. Default \"Breadcrumb\"."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "items",
+              "description": "Get / set, same shapes as list-data."
             }
           ],
           "events": [
@@ -2671,6 +2708,10 @@
               "description": "Checked state; reflected when the user toggles."
             },
             {
+              "name": "indeterminate",
+              "description": "Partial state (a dash); cleared as soon as the user clicks."
+            },
+            {
               "name": "disabled",
               "description": "Form participation."
             },
@@ -2719,6 +2760,41 @@
               "kind": "field",
               "name": "value",
               "description": "Property mirrors."
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "blur",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "description": "Constraint validation, as on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "description": "Constraint validation, as on native fields."
             }
           ],
           "events": [
@@ -2863,6 +2939,14 @@
             {
               "name": "href",
               "description": "Renders the label as a real link; target and rel pass through."
+            },
+            {
+              "name": "target",
+              "description": "Passed to the link of an href chip."
+            },
+            {
+              "name": "rel",
+              "description": "Passed to the link of an href chip."
             },
             {
               "name": "action",
@@ -3529,19 +3613,19 @@
               "description": "True when every box is filled (read only)."
             },
             {
-              "kind": "method",
-              "name": "clear",
-              "description": "Empties the value (no events) and keeps focus where it is."
+              "kind": "field",
+              "name": "validity",
+              "description": "As on native fields."
             },
             {
-              "kind": "method",
-              "name": "focus",
-              "description": "focus() goes to the first empty box."
+              "kind": "field",
+              "name": "validationMessage",
+              "description": "As on native fields."
             },
             {
-              "kind": "method",
-              "name": "blur",
-              "description": "focus() goes to the first empty box."
+              "kind": "field",
+              "name": "form",
+              "description": "As on native fields."
             },
             {
               "kind": "field",
@@ -3562,6 +3646,31 @@
               "kind": "field",
               "name": "name",
               "description": "Property mirrors."
+            },
+            {
+              "kind": "method",
+              "name": "clear",
+              "description": "Empties the value (no events) and keeps focus where it is."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "description": "focus() goes to the first empty box."
+            },
+            {
+              "kind": "method",
+              "name": "blur",
+              "description": "focus() goes to the first empty box."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "description": "Constraint validation, as on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "description": "Constraint validation, as on native fields."
             }
           ],
           "events": [
@@ -3575,7 +3684,10 @@
             },
             {
               "name": "code-complete",
-              "description": "every box is filled after a user edit: { value }"
+              "description": "{ value }  every box is filled after a user edit",
+              "type": {
+                "text": "CustomEvent<{ value }>"
+              }
             }
           ],
           "cssProperties": [
@@ -3880,6 +3992,16 @@
               "kind": "field",
               "name": "value",
               "description": "Get / set (any CSS colour in, normalised hex out)."
+            },
+            {
+              "kind": "method",
+              "name": "open",
+              "description": "Show / hide the picker (close(false) reverts)."
+            },
+            {
+              "kind": "method",
+              "name": "close",
+              "description": "Show / hide the picker (close(false) reverts)."
             }
           ],
           "events": [
@@ -3903,6 +4025,20 @@
               "description": "{ value, previous }                       with every change",
               "type": {
                 "text": "CustomEvent<{ value, previous }>"
+              }
+            },
+            {
+              "name": "color-open",
+              "description": "{}  the picker opened or closed",
+              "type": {
+                "text": "CustomEvent<{}>"
+              }
+            },
+            {
+              "name": "color-close",
+              "description": "{}  the picker opened or closed",
+              "type": {
+                "text": "CustomEvent<{}>"
               }
             }
           ],
@@ -4135,6 +4271,26 @@
               "description": "Get / set the suggestions (same shape as list-data). Wins over list-data and child elements."
             },
             {
+              "kind": "field",
+              "name": "isOpen",
+              "description": "The list."
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "description": "As on native fields."
+            },
+            {
               "kind": "method",
               "name": "open",
               "description": "The list."
@@ -4145,9 +4301,24 @@
               "description": "The list."
             },
             {
-              "kind": "field",
-              "name": "isOpen",
-              "description": "The list."
+              "kind": "method",
+              "name": "focus",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "blur",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "description": "Constraint validation, as on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "description": "Constraint validation, as on native fields."
             }
           ],
           "events": [
@@ -4172,6 +4343,14 @@
               "type": {
                 "text": "CustomEvent<{ value }>"
               }
+            },
+            {
+              "name": "combobox-open",
+              "description": "the list opened or closed"
+            },
+            {
+              "name": "combobox-close",
+              "description": "the list opened or closed"
             }
           ],
           "cssProperties": [
@@ -4379,6 +4558,21 @@
           ],
           "members": [
             {
+              "kind": "field",
+              "name": "isOpen",
+              "description": "true while open"
+            },
+            {
+              "kind": "field",
+              "name": "commands",
+              "description": "the commands as an array (get / set; wins over list-data until that changes)"
+            },
+            {
+              "kind": "field",
+              "name": "recentIds",
+              "description": "ids of the remembered commands, newest first (read only)"
+            },
+            {
               "kind": "method",
               "name": "open",
               "description": "open, optionally with a query filled in",
@@ -4397,21 +4591,6 @@
               "kind": "method",
               "name": "toggle",
               "description": "open or close"
-            },
-            {
-              "kind": "field",
-              "name": "isOpen",
-              "description": "true while open"
-            },
-            {
-              "kind": "field",
-              "name": "commands",
-              "description": "the commands as an array (get / set; wins over list-data until that changes)"
-            },
-            {
-              "kind": "field",
-              "name": "recentIds",
-              "description": "ids of the remembered commands, newest first (read only)"
             }
           ],
           "events": [
@@ -4993,9 +5172,44 @@
               "description": "Get / set the type."
             },
             {
+              "kind": "field",
+              "name": "validity",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "description": "As on native fields."
+            },
+            {
               "kind": "method",
               "name": "showPicker",
               "description": "Opens the native picker where the browser allows it, otherwise focuses the field. Needs a user gesture."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "blur",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "description": "Constraint validation, as on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "description": "Constraint validation, as on native fields."
             }
           ],
           "events": [
@@ -5377,6 +5591,11 @@
                   "name": "returnValue?"
                 }
               ]
+            },
+            {
+              "kind": "method",
+              "name": "toggle",
+              "description": "Open it when closed, close it when open."
             },
             {
               "kind": "field",
@@ -5976,6 +6195,19 @@
             },
             {
               "kind": "method",
+              "name": "show",
+              "description": "options: { focus = true }. Shows the given errors instead: [{ field, message, label }]. field is an element, an id or omitted (a line without a link); label defaults to the field's.",
+              "parameters": [
+                {
+                  "name": "errors"
+                },
+                {
+                  "name": "options?"
+                }
+              ]
+            },
+            {
+              "kind": "method",
               "name": "clear",
               "description": "Empties and hides the summary."
             }
@@ -6141,6 +6373,13 @@
               "description": "Blocks picking, dropping and removing."
             },
             {
+              "name": "horizontal",
+              "description": "Boolean. Puts the file list beside the drop area instead of below it. Falls back to stacked when the component is narrower than 34rem.",
+              "type": {
+                "text": "boolean"
+              }
+            },
+            {
               "name": "name",
               "description": "Form field name. The element is form-associated: every file is submitted under this name, and form.reset() clears the list."
             }
@@ -6150,6 +6389,16 @@
               "kind": "field",
               "name": "files",
               "description": "Array<File> currently in the list (read-only copy)."
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "description": "Property mirrors of the attributes."
+            },
+            {
+              "kind": "field",
+              "name": "multiple",
+              "description": "Property mirrors of the attributes."
             },
             {
               "kind": "method",
@@ -6912,6 +7161,54 @@
               "description": "No summary line."
             },
             {
+              "name": "label",
+              "description": "Passed to the table the grid creates."
+            },
+            {
+              "name": "row-key",
+              "description": "Passed to the table the grid creates."
+            },
+            {
+              "name": "selectable",
+              "description": "Passed to the table the grid creates."
+            },
+            {
+              "name": "selection-name",
+              "description": "Passed to the table the grid creates."
+            },
+            {
+              "name": "striped",
+              "description": "Passed to the table the grid creates."
+            },
+            {
+              "name": "dense",
+              "description": "Passed to the table the grid creates."
+            },
+            {
+              "name": "bordered",
+              "description": "Passed to the table the grid creates."
+            },
+            {
+              "name": "sticky-header",
+              "description": "Passed to the table the grid creates."
+            },
+            {
+              "name": "scroll",
+              "description": "Passed to the table the grid creates."
+            },
+            {
+              "name": "layout",
+              "description": "Passed to the table the grid creates."
+            },
+            {
+              "name": "loading",
+              "description": "Passed to the table the grid creates."
+            },
+            {
+              "name": "loading-rows",
+              "description": "Passed to the table the grid creates."
+            },
+            {
               "name": "empty-text",
               "description": "Passed to the table the grid creates (sort only at the start, and when the attribute changes). A kakao-table written inside is used as it is."
             },
@@ -7401,11 +7698,17 @@
           "events": [
             {
               "name": "image-load",
-              "description": "the image has loaded and is shown. detail: { src, currentSrc, naturalWidth, naturalHeight }"
+              "description": "{ src, currentSrc, naturalWidth, naturalHeight }  the image has loaded and is shown.",
+              "type": {
+                "text": "CustomEvent<{ src, currentSrc, naturalWidth, naturalHeight }>"
+              }
             },
             {
               "name": "image-error",
-              "description": "the image failed; the error state is shown. detail: { src }"
+              "description": "{ src }  the image failed; the error state is shown.",
+              "type": {
+                "text": "CustomEvent<{ src }>"
+              }
             }
           ],
           "slots": [
@@ -7748,7 +8051,10 @@
             },
             {
               "name": "scroll-end",
-              "description": "the list reached its top or bottom"
+              "description": "{ edge }  the list reached its top or bottom (edge: top · bottom)",
+              "type": {
+                "text": "CustomEvent<{ edge }>"
+              }
             }
           ],
           "cssProperties": [
@@ -7924,6 +8230,16 @@
           ],
           "members": [
             {
+              "kind": "field",
+              "name": "items",
+              "description": "the items as an array (get / set)"
+            },
+            {
+              "kind": "field",
+              "name": "isOpen",
+              "description": "true while open"
+            },
+            {
               "kind": "method",
               "name": "open",
               "description": "open against an element (default: the trigger)",
@@ -7952,20 +8268,23 @@
               "description": "close"
             },
             {
-              "kind": "field",
-              "name": "items",
-              "description": "the items as an array (get / set)"
-            },
-            {
-              "kind": "field",
-              "name": "isOpen",
-              "description": "true while open"
+              "kind": "method",
+              "name": "toggle",
+              "description": "open or close",
+              "parameters": [
+                {
+                  "name": "anchorEl?"
+                }
+              ]
             }
           ],
           "events": [
             {
               "name": "menu-select",
-              "description": "an item was picked: { value, item, checked }. `item` is the entry from list-data, `checked` the new state of a checkbox or radio item. Cancelable: preventDefault() keeps the menu open, leaves the check as it was and stops a link."
+              "description": "{ value, item, checked }  an item was picked. `item` is the entry from list-data, `checked` the new state of a checkbox or radio item. Cancelable: preventDefault() keeps the menu open, leaves the check as it was and stops a link.",
+              "type": {
+                "text": "CustomEvent<{ value, item, checked }>"
+              }
             },
             {
               "name": "menu-open",
@@ -8161,6 +8480,22 @@
               "description": "Current amount, default 0, clamped to min…max."
             },
             {
+              "name": "min",
+              "description": "The range, default 0 and 1 (as native). max below min = min."
+            },
+            {
+              "name": "max",
+              "description": "The range, default 0 and 1 (as native). max below min = min."
+            },
+            {
+              "name": "low",
+              "description": "Region boundaries: low defaults to min (clamped to min…max), high to max (clamped to low…max)."
+            },
+            {
+              "name": "high",
+              "description": "Region boundaries: low defaults to min (clamped to min…max), high to max (clamped to low…max)."
+            },
+            {
               "name": "optimum",
               "description": "Where the best value lies, default the middle of the range. Decides which region is good, as on native <meter>: low < optimum < high: low…high good, outside so-so optimum <= low:       up to low good, up to high so-so, above bad optimum >= high:      from high good, from low so-so, below bad good = success colour, so-so = warning, bad = danger."
             },
@@ -8190,6 +8525,36 @@
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "value",
+              "description": "numbers (clamped), reflect the attributes."
+            },
+            {
+              "kind": "field",
+              "name": "min",
+              "description": "numbers (clamped), reflect the attributes."
+            },
+            {
+              "kind": "field",
+              "name": "max",
+              "description": "numbers (clamped), reflect the attributes."
+            },
+            {
+              "kind": "field",
+              "name": "low",
+              "description": "numbers (clamped), reflect the attributes."
+            },
+            {
+              "kind": "field",
+              "name": "high",
+              "description": "numbers (clamped), reflect the attributes."
+            },
+            {
+              "kind": "field",
+              "name": "optimum",
+              "description": "numbers (clamped), reflect the attributes."
+            },
             {
               "kind": "field",
               "name": "position",
@@ -8974,6 +9339,78 @@
               "description": "Accessible name of the navigation landmark. Default \"Pagination\". Give each pager on a page its own when there are several."
             }
           ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "page",
+              "description": "Get / set."
+            },
+            {
+              "kind": "field",
+              "name": "pageSize",
+              "description": "Get / set."
+            },
+            {
+              "kind": "field",
+              "name": "totalPages",
+              "description": "Get; set writes total-pages."
+            },
+            {
+              "kind": "field",
+              "name": "totalItems",
+              "description": "Get / set."
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "description": "Get / set."
+            },
+            {
+              "kind": "field",
+              "name": "from",
+              "description": "1-based item range of the page, or null."
+            },
+            {
+              "kind": "field",
+              "name": "to",
+              "description": "1-based item range of the page, or null."
+            },
+            {
+              "kind": "field",
+              "name": "compact",
+              "description": "Read only: the compact form is showing."
+            },
+            {
+              "kind": "method",
+              "name": "next",
+              "description": "Each returns true when the page changed."
+            },
+            {
+              "kind": "method",
+              "name": "previous",
+              "description": "Each returns true when the page changed."
+            },
+            {
+              "kind": "method",
+              "name": "first",
+              "description": "Each returns true when the page changed."
+            },
+            {
+              "kind": "method",
+              "name": "last",
+              "description": "Each returns true when the page changed."
+            },
+            {
+              "kind": "method",
+              "name": "goTo",
+              "description": "Each returns true when the page changed.",
+              "parameters": [
+                {
+                  "name": "page"
+                }
+              ]
+            }
+          ],
           "events": [
             {
               "name": "page-change",
@@ -9289,6 +9726,26 @@
             },
             {
               "kind": "field",
+              "name": "validity",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
               "name": "disabled",
               "description": "Property mirrors."
             },
@@ -9306,6 +9763,31 @@
               "kind": "field",
               "name": "name",
               "description": "Property mirrors."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "description": "Constraint validation, as on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "description": "Constraint validation, as on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "blur",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "select",
+              "description": "As on native fields."
             }
           ],
           "events": [
@@ -9322,6 +9804,13 @@
               "description": "{ visible } the show / hide button was used",
               "type": {
                 "text": "CustomEvent<{ visible }>"
+              }
+            },
+            {
+              "name": "password-input-requirements",
+              "description": "{ met, total, requirements: [{ label, met }] } the set of met requirements changed (on edits and when the requirements change)",
+              "type": {
+                "text": "CustomEvent<{ met, total, requirements: [{ label, met }] }>"
               }
             }
           ],
@@ -9670,6 +10159,29 @@
               "description": "Forces a recalculation of position. Called automatically on resize/scroll; exposed for manual use after layout changes you control (e.g. content mutated via the default slot)."
             }
           ],
+          "events": [
+            {
+              "name": "kakao-popover-open",
+              "description": "{ name, trigger }  Fired after the popover opens.",
+              "type": {
+                "text": "CustomEvent<{ name, trigger }>"
+              }
+            },
+            {
+              "name": "kakao-popover-close",
+              "description": "{ name, trigger }  Fired after the popover closes.",
+              "type": {
+                "text": "CustomEvent<{ name, trigger }>"
+              }
+            },
+            {
+              "name": "kakao-popover-item-select",
+              "description": "{ name, index, label, value }  Fired when a list-data row is activated (click or Enter/Space while focused).",
+              "type": {
+                "text": "CustomEvent<{ name, index, label, value }>"
+              }
+            }
+          ],
           "slots": [
             {
               "name": "content",
@@ -9836,6 +10348,16 @@
               "kind": "field",
               "name": "value",
               "description": "number, or null while indeterminate. Setting null removes the attribute (indeterminate)."
+            },
+            {
+              "kind": "field",
+              "name": "max",
+              "description": "numbers, reflect the attributes."
+            },
+            {
+              "kind": "field",
+              "name": "segments",
+              "description": "numbers, reflect the attributes."
             },
             {
               "kind": "field",
@@ -10075,6 +10597,21 @@
               "description": "Property mirrors."
             },
             {
+              "kind": "field",
+              "name": "validity",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "description": "As on native fields."
+            },
+            {
               "kind": "method",
               "name": "getData",
               "description": "Deep copy of the options."
@@ -10093,6 +10630,16 @@
               "kind": "method",
               "name": "focus",
               "description": "Focus the checked option (or the first one)."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "description": "Constraint validation, as on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "description": "Constraint validation, as on native fields."
             }
           ],
           "events": [
@@ -10304,6 +10851,39 @@
               "description": "Get / set one end (clamped, kept apart)."
             },
             {
+              "kind": "field",
+              "name": "name",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "setValue",
+              "description": "Set both ends.",
+              "parameters": [
+                {
+                  "name": "low"
+                },
+                {
+                  "name": "high"
+                }
+              ]
+            },
+            {
               "kind": "method",
               "name": "getValue",
               "description": "{ low, high }"
@@ -10317,6 +10897,16 @@
                   "name": "opts"
                 }
               ]
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "description": "As on native fields."
             }
           ],
           "events": [
@@ -10614,6 +11204,21 @@
               "description": "Property mirrors."
             },
             {
+              "kind": "field",
+              "name": "validity",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "description": "As on native fields."
+            },
+            {
               "kind": "method",
               "name": "clear",
               "description": "Remove the rating (no events)."
@@ -10622,6 +11227,16 @@
               "kind": "method",
               "name": "focus",
               "description": "Focus the checked option (or the first one)."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "description": "Constraint validation, as on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "description": "Constraint validation, as on native fields."
             }
           ],
           "events": [
@@ -10993,6 +11608,26 @@
               "description": "Get / set the options (same shape as list-data). Wins over list-data and child elements."
             },
             {
+              "kind": "field",
+              "name": "isOpen",
+              "description": "The panel."
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "description": "As on native fields."
+            },
+            {
               "kind": "method",
               "name": "open",
               "description": "The panel."
@@ -11003,14 +11638,19 @@
               "description": "The panel."
             },
             {
-              "kind": "field",
-              "name": "isOpen",
-              "description": "The panel."
-            },
-            {
               "kind": "method",
               "name": "focus",
               "description": "Focus the trigger."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "description": "Constraint validation, as on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "description": "Constraint validation, as on native fields."
             }
           ],
           "events": [
@@ -11028,6 +11668,14 @@
               "type": {
                 "text": "CustomEvent<{ value, values, previous }>"
               }
+            },
+            {
+              "name": "select-open",
+              "description": "the list opened or closed"
+            },
+            {
+              "name": "select-close",
+              "description": "the list opened or closed"
             }
           ],
           "cssProperties": [
@@ -11429,6 +12077,14 @@
             {
               "name": "href",
               "description": "The whole row is a link to this address, with a chevron at the end. target and rel are passed to the link."
+            },
+            {
+              "name": "target",
+              "description": "Passed to the link of an href row."
+            },
+            {
+              "name": "rel",
+              "description": "Passed to the link of an href row."
             },
             {
               "name": "action",
@@ -12662,6 +13318,36 @@
           ],
           "members": [
             {
+              "kind": "field",
+              "name": "value",
+              "description": "Property mirror of the \"value\" attribute."
+            },
+            {
+              "kind": "field",
+              "name": "thumbDrag",
+              "description": "Property mirrors."
+            },
+            {
+              "kind": "field",
+              "name": "showLabels",
+              "description": "Property mirrors."
+            },
+            {
+              "kind": "field",
+              "name": "showTicks",
+              "description": "Property mirrors."
+            },
+            {
+              "kind": "field",
+              "name": "colorShift",
+              "description": "Property mirrors."
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "description": "Property mirrors."
+            },
+            {
               "kind": "method",
               "name": "setData",
               "description": "Replace all steps (same shape as list-data). While it works the host has aria-busy=\"true\".",
@@ -12685,11 +13371,6 @@
                   "name": "value"
                 }
               ]
-            },
-            {
-              "kind": "field",
-              "name": "value",
-              "description": "Property mirror of the \"value\" attribute."
             },
             {
               "kind": "method",
@@ -13001,6 +13682,48 @@
               "description": "Accessible name of the list. Default \"Progress\"."
             }
           ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "steps",
+              "description": "Get / set, same shapes as list-data."
+            },
+            {
+              "kind": "field",
+              "name": "current",
+              "description": "Index, get / set."
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "description": "The current step's value, or null."
+            },
+            {
+              "kind": "field",
+              "name": "compact",
+              "description": "Read only: whether the compact form is showing."
+            },
+            {
+              "kind": "method",
+              "name": "next",
+              "description": "Each returns true when the current step changed. next() on the last step finishes the flow."
+            },
+            {
+              "kind": "method",
+              "name": "previous",
+              "description": "Each returns true when the current step changed. next() on the last step finishes the flow."
+            },
+            {
+              "kind": "method",
+              "name": "goTo",
+              "description": "Each returns true when the current step changed. next() on the last step finishes the flow.",
+              "parameters": [
+                {
+                  "name": "indexOrValue"
+                }
+              ]
+            }
+          ],
           "events": [
             {
               "name": "step-select",
@@ -13271,6 +13994,99 @@
               }
             }
           ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "disabled",
+              "description": "Mirror the attributes of the same names (get / set)."
+            },
+            {
+              "kind": "field",
+              "name": "orientation",
+              "description": "Mirror the attributes of the same names (get / set)."
+            },
+            {
+              "kind": "field",
+              "name": "thumbDrag",
+              "description": "Mirror the attributes of the same names (get / set)."
+            },
+            {
+              "kind": "field",
+              "name": "loadingDelay",
+              "description": "Mirror the attributes of the same names (get / set)."
+            },
+            {
+              "kind": "field",
+              "name": "async",
+              "description": "Mirror the attributes of the same names (get / set)."
+            },
+            {
+              "kind": "field",
+              "name": "colorLabels",
+              "description": "Mirror the attributes of the same names (get / set)."
+            },
+            {
+              "kind": "method",
+              "name": "setData",
+              "description": "Replace the full set of switches (each item { name, label, checked, disabled }). Triggers aria-busy during update.",
+              "parameters": [
+                {
+                  "name": "items"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "getData",
+              "description": "Returns a deep copy of current switch state (the same shape)."
+            },
+            {
+              "kind": "method",
+              "name": "setChecked",
+              "description": "Programmatically set a single switch's checked state (fires change event just like a user interaction would).",
+              "parameters": [
+                {
+                  "name": "index"
+                },
+                {
+                  "name": "checked"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "requestToggle",
+              "description": "Toggles a switch the way a tap would (with async: switch-request, the loader, the spring back on failure), but never moves focus and sends no click, so an open menu or popover elsewhere stays open. checked defaults to the opposite of the current state. For scripted demos and remote controls; setChecked() is the silent, immediate setter.",
+              "parameters": [
+                {
+                  "name": "index"
+                },
+                {
+                  "name": "checked?"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "scrollBy",
+              "description": "Scrolls the internal switch list by `amount` pixels (useful when the group overflows its container in horizontal orientation).",
+              "parameters": [
+                {
+                  "name": "amount"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "focusSwitch",
+              "description": "Moves roving-tabindex focus to the switch at `index`.",
+              "parameters": [
+                {
+                  "name": "index"
+                }
+              ]
+            }
+          ],
           "events": [
             {
               "name": "switch-change",
@@ -13305,6 +14121,13 @@
               "description": "detail: { name, index, progress, overdrag } Fired on every pointer move while dragging. progress runs from 0 (thumb at the off end) to 1 (thumb at the on end). overdrag is 0 while the pointer is within the track, and eases towards -1 (past the off end) or +1 (past the on end) the further the pointer goes beyond it.",
               "type": {
                 "text": "CustomEvent<{ name, index, progress, overdrag }>"
+              }
+            },
+            {
+              "name": "switch-drag-end",
+              "description": "detail: { name, index, checked, changed, cancelled } Fired when the drag is released or cancelled. If the state changed, \"switch-change\" fires first.",
+              "type": {
+                "text": "CustomEvent<{ name, index, checked, changed, cancelled }>"
               }
             },
             {
@@ -14129,6 +14952,26 @@
               "description": "Get / set the suggestions (array of strings). Wins over list-data."
             },
             {
+              "kind": "field",
+              "name": "text",
+              "description": "The text typed in the field right now (read only)."
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "description": "As on native fields."
+            },
+            {
               "kind": "method",
               "name": "add",
               "description": "Adds a tag as if typed (refused when empty, a duplicate or over max-tags); returns true when it was added.",
@@ -14154,9 +14997,24 @@
               "description": "Removes every tag."
             },
             {
-              "kind": "field",
-              "name": "text",
-              "description": "The text typed in the field right now (read only)."
+              "kind": "method",
+              "name": "focus",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "blur",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "description": "Constraint validation, as on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "description": "Constraint validation, as on native fields."
             }
           ],
           "events": [
@@ -14467,6 +15325,31 @@
               "description": "Get / set the value."
             },
             {
+              "kind": "field",
+              "name": "validity",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "description": "Property mirrors."
+            },
+            {
+              "kind": "field",
+              "name": "readOnly",
+              "description": "Property mirrors."
+            },
+            {
               "kind": "method",
               "name": "focus",
               "description": "Forwarded to the field."
@@ -14478,18 +15361,18 @@
             },
             {
               "kind": "method",
+              "name": "checkValidity",
+              "description": "Constraint validation, as on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "description": "Constraint validation, as on native fields."
+            },
+            {
+              "kind": "method",
               "name": "select",
               "description": "Select the whole value."
-            },
-            {
-              "kind": "field",
-              "name": "disabled",
-              "description": "Property mirrors."
-            },
-            {
-              "kind": "field",
-              "name": "readOnly",
-              "description": "Property mirrors."
             }
           ],
           "events": [
@@ -14503,7 +15386,10 @@
             },
             {
               "name": "text-input-clear",
-              "description": "the clear button was pressed: { value, previous }"
+              "description": "{ value, previous }  the clear button was pressed",
+              "type": {
+                "text": "CustomEvent<{ value, previous }>"
+              }
             }
           ],
           "slots": [
@@ -14719,6 +15605,21 @@
             },
             {
               "kind": "field",
+              "name": "validity",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
               "name": "disabled",
               "description": "Property mirrors."
             },
@@ -14726,6 +15627,31 @@
               "kind": "field",
               "name": "readOnly",
               "description": "Property mirrors."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "blur",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "select",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "description": "Constraint validation, as on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "description": "Constraint validation, as on native fields."
             }
           ],
           "events": [
@@ -15157,9 +16083,44 @@
               "description": "Mirror the attributes."
             },
             {
+              "kind": "field",
+              "name": "validity",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "description": "As on native fields."
+            },
+            {
               "kind": "method",
               "name": "showPicker",
               "description": "Opens the native picker where the browser allows it, otherwise focuses the field. Needs a user gesture."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "blur",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "description": "Constraint validation, as on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "description": "Constraint validation, as on native fields."
             }
           ],
           "events": [
@@ -15508,6 +16469,33 @@
               "description": "Set by the component while the list is folded (for page CSS)."
             }
           ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "items",
+              "description": "Get / set, same shapes as list-data."
+            },
+            {
+              "kind": "field",
+              "name": "activeId",
+              "description": "Get / set: setting it marks an entry by hand until the reader scrolls."
+            },
+            {
+              "kind": "method",
+              "name": "refresh",
+              "description": "Reads the headings again."
+            },
+            {
+              "kind": "method",
+              "name": "scrollToId",
+              "description": "Goes there.",
+              "parameters": [
+                {
+                  "name": "id"
+                }
+              ]
+            }
+          ],
           "events": [
             {
               "name": "toc-change",
@@ -15706,6 +16694,34 @@
               }
             }
           ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "show",
+              "description": "Show or hide a dedicated tooltip."
+            },
+            {
+              "kind": "method",
+              "name": "hide",
+              "description": "Show or hide a dedicated tooltip."
+            }
+          ],
+          "events": [
+            {
+              "name": "tooltip-show",
+              "description": "{ text, reason }   reason: hover | focus | touch | api",
+              "type": {
+                "text": "CustomEvent<{ text, reason }>"
+              }
+            },
+            {
+              "name": "tooltip-hide",
+              "description": "{ text, reason }",
+              "type": {
+                "text": "CustomEvent<{ text, reason }>"
+              }
+            }
+          ],
           "slots": [
             {
               "name": "",
@@ -15842,6 +16858,86 @@
             {
               "name": "disabled",
               "description": "Nothing can be focused, opened or selected; nothing is sent."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "nodes",
+              "description": "Get / set, the list-data shapes."
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "description": "Get / set, an array of selected ids; a string for one."
+            },
+            {
+              "kind": "field",
+              "name": "loadChildren",
+              "description": "A function (node) => array or Promise of an array, called when a lazy node opens."
+            },
+            {
+              "kind": "method",
+              "name": "expand",
+              "description": "Open, close or flip one node.",
+              "parameters": [
+                {
+                  "name": "id"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "collapse",
+              "description": "Open, close or flip one node.",
+              "parameters": [
+                {
+                  "name": "id"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "toggle",
+              "description": "Open, close or flip one node.",
+              "parameters": [
+                {
+                  "name": "id"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "expandAll",
+              "description": "Every node."
+            },
+            {
+              "kind": "method",
+              "name": "collapseAll",
+              "description": "Every node."
+            },
+            {
+              "kind": "method",
+              "name": "setChildren",
+              "description": "Fills a lazy node.",
+              "parameters": [
+                {
+                  "name": "id"
+                },
+                {
+                  "name": "nodes"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "clear",
+              "description": "Selects nothing."
+            },
+            {
+              "kind": "method",
+              "name": "refresh",
+              "description": "Reads list-data or the nested list again."
             }
           ],
           "events": [

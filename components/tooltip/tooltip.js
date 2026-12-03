@@ -40,19 +40,20 @@
  * ----------------------------------------------------------------------------
  * ATTRIBUTES
  * ----------------------------------------------------------------------------
- *  On any element:
- *   data-tooltip            The label (plain text). data-tooltip="" turns the
- *                           tooltip off for that element.
- *   data-tooltip-placement  top (default) | bottom | left | right.
- *  On <kakao-tooltip>:
+ * On any element:
+ *  data-tooltip            The label (plain text). data-tooltip="" turns the
+ *                          tooltip off for that element.
+ *  data-tooltip-placement  top (default) | bottom | left | right.
+ *
+ * On <kakao-tooltip>:
  *   for        Id of the anchor (in the same document or shadow root). It may
  *              be added later. A dedicated tooltip wins over data-tooltip.
  *   placement  top (default) | bottom | left | right.
  *   inline     Boolean. Draws the label in the text flow, always visible and
  *              tied to nothing (previews, documentation).
- *  Set by the component: role="tooltip" and an id on <kakao-tooltip>;
- *  data-kakao-tooltip-anchor on a dedicated tooltip's anchor; while a label
- *  shows, the anchor's own title is kept in data-kakao-tooltip-title.
+ * Set by the component: role="tooltip" and an id on <kakao-tooltip>;
+ * data-kakao-tooltip-anchor on a dedicated tooltip's anchor; while a label
+ * shows, the anchor's own title is kept in data-kakao-tooltip-title.
  *
  * ----------------------------------------------------------------------------
  * SLOTS · kakao-tooltip
@@ -88,15 +89,25 @@
  * the anchor's name (aria-label, else its text) and both are in the same root.
  *
  * ----------------------------------------------------------------------------
- * API
+ * METHODS
  * ----------------------------------------------------------------------------
- *  element.show() / element.hide()           a dedicated tooltip
+ *  show() · hide()  Show or hide a dedicated tooltip.
+ *
+ * ----------------------------------------------------------------------------
+ * STATIC
+ * ----------------------------------------------------------------------------
  *  KakaoTooltip.show(anchor, text, placement?) / KakaoTooltip.hide()
  *  KakaoTooltip.delays = { hover, longPress, touchHide }   (milliseconds)
  *
+ * ----------------------------------------------------------------------------
  * EVENTS (on the anchor; bubble, composed)
+ * ----------------------------------------------------------------------------
  *  tooltip-show  { text, reason }   reason: hover | focus | touch | api
  *  tooltip-hide  { text, reason }
+ *
+ * ----------------------------------------------------------------------------
+ * TRIGGERS
+ * ----------------------------------------------------------------------------
  *  Trigger "tooltip-ready" through KakaoComponents (shared/component-api.js)
  *  when the element is defined, registered for discovery: kakao-button
  *  reacts to it.

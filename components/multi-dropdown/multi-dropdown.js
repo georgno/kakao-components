@@ -72,16 +72,19 @@
  *  name           Form field name (the element is form-associated).
  *
  * ----------------------------------------------------------------------------
- * PUBLIC API
+ * PROPERTIES
  * ----------------------------------------------------------------------------
  *  value                 Get / set the joined value ("" while incomplete).
+ * Calls made before the element is connected are queued.
+ *
+ * ----------------------------------------------------------------------------
+ * METHODS
+ * ----------------------------------------------------------------------------
  *  getParts()            { [segmentName]: value | null }
  *  setPart(name, value)  Set one segment.
  *  setData(segments)     Replace the segments (same shape as list-data).
  *  clear()               Unset every segment.
  *  focus()               Focus the first segment.
- *
- *  Calls made before the element is connected are queued.
  *
  * ----------------------------------------------------------------------------
  * EVENTS (bubble, composed)

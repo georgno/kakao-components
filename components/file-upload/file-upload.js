@@ -46,7 +46,7 @@
  *  max-files  Maximum number of files in the list. Default: unlimited.
  *  max-size   Maximum size per file: bytes or "500KB", "5MB", "1GB".
  *  disabled   Blocks picking, dropping and removing.
- *  horizontal Boolean. Puts the file list beside the drop area instead of
+ *  horizontal  Boolean. Puts the file list beside the drop area instead of
  *             below it.
  *             Falls back to stacked when the component is narrower than 34rem.
  *  name       Form field name. The element is form-associated: every file is
@@ -59,16 +59,20 @@
  *              kakao-button by default, so the page's button.css styles it).
  *
  * ----------------------------------------------------------------------------
- * PUBLIC API
+ * PROPERTIES
  * ----------------------------------------------------------------------------
  *  files                     Array<File> currently in the list (read-only copy).
+ *  disabled · multiple        Property mirrors of the attributes.
+ *
+ * Calls made before the element is connected are queued and run on connect.
+ *
+ * ----------------------------------------------------------------------------
+ * METHODS
+ * ----------------------------------------------------------------------------
  *  addFiles(fileList)        Add files (FileList or array); same rules as a pick.
  *  removeFile(index)         Remove one file.
  *  clear()                   Remove all files.
  *  open()                    Open the native file dialog.
- *  disabled, multiple        Property mirrors of the attributes.
- *
- *  Calls made before the element is connected are queued and run on connect.
  *
  * ----------------------------------------------------------------------------
  * EVENTS (bubble, composed)

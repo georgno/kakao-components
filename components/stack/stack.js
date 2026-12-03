@@ -77,11 +77,15 @@
  *  (default)   The cards: every element child (the newest is the last).
  *
  * ----------------------------------------------------------------------------
- * PROPERTIES / METHODS
+ * PROPERTIES
  * ----------------------------------------------------------------------------
  *  max                  Same as the attribute.
  *  expanded             Read only.
  *  items                The cards, newest first (leaving ones left out).
+ *
+ * ----------------------------------------------------------------------------
+ * METHODS
+ * ----------------------------------------------------------------------------
  *  dismiss(el, reason)  Slides the card out and removes it; returns a
  *                       promise of the reason (default "method").
  *

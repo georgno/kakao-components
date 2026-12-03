@@ -77,16 +77,28 @@
  *  label        Accessible name of the navigation landmark. Default "Pagination".
  *               Give each pager on a page its own when there are several.
  *
- * PROPERTIES: page (get / set), pageSize (get / set), totalPages (get; set
- * writes total-pages), totalItems (get / set), disabled, from / to (1-based item range
- * of the page, or null), compact (read-only: the compact form is showing).
+ * ----------------------------------------------------------------------------
+ * PROPERTIES
+ * ----------------------------------------------------------------------------
+ *  page · pageSize  Get / set.
+ *  totalPages       Get; set writes total-pages.
+ *  totalItems       Get / set.
+ *  disabled         Get / set.
+ *  from · to        1-based item range of the page, or null.
+ *  compact          Read only: the compact form is showing.
  * Setting a property or an attribute never fires an event.
  *
- * METHODS: next(), previous(), first(), last(), goTo(page). Each returns true
- * when the page changed.
+ * ----------------------------------------------------------------------------
+ * METHODS
+ * ----------------------------------------------------------------------------
+ *  next() · previous() · first() · last() · goTo(page)  Each returns true
+ *                   when the page changed.
  *
- * KakaoPagination.texts: the words for every pager: { label, previous, next,
- * first, last, page, range, pageOf, pageOnly, empty, pageSize }.
+ * ----------------------------------------------------------------------------
+ * STATIC
+ * ----------------------------------------------------------------------------
+ *  KakaoPagination.texts  The words for every pager: { label, previous, next,
+ *                   first, last, page, range, pageOf, pageOnly, empty, pageSize }.
  *
  * ----------------------------------------------------------------------------
  * EVENTS (bubble, composed, cancelable)

@@ -79,17 +79,21 @@
  *  caption     Replaces the caption attribute; links and markup allowed.
  *
  * ----------------------------------------------------------------------------
- * PROPERTIES AND METHODS
+ * PROPERTIES
  * ----------------------------------------------------------------------------
  *  state      (read only) "loading", "loaded" or "error".
+ *
+ * ----------------------------------------------------------------------------
+ * METHODS
+ * ----------------------------------------------------------------------------
  *  reload()   Loads the image again, e.g. after an error.
  *
  * ----------------------------------------------------------------------------
  * EVENTS (bubble, cross shadow roots)
  * ----------------------------------------------------------------------------
- *  image-load   the image has loaded and is shown.
- *               detail: { src, currentSrc, naturalWidth, naturalHeight }
- *  image-error  the image failed; the error state is shown. detail: { src }
+ *  image-load   { src, currentSrc, naturalWidth, naturalHeight }  the image
+ *               has loaded and is shown.
+ *  image-error  { src }  the image failed; the error state is shown.
  *
  * ----------------------------------------------------------------------------
  * ACCESSIBILITY

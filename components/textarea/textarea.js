@@ -51,17 +51,23 @@
  *                well), with the browser's message; `error` takes precedence.
  *  size          "sm" | "md" (default) | "lg".
  *
- *  data-* attributes on the host are mirrored onto the field.
+ * data-* attributes on the host are mirrored onto the field.
  *
  * ----------------------------------------------------------------------------
- * PUBLIC API
+ * PROPERTIES
  * ----------------------------------------------------------------------------
  *  value                 Get / set the value.
- *  focus() · blur() · select()
- *  checkValidity() · reportValidity() · validity · validationMessage · form
+ *  validity · validationMessage · form  As on native fields.
  *  disabled · readOnly   Property mirrors.
  *
- *  Calls made before the element is connected are queued.
+ * Calls made before the element is connected are queued.
+ *
+ * ----------------------------------------------------------------------------
+ * METHODS
+ * ----------------------------------------------------------------------------
+ *  focus() · blur() · select()  As on native fields.
+ *  checkValidity() · reportValidity()  Constraint validation, as on native
+ *      fields.
  *
  * ----------------------------------------------------------------------------
  * EVENTS (bubble, composed)

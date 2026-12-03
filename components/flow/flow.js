@@ -57,7 +57,7 @@
  * ----------------------------------------------------------------------------
  * SLOTS
  * ----------------------------------------------------------------------------
- *  None: light DOM, every element child is a block of the flow.
+ * None: light DOM, every element child is a block of the flow.
  *
  * ----------------------------------------------------------------------------
  * CSS CUSTOM PROPERTIES (defaults in the settings block in flow.css; edit on construction.html)

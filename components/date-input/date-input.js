@@ -61,7 +61,7 @@
  *                `lang` (the element's own, an ancestor's, <html>) is used,
  *                and followed when it changes.
  *
- *  data-* attributes on the host are mirrored onto the inner input.
+ * data-* attributes on the host are mirrored onto the inner input.
  *
  * ----------------------------------------------------------------------------
  * LOCALE: WHAT IT DOES AND WHAT IT CAN'T
@@ -76,19 +76,24 @@
  *  (Intl.DateTimeFormat). The value is always ISO.
  *
  * ----------------------------------------------------------------------------
- * PUBLIC API
+ * PROPERTIES
  * ----------------------------------------------------------------------------
  *  value            Get / set the ISO value ('' when empty or incomplete).
  *  valueAsDate      The value as a Date (UTC), or null (date, datetime-local,
  *                   month, week, time as on the native input).
  *  locale           The locale in use (read only).
  *  type             Get / set the type.
+ *  validity · validationMessage · form  As on native fields.
+ *
+ * ----------------------------------------------------------------------------
+ * METHODS
+ * ----------------------------------------------------------------------------
  *  showPicker()     Opens the native picker where the browser allows it,
  *                   otherwise focuses the field. Needs a user gesture.
- *  focus() · blur()
- *  checkValidity() · reportValidity() · validity · validationMessage · form
- *
- *  Setting value never fires events (the today tag does, as a user edit).
+ *  focus() · blur()  As on native fields.
+ *  checkValidity() · reportValidity()  Constraint validation, as on native
+ *      fields.
+ * Setting value never fires events (the today tag does, as a user edit).
  *
  * ----------------------------------------------------------------------------
  * EVENTS (bubble, composed; once each, from the host)

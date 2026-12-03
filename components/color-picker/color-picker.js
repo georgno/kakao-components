@@ -44,11 +44,15 @@
  *  disabled · required · name   Form participation (form-associated).
  *
  * ----------------------------------------------------------------------------
- * PUBLIC API
+ * PROPERTIES
  * ----------------------------------------------------------------------------
  *  value            Get / set (any CSS colour in, normalised hex out).
- *  open() · close() Show / hide the picker (close(false) reverts).
- *  Calls made before the element is connected are queued.
+ * Calls made before the element is connected are queued.
+ *
+ * ----------------------------------------------------------------------------
+ * METHODS
+ * ----------------------------------------------------------------------------
+ *  open() · close()  Show / hide the picker (close(false) reverts).
  *
  * ----------------------------------------------------------------------------
  * EVENTS (bubble, composed)
@@ -57,7 +61,7 @@
  *  change        when a pick is done (release, Enter, preset, close)
  *  color-input   { value, rgb: {r,g,b,a}, hsv: {h,s,v} }   with every input
  *  color-change  { value, previous }                       with every change
- *  color-open / color-close
+ *  color-open · color-close  {}  the picker opened or closed
  *
  * ----------------------------------------------------------------------------
  * KEYBOARD

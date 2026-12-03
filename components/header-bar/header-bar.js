@@ -51,7 +51,7 @@
  *  nav        Links, wrapped in a <nav> after the title. Without children no
  *             <nav> landmark is exposed.
  *  end        At the inline end (right): theme switch, settings, account.
- *  Empty regions take no space.
+ * Empty regions take no space.
  *
  * ----------------------------------------------------------------------------
  * ATTRIBUTES
@@ -70,7 +70,7 @@
  * The page bar (a bar that is a direct child of <body>) publishes its
  * rendered height as --kakao-header-bar-rendered-height (px) on the root
  * element, so page CSS can offset anchors and sticky content below it:
- *   html { scroll-padding-top: var(--kakao-header-bar-rendered-height, 0px); }
+ *       html { scroll-padding-top: var(--kakao-header-bar-rendered-height, 0px); }
  * It is kept current while the bar resizes and removed with the bar.
  *
  * ----------------------------------------------------------------------------

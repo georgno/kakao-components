@@ -58,7 +58,7 @@
  *  size          "sm" | "md" (default) | "lg": the text input's heights
  *                (36 / 44 / 52px).
  *
- *  data-* attributes on the host are mirrored onto the inner field.
+ * data-* attributes on the host are mirrored onto the inner field.
  *
  * ----------------------------------------------------------------------------
  * KEYBOARD AND POINTER
@@ -97,20 +97,26 @@
  *  with autocomplete="one-time-code" (no opacity:0, no 1px size).
  *
  * ----------------------------------------------------------------------------
- * PUBLIC API
+ * PROPERTIES
  * ----------------------------------------------------------------------------
  *  value            Get / set the code (filtered and cut to `length`).
  *                   Setting it fires no events.
  *  length           Get / set the number of boxes.
  *  complete         True when every box is filled (read only).
- *  clear()          Empties the value (no events) and keeps focus where it is.
- *  focus() · blur()  focus() goes to the first empty box.
- *  checkValidity() · reportValidity() · validity · validationMessage · form
+ *  validity · validationMessage · form  As on native fields.
  *  disabled · readOnly · required · name   Property mirrors.
  *
- *  Validity: required and empty → valueMissing; started but not complete →
- *  tooShort ("Please enter all 6 digits."); `error` → customError.
- *  Custom state: :state(complete) while every box is filled.
+ * Validity: required and empty → valueMissing; started but not complete →
+ *
+ * ----------------------------------------------------------------------------
+ * METHODS
+ * ----------------------------------------------------------------------------
+ *  clear()          Empties the value (no events) and keeps focus where it is.
+ *  focus() · blur()  focus() goes to the first empty box.
+ *  checkValidity() · reportValidity()  Constraint validation, as on native
+ *      fields.
+ * tooShort ("Please enter all 6 digits."); `error` → customError.
+ * Custom state: :state(complete) while every box is filled.
  *
  * ----------------------------------------------------------------------------
  * EVENTS (bubble, composed; from the host)
@@ -118,7 +124,7 @@
  *  input            the user changed the value
  *  change           the user committed a changed value: the last box was
  *                   filled, Enter, or the field lost focus
- *  code-complete    every box is filled after a user edit: { value }
+ *  code-complete    { value }  every box is filled after a user edit
  *
  * ----------------------------------------------------------------------------
  * ACCESSIBILITY

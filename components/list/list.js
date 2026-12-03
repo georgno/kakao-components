@@ -51,7 +51,7 @@
  * ----------------------------------------------------------------------------
  *  item-select   { name, index }   a row was picked
  *  item-action   { name, index }   a row's chevron button was pressed
- *  scroll-end    the list reached its top or bottom
+ *  scroll-end    { edge }  the list reached its top or bottom (edge: top · bottom)
  *
  * ----------------------------------------------------------------------------
  * CSS CUSTOM PROPERTIES (defaults in the settings block; edit on construction.html)

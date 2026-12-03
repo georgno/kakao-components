@@ -70,12 +70,16 @@
  *                browser refused: no permission, no clipboard access)
  *
  * ----------------------------------------------------------------------------
- * PROPERTIES AND METHODS
+ * PROPERTIES
  * ----------------------------------------------------------------------------
  *  value         get / set, reflects the attribute
  *  text          the text a click would copy right now (read-only)
  *  state         "idle" | "copied" | "error" (read-only); also on the host as
  *                data-state="copied" / "error" for page CSS
+ *
+ * ----------------------------------------------------------------------------
+ * METHODS
+ * ----------------------------------------------------------------------------
  *  copy()        copies now; resolves to true or false. Browsers only allow
  *                it in answer to a user action (a click, a key press).
  *  reset()       back to the copy state at once

@@ -79,7 +79,7 @@
  * ----------------------------------------------------------------------------
  *   open()                Show the dialog.
  *   close(returnValue?)   Hide it; returnValue reaches dialog-close.
- *   toggle()
+ *   toggle()              Open it when closed, close it when open.
  *   isOpen                Getter, boolean.
  *
  * ----------------------------------------------------------------------------
@@ -90,8 +90,11 @@
  *                  close() was given ("cancel" / "dismiss" for Escape and the
  *                  scrim).
  *
- * Triggers (KakaoComponents, see shared/component-api.js):
- *   dialog-open, dialog-close - same details.
+ * ----------------------------------------------------------------------------
+ * TRIGGERS
+ * ----------------------------------------------------------------------------
+ * Through KakaoComponents (shared/component-api.js):
+ *   dialog-open · dialog-close  The same details as the events.
  *
  * ----------------------------------------------------------------------------
  * ANY ELEMENT WITH data-close CLOSES IT

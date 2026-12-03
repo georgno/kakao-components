@@ -46,7 +46,7 @@
  * the row that knows the layout.
  *
  * ----------------------------------------------------------------------------
- * <kakao-settings-group> ATTRIBUTES
+ * ATTRIBUTES · kakao-settings-group
  * ----------------------------------------------------------------------------
  *  heading        Title text (or slot="title").
  *  description    Line under the title (or slot="description").
@@ -58,22 +58,23 @@
  *                 kakao-dialog or kakao-aside-sheet (see LOOKS).
  *
  * ----------------------------------------------------------------------------
- * <kakao-settings-group> SLOTS
+ * SLOTS · kakao-settings-group
  * ----------------------------------------------------------------------------
  *  (default)    The rows.
  *  title        The title (instead of heading).
  *  description  The line under the title (instead of description).
  *  footer       A short note under the rows.
  *
- *  Empty title, description and footer take no space.
+ * Empty title, description and footer take no space.
  *
  * ----------------------------------------------------------------------------
- * <kakao-setting> ATTRIBUTES
+ * ATTRIBUTES · kakao-setting
  * ----------------------------------------------------------------------------
  *  label      Row label (or slot="label"). Also names the control (see NAMING).
  *  hint       Smaller muted line under the label (or slot="hint").
  *  href       The whole row is a link to this address, with a chevron at the
  *             end. target and rel are passed to the link.
+ *  target · rel  Passed to the link of an href row.
  *  action     The whole row is a button; activating it sends setting-action.
  *  value      Link and action rows: short muted text before the chevron
  *             ("English", "2 devices").
@@ -86,7 +87,7 @@
  *             older name, still works.)
  *
  * ----------------------------------------------------------------------------
- * <kakao-setting> SLOTS
+ * SLOTS · kakao-setting
  * ----------------------------------------------------------------------------
  *  (default)   The control; in link and action rows only non-interactive
  *              trailing content such as a badge.

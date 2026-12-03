@@ -108,7 +108,9 @@
  *  empty-heading    Heading of the empty state (no rows), default "Nothing to show".
  *  empty-message    Its message.
  *
+ * ----------------------------------------------------------------------------
  * CHILDREN
+ * ----------------------------------------------------------------------------
  *  <table>          A native table to enhance, when there is no list-data.
  *                   Read from it: th[data-key | data-type | data-align |
  *                   data-sortable | data-width | data-hide-label | data-label],
@@ -127,7 +129,7 @@
  *                   that is loaded, else a plain text.
  *
  * ----------------------------------------------------------------------------
- * PUBLIC API
+ * PROPERTIES
  * ----------------------------------------------------------------------------
  *  columns · rows       Property form of list-data. Columns set here may also
  *                       carry render(value, row, column) returning a Node or
@@ -138,10 +140,17 @@
  *  selected             Array of the selected row ids (strings). Settable.
  *  sort · loading       Attribute mirrors.
  *  stacked              True while the rows are wrapped. Read only.
+ *
+ * ----------------------------------------------------------------------------
+ * METHODS
+ * ----------------------------------------------------------------------------
  *  sortBy(key, direction)   direction "asc" | "desc" | "none". Fires no event.
  *  selectAll() · clearSelection()   Fire selection-change, source "api".
  *  refresh()            Reads the table again.
  *
+ * ----------------------------------------------------------------------------
+ * STATIC
+ * ----------------------------------------------------------------------------
  *  KakaoTable.texts     The words: { label, sortBy, notSorted, ascending,
  *                       descending, selectAll, selectRow, selectRowPlain,
  *                       emptyHeading, loading }.
