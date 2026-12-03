@@ -66,6 +66,9 @@
  *  footer       A short note under the rows.
  *
  * Empty title, description and footer take no space.
+ * Titles, descriptions, labels and hints keep the group's spacing, font
+ * and colour whatever the page's heading styles say (reset with
+ * !important); use the settings.
  *
  * ----------------------------------------------------------------------------
  * ATTRIBUTES · kakao-setting
@@ -274,8 +277,12 @@
       .head[hidden], .description[hidden], .footer[hidden] { display: none; }
       .title { margin: 0; font-size: var(--_title-size); font-weight: var(--_title-weight); overflow-wrap: anywhere; }
       .description { font-size: var(--_description-size); color: var(--_muted); overflow-wrap: anywhere; }
+      /* Normal page declarations beat ::slotted, so a page rule like
+         "h3 { margin: 2rem 0; font-size: 1.5rem }" would open a gap above
+         the rows and restyle the title. Only !important from the shadow
+         tree wins over them. */
       ::slotted([slot="title"]), ::slotted([slot="description"]), ::slotted([slot="footer"]) {
-        margin: 0; font: inherit; color: inherit;
+        margin: 0 !important; font: inherit !important; color: inherit !important;
       }
       .rows {
         display: flex;
@@ -500,7 +507,8 @@
         overflow-wrap: anywhere;
       }
       .hint { font-size: var(--_hint-size); color: var(--_muted); overflow-wrap: anywhere; }
-      ::slotted([slot="label"]), ::slotted([slot="hint"]) { margin: 0; font: inherit; color: inherit; }
+      /* The same for a row's slotted label and hint (see the group's title). */
+      ::slotted([slot="label"]), ::slotted([slot="hint"]) { margin: 0 !important; font: inherit !important; color: inherit !important; }
 
       .end {
         flex: 0 1 auto;

@@ -51,6 +51,8 @@
  *  header      The title row, e.g. <h3 slot="header">. Empty: no header row.
  *  footer      Actions or a note under the body, e.g. a row of buttons.
  *              Empty: no footer row.
+ * The header keeps the card's spacing whatever the page's heading
+ * styles say (its margin is reset with !important); use the settings.
  *
  * ----------------------------------------------------------------------------
  * THEME TRIGGER GLOW
@@ -239,7 +241,10 @@
         margin-top: auto;
         padding-top: calc(var(--_footer-spacing) - var(--_gap));
       }
-      ::slotted([slot="header"]) { margin: 0; }
+      /* Normal page declarations beat ::slotted, so a page rule like
+         "h3 { margin: 2rem 0 }" would make the header taller. Only
+         !important from the shadow tree wins over them. */
+      ::slotted([slot="header"]) { margin: 0 !important; }
       ::slotted([slot="footer"]) {
         display: flex;
         flex-wrap: wrap;

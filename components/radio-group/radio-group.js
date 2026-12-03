@@ -114,14 +114,16 @@
         --_focus-offset: var(--kakao-radio-group-focus-offset, 2px);
         --_disabled-opacity: var(--kakao-radio-group-disabled-opacity, 0.55);
         --_dot-lift: var(--kakao-radio-group-dot-lift, 0.5cap);
+        --_sm-dot-size: var(--kakao-radio-group-sm-dot-size, 16px);
+        --_lg-dot-size: var(--kakao-radio-group-lg-dot-size, 24px);
         /* @kakao-settings:end */
         display: block;
         font: var(--_font);
         color: var(--_text);
       }
       :host([hidden]) { display: none; }
-      :host([size="sm"]) { --_dot-size: var(--kakao-radio-group-sm-dot-size, 16px); font-size: 0.875rem; }
-      :host([size="lg"]) { --_dot-size: var(--kakao-radio-group-lg-dot-size, 24px); font-size: 1rem; }
+      :host([size="sm"]) { --_dot-size: var(--_sm-dot-size); font-size: 0.875rem; }
+      :host([size="lg"]) { --_dot-size: var(--_lg-dot-size); font-size: 1rem; }
 
       fieldset {
         margin: 0;

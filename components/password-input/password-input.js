@@ -229,6 +229,11 @@
         --_disabled-opacity: var(--kakao-password-input-disabled-opacity, 0.55);
         --_duration: var(--kakao-password-input-duration, 150ms);
         --_ease: var(--kakao-password-input-ease, var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)));
+        --_sm-height: var(--kakao-password-input-sm-height, 36px);
+        --_sm-padding-x: var(--kakao-password-input-sm-padding-x, 10px);
+        --_sm-toggle-size: var(--kakao-password-input-sm-toggle-size, 26px);
+        --_lg-height: var(--kakao-password-input-lg-height, 52px);
+        --_lg-padding-x: var(--kakao-password-input-lg-padding-x, 14px);
         /* @kakao-settings:end */
         display: block;
         /* Keeps the out-of-flow .sr spans from escaping a page's scroller. */
@@ -237,8 +242,8 @@
         color: var(--_text);
       }
       :host([hidden]) { display: none; }
-      :host([size="sm"]) { --_height: var(--kakao-password-input-sm-height, 36px); --_padding-x: var(--kakao-password-input-sm-padding-x, 10px); --_toggle-size: var(--kakao-password-input-sm-toggle-size, 26px); }
-      :host([size="lg"]) { --_height: var(--kakao-password-input-lg-height, 52px); --_padding-x: var(--kakao-password-input-lg-padding-x, 14px); }
+      :host([size="sm"]) { --_height: var(--_sm-height); --_padding-x: var(--_sm-padding-x); --_toggle-size: var(--_sm-toggle-size); }
+      :host([size="lg"]) { --_height: var(--_lg-height); --_padding-x: var(--_lg-padding-x); }
       :host([disabled]), :host(:disabled) { opacity: var(--_disabled-opacity); }
 
       .label {
@@ -540,6 +545,8 @@
 
     connectedCallback() {
       ['value', 'visible', 'requirements'].forEach((p) => this._upgrade(p));
+      // Recorded once: form.reset() returns to it (formResetCallback).
+      if (this._defaultSet !== true) { this._defaultSet = true; this._defaultValue = this.getAttribute('value'); }
       if (!this._initialised) {
         this._initialised = true;
         this._input.value = this._pendingValue != null ? this._pendingValue : (this.getAttribute('value') || '');
@@ -561,7 +568,7 @@
 
     formResetCallback() {
       this._dirty = false;
-      this._input.value = this.getAttribute('value') || '';
+      this._input.value = this._defaultValue || '';
       this._setVisible(false);
       this._sync();
     }

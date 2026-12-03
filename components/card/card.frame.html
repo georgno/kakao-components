@@ -67,7 +67,10 @@
         margin-top: auto;
         padding-top: calc(var(--_footer-spacing) - var(--_gap));
       }
-      ::slotted([slot="header"]) { margin: 0; }
+      /* Normal page declarations beat ::slotted, so a page rule like
+         "h3 { margin: 2rem 0 }" would make the header taller. Only
+         !important from the shadow tree wins over them. */
+      ::slotted([slot="header"]) { margin: 0 !important; }
       ::slotted([slot="footer"]) {
         display: flex;
         flex-wrap: wrap;

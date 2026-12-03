@@ -196,6 +196,10 @@
         --_today-font-size: var(--kakao-date-input-today-font-size, 0.78rem);
         --_today-font-weight: var(--kakao-date-input-today-font-weight, 600);
         --_today-radius: var(--kakao-date-input-today-radius, var(--kakao-radius-xs, 4px));
+        --_sm-height: var(--kakao-date-input-sm-height, 36px);
+        --_sm-padding-x: var(--kakao-date-input-sm-padding-x, 10px);
+        --_lg-height: var(--kakao-date-input-lg-height, 52px);
+        --_lg-padding-x: var(--kakao-date-input-lg-padding-x, 14px);
         /* @kakao-settings:end */
         --_glyph: ${CALENDAR};
         display: block;
@@ -204,8 +208,8 @@
       }
       :host([hidden]) { display: none; }
       :host([type="time"]) { --_glyph: ${CLOCK}; }
-      :host([size="sm"]) { --_height: var(--kakao-date-input-sm-height, 36px); --_padding-x: var(--kakao-date-input-sm-padding-x, 10px); }
-      :host([size="lg"]) { --_height: var(--kakao-date-input-lg-height, 52px); --_padding-x: var(--kakao-date-input-lg-padding-x, 14px); }
+      :host([size="sm"]) { --_height: var(--_sm-height); --_padding-x: var(--_sm-padding-x); }
+      :host([size="lg"]) { --_height: var(--_lg-height); --_padding-x: var(--_lg-padding-x); }
       :host([disabled]), :host(:disabled) { opacity: var(--_disabled-opacity); }
 
       .label {
@@ -551,6 +555,8 @@
 
     connectedCallback() {
       ['value', 'type'].forEach((p) => this._upgrade(p));
+      // Recorded once: form.reset() returns to it (formResetCallback).
+      if (this._defaultSet !== true) { this._defaultSet = true; this._defaultValue = this.getAttribute('value'); }
       instances.add(this);
       watchLang();
       if (!this._initialised) {
@@ -578,7 +584,7 @@
 
     formResetCallback() {
       this._dirty = false;
-      this._input.value = this.getAttribute('value') || '';
+      this._input.value = this._defaultValue || '';
       this._sync();
     }
 

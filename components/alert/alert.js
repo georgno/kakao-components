@@ -66,6 +66,8 @@
  * pauses while the pointer is over the alert, while focus is inside it and
  * while the tab is hidden, and duration="0" turns it off. Don't put the only
  * copy of important information in an auto-hiding alert.
+ * The title keeps the alert's spacing and font whatever the page's
+ * heading styles say (reset with !important); use the settings.
  *
  * ----------------------------------------------------------------------------
  * METHODS
@@ -209,7 +211,11 @@
       .body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
       .title { font-weight: var(--_title-weight); }
       .title[hidden] { display: none; }
-      ::slotted([slot="title"]) { margin: 0; font: inherit; font-weight: var(--_title-weight); }
+      /* Normal page declarations beat ::slotted, so a page rule like
+         "h3 { margin: 2rem 0; font-size: 1.5rem }" would push the message
+         down and restyle the title. Only !important from the shadow tree
+         wins over them. */
+      ::slotted([slot="title"]) { margin: 0 !important; font: inherit !important; font-weight: var(--_title-weight) !important; }
       .message ::slotted(*) { margin-block: 0; }
       .message ::slotted(* + *) { margin-top: 0.4em; }
       .message ::slotted(a) { color: inherit; }

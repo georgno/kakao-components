@@ -36,6 +36,12 @@
         --_option-radius: var(--kakao-tag-input-option-radius, var(--kakao-radius-sm, 6px));
         --_duration: var(--kakao-tag-input-duration, 150ms);
         --_ease: var(--kakao-tag-input-ease, var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)));
+        --_sm-height: var(--kakao-tag-input-sm-height, 36px);
+        --_sm-padding-x: var(--kakao-tag-input-sm-padding-x, 10px);
+        --_sm-padding-y: var(--kakao-tag-input-sm-padding-y, 3px);
+        --_lg-height: var(--kakao-tag-input-lg-height, 52px);
+        --_lg-padding-x: var(--kakao-tag-input-lg-padding-x, 14px);
+        --_lg-padding-y: var(--kakao-tag-input-lg-padding-y, 7px);
         /* @kakao-settings:end */
         /* The chips' own height, so they sit centred in a line of the field. */
         --_chip-height: var(--kakao-chip-height, 1.5rem);
@@ -49,14 +55,14 @@
       }
       :host([hidden]) { display: none; }
       :host([size="sm"]) {
-        --_height: var(--kakao-tag-input-sm-height, 36px);
-        --_padding-x: var(--kakao-tag-input-sm-padding-x, 10px);
-        --_padding-y: var(--kakao-tag-input-sm-padding-y, 3px);
+        --_height: var(--_sm-height);
+        --_padding-x: var(--_sm-padding-x);
+        --_padding-y: var(--_sm-padding-y);
       }
       :host([size="lg"]) {
-        --_height: var(--kakao-tag-input-lg-height, 52px);
-        --_padding-x: var(--kakao-tag-input-lg-padding-x, 14px);
-        --_padding-y: var(--kakao-tag-input-lg-padding-y, 7px);
+        --_height: var(--_lg-height);
+        --_padding-x: var(--_lg-padding-x);
+        --_padding-y: var(--_lg-padding-y);
       }
       :host([disabled]) { opacity: var(--_disabled-opacity); }
 

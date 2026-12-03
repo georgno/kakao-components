@@ -107,7 +107,8 @@
         overflow-wrap: anywhere;
       }
       .hint { font-size: var(--_hint-size); color: var(--_muted); overflow-wrap: anywhere; }
-      ::slotted([slot="label"]), ::slotted([slot="hint"]) { margin: 0; font: inherit; color: inherit; }
+      /* The same for a row's slotted label and hint (see the group's title). */
+      ::slotted([slot="label"]), ::slotted([slot="hint"]) { margin: 0 !important; font: inherit !important; color: inherit !important; }
 
       .end {
         flex: 0 1 auto;

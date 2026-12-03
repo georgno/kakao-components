@@ -19,14 +19,16 @@
         --_focus-width: var(--kakao-textarea-focus-width, 2px);
         --_disabled-opacity: var(--kakao-textarea-disabled-opacity, 0.55);
         --_focus-offset: var(--kakao-textarea-focus-offset, 2px);
+        --_sm-padding: var(--kakao-textarea-sm-padding, 7px 10px);
+        --_lg-padding: var(--kakao-textarea-lg-padding, 12px 14px);
         /* @kakao-settings:end */
         display: block;
         font: var(--_font);
         color: var(--_text);
       }
       :host([hidden]) { display: none; }
-      :host([size="sm"]) { --_padding: var(--kakao-textarea-sm-padding, 7px 10px); font-size: 0.875rem; }
-      :host([size="lg"]) { --_padding: var(--kakao-textarea-lg-padding, 12px 14px); font-size: 1rem; }
+      :host([size="sm"]) { --_padding: var(--_sm-padding); font-size: 0.875rem; }
+      :host([size="lg"]) { --_padding: var(--_lg-padding); font-size: 1rem; }
       :host([disabled]) { opacity: var(--_disabled-opacity); }
 
       .label {

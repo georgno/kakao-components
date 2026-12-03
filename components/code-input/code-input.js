@@ -191,6 +191,14 @@
         --_disabled-opacity: var(--kakao-code-input-disabled-opacity, 0.55);
         --_duration: var(--kakao-code-input-duration, 150ms);
         --_ease: var(--kakao-code-input-ease, var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)));
+        --_sm-height: var(--kakao-code-input-sm-height, 36px);
+        --_sm-box-width: var(--kakao-code-input-sm-box-width, 32px);
+        --_sm-char-size: var(--kakao-code-input-sm-char-size, 1rem);
+        --_sm-gap: var(--kakao-code-input-sm-gap, 6px);
+        --_lg-height: var(--kakao-code-input-lg-height, 52px);
+        --_lg-box-width: var(--kakao-code-input-lg-box-width, 48px);
+        --_lg-char-size: var(--kakao-code-input-lg-char-size, 1.35rem);
+        --_lg-gap: var(--kakao-code-input-lg-gap, 10px);
         /* @kakao-settings:end */
         display: block;
         /* Keeps the out-of-flow .sr span from escaping a page's scroller. */
@@ -200,16 +208,16 @@
       }
       :host([hidden]) { display: none; }
       :host([size="sm"]) {
-        --_height: var(--kakao-code-input-sm-height, 36px);
-        --_box-width: var(--kakao-code-input-sm-box-width, 32px);
-        --_char-size: var(--kakao-code-input-sm-char-size, 1rem);
-        --_gap: var(--kakao-code-input-sm-gap, 6px);
+        --_height: var(--_sm-height);
+        --_box-width: var(--_sm-box-width);
+        --_char-size: var(--_sm-char-size);
+        --_gap: var(--_sm-gap);
       }
       :host([size="lg"]) {
-        --_height: var(--kakao-code-input-lg-height, 52px);
-        --_box-width: var(--kakao-code-input-lg-box-width, 48px);
-        --_char-size: var(--kakao-code-input-lg-char-size, 1.35rem);
-        --_gap: var(--kakao-code-input-lg-gap, 10px);
+        --_height: var(--_lg-height);
+        --_box-width: var(--_lg-box-width);
+        --_char-size: var(--_lg-char-size);
+        --_gap: var(--_lg-gap);
       }
       :host([disabled]), :host(:disabled) { opacity: var(--_disabled-opacity); }
 
@@ -440,6 +448,8 @@
 
     connectedCallback() {
       ['value', 'length'].forEach((p) => this._upgrade(p));
+      // Recorded once: form.reset() returns to it (formResetCallback).
+      if (this._defaultSet !== true) { this._defaultSet = true; this._defaultValue = this.getAttribute('value'); }
       document.addEventListener('selectionchange', this._docSelection);
       if (!this._initialised) {
         this._initialised = true;
@@ -472,7 +482,7 @@
 
     formResetCallback() {
       this._dirty = false;
-      this._input.value = this._clean(this.getAttribute('value') || '');
+      this._input.value = this._clean(this._defaultValue || '');
       this._committed = this._input.value;
       this._sync();
     }

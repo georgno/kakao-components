@@ -665,6 +665,8 @@
     /* -------------------------- Lifecycle -------------------------- */
 
     connectedCallback() {
+      // Recorded once: form.reset() returns to it (formResetCallback).
+      if (this._defaultSet !== true) { this._defaultSet = true; this._defaultValue = this.getAttribute('value'); }
       if (!this._initialised) {
         this._initialised = true;
         this._readAttributes();
@@ -695,7 +697,7 @@
     }
 
     formResetCallback() {
-      this._readValue(this.getAttribute('value'));
+      this._readValue(this._defaultValue);
       this._render();
     }
 

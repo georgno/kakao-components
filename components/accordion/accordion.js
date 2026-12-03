@@ -61,6 +61,9 @@
  *               the chevron. They sit outside the header button, so clicking them
  *               doesn't open or close the accordion, and they stay visible while
  *               closed.
+ * The title and description keep the accordion's spacing, font and
+ * colour whatever the page's heading styles say (reset with !important);
+ * use the settings.
  *
  * ----------------------------------------------------------------------------
  * METHODS
@@ -247,9 +250,13 @@
         font-weight: var(--_title-weight);
         overflow-wrap: anywhere;
       }
-      ::slotted([slot="title"]) { margin: 0; font: inherit; color: inherit; }
+      /* Normal page declarations beat ::slotted, so a page rule like
+         "h3 { margin: 2rem 0; font-size: 1.5rem }" would make the header
+         taller and restyle the title. Only !important from the shadow tree
+         wins over them. */
+      ::slotted([slot="title"]) { margin: 0 !important; font: inherit !important; color: inherit !important; }
       .description { font-size: var(--_description-size); color: var(--_muted); overflow-wrap: anywhere; }
-      ::slotted([slot="description"]) { margin: 0; font: inherit; color: inherit; }
+      ::slotted([slot="description"]) { margin: 0 !important; font: inherit !important; color: inherit !important; }
       .description[hidden], .meta[hidden] { display: none; }
       .meta {
         flex: none;

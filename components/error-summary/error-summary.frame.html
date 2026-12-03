@@ -25,7 +25,10 @@
       .title { margin: 0; font: inherit; font-weight: var(--kakao-alert-title-weight, 600); color: var(--_color); }
       .description { display: block; margin-top: 0.25em; }
       .description[hidden] { display: none; }
-      ::slotted([slot="description"]) { margin: 0; }
+      /* Normal page declarations beat ::slotted, so a page rule like
+         "p { margin: 1rem 0 }" would push the list down. Only !important
+         from the shadow tree wins over them. */
+      ::slotted([slot="description"]) { margin: 0 !important; }
 
       /* The errors: a list (read as "list, 3 items", each "Email, link,
          That address is taken") laid out as a two-column table, field |

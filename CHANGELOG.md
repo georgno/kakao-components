@@ -52,6 +52,19 @@ once, or a handler that listens to both names runs twice.
 
 ### Fixed
 
+- A page's heading styles (`h3 { margin: 2rem 0 }`, a font size or colour) no longer reach the
+  slotted titles of `<kakao-card>` (margin), `<kakao-accordion>`, `<kakao-alert>` and
+  `<kakao-settings-group>` / `<kakao-setting>` (margin, font, colour), or the description of
+  `<kakao-error-summary>` (margin): the component's own spacing holds, as in dialog, aside-sheet
+  and floating-window.
+- `form.reset()` returns `<kakao-date-input>`, `<kakao-time-input>`, `<kakao-code-input>`,
+  `<kakao-password-input>`, `<kakao-range-slider>` and `<kakao-tag-input>` to the value they had
+  when first connected (it went to whatever the `value` attribute said by then), like the other
+  fields.
+- The sm and lg sizes of text-input, textarea, select, combobox, date-input, time-input,
+  checkbox, radio-group, password-input, tag-input and code-input are in their settings blocks:
+  editable on the construction pages and exported to `tokens.json`. The defaults and the public
+  `--kakao-<name>-sm-*` / `-lg-*` names are unchanged.
 - `<kakao-slider>`: an arrow, Page, Home or End key sent `slider-change` twice; now once, and
   not at all when the value stays (End at the maximum).
 
