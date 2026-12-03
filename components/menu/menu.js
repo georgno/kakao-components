@@ -223,7 +223,7 @@
         --_min-width: var(--kakao-menu-min-width, 11rem);
         --_max-width: var(--kakao-menu-max-width, 20rem);
         --_max-height: var(--kakao-menu-max-height, 24rem);
-        --_shadow: var(--kakao-menu-shadow, 0 8px 24px rgb(0 0 0 / .08), 0 0 0 1px color-mix(in srgb, var(--kakao-color-text, #18181b) 10%, transparent));
+        --_shadow: var(--kakao-menu-shadow, 0 8px 24px rgb(0 0 0 / .10));
         --_z: var(--kakao-menu-z, 70);
         --_item-height: var(--kakao-menu-item-height, 36px);
         --_touch-item-height: var(--kakao-menu-touch-item-height, 44px);

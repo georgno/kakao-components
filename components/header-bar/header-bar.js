@@ -194,7 +194,7 @@
         white-space: nowrap;
       }
       /* A long title is cut at its region's edge. */
-      .title { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+      .title { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-family: var(--kakao-font-family, inherit); }
       .title[hidden] { display: none; }
       /* Links that don't fit scroll sideways instead of being cut off; the
          padding leaves room for their focus rings inside the scroll box. */

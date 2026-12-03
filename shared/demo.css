@@ -20,8 +20,12 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 16px/1.5 var(--kakao-font-family, system-ui, -apple-system, "Segoe UI", sans-serif);
+  font: 16px/1.5 var(--kakao-font-secondary, var(--kakao-font-family, system-ui, -apple-system, "Segoe UI", sans-serif));
   -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--kakao-font-family, system-ui, -apple-system, "Segoe UI", sans-serif);
 }
 
 main {
@@ -118,9 +122,10 @@ h2 + p { margin: 0 0 1rem; color: var(--muted); font-size: 0.92rem; }
 }
 
 .card {
-  background: var(--card);
-  border: 1px solid var(--line);
+  background: var(--kakao-card-bg, var(--card));
+  border: 1px solid var(--kakao-card-border, transparent);
   border-radius: var(--radius);
+  box-shadow: var(--kakao-card-shadow, 0 1px 2px rgb(0 0 0 / .04), 0 4px 14px rgb(0 0 0 / .04));
   padding: 1.1rem 1.25rem 1.25rem;
   min-width: 0;
 }
@@ -304,7 +309,8 @@ kakao-card > .demo-code[slot="footer"] { display: block; flex: 1 1 100%; margin:
 /* ---- Placeholders: components not built yet, shown as their native element ---- */
 .placeholder {
   background: transparent;
-  border-style: dashed;
+  border: 1px dashed var(--line);
+  box-shadow: none;
 }
 .placeholder .component-head h2 { font-size: 1rem; }
 .placeholder-native { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.82rem; }

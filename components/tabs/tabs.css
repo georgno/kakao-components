@@ -41,6 +41,7 @@ kakao-tabs {
   padding: var(--_padding);
   scroll-padding-inline: var(--_padding);
   box-sizing: border-box;
+  font-family: var(--kakao-font-family, inherit);
   color: var(--_color);
   background: var(--_bg);
   border-radius: var(--_radius);

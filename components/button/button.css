@@ -62,7 +62,7 @@ kakao-button,
   --_chevron-size: var(--kakao-button-chevron-size, 0.9em);
   --_menu-bg: var(--kakao-button-menu-bg, var(--kakao-color-bg, #ffffff));
   --_menu-text: var(--kakao-button-menu-text, var(--kakao-color-text, #18181b));
-  --_menu-border: var(--kakao-button-menu-border, var(--kakao-color-line, #e5e7eb));
+  --_menu-border: var(--kakao-button-menu-border, transparent);
   --_menu-hover-bg: var(--kakao-button-menu-hover-bg, var(--kakao-color-subtle, #f0f0f1));
   --_menu-check: var(--kakao-button-menu-check, var(--kakao-color-primary, #4f46e5));
   --_menu-focus: var(--kakao-button-menu-focus, var(--kakao-color-focus, #2563eb));

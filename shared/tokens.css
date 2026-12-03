@@ -9,8 +9,10 @@
  * colour variables in shared/themes.css. Every theme must pass
  * `node tools/check-themes.js` (WCAG AA contrast).
  *
- * The font stack starts with Inter Tight but only uses it when the page loads
- * it (shared/font.css); otherwise the system UI font is used.
+ * The font stacks start with Inter Tight (headings, titles, controls) and
+ * Schibsted Grotesk (body text, descriptions, hints, captions), and only use
+ * them when the page loads shared/font.css; otherwise the system UI font is
+ * used.
  */
 :root {
   /* @kakao-settings:start prefix=--kakao- (written by tokens.html, edit there) */
@@ -43,6 +45,7 @@
   --kakao-radius-lg: 14px;
   --kakao-radius-pill: 999px;
   --kakao-font-family: "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --kakao-font-secondary: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   --kakao-font-size: 0.95rem;
   --kakao-motion-duration: 320ms;
   --kakao-ease-standard: cubic-bezier(.2, 0, 0, 1);

@@ -194,6 +194,7 @@
       }
       .hint, .error {
         margin: var(--_message-gap) 0 0;
+        font-family: var(--kakao-font-secondary, inherit);
         font-size: 0.78rem;
         color: var(--_muted);
         flex: 1;

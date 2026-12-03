@@ -10,7 +10,7 @@
         --_gap: var(--kakao-dialog-gap, 0.75rem);
         --_footer-gap: var(--kakao-dialog-footer-gap, 0.5rem);
         --_footer-spacing: var(--kakao-dialog-footer-spacing, 1.25rem);
-        --_shadow: var(--kakao-dialog-shadow, 0 8px 24px rgb(0 0 0 / .08), 0 0 0 1px color-mix(in srgb, var(--kakao-color-text, #18181b) 10%, transparent));
+        --_shadow: var(--kakao-dialog-shadow, 0 12px 32px rgb(0 0 0 / .14));
         --_focus: var(--kakao-dialog-focus, var(--kakao-color-focus, #2563eb));
         --_z: var(--kakao-dialog-z, 60);
         --_width-sm: var(--kakao-dialog-width-sm, 22rem);
@@ -107,6 +107,7 @@
          gap and padding alone. */
       ::slotted([slot="header"]) {
         margin: 0 !important;
+        font-family: var(--kakao-font-family, inherit);
         font-size: var(--_title-size);
         font-weight: var(--_title-weight);
         letter-spacing: -0.01em;

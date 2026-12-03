@@ -90,9 +90,9 @@
       gap: 0.25rem;
       max-width: 100%;
       padding: 6px;
-      border: 1px solid var(--kakao-color-line);
+      border: 0;
       border-radius: calc(var(--kakao-button-sm-radius, var(--kakao-radius-md, 10px)) + 6px);
-      background: var(--kakao-color-bg);
+      background: var(--kakao-card-bg, var(--kakao-color-bg));
       color: var(--kakao-color-text);
       box-shadow: var(--kakao-shadow-overlay, 0 12px 32px rgba(0, 0, 0, 0.14));
       font: 0.8125rem/1.3 var(--kakao-font-family, system-ui, sans-serif);

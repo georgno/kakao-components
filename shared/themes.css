@@ -276,8 +276,71 @@
   }
 }
 
+/* ---- AMOLED cards & floating surfaces ---------------------------------- */
+/* On true black (#000) a borderless black card and drop shadow disappear into
+   the page. Give cards and card-like containers a solid near-black dark gray
+   (#0c0c0e, between #000 page and #141416 subtle fills) and floating surfaces
+   a slightly lifted dark gray (#121215). Reset on nested non-AMOLED panels. */
+[data-kakao-theme="amoled"] {
+  --kakao-card-bg: #0c0c0e;
+  --kakao-card-shadow: none;
+  --kakao-accordion-bg: #0c0c0e;
+  --kakao-settings-group-bg: #0c0c0e;
+  --kakao-error-page-surface: #0c0c0e;
+  --kakao-floating-window-bg: #121215;
+  --kakao-dialog-bg: #121215;
+  --kakao-popover-bg: #121215;
+  --kakao-menu-bg: #121215;
+  --kakao-button-menu-bg: #121215;
+  --kakao-aside-sheet-bg: #121215;
+  --kakao-command-palette-bg: #121215;
+  --kakao-action-bar-bg: #121215;
+  --kakao-select-panel-bg: #121215;
+  --kakao-combobox-panel-bg: #121215;
+  --kakao-tag-input-panel-bg: #121215;
+  --kakao-tooltip-bg: #121215;
+}
+[data-kakao-theme]:not([data-kakao-theme="amoled"]) {
+  --kakao-card-bg: initial;
+  --kakao-card-shadow: initial;
+  --kakao-accordion-bg: initial;
+  --kakao-settings-group-bg: initial;
+  --kakao-error-page-surface: initial;
+  --kakao-floating-window-bg: initial;
+  --kakao-dialog-bg: initial;
+  --kakao-popover-bg: initial;
+  --kakao-menu-bg: initial;
+  --kakao-button-menu-bg: initial;
+  --kakao-aside-sheet-bg: initial;
+  --kakao-command-palette-bg: initial;
+  --kakao-action-bar-bg: initial;
+  --kakao-select-panel-bg: initial;
+  --kakao-combobox-panel-bg: initial;
+  --kakao-tag-input-panel-bg: initial;
+  --kakao-tooltip-bg: initial;
+}
+
 /* ---- more contrast (OS setting) ---------------------------------------- */
 @media (prefers-contrast: more) {
+  :root,
+  [data-kakao-theme] {
+    --kakao-card-border: var(--kakao-color-line);
+    --kakao-accordion-border: var(--kakao-color-line);
+    --kakao-settings-group-border: var(--kakao-color-line);
+    --kakao-code-block-border: var(--kakao-color-line);
+    --kakao-error-page-border: var(--kakao-color-line);
+    --kakao-popover-border-color: var(--kakao-color-line);
+    --kakao-button-menu-border: var(--kakao-color-line);
+    --kakao-dialog-shadow: 0 12px 32px rgb(0 0 0 / .14), 0 0 0 1px var(--kakao-color-border);
+    --kakao-floating-window-shadow: 0 12px 32px rgb(0 0 0 / .14), 0 0 0 1px var(--kakao-color-border);
+    --kakao-menu-shadow: 0 8px 24px rgb(0 0 0 / .10), 0 0 0 1px var(--kakao-color-border);
+    --kakao-select-panel-shadow: 0 8px 24px rgb(0 0 0 / .10), 0 0 0 1px var(--kakao-color-border);
+    --kakao-combobox-panel-shadow: 0 8px 24px rgb(0 0 0 / .10), 0 0 0 1px var(--kakao-color-border);
+    --kakao-tag-input-panel-shadow: 0 8px 24px rgb(0 0 0 / .10), 0 0 0 1px var(--kakao-color-border);
+    --kakao-command-palette-shadow: 0 12px 32px rgb(0 0 0 / .14), 0 0 0 1px var(--kakao-color-border);
+    --kakao-aside-sheet-shadow: 0 8px 24px rgb(0 0 0 / .12), 0 0 0 1px var(--kakao-color-border);
+    --kakao-action-bar-shadow: 0 8px 24px rgb(0 0 0 / .12), 0 0 0 1px var(--kakao-color-border);
+  }
   :root,
   [data-kakao-theme="light"] {
     --kakao-color-muted: #3f3f46;

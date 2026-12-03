@@ -101,7 +101,8 @@
  * ----------------------------------------------------------------------------
  * CSS CUSTOM PROPERTIES (defaults in the settings block; edit on construction.html)
  * ----------------------------------------------------------------------------
- *  --kakao-card-bg / -border / -text      surface, hairline and text (theme)
+ *  --kakao-card-bg / -border / -text      surface, border (transparent by default) and text
+ *  --kakao-card-shadow                    subtle elevation shadow
  *  --kakao-card-radius / -padding / -gap
  *  --kakao-card-glow-strength   14%     colour mix at the centre
  *  --kakao-card-glow-size       320px   radius of the glow
@@ -176,7 +177,8 @@
       :host {
         /* @kakao-settings:start prefix=--kakao-card- (written by construction.html, edit there) */
         --_bg: var(--kakao-card-bg, var(--kakao-color-bg, #ffffff));
-        --_border: var(--kakao-card-border, var(--kakao-color-line, #e5e7eb));
+        --_border: var(--kakao-card-border, transparent);
+        --_shadow: var(--kakao-card-shadow, 0 1px 2px rgb(0 0 0 / .04), 0 4px 14px rgb(0 0 0 / .04));
         --_text: var(--kakao-card-text, var(--kakao-color-text, #18181b));
         --_radius: var(--kakao-card-radius, var(--kakao-radius-lg, 14px));
         --_padding: var(--kakao-card-padding, 1.25rem);
@@ -210,6 +212,7 @@
         color: var(--_text);
         border: 1px solid var(--_border);
         border-radius: var(--_radius);
+        box-shadow: var(--_shadow);
       }
 
       /* ---- glow: behind the content, bottom left, coloured by the page rules ---- */

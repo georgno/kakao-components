@@ -8,10 +8,11 @@
   margin: 0;
   background: var(--kakao-color-page);
   color: var(--kakao-color-text);
-  font: 1rem/1.5 var(--kakao-font-family);
+  font: 1rem/1.5 var(--kakao-font-secondary, var(--kakao-font-family));
   -webkit-font-smoothing: antialiased;
 }
 
+:where(h1, h2, h3, h4, h5, h6) { font-family: var(--kakao-font-family); }
 :where(h1) { font-size: 1.75rem; font-weight: 650; line-height: 1.2; letter-spacing: -0.02em; }
 
 :where(a) { color: var(--kakao-color-primary); }

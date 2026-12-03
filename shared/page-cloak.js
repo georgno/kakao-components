@@ -107,7 +107,11 @@
   }
 
   /** Fonts preloaded for the first paint, relative to shared/. */
-  const FONTS = ['fonts/inter-tight/inter-tight-latin-normal.woff2', 'vendor/fontawesome/webfonts/fa-solid-subset.woff2'];
+  const FONTS = [
+    'fonts/inter-tight/inter-tight-latin-normal.woff2',
+    'fonts/schibsted-grotesk/schibsted-grotesk-latin-normal.woff2',
+    'vendor/fontawesome/webfonts/fa-solid-subset.woff2',
+  ];
   /** No element has this id: the render hold lasts until parsing ends. */
   const HOLD_ID = 'kakao-cloak-parsed';
   /** ms: the latest a render hold is released. */

@@ -145,7 +145,7 @@
         align-items: flex-start;
         justify-content: space-between;
       }
-      .hint, .error { flex: 1; min-width: 0; margin: var(--_message-gap) 0 0; font-size: 0.78rem; color: var(--_muted); }
+      .hint, .error { flex: 1; min-width: 0; margin: var(--_message-gap) 0 0; font-family: var(--kakao-font-secondary, inherit); font-size: 0.78rem; color: var(--_muted); }
       .hint:empty, .error:empty { display: none; }
       /* First frame: a hint or error from the attributes keeps its row too. */
       :host(:not(:defined)[hint]:not([error])) .hint:empty,

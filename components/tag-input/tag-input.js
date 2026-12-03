@@ -207,7 +207,7 @@
         --_panel-offset: var(--kakao-tag-input-panel-offset, 6px);
         --_panel-height: var(--kakao-tag-input-panel-height, 20rem);
         --_panel-min-width: var(--kakao-tag-input-panel-min-width, 12rem);
-        --_panel-shadow: var(--kakao-tag-input-panel-shadow, 0 8px 24px rgb(0 0 0 / .08), 0 0 0 1px color-mix(in srgb, var(--kakao-color-text, #18181b) 10%, transparent));
+        --_panel-shadow: var(--kakao-tag-input-panel-shadow, 0 8px 24px rgb(0 0 0 / .10));
         --_z: var(--kakao-tag-input-z, 70);
         --_option-height: var(--kakao-tag-input-option-height, 36px);
         --_option-radius: var(--kakao-tag-input-option-radius, var(--kakao-radius-sm, 6px));
@@ -328,7 +328,7 @@
       :host([size="sm"]) .field { font-size: 0.875rem; }
       :host([size="lg"]) .field { font-size: 1rem; }
 
-      .hint, .error { margin: var(--_message-gap) 0 0; font-size: 0.78rem; color: var(--_muted); }
+      .hint, .error { margin: var(--_message-gap) 0 0; font-family: var(--kakao-font-secondary, inherit); font-size: 0.78rem; color: var(--_muted); }
       .hint:empty, .error:empty { display: none; }
       /* First frame: a hint or error from the attributes keeps its row too. */
       :host(:not(:defined)[hint]:not([error])) .hint:empty,

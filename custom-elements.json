@@ -105,7 +105,7 @@
             },
             {
               "name": "--kakao-accordion-border",
-              "default": "var(--kakao-color-line, #e5e7eb)"
+              "default": "transparent"
             },
             {
               "name": "--kakao-accordion-text",
@@ -335,7 +335,7 @@
             },
             {
               "name": "--kakao-action-bar-shadow",
-              "default": "0 8px 24px rgb(0 0 0 / .08), 0 0 0 1px color-mix(in srgb, var(--kakao-color-text, #18181b) 10%, transparent)"
+              "default": "0 8px 24px rgb(0 0 0 / .12)"
             },
             {
               "name": "--kakao-action-bar-font-size",
@@ -1212,7 +1212,7 @@
             },
             {
               "name": "--kakao-aside-sheet-shadow",
-              "default": "0 8px 24px rgb(0 0 0 / .08), 0 0 0 1px color-mix(in srgb, var(--kakao-color-text, #18181b) 10%, transparent)"
+              "default": "0 8px 24px rgb(0 0 0 / .12)"
             },
             {
               "name": "--kakao-aside-sheet-z",
@@ -2541,7 +2541,7 @@
             },
             {
               "name": "--kakao-button-menu-border",
-              "default": "var(--kakao-color-line, #e5e7eb)"
+              "default": "transparent"
             },
             {
               "name": "--kakao-button-menu-hover-bg",
@@ -2656,7 +2656,11 @@
             },
             {
               "name": "--kakao-card-border",
-              "default": "var(--kakao-color-line, #e5e7eb)"
+              "default": "transparent"
+            },
+            {
+              "name": "--kakao-card-shadow",
+              "default": "0 1px 2px rgb(0 0 0 / .04), 0 4px 14px rgb(0 0 0 / .04)"
             },
             {
               "name": "--kakao-card-text",
@@ -3481,7 +3485,7 @@
             },
             {
               "name": "--kakao-code-block-border",
-              "default": "var(--kakao-color-line, #e5e7eb)"
+              "default": "transparent"
             },
             {
               "name": "--kakao-code-block-radius",
@@ -4587,7 +4591,7 @@
             },
             {
               "name": "--kakao-combobox-panel-shadow",
-              "default": "0 8px 24px rgb(0 0 0 / .08), 0 0 0 1px color-mix(in srgb, var(--kakao-color-text, #18181b) 10%, transparent)"
+              "default": "0 8px 24px rgb(0 0 0 / .10)"
             },
             {
               "name": "--kakao-combobox-z",
@@ -4889,7 +4893,7 @@
             },
             {
               "name": "--kakao-command-palette-shadow",
-              "default": "0 8px 24px rgb(0 0 0 / .08), 0 0 0 1px color-mix(in srgb, var(--kakao-color-text, #18181b) 10%, transparent)"
+              "default": "0 12px 32px rgb(0 0 0 / .14)"
             },
             {
               "name": "--kakao-command-palette-focus-width",
@@ -5848,7 +5852,7 @@
             },
             {
               "name": "--kakao-dialog-shadow",
-              "default": "0 8px 24px rgb(0 0 0 / .08), 0 0 0 1px color-mix(in srgb, var(--kakao-color-text, #18181b) 10%, transparent)"
+              "default": "0 12px 32px rgb(0 0 0 / .14)"
             },
             {
               "name": "--kakao-dialog-focus",
@@ -6195,7 +6199,7 @@
             },
             {
               "name": "--kakao-error-page-border",
-              "default": "var(--kakao-color-line, #e5e7eb)"
+              "default": "transparent"
             },
             {
               "name": "--kakao-error-page-text",
@@ -7089,7 +7093,7 @@
             },
             {
               "name": "--kakao-floating-window-shadow",
-              "default": "0 12px 32px rgb(0 0 0 / .14), 0 0 0 1px color-mix(in srgb, var(--kakao-color-text, #18181b) 10%, transparent)"
+              "default": "0 12px 32px rgb(0 0 0 / .14)"
             },
             {
               "name": "--kakao-floating-window-z",
@@ -8629,7 +8633,7 @@
             },
             {
               "name": "--kakao-menu-shadow",
-              "default": "0 8px 24px rgb(0 0 0 / .08), 0 0 0 1px color-mix(in srgb, var(--kakao-color-text, #18181b) 10%, transparent)"
+              "default": "0 8px 24px rgb(0 0 0 / .10)"
             },
             {
               "name": "--kakao-menu-z",
@@ -10494,7 +10498,7 @@
             },
             {
               "name": "--kakao-popover-border-color",
-              "default": "var(--kakao-color-line, #eee)"
+              "default": "transparent"
             },
             {
               "name": "--kakao-popover-header-bg",
@@ -10550,7 +10554,7 @@
             },
             {
               "name": "--kakao-popover-shadow",
-              "default": "none"
+              "default": "0 8px 24px rgb(0 0 0 / .10)"
             }
           ],
           "kakao": {
@@ -12117,7 +12121,7 @@
             },
             {
               "name": "--kakao-select-panel-shadow",
-              "default": "0 8px 24px rgb(0 0 0 / .08), 0 0 0 1px color-mix(in srgb, var(--kakao-color-text, #18181b) 10%, transparent)"
+              "default": "0 8px 24px rgb(0 0 0 / .10)"
             },
             {
               "name": "--kakao-select-z",
@@ -12258,7 +12262,7 @@
             },
             {
               "name": "--kakao-settings-group-border",
-              "default": "var(--kakao-color-line, #e5e7eb)"
+              "default": "transparent"
             },
             {
               "name": "--kakao-settings-group-text",
@@ -15559,7 +15563,7 @@
             },
             {
               "name": "--kakao-tag-input-panel-shadow",
-              "default": "0 8px 24px rgb(0 0 0 / .08), 0 0 0 1px color-mix(in srgb, var(--kakao-color-text, #18181b) 10%, transparent)"
+              "default": "0 8px 24px rgb(0 0 0 / .10)"
             },
             {
               "name": "--kakao-tag-input-z",
@@ -17358,7 +17362,7 @@
             },
             {
               "name": "--kakao-tooltip-shadow",
-              "default": "0 8px 24px rgb(0 0 0 / .08), 0 0 0 1px color-mix(in srgb, var(--kakao-color-text, #18181b) 10%, transparent)"
+              "default": "0 8px 24px rgb(0 0 0 / .10)"
             },
             {
               "name": "--kakao-tooltip-max-width",

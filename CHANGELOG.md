@@ -28,6 +28,13 @@ once, or a handler that listens to both names runs twice.
 
 ### Added
 
+- `--kakao-font-secondary` (`"Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif`)
+  in `shared/tokens.css`, with self-hosted variable `.woff2` files under
+  `shared/fonts/schibsted-grotesk/` loaded by `shared/font.css` and preloaded by
+  `shared/page-cloak.js`. Body text, descriptions, hints, captions and muted copy use
+  Schibsted Grotesk while headings, primary titles and UI controls stay in Inter Tight.
+- `--kakao-card-shadow` (`0 1px 2px rgb(0 0 0 / .04), 0 4px 14px rgb(0 0 0 / .04)`) on
+  `<kakao-card>` (and exposed on `components/card/construction.html`).
 - `previous` in change events: `stepper-change` and `stepper-select` (the earlier step's
   index), `step-change` (the earlier value), `switch-change` (the earlier checked state) and
   `slider-change` (the earlier value). `previousIndex` / `previousValue` stay.
@@ -41,6 +48,12 @@ once, or a handler that listens to both names runs twice.
 
 ### Changed
 
+- Surfaces and overlays: removed default outer borders (`transparent`) from cards, accordions,
+  settings groups, popovers, button menus, code blocks, error pages and site panels, and
+  dropped the `1px` outer shadow ring from dialogs, floating windows, sheets, action bars,
+  command palettes, menus, dropdown panels and tooltips. Cards separate with a subtle shadow;
+  on AMOLED, cards lift onto solid `#0c0c0e` and floating overlays onto `#121215`. Borders and
+  `1px` overlay rings return under `prefers-contrast: more`.
 - Component tooling: a header that doesn't follow the format now stops `node tools/manifest.js`,
   its `--check` and the commit, naming file and line (`--strict` is no longer needed and does
   nothing). Headers gain STATIC (`KakaoX.texts`, `KakaoToast.show()`, …) and TRIGGERS sections,

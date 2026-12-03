@@ -124,10 +124,10 @@
 
       .text { display: grid; gap: 2px; min-width: 0; }
       .option-label { font-weight: 450; }
-      .option-hint { font-size: 0.78rem; color: var(--_muted); }
+      .option-hint { font-family: var(--kakao-font-secondary, inherit); font-size: 0.78rem; color: var(--_muted); }
       .option-hint:empty { display: none; }
 
-      .hint, .error { margin: 8px 0 0; font-size: 0.78rem; color: var(--_muted); }
+      .hint, .error { margin: 8px 0 0; font-family: var(--kakao-font-secondary, inherit); font-size: 0.78rem; color: var(--_muted); }
       .hint:empty, .error:empty { display: none; }
       /* First frame: a hint or error from the attributes keeps its row too. */
       :host(:not(:defined)[hint]:not([error])) .hint:empty,

@@ -17,7 +17,7 @@
   main { max-width: 960px; }
   .sg-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
   .theme-panels { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
-  .theme-panel { border-radius: 14px; padding: 1.1rem 1.25rem; background: var(--kakao-color-page); color: var(--kakao-color-text); border: 1px solid var(--kakao-color-line); display: grid; gap: 0.9rem; }
+  .theme-panel { border-radius: 14px; padding: 1.1rem 1.25rem; background: var(--kakao-color-page); color: var(--kakao-color-text); border: 1px solid var(--kakao-card-border, transparent); box-shadow: var(--kakao-card-shadow, 0 1px 2px rgb(0 0 0 / .04), 0 4px 14px rgb(0 0 0 / .04)); display: grid; gap: 0.9rem; }
   .theme-panel h4 { margin: 0; font-size: 0.9rem; }
 
   nav.toc { margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; font-size: 0.9rem; }
@@ -59,7 +59,7 @@
   }
   pre .c { color: #71717a; }
 
-  .table-wrap { margin-top: 0.75rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); overflow: hidden; }
+  .table-wrap { margin-top: 0.75rem; border: 1px solid var(--kakao-card-border, transparent); border-radius: 14px; background: var(--kakao-card-bg, var(--card)); box-shadow: var(--kakao-card-shadow, 0 1px 2px rgb(0 0 0 / .04), 0 4px 14px rgb(0 0 0 / .04)); overflow: hidden; }
   /* This page's reference tables scroll sideways inside the frame when too
      wide, with the edge fade rule: a fade only on a side with more to scroll.
      (Data tables wrap rows on a phone instead; see "Data tables on small screens".) */
@@ -245,32 +245,35 @@
   <!-- ================================================================ -->
   <section id="type">
     <h2>Typography</h2>
-    <p>Inter Tight is the project font. It is optional for the components: they use it only when the page loads it.</p>
+    <p>Inter Tight is the primary font (headings, titles and UI controls) and Schibsted Grotesk is the secondary font (body text, descriptions, hints, captions and muted copy). Both are optional for the components: they are used only when the page loads <code>shared/font.css</code>.</p>
 
     <div class="grid">
       <div class="card">
         <h3>How it is wired <kakao-badge>Now</kakao-badge></h3>
-        <p class="small">The main variable <code>--kakao-font-family</code> is <code>"Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif</code>. Every component font property defaults to it, with a system font as the literal fallback. <code>shared/font.css</code> loads the font file from Google Fonts.</p>
-        <pre><span class="c">&lt;!-- project pages: Inter Tight --&gt;</span>
+        <p class="small"><code>--kakao-font-family</code> is <code>"Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif</code> (headings, titles and controls), and <code>--kakao-font-secondary</code> is <code>"Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif</code> (body copy, descriptions, hints and captions). <code>shared/font.css</code> loads both self-hosted variable fonts from <code>shared/fonts/</code>.</p>
+        <pre><span class="c">&lt;!-- project pages: Inter Tight + Schibsted Grotesk --&gt;</span>
 &lt;link rel="stylesheet" href="shared/tokens.css"&gt;
 &lt;link rel="stylesheet" href="shared/font.css"&gt;
 
 <span class="c">&lt;!-- elsewhere: leave font.css out → system font,
      or bring your own --&gt;</span>
-:root { --kakao-font-family: "Your Font", sans-serif; }</pre>
+:root {
+  --kakao-font-family: "Your Heading Font", sans-serif;
+  --kakao-font-secondary: "Your Body Font", sans-serif;
+}</pre>
       </div>
       <div class="card">
-        <h3>Why Inter Tight</h3>
-        <p class="small">Inter's tighter-spaced cut. It suits the small, dense labels of controls (11–16px), has a variable weight axis (the button's 550 weight renders exactly), tabular figures for numbers, and true italics (used for “unknown” values in the multi dropdown).</p>
-        <p class="font-check muted" id="font-check">Checking whether Inter Tight loaded…</p>
+        <h3>Why Inter Tight + Schibsted Grotesk</h3>
+        <p class="small">Inter Tight keeps headings, titles and dense control labels compact and crisp, with a variable weight axis (the button's 550 weight renders exactly) and tabular figures. Schibsted Grotesk opens up body copy, descriptions, hints and captions with a slightly wider, more legible grotesque proportion and true italics.</p>
+        <p class="font-check muted" id="font-check">Checking whether Inter Tight and Schibsted Grotesk loaded…</p>
       </div>
     </div>
 
     <h3 class="sub">Type scale <kakao-badge tone="primary">Proposed</kakao-badge></h3>
     <p class="lede small">Components use more than a dozen different font sizes today, mixing <code>px</code>, <code>rem</code> and <code>em</code>. They cluster around six steps; these become the scale, in <code>rem</code> so they follow the user's font-size setting.</p>
     <div class="card specimen" style="margin-top:.75rem">
-      <div class="specimen-row"><div class="meta"><b>2xl · 1.75rem</b>28px · 650 · −0.02em</div><div class="sample" style="font-size:1.75rem;font-weight:650;letter-spacing:-0.02em">Page title</div></div>
-      <div class="specimen-row"><div class="meta"><b>xl · 1.125rem</b>18px · 600 · −0.01em</div><div class="sample" style="font-size:1.125rem;font-weight:600;letter-spacing:-0.01em">Section heading, dialog title</div></div>
+      <div class="specimen-row"><div class="meta"><b>2xl · 1.75rem</b>28px · 650 · −0.02em</div><div class="sample" style="font-family:var(--kakao-font-family);font-size:1.75rem;font-weight:650;letter-spacing:-0.02em">Page title</div></div>
+      <div class="specimen-row"><div class="meta"><b>xl · 1.125rem</b>18px · 600 · −0.01em</div><div class="sample" style="font-family:var(--kakao-font-family);font-size:1.125rem;font-weight:600;letter-spacing:-0.01em">Section heading, dialog title</div></div>
       <div class="specimen-row"><div class="meta"><b>lg · 1rem</b>16px · 400 / 550</div><div class="sample" style="font-size:1rem">Body text and large button labels. Pack my box with five dozen liquor jugs.</div></div>
       <div class="specimen-row"><div class="meta"><b>base · 0.9375rem</b>15px · 400</div><div class="sample" style="font-size:0.9375rem">Form field values and labels: switches, file upload, multi dropdown.</div></div>
       <div class="specimen-row"><div class="meta"><b>sm · 0.875rem</b>14px · 400 / 550</div><div class="sample" style="font-size:0.875rem">Dense UI: list items, popover rows, slider input, medium button labels.</div></div>
@@ -600,15 +603,16 @@
   <!-- ================================================================ -->
   <section id="elevation">
     <h2>Elevation</h2>
-    <p>Shadows are soft and wide, never dark. Today there are six different shadow recipes plus “none” for the popover. They reduce to three levels.</p>
+    <p>Cards, panels and overlays are borderless by default: surfaces separate from the page with soft, wide shadows rather than hairline borders. On AMOLED (true black) where shadows disappear, cards lift onto a solid near-black gray (<code>#0c0c0e</code>) and floating surfaces onto <code>#121215</code>.</p>
     <div class="elev">
-      <div style="box-shadow:0 2px 24px rgba(0,0,0,.04), 0 0 0 1px rgba(0,0,0,.03)"><b>1 · Resting</b><span class="muted">Tab thumb, pressed segment, primary button glow.</span><pre style="margin-top:.5rem;font-size:.68rem">0 2px 24px rgb(0 0 0/.04)</pre></div>
+      <div style="box-shadow:0 1px 2px rgba(0,0,0,.04), 0 4px 14px rgba(0,0,0,.04)"><b>1 · Card</b><span class="muted">Cards, accordions, settings groups, resting thumbs.</span><pre style="margin-top:.5rem;font-size:.68rem">0 1px 2px rgb(0 0 0/.04),
+0 4px 14px rgb(0 0 0/.04)</pre></div>
       <div style="box-shadow:0 1px 3px rgba(0,0,0,.18), 0 1px 8px rgba(0,0,0,.06)"><b>2 · Raised</b><span class="muted">Draggable thumbs (switches, slider).</span><pre style="margin-top:.5rem;font-size:.68rem">0 1px 3px rgb(0 0 0/.18),
 0 1px 8px rgb(0 0 0/.06)</pre></div>
-      <div style="box-shadow:0 8px 24px rgba(0,0,0,.08), 0 0 0 1px rgba(0,0,0,.05)"><b>3 · Overlay</b><span class="muted">Popover, dropdown panel, menus, tooltip.</span><pre style="margin-top:.5rem;font-size:.68rem">0 8px 24px rgb(0 0 0/.08),
-0 0 0 1px rgb(0 0 0/.05)</pre></div>
+      <div style="box-shadow:0 12px 32px rgba(0,0,0,.14)"><b>3 · Overlay</b><span class="muted">Dialogs, floating windows, popovers, dropdown panels, menus, tooltips.</span><pre style="margin-top:.5rem;font-size:.68rem">0 8px 24px rgb(0 0 0/.10)
+0 12px 32px rgb(0 0 0/.14)</pre></div>
     </div>
-    <p class="small muted" style="margin-top:.6rem">The 1px ring in levels 1 and 3 replaces a separate border, so overlays stay crisp on any background. Exception: toasts (and the stack they are built on) use level 3 without the ring, because they hold alerts, and alerts have no edge. In light themes they make up for the missing edge with a contact shadow under the soft one (<code>0 1px 3px rgb(0 0 0/.14), 0 8px 24px rgb(0 0 0/.16)</code>), a fill from the raised colour and a 16% tint (alerts too); dark themes keep plain level 3 and 10%. The switch thumb's current <code>0 1px 3px rgba(0,0,0,.3)</code> is the heaviest shadow in the set; level 2 softens it.</p>
+    <p class="small muted" style="margin-top:.6rem">Borders and 1px overlay rings return automatically under <code>prefers-contrast: more</code> (and <code>forced-colors: active</code>). Toasts use a contact shadow under the soft one in light themes (<code>0 1px 3px rgb(0 0 0/.14), 0 8px 24px rgb(0 0 0/.16)</code>), a fill from the raised colour and a 16% tint; dark themes keep 10%.</p>
   </section>
 
   <!-- ================================================================ -->
@@ -987,15 +991,22 @@ KakaoComponents.meta('kakao-card');</pre>
     });
   })();
 
-  // Report whether Inter Tight actually loaded on this page.
+  // Report whether Inter Tight and Schibsted Grotesk actually loaded on this page.
   (function () {
     const out = document.getElementById('font-check');
     if (!document.fonts) { out.textContent = ''; return; }
-    document.fonts.load('400 16px "Inter Tight"').then(() => {
-      const ok = document.fonts.check('400 16px "Inter Tight"');
-      out.textContent = ok
-        ? '✓ Inter Tight is loaded on this page.'
-        : 'Inter Tight is not loaded here, so you are seeing the system fallback, as a page without font.css would.';
+    Promise.all([
+      document.fonts.load('400 16px "Inter Tight"'),
+      document.fonts.load('400 16px "Schibsted Grotesk"'),
+    ]).then(() => {
+      const primary = document.fonts.check('400 16px "Inter Tight"');
+      const secondary = document.fonts.check('400 16px "Schibsted Grotesk"');
+      if (primary && secondary) {
+        out.textContent = '✓ Inter Tight and Schibsted Grotesk are both loaded on this page.';
+      } else {
+        const missing = [!primary && 'Inter Tight', !secondary && 'Schibsted Grotesk'].filter(Boolean).join(' and ');
+        out.textContent = `${missing} not loaded here, so you are seeing the system fallback.`;
+      }
     });
   })();
 

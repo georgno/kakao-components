@@ -154,7 +154,7 @@
         --_tab-size: var(--kakao-code-block-tab-size, 4);
         --_bg: var(--kakao-code-block-bg, var(--kakao-color-subtle, #f0f0f1));
         --_text: var(--kakao-code-block-text, var(--kakao-color-text, #18181b));
-        --_border: var(--kakao-code-block-border, var(--kakao-color-line, #e5e7eb));
+        --_border: var(--kakao-code-block-border, transparent);
         --_radius: var(--kakao-code-block-radius, var(--kakao-radius-md, 10px));
         --_padding-x: var(--kakao-code-block-padding-x, 1rem);
         --_padding-y: var(--kakao-code-block-padding-y, 0.75rem);

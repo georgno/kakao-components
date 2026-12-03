@@ -35,7 +35,7 @@
       "alias": "--_shadow",
       "theme": "light",
       "property": "box-shadow",
-      "computed": "rgba(0, 0, 0, 0.08) 0px 8px 24px 0px, color(srgb 0.0941176 0.0941176 0.105882 / 0.1) 0px 0px 0px 1px"
+      "computed": "rgba(0, 0, 0, 0.14) 0px 12px 32px 0px"
     },
     {
       "component": "dialog",
@@ -63,7 +63,7 @@
       "alias": "--_border",
       "theme": "light",
       "property": "background-color",
-      "computed": "rgb(229, 231, 235)"
+      "computed": "rgba(0, 0, 0, 0)"
     },
     {
       "component": "file-upload",
@@ -77,7 +77,7 @@
       "alias": "--_shadow",
       "theme": "light",
       "property": "box-shadow",
-      "computed": "rgba(0, 0, 0, 0.08) 0px 8px 24px 0px, color(srgb 0.0941176 0.0941176 0.105882 / 0.1) 0px 0px 0px 1px"
+      "computed": "rgba(0, 0, 0, 0.1) 0px 8px 24px 0px"
     },
     {
       "component": "button",
@@ -112,7 +112,7 @@
       "alias": "--_shadow",
       "theme": "dark",
       "property": "box-shadow",
-      "computed": "rgba(0, 0, 0, 0.08) 0px 8px 24px 0px, color(srgb 0.956863 0.956863 0.960784 / 0.1) 0px 0px 0px 1px"
+      "computed": "rgba(0, 0, 0, 0.14) 0px 12px 32px 0px"
     },
     {
       "component": "dialog",
@@ -140,7 +140,7 @@
       "alias": "--_border",
       "theme": "dark",
       "property": "background-color",
-      "computed": "rgb(46, 46, 51)"
+      "computed": "rgba(0, 0, 0, 0)"
     },
     {
       "component": "file-upload",
@@ -154,7 +154,7 @@
       "alias": "--_shadow",
       "theme": "dark",
       "property": "box-shadow",
-      "computed": "rgba(0, 0, 0, 0.08) 0px 8px 24px 0px, color(srgb 0.956863 0.956863 0.960784 / 0.1) 0px 0px 0px 1px"
+      "computed": "rgba(0, 0, 0, 0.1) 0px 8px 24px 0px"
     },
     {
       "component": "button",
@@ -189,7 +189,7 @@
       "alias": "--_shadow",
       "theme": "amoled",
       "property": "box-shadow",
-      "computed": "rgba(0, 0, 0, 0.08) 0px 8px 24px 0px, color(srgb 1 1 1 / 0.1) 0px 0px 0px 1px"
+      "computed": "rgba(0, 0, 0, 0.14) 0px 12px 32px 0px"
     },
     {
       "component": "dialog",
@@ -217,7 +217,7 @@
       "alias": "--_border",
       "theme": "amoled",
       "property": "background-color",
-      "computed": "rgb(26, 26, 29)"
+      "computed": "rgba(0, 0, 0, 0)"
     },
     {
       "component": "file-upload",
@@ -231,7 +231,7 @@
       "alias": "--_shadow",
       "theme": "amoled",
       "property": "box-shadow",
-      "computed": "rgba(0, 0, 0, 0.08) 0px 8px 24px 0px, color(srgb 1 1 1 / 0.1) 0px 0px 0px 1px"
+      "computed": "rgba(0, 0, 0, 0.1) 0px 8px 24px 0px"
     },
     {
       "component": "button",
@@ -266,7 +266,7 @@
       "alias": "--_shadow",
       "theme": "beige",
       "property": "box-shadow",
-      "computed": "rgba(0, 0, 0, 0.08) 0px 8px 24px 0px, color(srgb 0.168627 0.137255 0.0901961 / 0.1) 0px 0px 0px 1px"
+      "computed": "rgba(0, 0, 0, 0.14) 0px 12px 32px 0px"
     },
     {
       "component": "dialog",
@@ -294,7 +294,7 @@
       "alias": "--_border",
       "theme": "beige",
       "property": "background-color",
-      "computed": "rgb(205, 191, 164)"
+      "computed": "rgba(0, 0, 0, 0)"
     },
     {
       "component": "file-upload",
@@ -308,7 +308,7 @@
       "alias": "--_shadow",
       "theme": "beige",
       "property": "box-shadow",
-      "computed": "rgba(0, 0, 0, 0.08) 0px 8px 24px 0px, color(srgb 0.168627 0.137255 0.0901961 / 0.1) 0px 0px 0px 1px"
+      "computed": "rgba(0, 0, 0, 0.1) 0px 8px 24px 0px"
     },
     {
       "component": "button",
@@ -343,7 +343,7 @@
       "alias": "--_shadow",
       "theme": "light/contrast",
       "property": "box-shadow",
-      "computed": "rgba(0, 0, 0, 0.08) 0px 8px 24px 0px, color(srgb 0.0941176 0.0941176 0.105882 / 0.1) 0px 0px 0px 1px"
+      "computed": "rgba(0, 0, 0, 0.14) 0px 12px 32px 0px"
     },
     {
       "component": "dialog",
@@ -371,7 +371,7 @@
       "alias": "--_border",
       "theme": "light/contrast",
       "property": "background-color",
-      "computed": "rgb(161, 161, 170)"
+      "computed": "rgba(0, 0, 0, 0)"
     },
     {
       "component": "file-upload",
@@ -385,7 +385,7 @@
       "alias": "--_shadow",
       "theme": "light/contrast",
       "property": "box-shadow",
-      "computed": "rgba(0, 0, 0, 0.08) 0px 8px 24px 0px, color(srgb 0.0941176 0.0941176 0.105882 / 0.1) 0px 0px 0px 1px"
+      "computed": "rgba(0, 0, 0, 0.1) 0px 8px 24px 0px"
     },
     {
       "component": "button",
@@ -420,7 +420,7 @@
       "alias": "--_shadow",
       "theme": "dark/contrast",
       "property": "box-shadow",
-      "computed": "rgba(0, 0, 0, 0.08) 0px 8px 24px 0px, color(srgb 0.956863 0.956863 0.960784 / 0.1) 0px 0px 0px 1px"
+      "computed": "rgba(0, 0, 0, 0.14) 0px 12px 32px 0px"
     },
     {
       "component": "dialog",
@@ -448,7 +448,7 @@
       "alias": "--_border",
       "theme": "dark/contrast",
       "property": "background-color",
-      "computed": "rgb(82, 82, 91)"
+      "computed": "rgba(0, 0, 0, 0)"
     },
     {
       "component": "file-upload",
@@ -462,7 +462,7 @@
       "alias": "--_shadow",
       "theme": "dark/contrast",
       "property": "box-shadow",
-      "computed": "rgba(0, 0, 0, 0.08) 0px 8px 24px 0px, color(srgb 0.956863 0.956863 0.960784 / 0.1) 0px 0px 0px 1px"
+      "computed": "rgba(0, 0, 0, 0.1) 0px 8px 24px 0px"
     },
     {
       "component": "button",
@@ -497,7 +497,7 @@
       "alias": "--_shadow",
       "theme": "amoled/contrast",
       "property": "box-shadow",
-      "computed": "rgba(0, 0, 0, 0.08) 0px 8px 24px 0px, color(srgb 1 1 1 / 0.1) 0px 0px 0px 1px"
+      "computed": "rgba(0, 0, 0, 0.14) 0px 12px 32px 0px"
     },
     {
       "component": "dialog",
@@ -525,7 +525,7 @@
       "alias": "--_border",
       "theme": "amoled/contrast",
       "property": "background-color",
-      "computed": "rgb(63, 63, 70)"
+      "computed": "rgba(0, 0, 0, 0)"
     },
     {
       "component": "file-upload",
@@ -539,7 +539,7 @@
       "alias": "--_shadow",
       "theme": "amoled/contrast",
       "property": "box-shadow",
-      "computed": "rgba(0, 0, 0, 0.08) 0px 8px 24px 0px, color(srgb 1 1 1 / 0.1) 0px 0px 0px 1px"
+      "computed": "rgba(0, 0, 0, 0.1) 0px 8px 24px 0px"
     },
     {
       "component": "button",
@@ -574,7 +574,7 @@
       "alias": "--_shadow",
       "theme": "beige/contrast",
       "property": "box-shadow",
-      "computed": "rgba(0, 0, 0, 0.08) 0px 8px 24px 0px, color(srgb 0.168627 0.137255 0.0901961 / 0.1) 0px 0px 0px 1px"
+      "computed": "rgba(0, 0, 0, 0.14) 0px 12px 32px 0px"
     },
     {
       "component": "dialog",
@@ -602,7 +602,7 @@
       "alias": "--_border",
       "theme": "beige/contrast",
       "property": "background-color",
-      "computed": "rgb(162, 149, 122)"
+      "computed": "rgba(0, 0, 0, 0)"
     },
     {
       "component": "file-upload",
@@ -616,7 +616,7 @@
       "alias": "--_shadow",
       "theme": "beige/contrast",
       "property": "box-shadow",
-      "computed": "rgba(0, 0, 0, 0.08) 0px 8px 24px 0px, color(srgb 0.168627 0.137255 0.0901961 / 0.1) 0px 0px 0px 1px"
+      "computed": "rgba(0, 0, 0, 0.1) 0px 8px 24px 0px"
     }
   ]
 }

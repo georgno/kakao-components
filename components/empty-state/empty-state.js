@@ -173,6 +173,7 @@
 
       .heading {
         margin: 0;
+        font-family: var(--kakao-font-family, inherit);
         font-size: var(--_heading-size);
         font-weight: var(--_heading-weight);
         line-height: 1.3;

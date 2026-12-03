@@ -130,7 +130,7 @@
         /* @kakao-settings:start prefix=--kakao-error-page- (written by construction.html, edit there) */
         --_surface: var(--kakao-error-page-surface, var(--kakao-color-bg, #ffffff));
         --_full-surface: var(--kakao-error-page-full-surface, transparent);
-        --_border: var(--kakao-error-page-border, var(--kakao-color-line, #e5e7eb));
+        --_border: var(--kakao-error-page-border, transparent);
         --_text: var(--kakao-error-page-text, var(--kakao-color-text, #18181b));
         --_muted: var(--kakao-error-page-muted, var(--kakao-color-muted, #62626c));
         --_code-color: var(--kakao-error-page-code-color, var(--kakao-color-primary, #4f46e5));
@@ -234,6 +234,7 @@
         gap: calc(var(--_gap) * 0.5);
         margin: 0;
         font: inherit;
+        font-family: var(--kakao-font-family, inherit);
       }
       .code {
         display: block;

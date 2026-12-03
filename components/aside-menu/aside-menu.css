@@ -229,6 +229,7 @@ kakao-aside-menu[data-persistent] .kakao-aside-panel {
 }
 
 .kakao-aside-title {
+  font-family: var(--kakao-font-family, inherit);
   font-size: var(--_title-size);
   font-weight: var(--_title-weight);
   overflow: hidden;

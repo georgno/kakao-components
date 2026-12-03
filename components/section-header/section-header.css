@@ -43,6 +43,7 @@ kakao-section-header > .kakao-section-header-text {
 
 kakao-section-header > .kakao-section-header-text > :is(h1, h2, h3, h4, h5, h6) {
   margin: 0;
+  font-family: var(--kakao-font-family, inherit);
   font-size: var(--_font-size-4);
   font-weight: var(--_font-weight);
   line-height: var(--_line-height);

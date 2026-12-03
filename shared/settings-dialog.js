@@ -61,9 +61,10 @@
       display: grid;
       gap: 0.8rem;
       padding: 1rem 1.1rem;
-      border: 1px solid var(--kakao-color-line, #e5e7eb);
+      border: 1px solid var(--kakao-card-border, transparent);
       border-radius: var(--kakao-radius-lg, 14px);
       background: var(--kakao-color-page, #fff);
+      box-shadow: var(--kakao-card-shadow, 0 1px 2px rgb(0 0 0 / .04), 0 4px 14px rgb(0 0 0 / .04));
       color: var(--kakao-color-text, #18181b);
     }
     .site-settings .site-settings-theme h4 { margin: 0; font-size: 0.9rem; }
@@ -78,12 +79,13 @@
       display: grid;
       gap: 0.1rem;
       padding: 0.7rem 0.85rem;
-      border: 1px solid var(--kakao-color-line, #e5e7eb);
+      border: 1px solid var(--kakao-card-border, transparent);
       border-radius: var(--kakao-radius-md, 10px);
+      background: var(--kakao-color-subtle, #f0f0f1);
       color: inherit;
       text-decoration: none;
     }
-    .site-settings .site-settings-card:hover { border-color: var(--kakao-color-border, #82828b); }
+    .site-settings .site-settings-card:hover { background: var(--kakao-color-subtle-strong, #e6e6e8); }
     .site-settings .site-settings-card:focus-visible { outline: 2px solid var(--kakao-color-focus, #2563eb); outline-offset: 2px; }
     .site-settings .site-settings-card b { font-size: 0.875rem; font-weight: 600; }
     .site-settings .site-settings-card span { font-size: 0.78rem; color: var(--kakao-color-text-soft, #52525b); }

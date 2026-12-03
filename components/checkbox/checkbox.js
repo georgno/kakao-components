@@ -177,9 +177,9 @@
       .text { display: grid; gap: 2px; min-width: 0; }
       .label { font-weight: var(--_label-weight); }
       .label:empty { display: none; }
-      .hint { font-size: 0.78rem; color: var(--_muted); }
+      .hint { font-family: var(--kakao-font-secondary, inherit); font-size: 0.78rem; color: var(--_muted); }
       .hint:empty { display: none; }
-      .error { display: none; font-size: 0.78rem; color: var(--_danger); }
+      .error { display: none; font-family: var(--kakao-font-secondary, inherit); font-size: 0.78rem; color: var(--_danger); }
       :host([error]) .error { display: block; }
 
       @media (prefers-reduced-motion: reduce) {

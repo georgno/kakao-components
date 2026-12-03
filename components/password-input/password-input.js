@@ -347,7 +347,7 @@
         color: var(--_muted);
       }
       /* Under about 9rem left for the hint, the warning moves below it. */
-      .hint, .error { flex: 1 1 9rem; min-width: 0; overflow-wrap: anywhere; }
+      .hint, .error { flex: 1 1 9rem; min-width: 0; overflow-wrap: anywhere; font-family: var(--kakao-font-secondary, inherit); }
       .hint:empty, .error:empty { display: none; }
       /* First frame: a hint or error from the attributes keeps its row too. */
       :host(:not(:defined)[hint]:not([error])) .hint:empty,

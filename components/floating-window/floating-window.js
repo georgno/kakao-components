@@ -161,7 +161,7 @@
         --_margin: var(--kakao-floating-window-margin, 12px);
         --_control-size: var(--kakao-floating-window-control-size, 1.75rem);
         --_control-radius: var(--kakao-floating-window-control-radius, calc(var(--kakao-radius-lg, 14px) - var(--kakao-floating-window-header-padding, 6px)));
-        --_shadow: var(--kakao-floating-window-shadow, 0 12px 32px rgb(0 0 0 / .14), 0 0 0 1px color-mix(in srgb, var(--kakao-color-text, #18181b) 10%, transparent));
+        --_shadow: var(--kakao-floating-window-shadow, 0 12px 32px rgb(0 0 0 / .14));
         --_z: var(--kakao-floating-window-z, 55);
         --_duration: var(--kakao-floating-window-duration, 180ms);
         --_easing: var(--kakao-floating-window-easing, var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)));
@@ -251,6 +251,7 @@
         display: flex;
         align-items: center;
         gap: 0.45rem;
+        font-family: var(--kakao-font-family, inherit);
       }
       /* The title bar owns the spacing. Normal page declarations (h2 { margin: … })
          beat ::slotted(), so only !important holds the heading to the bar's one line. */

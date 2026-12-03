@@ -87,6 +87,7 @@
   .portal kakao-card {
     --kakao-card-bg: transparent;
     --kakao-card-border: transparent;
+    --kakao-card-shadow: none;
     --kakao-card-padding: 0;
     --kakao-card-gap: 0;
   }
@@ -140,9 +141,10 @@
     gap: 0.75rem;
     padding: 1.1rem 1.25rem 1.25rem;
     overflow: hidden;
-    background: var(--kakao-color-bg, #fff);
-    border: 1px solid var(--kakao-color-line, #e5e7eb);
+    background: var(--kakao-card-bg, var(--kakao-color-bg, #fff));
+    border: 1px solid var(--kakao-card-border, transparent);
     border-radius: 14px;
+    box-shadow: var(--kakao-card-shadow, 0 1px 2px rgb(0 0 0 / .04), 0 4px 14px rgb(0 0 0 / .04));
   }
   /* each card is as wide as its content needs */
   .panel { width: 18rem; }

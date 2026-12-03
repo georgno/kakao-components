@@ -212,6 +212,7 @@
       .title {
         margin: 0 0 0.5rem;
         padding-inline-start: calc(var(--_padding-x) + var(--_marker-width));
+        font-family: var(--kakao-font-family, inherit);
         font-size: var(--_title-size);
         font-weight: 600;
         color: var(--_title);

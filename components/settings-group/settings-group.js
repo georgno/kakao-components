@@ -205,7 +205,7 @@
   const SETTINGS = `
         /* @kakao-settings:start prefix=--kakao-settings-group- (written by construction.html, edit there) */
         --_bg: var(--kakao-settings-group-bg, var(--kakao-color-bg, #ffffff));
-        --_border: var(--kakao-settings-group-border, var(--kakao-color-line, #e5e7eb));
+        --_border: var(--kakao-settings-group-border, transparent);
         --_text: var(--kakao-settings-group-text, var(--kakao-color-text, #18181b));
         --_muted: var(--kakao-settings-group-muted, var(--kakao-color-muted, #62626c));
         --_danger: var(--kakao-settings-group-danger, var(--kakao-color-danger, #dc2626));
@@ -275,7 +275,7 @@
       .group { display: flex; flex-direction: column; gap: var(--_header-gap); min-width: 0; }
       .head { display: grid; gap: 0.125rem; }
       .head[hidden], .description[hidden], .footer[hidden] { display: none; }
-      .title { margin: 0; font-size: var(--_title-size); font-weight: var(--_title-weight); overflow-wrap: anywhere; }
+      .title { margin: 0; font-family: var(--kakao-font-family, inherit); font-size: var(--_title-size); font-weight: var(--_title-weight); overflow-wrap: anywhere; }
       .description { font-size: var(--_description-size); color: var(--_muted); overflow-wrap: anywhere; }
       /* Normal page declarations beat ::slotted, so a page rule like
          "h3 { margin: 2rem 0; font-size: 1.5rem }" would open a gap above
@@ -293,6 +293,7 @@
         background: var(--_bg);
         border: 1px solid var(--_border);
         border-radius: var(--_radius);
+        box-shadow: var(--kakao-card-shadow, 0 1px 2px rgb(0 0 0 / .04), 0 4px 14px rgb(0 0 0 / .04));
       }
       .footer { font-size: var(--_description-size); color: var(--_muted); overflow-wrap: anywhere; }
       /* Every row after the first draws a hairline above itself. */
@@ -304,7 +305,7 @@
       .rows ::slotted(:not(:last-child)) { --_kakao-setting-radius-bottom: 0px; }
       .rows ::slotted(*) { margin-block: 0; }
 
-      .group[data-look="plain"] .rows { padding: 0; background: transparent; border: 0; border-radius: 0; }
+      .group[data-look="plain"] .rows { padding: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
       .group[data-look="plain"] .rows ::slotted(*) {
         --_kakao-setting-px: 0px;
         --_kakao-setting-line-inset: 0px;

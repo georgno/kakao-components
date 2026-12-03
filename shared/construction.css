@@ -9,8 +9,12 @@ body {
   margin: 0;
   background: var(--kakao-color-page, #f6f7f9);
   color: var(--kakao-color-text, #111827);
-  font: 15px/1.45 var(--kakao-font-family, system-ui, -apple-system, "Segoe UI", sans-serif);
+  font: 15px/1.45 var(--kakao-font-secondary, var(--kakao-font-family, system-ui, -apple-system, "Segoe UI", sans-serif));
   -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--kakao-font-family, system-ui, -apple-system, "Segoe UI", sans-serif);
 }
 
 [data-construction] {

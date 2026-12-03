@@ -59,6 +59,7 @@ kakao-number-input input[type="number"] {
   padding: var(--_input-padding);
   padding-right: var(--_input-padding-right);
   font: inherit;
+  font-family: var(--kakao-font-family, inherit);
   font-size: var(--_font-size);
   line-height: 1.5;
   color: var(--_input-color);
@@ -248,6 +249,7 @@ kakao-number-input .kakao-number-input-field { position: relative; }
 kakao-number-input .kakao-number-input-label {
   display: block;
   margin: 0 0 var(--_label-gap);
+  font-family: var(--kakao-font-family, inherit);
   font-size: 0.82rem;
   font-weight: var(--_label-weight);
   color: var(--_label-color);
