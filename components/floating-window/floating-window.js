@@ -245,8 +245,11 @@
         align-items: center;
         gap: 0.45rem;
       }
+      /* The title bar owns the spacing. Normal page declarations (h2 { margin: … })
+         beat ::slotted(), so only !important holds the heading to the bar's one line. */
       .title ::slotted(*) {
-        margin: 0;
+        margin: 0 !important;
+        padding-block: 0 !important;
         min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;

@@ -20,6 +20,12 @@ upgrade is safe; the entries below them give the detail.
   (with `async`: `switch-request`, the loader, the spring back on failure) but never moves focus
   and sends no click, so scripted demos and remote controls leave open menus and popovers alone.
 
+### Fixed
+
+- `<kakao-floating-window>`: a page's heading styles (e.g. `h2 { margin: 2.75rem 0 … }`) no
+  longer thicken the title bar: the slotted header's margin and block padding are reset with
+  `!important`, so the title always sits on the bar's one line.
+
 ### Site only
 
 - Landing page: the self-playing Playback switches no longer close the Examples menu (or any
