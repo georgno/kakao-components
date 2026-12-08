@@ -9,6 +9,9 @@
  *                                      generated block is out of date
  *   node tools/check-themes.js --fix   rewrite the generated blocks, then check
  *
+ * Required as a module it exports PAIRS and the parsing and contrast helpers
+ * (kakao-daylight-switch's test checks its blended colours with them).
+ *
  * Themes: "light" is the colour variables in shared/tokens.css; every block
  * in shared/themes.css marked with an @theme comment overrides them.
  * Generated blocks: the light copy (for light parts inside a dark page) and the
@@ -191,4 +194,6 @@ function main() {
   console.log(`\nAll ${all.length} themes pass.`);
 }
 
-main();
+if (require.main === module) main();
+
+module.exports = { PAIRS, parseColor, luminance, ratio, lightTheme, namedThemes, checkTheme };

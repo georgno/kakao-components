@@ -5540,6 +5540,377 @@
     },
     {
       "kind": "javascript-module",
+      "path": "components/daylight-switch/daylight-switch.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "KakaoDaylightSwitch",
+          "tagName": "kakao-daylight-switch",
+          "summary": "A theme switch whose colours follow the sun through the day.",
+          "description": "A theme switch that follows the daylight. In auto mode the page's colours change with the sun, minute by minute: light by day, through the beige of the golden hour and the umber of twilight to dark at night, from the sun's position at the visitor's place, computed in the browser (no network). A split button: the main button cycles \"follow daylight\" and the themes, like sunrise and sunset, the mode, the themes and the location. Vanilla JS, Shadow DOM.",
+          "attributes": [
+            {
+              "name": "label",
+              "description": "Accessible name of the button group and the menu. Default \"Theme\".",
+              "default": "'Theme'"
+            },
+            {
+              "name": "list-data",
+              "description": "JSON array of the manual themes, in cycling order (never \"data\"): { value, label?, icon?: day · golden · twilight · night } Default: the themes of the four phases (light, beige, umber, dark)."
+            },
+            {
+              "name": "phases",
+              "description": "JSON object mapping phases to themes, merged over the default: {\"day\":\"light\",\"golden\":\"beige\",\"twilight\":\"umber\",\"night\":\"dark\"}"
+            },
+            {
+              "name": "latitude",
+              "description": "The page's location in degrees (north and east positive), used until the visitor shares their own."
+            },
+            {
+              "name": "longitude",
+              "description": "The page's location in degrees (north and east positive), used until the visitor shares their own."
+            },
+            {
+              "name": "auto",
+              "description": "Follow the daylight. Default ON; \"false\" / \"off\" / \"0\" / \"no\" starts in manual mode. Only for a visitor without a stored choice: the mode they pick is remembered."
+            },
+            {
+              "name": "blend",
+              "description": "Daylight colours in auto mode. Default ON; \"false\" / \"off\" / \"0\" / \"no\" snaps between the four phase themes instead."
+            },
+            {
+              "name": "storage-key",
+              "description": "localStorage key of the theme (shared with kakao-theme-switch). Default \"kakao-theme\". The mode is stored under \"<key>-daylight\", the shared location under \"<key>-location\". Empty (\"\") = remember nothing.",
+              "default": "'kakao-theme'"
+            },
+            {
+              "name": "show-label",
+              "description": "Also show the phase (auto) or the theme name next to the icon."
+            },
+            {
+              "name": "disabled",
+              "description": "Blocks both buttons."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "auto",
+              "description": "Get / set the mode (true: follow daylight). Setting it applies at once."
+            },
+            {
+              "kind": "field",
+              "name": "phase",
+              "description": "The current phase: day · golden · twilight · night (read only)."
+            },
+            {
+              "kind": "field",
+              "name": "theme",
+              "description": "The theme on <html> (read only; use setTheme())."
+            },
+            {
+              "kind": "field",
+              "name": "themes",
+              "description": "The normalized manual theme list (read only)."
+            },
+            {
+              "kind": "field",
+              "name": "phases",
+              "description": "The phase → theme map in use (read only)."
+            },
+            {
+              "kind": "field",
+              "name": "location",
+              "description": "{ latitude, longitude, source: \"geolocation\" | \"attribute\" | \"timezone\" } (read only)."
+            },
+            {
+              "kind": "field",
+              "name": "sunTimes",
+              "description": "Today's sun times at the location, as KakaoDaylightSwitch.sunTimes() (read only)."
+            },
+            {
+              "kind": "method",
+              "name": "setAuto",
+              "description": "Turn following the daylight on or off. options: { animate?: boolean, x?, y?, source? }.",
+              "parameters": [
+                {
+                  "name": "on"
+                },
+                {
+                  "name": "options?"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "setTheme",
+              "description": "Show a theme by hand (turns auto mode off). Same options.",
+              "parameters": [
+                {
+                  "name": "value"
+                },
+                {
+                  "name": "options?"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "next",
+              "description": "The main button's click: the next step of the ring auto → theme 1 → … → last theme → auto.",
+              "parameters": [
+                {
+                  "name": "options?"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "locate",
+              "description": "Ask the browser for the location (Promise of true when it was shared). The outcome shows in the menu and is announced."
+            },
+            {
+              "kind": "method",
+              "name": "forgetLocation",
+              "description": "Drop the shared location."
+            },
+            {
+              "kind": "method",
+              "name": "refresh",
+              "description": "Re-check the phase now (it is also re-checked at the next phase boundary and when the page is shown again)."
+            },
+            {
+              "kind": "method",
+              "name": "open",
+              "description": "The menu."
+            },
+            {
+              "kind": "method",
+              "name": "close",
+              "description": "The menu."
+            },
+            {
+              "kind": "method",
+              "name": "toggle",
+              "description": "The menu."
+            },
+            {
+              "kind": "method",
+              "static": true,
+              "name": "sunTimes",
+              "description": "Sun times of the local day of date at lat / lon (degrees, north and east positive): { dawn, sunrise, goldenEnd, goldenStart, sunset, dusk, noon, polar } (Dates or null; polar \"day\" / \"night\" when the sun neither rises nor sets). dayStart (a Date) overrides the start of that day, for another time zone than the browser's.",
+              "parameters": [
+                {
+                  "name": "date"
+                },
+                {
+                  "name": "lat"
+                },
+                {
+                  "name": "lon"
+                },
+                {
+                  "name": "dayStart?"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "static": true,
+              "name": "phaseAt",
+              "description": "{ phase, elevation, next }: next is the next phase boundary within 48 hours, or null.",
+              "parameters": [
+                {
+                  "name": "date"
+                },
+                {
+                  "name": "lat"
+                },
+                {
+                  "name": "lon"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "static": true,
+              "name": "colorsAt",
+              "description": "The daylight colours of a sun elevation: anchors { day, golden, twilight, night }, each { colors: { role: \"#rrggbb\" } }. Returns { colors, side, anchor, mix: { from, to, t } } (anchor: the nearest anchor phase on that side).",
+              "parameters": [
+                {
+                  "name": "elevation"
+                },
+                {
+                  "name": "anchors"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "static": true,
+              "name": "estimateLocation",
+              "description": "{ latitude, longitude } from the time zone. options: { timeZone?, offset? } (offset: standard UTC offset in minutes, east positive).",
+              "parameters": [
+                {
+                  "name": "options?"
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "static": true,
+              "name": "texts",
+              "description": "The words it shows and announces, for translation."
+            }
+          ],
+          "events": [
+            {
+              "name": "phase-change",
+              "description": "{ phase, previous, theme, source }  the daylight phase changed (source: \"timer\" | \"visibility\" | \"location\" | \"api\"). The phase is the name of the moment; the colours in between change continuously.",
+              "type": {
+                "text": "CustomEvent<{ phase, previous, theme, source }>"
+              }
+            },
+            {
+              "name": "auto-change",
+              "description": "{ auto, previous, source }  the mode changed (source: \"user\" | \"api\" | \"theme\" (a theme picked elsewhere) | \"storage\").",
+              "type": {
+                "text": "CustomEvent<{ auto, previous, source }>"
+              }
+            },
+            {
+              "name": "location-change",
+              "description": "{ latitude, longitude, source, previous }  the location in use changed; previous is the source used before.",
+              "type": {
+                "text": "CustomEvent<{ latitude, longitude, source, previous }>"
+              }
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--kakao-daylight-switch-size",
+              "default": "40px"
+            },
+            {
+              "name": "--kakao-daylight-switch-radius",
+              "default": "var(--kakao-radius-pill, 999px)"
+            },
+            {
+              "name": "--kakao-daylight-switch-padding-x",
+              "default": "14px"
+            },
+            {
+              "name": "--kakao-daylight-switch-gap",
+              "default": "8px"
+            },
+            {
+              "name": "--kakao-daylight-switch-icon-size",
+              "default": "20px"
+            },
+            {
+              "name": "--kakao-daylight-switch-chevron-width",
+              "default": "30px"
+            },
+            {
+              "name": "--kakao-daylight-switch-chevron-size",
+              "default": "14px"
+            },
+            {
+              "name": "--kakao-daylight-switch-bg",
+              "default": "var(--kakao-color-subtle, #f0f0f1)"
+            },
+            {
+              "name": "--kakao-daylight-switch-hover-bg",
+              "default": "var(--kakao-color-subtle-strong, #e6e6e8)"
+            },
+            {
+              "name": "--kakao-daylight-switch-color",
+              "default": "var(--kakao-color-text, #18181b)"
+            },
+            {
+              "name": "--kakao-daylight-switch-divider-color",
+              "default": "var(--kakao-color-border, #d4d4d8)"
+            },
+            {
+              "name": "--kakao-daylight-switch-badge-bg",
+              "default": "var(--kakao-color-ink, #18181b)"
+            },
+            {
+              "name": "--kakao-daylight-switch-badge-color",
+              "default": "var(--kakao-color-on-ink, #ffffff)"
+            },
+            {
+              "name": "--kakao-daylight-switch-font",
+              "default": "550 0.875rem/1 var(--kakao-font-family, system-ui, -apple-system, sans-serif)"
+            },
+            {
+              "name": "--kakao-daylight-switch-focus-color",
+              "default": "var(--kakao-color-focus, #2563eb)"
+            },
+            {
+              "name": "--kakao-daylight-switch-focus-width",
+              "default": "2px"
+            },
+            {
+              "name": "--kakao-daylight-switch-focus-offset",
+              "default": "2px"
+            },
+            {
+              "name": "--kakao-daylight-switch-disabled-opacity",
+              "default": "0.45"
+            },
+            {
+              "name": "--kakao-daylight-switch-icon-duration",
+              "default": "250ms"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "group"
+            },
+            {
+              "name": "button"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "divider"
+            },
+            {
+              "name": "chevron"
+            }
+          ],
+          "kakao": {
+            "script": "components/daylight-switch/daylight-switch.js",
+            "css": [],
+            "frames": [
+              "components/daylight-switch/daylight-switch.frame.html"
+            ],
+            "lightDom": false,
+            "requires": [
+              "kakao-theme-switch",
+              "kakao-menu"
+            ],
+            "enhancedBy": [],
+            "notFor": "A plain theme toggle: kakao-theme-switch; other settings: kakao-switch-group."
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "kakao-daylight-switch",
+          "declaration": {
+            "name": "KakaoDaylightSwitch",
+            "module": "components/daylight-switch/daylight-switch.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "components/description-list/description-list.js",
       "declarations": [
         {

@@ -1,0 +1,142 @@
+<template shadowrootmode="open" shadowrootdelegatesfocus><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-daylight-switch- (written by construction.html, edit there) */
+        --_size: var(--kakao-daylight-switch-size, 40px);
+        --_radius: var(--kakao-daylight-switch-radius, var(--kakao-radius-pill, 999px));
+        --_padding-x: var(--kakao-daylight-switch-padding-x, 14px);
+        --_gap: var(--kakao-daylight-switch-gap, 8px);
+        --_icon-size: var(--kakao-daylight-switch-icon-size, 20px);
+        --_chevron-width: var(--kakao-daylight-switch-chevron-width, 30px);
+        --_chevron-size: var(--kakao-daylight-switch-chevron-size, 14px);
+        --_bg: var(--kakao-daylight-switch-bg, var(--kakao-color-subtle, #f0f0f1));
+        --_hover-bg: var(--kakao-daylight-switch-hover-bg, var(--kakao-color-subtle-strong, #e6e6e8));
+        --_color: var(--kakao-daylight-switch-color, var(--kakao-color-text, #18181b));
+        --_divider-color: var(--kakao-daylight-switch-divider-color, var(--kakao-color-border, #d4d4d8));
+        --_badge-bg: var(--kakao-daylight-switch-badge-bg, var(--kakao-color-ink, #18181b));
+        --_badge-color: var(--kakao-daylight-switch-badge-color, var(--kakao-color-on-ink, #ffffff));
+        --_font: var(--kakao-daylight-switch-font, 550 0.875rem/1 var(--kakao-font-family, system-ui, -apple-system, sans-serif));
+        --_focus-color: var(--kakao-daylight-switch-focus-color, var(--kakao-color-focus, #2563eb));
+        --_focus-width: var(--kakao-daylight-switch-focus-width, 2px);
+        --_focus-offset: var(--kakao-daylight-switch-focus-offset, 2px);
+        --_disabled-opacity: var(--kakao-daylight-switch-disabled-opacity, 0.45);
+        --_icon-duration: var(--kakao-daylight-switch-icon-duration, 250ms);
+        /* @kakao-settings:end */
+        display: inline-flex;
+        /* Keeps the out-of-flow .sr spans from escaping a page's scroller. */
+        position: relative;
+        vertical-align: middle;
+      }
+      :host([hidden]) { display: none; }
+      :host([disabled]) { opacity: var(--_disabled-opacity); }
+
+      .group {
+        display: inline-flex;
+        align-items: stretch;
+        height: var(--_size);
+        border-radius: var(--_radius);
+        background: var(--_bg);
+      }
+      button {
+        box-sizing: border-box;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--_gap);
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--_color);
+        font: var(--_font);
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition: background-color 150ms ease;
+      }
+      .main {
+        min-width: var(--_size);
+        padding: 0 4px 0 calc((var(--_size) - var(--_icon-size)) / 2);
+        border-radius: var(--_radius) 0 0 var(--_radius);
+      }
+      :host([show-label]) .main { padding-right: calc(var(--_padding-x) - 6px); padding-left: calc(var(--_padding-x) - 4px); }
+      .more {
+        width: var(--_chevron-width);
+        border-radius: 0 var(--_radius) var(--_radius) 0;
+      }
+      button:hover { background: var(--_hover-bg); }
+      button:focus-visible { outline: var(--_focus-width) solid var(--_focus-color); outline-offset: var(--_focus-offset); position: relative; z-index: 1; }
+      .more[aria-expanded="true"] { background: var(--_hover-bg); }
+      :host([disabled]) button { cursor: not-allowed; background: transparent; }
+      .divider {
+        align-self: center;
+        width: 1px;
+        height: 50%;
+        background: var(--_divider-color);
+      }
+
+      .label { display: none; white-space: nowrap; }
+      :host([show-label]) .label { display: inline; }
+
+      .icon { width: var(--_icon-size); height: var(--_icon-size); overflow: visible; flex: none; }
+      .solid { fill: currentColor; }
+      .line, .chevron path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .glyph {
+        opacity: 0;
+        transform: scale(0.6) rotate(-20deg);
+        transform-origin: 12px 12px;
+        transition: opacity var(--_icon-duration) ease, transform var(--_icon-duration) ease;
+      }
+      .main[data-icon="day"] .day,
+      .main[data-icon="golden"] .golden,
+      .main[data-icon="twilight"] .twilight,
+      .main[data-icon="night"] .night { opacity: 1; transform: none; }
+      .badge { opacity: 0; transition: opacity var(--_icon-duration) ease; }
+      .badge circle { fill: var(--_badge-bg); stroke: var(--_bg); stroke-width: 1.5; }
+      .badge path { fill: none; stroke: var(--_badge-color); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+      .main[data-auto] .badge { opacity: 1; }
+      .chevron { width: var(--_chevron-size); height: var(--_chevron-size); transition: transform var(--_icon-duration) ease; }
+      .more[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+
+      .sr {
+        position: absolute;
+        width: 1px; height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .glyph, .badge, .chevron, button { transition: none; }
+      }
+    </style>
+    <div class="group" part="group" role="group" aria-label="Theme">
+      <button type="button" class="main" part="button" data-icon="day">
+        
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <g class="glyph day">
+        <circle cx="12" cy="12" r="4.5" class="solid"></circle>
+        <path class="line" d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"></path>
+      </g>
+      <g class="glyph golden">
+        <path class="solid" d="M6.5 17.5a5.5 5.5 0 0 1 11 0z"></path>
+        <path class="line" d="M2 17.5h20M12 6.5v2.4M5.3 10.2l1.7 1.7M18.7 10.2 17 11.9M2.8 14.2h1.9M19.3 14.2h1.9M8 21h8"></path>
+      </g>
+      <g class="glyph twilight">
+        <path class="line" d="M2 17.5h20M7.5 17.5a4.5 4.5 0 0 1 9 0M8 21h8"></path>
+        <path class="solid" d="M6.5 3.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8zM17 6l.6 1.4 1.4.6-1.4.6L17 10l-.6-1.4-1.4-.6 1.4-.6z"></path>
+      </g>
+      <g class="glyph night">
+        <path class="solid" d="M20.5 14.6A8.6 8.6 0 1 1 9.4 3.5a7 7 0 0 0 11.1 11.1z"></path>
+      </g>
+      <g class="badge">
+        <circle cx="19" cy="19" r="6"></circle>
+        <path d="M16.6 21.8 19 16.2l2.4 5.6M17.5 19.9h3"></path>
+      </g>
+    </svg>
+        <span class="label" part="label"></span>
+      </button>
+      <span class="divider" part="divider" aria-hidden="true"></span>
+      <button type="button" class="more" id="more" part="chevron" aria-label="Daylight and theme options"><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"></path></svg></button>
+    </div>
+    <kakao-menu for="more" placement="bottom-end" label="Daylight and theme"></kakao-menu>
+    <span class="sr status" role="status" aria-live="polite"></span></template>

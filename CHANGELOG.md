@@ -28,6 +28,19 @@ once, or a handler that listens to both names runs twice.
 
 ### Added
 
+- `<kakao-daylight-switch>`: a split-button theme switch whose colours follow the daylight. In auto
+  mode every `--kakao-color-*` role is blended in OKLab between four anchor themes on the sun's
+  elevation (dark at −12° and below, umber at −4°, beige at +2°, light at +10° and above), read from
+  the page's own theme CSS, recomputed about once a minute and written inline on `<html>`; every
+  pair `tools/check-themes.js` checks passes at every elevation (foregrounds are adjusted in
+  lightness only). The sun is computed in the browser (NOAA, no network), for the location the
+  visitor shares from the menu (rounded, stored), `latitude` / `longitude`, else an estimate from
+  the time zone. `phases` remaps the anchors, `blend="off"` snaps between the four themes. The main
+  button cycles auto and the themes; the chevron opens a `<kakao-menu>` with today's sunrise and
+  sunset, the mode, the themes and the location. Events `phase-change`, `auto-change`,
+  `location-change`; static `sunTimes()`, `phaseAt()`, `colorsAt()`, `estimateLocation()`.
+  Requires `theme-switch.js` and `menu.js`.
+- `tools/check-themes.js` can be required: it exports its pair list (`PAIRS`) and contrast helpers.
 - `--kakao-font-secondary` (`"Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif`)
   in `shared/tokens.css`, with self-hosted variable `.woff2` files under
   `shared/fonts/schibsted-grotesk/` loaded by `shared/font.css` and preloaded by

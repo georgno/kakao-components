@@ -87,6 +87,7 @@
     "kakao-command-palette": ["components/command-palette/command-palette.js",[],[],["kakao-kbd"]],
     "kakao-copy-button": ["components/copy-button/copy-button.js",[],[],[]],
     "kakao-date-input": ["components/date-input/date-input.js",[],[],[]],
+    "kakao-daylight-switch": ["components/daylight-switch/daylight-switch.js",[],["kakao-theme-switch","kakao-menu"],[]],
     "kakao-description-list": ["components/description-list/description-list.js",[],[],[]],
     "kakao-dialog": ["components/dialog/dialog.js",[],[],[]],
     "kakao-empty-state": ["components/empty-state/empty-state.js",[],[],[]],

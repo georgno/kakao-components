@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>kakao-daylight-switch - Construction</title>
+<link rel="stylesheet" href="../../shared/tokens.css" />
+<link rel="stylesheet" href="../../shared/font.css" />
+<link rel="stylesheet" href="../../shared/themes.css" />
+<script src="../../shared/component-api.js"></script>
+<script src="../../shared/page-cloak.js"></script>
+<script src="../../components/theme-switch/theme-switch.js"></script>
+<link rel="stylesheet" href="../../shared/construction.css" />
+<link rel="stylesheet" href="../button/button.css" />
+<script src="../button/button.js" defer></script>
+<script src="../menu/menu.js" defer></script>
+<script src="daylight-switch.js" defer></script>
+<script src="../../shared/construction.js" defer></script>
+<script src="../header-bar/header-bar.js" defer></script>
+</head>
+<body>
+<kakao-header-bar>
+  <kakao-theme-switch slot="end"></kakao-theme-switch>
+</kakao-header-bar>
+<main data-construction data-target="daylight-switch" data-source="daylight-switch.js" data-title="Daylight switch">
+  <div class="construction-preview">
+    <figure>
+      <figcaption>Icon only (manual)</figcaption>
+      <kakao-daylight-switch auto="off" storage-key=""></kakao-daylight-switch>
+    </figure>
+    <figure>
+      <figcaption>With label (manual)</figcaption>
+      <kakao-daylight-switch auto="off" storage-key="" show-label></kakao-daylight-switch>
+    </figure>
+    <figure>
+      <figcaption>Disabled</figcaption>
+      <kakao-daylight-switch auto="off" storage-key="" disabled></kakao-daylight-switch>
+    </figure>
+  </div>
+
+  <script type="application/json" class="construction-manifest">
+  [
+    { "property": "--kakao-daylight-switch-bg", "label": "Background", "group": "Colour", "type": "color" },
+    { "property": "--kakao-daylight-switch-hover-bg", "label": "Hover background", "group": "Colour", "type": "color" },
+    { "property": "--kakao-daylight-switch-color", "label": "Icon & label", "group": "Colour", "type": "color" },
+    { "property": "--kakao-daylight-switch-divider-color", "label": "Divider", "group": "Colour", "type": "color" },
+    { "property": "--kakao-daylight-switch-badge-bg", "label": "Auto badge", "group": "Colour", "type": "color" },
+    { "property": "--kakao-daylight-switch-badge-color", "label": "Auto badge letter", "group": "Colour", "type": "color" },
+    { "property": "--kakao-daylight-switch-focus-color", "label": "Focus outline", "group": "Colour", "type": "color" },
+    { "property": "--kakao-daylight-switch-size", "label": "Height", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-daylight-switch-icon-size", "label": "Icon size", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-daylight-switch-chevron-width", "label": "Chevron button width", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-daylight-switch-chevron-size", "label": "Chevron size", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-daylight-switch-padding-x", "label": "Padding x (with label)", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-daylight-switch-gap", "label": "Icon–label gap", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-daylight-switch-focus-width", "label": "Focus width", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-daylight-switch-focus-offset", "label": "Focus offset", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-daylight-switch-radius", "label": "Radius", "group": "Shape", "type": "radius" },
+    { "property": "--kakao-daylight-switch-font", "label": "Label font", "group": "Typography", "type": "font" },
+    { "property": "--kakao-daylight-switch-disabled-opacity", "label": "Disabled opacity", "group": "Effects", "type": "number", "min": 0, "max": 1 },
+    { "property": "--kakao-daylight-switch-icon-duration", "label": "Icon change", "group": "Motion", "type": "duration" }
+  ]
+  </script>
+</main>
+</body>
+</html>
