@@ -12,8 +12,7 @@
  * CATALOG
  * ----------------------------------------------------------------------------
  *  for        A form's errors at its top, each linked to its field.
- *  not for    A single message: kakao-alert; one field's error: its error
- *             attribute.
+ *  not for    One message: kakao-alert; one field's error: its error attribute.
  *
  * ----------------------------------------------------------------------------
  * FILES

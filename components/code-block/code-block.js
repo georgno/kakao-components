@@ -12,7 +12,7 @@
  * CATALOG
  * ----------------------------------------------------------------------------
  *  for        Code, preformatted text or a running log, with copy.
- *  not for    Code in a sentence (file:line): kakao-code; editable text: kakao-textarea.
+ *  not for    Code in a sentence: kakao-code; editable text: kakao-textarea.
  *
  * ----------------------------------------------------------------------------
  * FILES

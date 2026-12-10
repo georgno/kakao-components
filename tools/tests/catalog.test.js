@@ -18,10 +18,10 @@ const line = (tag) => lines.find((l) => l.startsWith(`- \`${tag}\``));
 test('one line per component, with what for, not for, DOM and dependencies', () => {
   assert.equal(lines.length, manifest.modules.length);
   assert.match(line('kakao-badge'), /: A short read-only status label.* Not for clickable.*kakao-chip\.$/);
-  assert.match(line('kakao-tabs'), /^- `kakao-tabs` \+ `kakao-tab`: .*\(light DOM, tabs\.css\)$/);
+  assert.match(line('kakao-tabs'), /^- `kakao-tabs` \+ `kakao-tab`: .*\(light DOM\)$/);
   assert.match(line('kakao-toast'), /\(after kakao-stack, kakao-alert\)$/, 'shadow DOM (from kakao-stack): no light DOM mark');
   assert.doesNotMatch(line('kakao-toast'), /light DOM/);
-  assert.match(line('kakao-grid-view'), /\(light DOM, grid-view\.css; after kakao-table\)$/);
+  assert.match(line('kakao-grid-view'), /\(light DOM; after kakao-table\)$/);
   assert.doesNotMatch(line('kakao-badge'), /\(/, 'a shadow-DOM component without dependencies is unmarked');
 });
 

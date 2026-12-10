@@ -9,8 +9,9 @@
  * ----------------------------------------------------------------------------
  * CATALOG
  * ----------------------------------------------------------------------------
- *  for        A number field with − / + steppers (44px on touch), label, hint and error.
- *  not for    A value on a scale: kakao-slider; a number typed, never stepped: kakao-text-input.
+ *  for        A number field with − / + steppers.
+ *  not for    A value on a scale: kakao-slider; a number never stepped:
+ *             kakao-text-input.
  *
  * ----------------------------------------------------------------------------
  * FILES

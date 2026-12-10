@@ -12,10 +12,9 @@
  * ----------------------------------------------------------------------------
  * CATALOG
  * ----------------------------------------------------------------------------
- *  for        Short items in a list: file:line references, test names,
- *             findings, optionally with a leading badge or icon.
- *  not for    A 3D picker: kakao-list; label and value pairs:
- *             kakao-description-list; rows with several columns: kakao-table.
+ *  for        Short items (file:line, test names) in a <ul> / <ol>, with
+ *             optional badges.
+ *  not for    A 3D picker: kakao-list; key/value rows: kakao-description-list.
  *
  * ----------------------------------------------------------------------------
  * FILES

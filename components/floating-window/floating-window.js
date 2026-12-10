@@ -10,8 +10,9 @@
  * ----------------------------------------------------------------------------
  * CATALOG
  * ----------------------------------------------------------------------------
- *  for        A draggable, non-modal floating utility panel (inspector, tool palette) that remembers its position.
- *  not for    A modal confirmation: kakao-dialog; an edge-docked panel: kakao-aside-sheet.
+ *  for        A draggable, non-modal utility panel that remembers its position.
+ *  not for    A confirmation: kakao-dialog; a panel at an edge:
+ *             kakao-aside-sheet.
  *
  * ----------------------------------------------------------------------------
  * FILES

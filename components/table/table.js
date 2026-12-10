@@ -15,8 +15,8 @@
  * ----------------------------------------------------------------------------
  * CATALOG
  * ----------------------------------------------------------------------------
- *  for        A data table around a server-rendered <table>: sorting,
- *             selection, phone layout.
+ *  for        Sorting, selection and a phone layout for a server-rendered
+ *             <table>.
  *  not for    Filters and paging: kakao-grid-view; key/value rows:
  *             kakao-description-list.
  *

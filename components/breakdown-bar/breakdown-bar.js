@@ -10,8 +10,9 @@
  * ----------------------------------------------------------------------------
  * CATALOG
  * ----------------------------------------------------------------------------
- *  for        Proportional multi-part breakdown in one bar (storage by type, issues by status), with hover and click.
- *  not for    A single value in a range: kakao-meter; task progress: kakao-progress.
+ *  for        Parts of a whole in one bar (storage by type, issues by status),
+ *             with hover and click.
+ *  not for    One value in a range: kakao-meter; task progress: kakao-progress.
  *
  * ----------------------------------------------------------------------------
  * FILES

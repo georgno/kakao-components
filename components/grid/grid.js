@@ -12,8 +12,7 @@
  * ----------------------------------------------------------------------------
  *  for        Columns that wrap by width: cards, stat tiles, fields side by
  *             side.
- *  not for    Rows of data: kakao-table or kakao-grid-view; one column of
- *             sections: kakao-flow; a pile of cards: kakao-stack.
+ *  not for    Rows of data: kakao-table; one column of sections: kakao-flow.
  *
  * ----------------------------------------------------------------------------
  * FILES

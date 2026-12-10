@@ -13,7 +13,7 @@
  * ----------------------------------------------------------------------------
  * CATALOG
  * ----------------------------------------------------------------------------
- *  for        Site navigation in a panel opened by a hamburger button.
+ *  for        Site navigation in a panel from a hamburger button.
  *  not for    Content beside the page: kakao-aside-sheet; actions: kakao-menu.
  *
  * ----------------------------------------------------------------------------

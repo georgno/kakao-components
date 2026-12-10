@@ -17,10 +17,8 @@
  * ----------------------------------------------------------------------------
  * CATALOG
  * ----------------------------------------------------------------------------
- *  for        The heading row of a section: a heading, a count, a line of
- *             description and actions ("Findings 12 · Export").
- *  not for    The page's top bar: kakao-header-bar; a framed box with a
- *             title: kakao-card; a heading alone: h2 to h6.
+ *  for        A section's heading row: heading, count, description, actions.
+ *  not for    The top bar: kakao-header-bar; a heading alone: h2 to h6.
  *
  * ----------------------------------------------------------------------------
  * FILES

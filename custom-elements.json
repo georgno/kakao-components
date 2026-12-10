@@ -785,7 +785,7 @@
           "customElement": true,
           "name": "KakaoAsideMenu",
           "tagName": "kakao-aside-menu",
-          "summary": "Site navigation in a panel opened by a hamburger button.",
+          "summary": "Site navigation in a panel from a hamburger button.",
           "description": "A slide-in side menu that is completely hidden until opened. Its hamburger button opens it; the panel then makes room for itself by pushing the whole page (the <body>) aside by its own width, or, with effect=\"squash\", by narrowing the page so the content reflows beside the panel. It slides in and shows its content - any markup placed inside the element, which the component moves into the panel (it is light DOM, so a <slot> would not work). A close button inside the panel header closes it again. Vanilla JS, no dependencies.",
           "attributes": [
             {
@@ -1894,7 +1894,7 @@
           "customElement": true,
           "name": "KakaoBreakdownBar",
           "tagName": "kakao-breakdown-bar",
-          "summary": "Proportional multi-part breakdown in one bar (storage by type, issues by status), with hover and click.",
+          "summary": "Parts of a whole in one bar (storage by type, issues by status), with hover and click.",
           "description": "A proportional multi-part bar: storage by type, issues by status or priority, language share. Draws coloured slices side by side in one track with a legend below. Hovering a slice or its legend entry highlights it and previews its value; with `interactive`, slices and legend entries become buttons that select and fire `segment-select`. Vanilla JS, Shadow DOM, no deps.",
           "attributes": [
             {
@@ -2146,7 +2146,7 @@
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
-            "notFor": "A single value in a range: kakao-meter; task progress: kakao-progress.",
+            "notFor": "One value in a range: kakao-meter; task progress: kakao-progress.",
             "triggers": [
               {
                 "name": "segment-select",
@@ -2765,7 +2765,7 @@
           "customElement": true,
           "name": "KakaoCheckbox",
           "tagName": "kakao-checkbox",
-          "summary": "A yes/no choice, or one item of a check list, submitted with a form.",
+          "summary": "A yes/no choice submitted with a form.",
           "description": "A checkbox with a label, optional hint, indeterminate state and three sizes. Form-associated: `name` / `value` are submitted while checked. Vanilla JS, Shadow DOM, no deps.",
           "attributes": [
             {
@@ -3588,7 +3588,7 @@
               "kakao-copy-button"
             ],
             "enhancedBy": [],
-            "notFor": "Code in a sentence (file:line): kakao-code; editable text: kakao-textarea."
+            "notFor": "Code in a sentence: kakao-code; editable text: kakao-textarea."
           }
         }
       ],
@@ -6514,7 +6514,7 @@
               "kakao-alert"
             ],
             "enhancedBy": [],
-            "notFor": "A single message: kakao-alert; one field's error: its error attribute.",
+            "notFor": "One message: kakao-alert; one field's error: its error attribute.",
             "triggers": [
               {
                 "name": "error-summary-show",
@@ -6838,7 +6838,7 @@
           "customElement": true,
           "name": "KakaoFloatingWindow",
           "tagName": "kakao-floating-window",
-          "summary": "A draggable, non-modal floating utility panel (inspector, tool palette) that remembers its position.",
+          "summary": "A draggable, non-modal utility panel that remembers its position.",
           "description": "A draggable, non-modal floating utility panel: a debug inspector, tool palette, mini calculator or live preview that stays open while the visitor interacts with the page. Includes a drag handle (pointer, touch and arrow keys), viewport clamping, optional corner resizing and localStorage position persistence. Vanilla JS, Shadow DOM, no deps.",
           "attributes": [
             {
@@ -7143,7 +7143,7 @@
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
-            "notFor": "A modal confirmation: kakao-dialog; an edge-docked panel: kakao-aside-sheet.",
+            "notFor": "A confirmation: kakao-dialog; a panel at an edge: kakao-aside-sheet.",
             "triggers": [
               {
                 "name": "window-open",
@@ -7185,7 +7185,7 @@
           "customElement": true,
           "name": "KakaoFlow",
           "tagName": "kakao-flow",
-          "summary": "Even vertical space between blocks: sections, form fields, paragraphs and cards.",
+          "summary": "Even vertical space between blocks: sections, fields, cards.",
           "description": "A vertical flow: one consistent gap between its children, none before the first or after the last, whatever margins the page gives headings and paragraphs. For the sections of a page, the fields of a form, the blocks of a card. Light DOM: flow.css draws it, so a server-rendered page is spaced before (and without) this script; the script only defines the tag. Vanilla JS, no deps.",
           "attributes": [
             {
@@ -7224,7 +7224,7 @@
             "lightDom": true,
             "requires": [],
             "enhancedBy": [],
-            "notFor": "Columns: kakao-grid; a pile of overlapping cards: kakao-stack; a row of buttons: a flex row."
+            "notFor": "Columns: kakao-grid; a row of buttons: a flex row."
           }
         }
       ],
@@ -7314,7 +7314,7 @@
             "lightDom": true,
             "requires": [],
             "enhancedBy": [],
-            "notFor": "Rows of data: kakao-table or kakao-grid-view; one column of sections: kakao-flow; a pile of cards: kakao-stack."
+            "notFor": "Rows of data: kakao-table; one column of sections: kakao-flow."
           }
         }
       ],
@@ -7839,7 +7839,7 @@
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
-            "notFor": "Headings inside the page: h2 to h6, or kakao-section-header with a count and actions."
+            "notFor": "Headings in the page: h2 to h6, or kakao-section-header."
           }
         }
       ],
@@ -9225,7 +9225,7 @@
           "customElement": true,
           "name": "KakaoNumberInput",
           "tagName": "kakao-number-input",
-          "summary": "A number field with − / + steppers (44px on touch), label, hint and error.",
+          "summary": "A number field with − / + steppers.",
           "description": "A number field: wraps a child <input type=\"number\"> with stepper buttons (stacked arrows with a mouse, 44px − / + on touch screens) and the wheel on them, plus an optional label, hint and error like the other fields. Native spin buttons are hidden. Vanilla JS, light DOM: load number-input.css.",
           "attributes": [
             {
@@ -9418,7 +9418,7 @@
             "lightDom": true,
             "requires": [],
             "enhancedBy": [],
-            "notFor": "A value on a scale: kakao-slider; a number typed, never stepped: kakao-text-input."
+            "notFor": "A value on a scale: kakao-slider; a number never stepped: kakao-text-input."
           }
         }
       ],
@@ -9493,7 +9493,7 @@
             "lightDom": true,
             "requires": [],
             "enhancedBy": [],
-            "notFor": "Columns of cards: kakao-grid; space between sections: kakao-flow; a framed box: kakao-card."
+            "notFor": "Columns: kakao-grid; space between sections: kakao-flow."
           }
         }
       ],
@@ -10271,7 +10271,7 @@
           "customElement": true,
           "name": "KakaoPlainList",
           "tagName": "kakao-plain-list",
-          "summary": "Short items in a list: file:line references, test names, findings, optionally with a leading badge or icon.",
+          "summary": "Short items (file:line, test names) in a <ul> / <ol>, with optional badges.",
           "description": "A plain styled list of short items: file:line references, test names, findings. Wraps a <ul> or <ol>: even spacing, muted markers, long paths that wrap on a phone, and an aligned column of leading badges or icons. Light DOM: plain-list.css draws it, so a server-rendered list looks right before (and without) this script; the script only defines the tag and keeps the list a list for screen readers (role=\"list\"). Vanilla JS, no deps.",
           "attributes": [
             {
@@ -10330,7 +10330,7 @@
             "lightDom": true,
             "requires": [],
             "enhancedBy": [],
-            "notFor": "A 3D picker: kakao-list; label and value pairs: kakao-description-list; rows with several columns: kakao-table."
+            "notFor": "A 3D picker: kakao-list; key/value rows: kakao-description-list."
           }
         }
       ],
@@ -11705,7 +11705,7 @@
           "customElement": true,
           "name": "KakaoSectionHeader",
           "tagName": "kakao-section-header",
-          "summary": "The heading row of a section: a heading, a count, a line of description and actions (\"Findings 12 · Export\").",
+          "summary": "A section's heading row: heading, count, description, actions.",
           "description": "The heading row of a page section: a real heading (h2 to h6), an optional count or count badge, a muted line of description and actions at the end of the row (\"Findings 12 · Six need a fix before the release · Export\"). Light DOM: the script renders the heading into the page itself, so it is part of the page's outline, kakao-toc lists it and #id links reach it; section-header.css lays it out. Vanilla JS, no deps.",
           "attributes": [
             {
@@ -11815,7 +11815,7 @@
             "enhancedBy": [
               "kakao-badge"
             ],
-            "notFor": "The page's top bar: kakao-header-bar; a framed box with a title: kakao-card; a heading alone: h2 to h6."
+            "notFor": "The top bar: kakao-header-bar; a heading alone: h2 to h6."
           }
         }
       ],
@@ -14694,7 +14694,7 @@
           "customElement": true,
           "name": "KakaoTable",
           "tagName": "kakao-table",
-          "summary": "A data table around a server-rendered <table>: sorting, selection, phone layout.",
+          "summary": "Sorting, selection and a phone layout for a server-rendered <table>.",
           "description": "A data table: sortable headings, row selection, a sticky header, striped, dense and bordered forms, an empty and a loading state. On a narrow element (a phone) each row wraps into a block of label / value pairs, the column heading as the label, so no column is squeezed or hidden.",
           "attributes": [
             {

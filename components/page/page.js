@@ -13,8 +13,7 @@
  * ----------------------------------------------------------------------------
  *  for        The page's content column: max-width, side padding, space below
  *             the header bar.
- *  not for    Columns of cards: kakao-grid; space between sections:
- *             kakao-flow; a framed box: kakao-card.
+ *  not for    Columns: kakao-grid; space between sections: kakao-flow.
  *
  * ----------------------------------------------------------------------------
  * FILES

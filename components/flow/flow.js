@@ -11,10 +11,8 @@
  * ----------------------------------------------------------------------------
  * CATALOG
  * ----------------------------------------------------------------------------
- *  for        Even vertical space between blocks: sections, form fields,
- *             paragraphs and cards.
- *  not for    Columns: kakao-grid; a pile of overlapping cards: kakao-stack;
- *             a row of buttons: a flex row.
+ *  for        Even vertical space between blocks: sections, fields, cards.
+ *  not for    Columns: kakao-grid; a row of buttons: a flex row.
  *
  * ----------------------------------------------------------------------------
  * FILES
