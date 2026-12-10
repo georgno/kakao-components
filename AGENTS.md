@@ -79,6 +79,9 @@ render into a shadow root (with slots where they take content).
   don't flicker. A page with any unframed component takes that fallback. It's for this
   project's pages only, not part of any component: the copy-paste pages in `recipes/` and
   `templates/` leave it out, like a consumer's page would.
+- `recipes/`, `templates/` and the example pages are what consumers copy: write them by the
+  consumer skill's rules (`skills/kakao-ui/SKILL.md`) and keep them free of this site's own
+  conventions (page-cloak, demo cards).
 - The top-level pages (index, components, styleguide, tokens, changelog, examples and the
   example pages kitchen-sink, bmi-calculator and issue-triage) share one shell: loader head and the same
   header bar (`data-site-bar`: site links, the Examples menu, theme menu, settings; its

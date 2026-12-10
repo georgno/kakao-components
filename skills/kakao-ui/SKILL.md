@@ -4,7 +4,7 @@ description: Build web pages with kakao-components (kakao-* web components, plai
 license: MIT
 metadata:
   author: kakao-components
-  version: "1.4"
+  version: "1.5"
 ---
 
 kakao-components: web components for server-rendered pages (PHP, Python, plain HTML). Plain JS, no build step, no framework, light and dark themes. Use it for every UI piece it has; write your own markup only for what CATALOG.md lists nothing for.
@@ -29,6 +29,7 @@ Paths below assume the library sits in `kakao/` (relative to the page and to whe
 - `kakao.js` loads every `<kakao-*>` tag the page uses (also tags added later), with its dependencies and CSS. Add no other kakao script or link tags.
 - `kakao.css` brings tokens, font, themes and the page base (body, h1, links). Its rules have no specificity, so your own CSS always wins.
 - Before calling a component's methods from a script: `kakaoLoader.ready.then(() => …)`, or `kakaoLoader.load('kakao-toast').then(() => …)`.
+- Drawn before any script: paste a shadow component's `kakao/components/<name>/<name>.frame.html` inside its element (the component adopts it). Worth it for what shows on first screen.
 - Pages that link to each other: `<script src="kakao/shared/kakao.js" data-first-screen>`. On a repeat visit in the same tab the loader loads the page's first-screen components early and, where the browser supports render-blocking (Chromium, Safari), keeps the previous page up until they are ready, for at most 2 s. First visits and other browsers load as before. Nothing else to change.
 
 Shell of every page:
@@ -68,6 +69,7 @@ Space comes from `kakao-flow` (vertical gaps) and `kakao-grid` (columns that wra
 - `tone` values differ per component (an alert has `info`, a spinner or speech bubble `none` and `muted`): take them from `api.js`. Write `danger`, never `error`. `size`: sm · md · lg.
 - JSON configuration goes in `list-data`, never `data`. Escape it in HTML attributes: PHP `htmlspecialchars(json_encode($d), ENT_QUOTES)`, Python `html.escape(json.dumps(d))`, JS `el.setAttribute('list-data', JSON.stringify(d))`.
 - `label` is the accessible name; an icon-only control always gets one.
+- Fields are form-associated (`name`, `value`) and go back to their first value on `form.reset()`.
 - Every action is a `<kakao-button>` (variant primary · secondary · ghost · danger); links in text stay `<a>`.
 - No hard-coded colours, no margins between blocks (use kakao-flow), no CSS for things a component already draws.
 - Text in sentence case, never uppercase. No thick coloured stripe on one side of a box; use a tint, a full thin border or weight.

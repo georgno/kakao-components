@@ -28,6 +28,7 @@ once, or a handler that listens to both names runs twice.
 
 ### Added
 
+- Skill `kakao-ui` 1.5: pasting first frames, and fields' form reset.
 - Skill `kakao-ui` 1.4: "When the library has nothing for it". An agent that has to build a
   missing component records it in `kakao-requests.md`, names it in its reply and, with the
   user's yes, files or adds to a `component-request` issue (issue template added).
