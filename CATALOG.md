@@ -5,6 +5,8 @@ Web components for server-rendered pages: plain JS, no build step. One component
 (`kakao/tools/api.js` in a vendored copy); everything at once: `custom-elements.json`.
 Working rules for agents (head, page base, the rules that bite, a checklist): the skill in
 `skills/` (its SKILL.md); a starting page and copy-paste pages: `templates/page.html`, `recipes/`.
+Nothing here for what you need? Build it in the page and record it as a component request
+(the skill's "When the library has nothing for it").
 
 ## Page head
 

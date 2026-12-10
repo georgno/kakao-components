@@ -1,0 +1,30 @@
+name: Component request
+description: A UI piece the library has no component for (often filed by a consuming project's agent).
+title: "Component request: "
+labels: ["component-request"]
+body:
+  - type: textarea
+    id: use
+    attributes:
+      label: What it is for
+      description: The page and the job the component does there.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why no existing tag fits
+      description: Which tags from CATALOG.md you tried, and what each one lacked.
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: What you built instead
+      description: The markup and CSS from the page.
+      render: html
+  - type: input
+    id: version
+    attributes:
+      label: Library version
+      description: The contents of kakao/VERSION.

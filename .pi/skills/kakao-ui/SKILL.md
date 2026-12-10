@@ -4,7 +4,7 @@ description: Build web pages with kakao-components (kakao-* web components, plai
 license: MIT
 metadata:
   author: kakao-components
-  version: "1.3"
+  version: "1.4"
 ---
 
 kakao-components: web components for server-rendered pages (PHP, Python, plain HTML). Plain JS, no build step, no framework, light and dark themes. Use it for every UI piece it has; write your own markup only for what CATALOG.md lists nothing for.
@@ -74,6 +74,13 @@ Space comes from `kakao-flow` (vertical gaps) and `kakao-grid` (columns that wra
 - Events have no `kakao-` prefix (`tab-change`, `sheet-open`), except the button's: `kakao-button-action`. `api.js` lists each tag's events. Overlays (dialog, aside-sheet, popover, …) use `open()` / `close()`; a change event's detail has the earlier value as `previous`.
 - A bar's size matches its buttons: `<kakao-action-bar size="sm">` holds `size="sm"` buttons.
 
+## When the library has nothing for it
+
+1. Check CATALOG.md's "which one?" table and `api.js` again first: an existing tag often covers it.
+2. Build it in the page (never under `kakao/`), with the tokens, kakao-flow and kakao-grid.
+3. Add an entry to `kakao-requests.md` in the project root: what it is for, why no existing tag fits, and the markup and CSS you wrote.
+4. Name it in your final message. If `gh` works and the user agrees, look for an open request first (`gh issue list --repo georgno/kakao-components --label component-request --search "<name>"`) and comment there; otherwise file one: `gh issue create --repo georgno/kakao-components --label component-request --title "Component request: <name>" --body-file kakao-requests.md` (only that entry in the body). Never file without the user's yes.
+
 ## Without the loader
 
 Only if the project loads single files: load each light-DOM component's CSS (CATALOG.md marks it "light DOM, x.css") and the components it needs first ("after …"), and `shared/component-api.js` before any component script. `style-check` reports what is missing or in the wrong order.
@@ -108,3 +115,4 @@ node tools/vendor.js ../myproject/web/kakao toast tabs  # only these and what th
 3. Keyboard only: every control reachable, focus visible, dialogs and sheets trap and return focus.
 4. Reduced motion: nothing important slides or rolls.
 5. No console errors.
+6. Anything you built because the library has no component for it is in `kakao-requests.md` and named in your reply.

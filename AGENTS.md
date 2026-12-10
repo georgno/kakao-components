@@ -108,6 +108,10 @@ render into a shadow root (with slots where they take content).
 - The consumer skill's source is `skills/kakao-ui/` (the copy other repos take);
   `.claude/skills/kakao-ui/` and `.pi/skills/kakao-ui/` are copies: edit the source, then
   run `node tools/skills.js` (`--check` runs in the pre-commit hook and the deploy).
+  It is the only contract other projects' agents see (this file never reaches them), and
+  every consumer pays for each line of it in tokens: keep it short, commands over prose.
+  Their requests for missing components arrive as issues labelled `component-request`
+  (template in `.github/ISSUE_TEMPLATE/`); triage them, and take one on through OpenSpec.
 - A new top-level page (or file a page loads, like `CHANGELOG.md`) must also be added to
   the copy list in `.github/workflows/pages.yml`, or it is missing from the live site.
 - The deploy minifies the published copy with `tools/minify-site.mjs` (HTML, JS, CSS;

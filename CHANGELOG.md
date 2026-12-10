@@ -28,6 +28,9 @@ once, or a handler that listens to both names runs twice.
 
 ### Added
 
+- Skill `kakao-ui` 1.4: "When the library has nothing for it". An agent that has to build a
+  missing component records it in `kakao-requests.md`, names it in its reply and, with the
+  user's yes, files or adds to a `component-request` issue (issue template added).
 - `--kakao-font-secondary` (`"Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif`)
   in `shared/tokens.css`, with self-hosted variable `.woff2` files under
   `shared/fonts/schibsted-grotesk/` loaded by `shared/font.css` and preloaded by
