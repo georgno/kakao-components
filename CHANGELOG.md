@@ -12,6 +12,10 @@ upgrade is safe; the entries below them give the detail.
 
 ## [Unreleased]
 
+**Upgrade:** none.
+
+## [0.16.0] - 2026-12-11
+
 **Upgrade:** renamed API. Every old name below still works in this release (old events are sent
 right after the new ones, old attributes and methods are read and called, with one console
 warning per page) and goes in the release after next. Switch all listeners of a component at
@@ -1587,7 +1591,8 @@ demo page and a construction page.
   `index.html` (the hero page).
 - Specs and change history in `openspec/`.
 
-[Unreleased]: https://github.com/georgno/kakao-components/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/georgno/kakao-components/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/georgno/kakao-components/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/georgno/kakao-components/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/georgno/kakao-components/compare/v0.13.1...v0.14.0
 [0.13.1]: https://github.com/georgno/kakao-components/compare/v0.13.0...v0.13.1
