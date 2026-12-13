@@ -16,10 +16,6 @@ Web components for server-rendered pages: plain JS, no build step. Paths assume 
 <script src="kakao/shared/kakao.js"></script><!-- not deferred: theme before first paint -->
 ```
 
-Skin (optional material on top of any theme): add
-`<link rel="stylesheet" href="kakao/shared/skins/glass.css">` and `data-kakao-skin="glass"` on
-`<html>` or any element (glass: top-lit capsule buttons).
-
 `kakao.css`: tokens, font, themes, page base (no specificity: your CSS wins). `kakao.js`
 loads each tag on first use, with what it needs; before calling methods,
 `kakaoLoader.ready.then(…)`. Single files instead: the skill's "Without the loader" and the
