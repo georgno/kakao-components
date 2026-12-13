@@ -16,8 +16,9 @@ upgrade is safe; the entries below them give the detail.
 
 ### Added
 - Skins: a material layer on top of the colour themes, chosen with `data-kakao-skin="<name>"` on
-  `<html>` or any element and loaded as its own stylesheet from `shared/skins/`. A skin takes the
-  theme's colour roles and never names colours of its own, so every skin works with every theme.
+  `<html>` or any element and loaded as its own stylesheet from `shared/skins/`. A skin takes every
+  hue from the theme's colour roles (only white and near-black for light and depth), so every
+  skin works with every theme.
 - The first skin, `glass` (`shared/skins/glass.css`): every `kakao-button` becomes a capsule of
   glass, lit from the top by its own role colour (primary, danger), with a frosted secondary, a
   frosted segment track and dropdown menu. The label keeps at least 6.8:1 in every theme.

@@ -60,6 +60,14 @@
         <kakao-button label="Delete" variant="danger" icon="fas fa-trash"></kakao-button>
         <kakao-button label="Disabled" disabled></kakao-button>
       </div>
+      <div class="row" data-demo-wrap>
+        <kakao-button label="Sort" variant="secondary" list-data='[{"value":"new","label":"Newest"},{"value":"old","label":"Oldest"}]' selected="new" show-selected></kakao-button>
+        <div class="kakao-button-segment" role="group" aria-label="View">
+          <kakao-button label="Day" toggle pressed></kakao-button>
+          <kakao-button label="Week" toggle></kakao-button>
+          <kakao-button label="Month" toggle></kakao-button>
+        </div>
+      </div>
     </div>
   </kakao-card>
   </div>
