@@ -14,6 +14,14 @@ upgrade is safe; the entries below them give the detail.
 
 **Upgrade:** none.
 
+### Added
+- Skins: a material layer on top of the colour themes, chosen with `data-kakao-skin="<name>"` on
+  `<html>` or any element and loaded as its own stylesheet from `shared/skins/`. A skin takes the
+  theme's colour roles and never names colours of its own, so every skin works with every theme.
+- The first skin, `glass` (`shared/skins/glass.css`): every `kakao-button` becomes a capsule of
+  glass, lit from the top by its own role colour (primary, danger), with a frosted secondary, a
+  frosted segment track and dropdown menu. The label keeps at least 6.8:1 in every theme.
+
 ## [0.16.0] - 2026-12-11
 
 **Upgrade:** renamed API. Every old name below still works in this release (old events are sent

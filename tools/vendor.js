@@ -14,7 +14,7 @@
  *  - each named component's script, light-DOM CSS and first frames, and those of the
  *    components it requires or is enhanced by, transitively (custom-elements.json's
  *    `kakao` field; the same order shared/kakao.js loads them in);
- *  - shared/kakao.js, kakao.css, tokens.css, themes.css, font.css and the font
+ *  - shared/kakao.js, kakao.css, tokens.css, themes.css, skins/, font.css and the font
  *    files, component-api.js;
  *  - CATALOG.md and custom-elements.json (the guide and the full API);
  *  - the checkers and the API lookup, so a project runs them from its copy:
@@ -47,6 +47,7 @@ const SHARED = [
   'shared/kakao.css',
   'shared/tokens.css',
   'shared/themes.css',
+  'shared/skins',
   'shared/base.css',
   'shared/font.css',
   'shared/fonts',
