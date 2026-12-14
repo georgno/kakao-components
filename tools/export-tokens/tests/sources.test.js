@@ -23,7 +23,7 @@ test('theme colours layer over light; contrast overrides are kept apart', () => 
   const themes = new Map(readThemes(ROOT, readTokens(ROOT)).map((t) => [t.name, t]));
   const dark = themes.get('dark');
   assert.equal(dark.dark, true);
-  assert.equal(dark.colors.get('--kakao-color-border'), '#71717a');
+  assert.equal(dark.colors.get('--kakao-color-border'), '#787880');
   assert.equal(dark.contrast.get('--kakao-color-border'), '#a1a1aa');
   assert.equal(themes.get('light').contrast.get('--kakao-color-muted'), '#3f3f46');
   assert.ok(themes.get('catppuccin').contrast.size > 0);

@@ -34,7 +34,9 @@
  * Panels (cards, dialogs, menus, dropdown lists, popovers, tooltips) become
  * soft, pillowy surfaces, set through each component's public
  * --kakao-<component>-* properties, as a skin reaches any shadow-DOM component.
- * Input fields keep their look.
+ * Input fields keep their look. Tabs and the step switch get the segment's
+ * frosted track and glass bead, keys become top-lit keycaps, and chips,
+ * breadcrumbs and page numbers are capsules like the buttons.
  *
  * Forced-colours mode drops the glass; prefers-reduced-motion drops the press.
  *
@@ -52,10 +54,10 @@
 
 :where([data-kakao-skin~="glass"]) {
   /* the panels' base colours: the surfaces a theme sets (AMOLED lifts them
-     off #000), else the page and the raised colour. Captured here, on the
+     off #000), else the page and the overlay colour. Captured here, on the
      root, because the panel rules below overwrite those properties. */
   --_glass-base: var(--kakao-card-bg, var(--kakao-color-bg, #fff));
-  --_glass-base-raised: var(--kakao-dialog-bg, var(--kakao-color-raised, var(--kakao-color-bg, #fff)));
+  --_glass-base-raised: var(--kakao-dialog-bg, var(--kakao-color-overlay, var(--kakao-color-raised, #fff)));
   /* Defaults per colour scheme (light themes / dark themes); a value set on
      --kakao-glass-* applies to both. light-dark() takes colours only, so the
      two numbers are carried separately and chosen inside the colours below. */
@@ -77,10 +79,6 @@
   --kakao-button-lg-radius: var(--kakao-radius-pill, 999px);
   --kakao-button-segment-item-radius: var(--kakao-radius-pill, 999px);
   --kakao-button-transition: 0.2s;
-  /* shared by the frosted segment */
-  --_glass-frost-rim: light-dark(#ffffff, color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 34%, transparent));
-  --_glass-frost-edge: light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 14%, transparent), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 16%, transparent));
-  --_glass-frost-cast: light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 24%, transparent), rgba(0, 0, 0, 0.6));
   --_glass-hover: 0;
   --_glass-gloss-top: light-dark(rgb(255 255 255 / var(--_glass-gloss-l)), rgb(255 255 255 / var(--_glass-gloss-d)));
   --_glass-gloss-end: light-dark(rgb(255 255 255 / calc(var(--_glass-gloss-l) * 0.04)), rgb(255 255 255 / calc(var(--_glass-gloss-d) * 0.04)));
@@ -216,7 +214,7 @@
     kakao-dialog, kakao-aside-sheet, kakao-floating-window, kakao-command-palette,
     kakao-action-bar, kakao-popover, kakao-tooltip, kakao-menu, kakao-select,
     kakao-combobox, kakao-tag-input, kakao-multi-dropdown, kakao-color-picker,
-    kakao-button) {
+    kakao-button, kakao-tabs, kakao-step-switch, kakao-kbd) {
   --_glass-b: var(--_glass-base-raised);
   --_glass-sheet: linear-gradient(180deg,
     light-dark(color-mix(in oklab, var(--_glass-b) 70%, #fff), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 3%, var(--_glass-b))) 0%,
@@ -237,6 +235,19 @@
     0 18px 40px -14px light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 30%, transparent), rgba(0, 0, 0, 0.75));
   /* a 1px outline drawn as a shadow, for panels without a border property */
   --_glass-ring: 0 0 0 1px var(--_glass-edge);
+  /* a frosted track and the neutral glass bead that slides in it (segment,
+     tabs, step switch) */
+  --_glass-frost-rim: light-dark(#ffffff, color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 34%, transparent));
+  --_glass-frost-edge: light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 14%, transparent), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 16%, transparent));
+  --_glass-frost-cast: light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 24%, transparent), rgba(0, 0, 0, 0.6));
+  --_glass-track: color-mix(in oklab, var(--kakao-color-text, #18181b) 7%, transparent);
+  --_glass-bead: linear-gradient(180deg,
+    color-mix(in oklab, var(--kakao-color-raised, #fff) 96%, #fff) 0%,
+    var(--kakao-color-raised, #fff) 100%);
+  --_glass-bead-shadow:
+    inset 0 1px 0 0 var(--_glass-frost-rim),
+    inset 0 0 0 1px var(--_glass-frost-edge),
+    0 2px 8px -3px var(--_glass-frost-cast);
 }
 
 /* in the page */
@@ -363,7 +374,7 @@
 /* ---- segment: a frosted track, the pressed item a neutral glass bead -------- */
 :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]).kakao-button-segment {
   border-radius: var(--kakao-radius-pill, 999px);
-  background: color-mix(in oklab, var(--kakao-color-text, #18181b) 7%, transparent);
+  background: color-mix(in oklab, var(--kakao-color-text, #18181b) 7%, transparent);  /* = --_glass-track; the track is a div, outside the material rule */
   box-shadow:
     inset 0 1px 3px rgba(0, 0, 0, 0.12),
     inset 0 0 0 1px color-mix(in oklab, var(--kakao-color-text, #18181b) 8%, transparent);
@@ -381,14 +392,8 @@
 }
 
 :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]).kakao-button-segment kakao-button[pressed] .kakao-button-inner {
-  background:
-    linear-gradient(180deg,
-      color-mix(in oklab, var(--kakao-color-raised, #fff) 96%, #fff) 0%,
-      var(--kakao-color-raised, #fff) 100%);
-  box-shadow:
-    inset 0 1px 0 0 var(--_glass-frost-rim),
-    inset 0 0 0 1px var(--_glass-frost-edge),
-    0 2px 8px -3px var(--_glass-frost-cast);
+  background: var(--_glass-bead);
+  box-shadow: var(--_glass-bead-shadow);
 }
 
 /* button.css lights hover text for dark hover fills; clear glass keeps the text colour.
@@ -396,6 +401,38 @@
    one attribute of specificity, so this rule beats button.css's in any load order. */
 :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]).kakao-button-segment kakao-button:is([variant], :not([variant])):not([pressed]) .kakao-button-inner:hover {
   color: var(--kakao-color-text, #18181b);
+}
+
+/* ---- small parts: capsules, beads and keycaps --------------------------
+   The same language at small sizes: tabs are a frosted track with the glass
+   bead of the segment, the step switch's thumb is that bead, keys are
+   top-lit keycaps, and chips, breadcrumbs and page numbers are capsules
+   like the buttons (badges already are). */
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-tabs) {
+  --kakao-tabs-bg: var(--_glass-track);
+  --kakao-tabs-radius: var(--kakao-radius-pill, 999px);
+  --kakao-tabs-thumb-radius: var(--kakao-radius-pill, 999px);
+  --kakao-tabs-thumb-bg: var(--_glass-bead);
+  --kakao-tabs-thumb-shadow: var(--_glass-bead-shadow);
+}
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-step-switch) {
+  --kakao-step-switch-thumb-shadow: var(--_glass-bead-shadow);
+}
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-kbd) {
+  --kakao-kbd-fill: linear-gradient(180deg,
+    light-dark(color-mix(in oklab, var(--kakao-color-subtle, #f0f0f1) 40%, #fff), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 8%, var(--kakao-color-subtle, #27272a))) 0%,
+    var(--kakao-color-subtle, #f0f0f1) 100%);
+}
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-chip) {
+  --kakao-chip-radius: var(--kakao-radius-pill, 999px);
+}
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-breadcrumb) {
+  --kakao-breadcrumb-radius: var(--kakao-radius-pill, 999px);
+}
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-pagination) {
+  --kakao-pagination-radius: var(--kakao-radius-pill, 999px);
+  --kakao-pagination-sm-radius: var(--kakao-radius-pill, 999px);
+  --kakao-pagination-lg-radius: var(--kakao-radius-pill, 999px);
 }
 
 /* ---- accessibility ----------------------------------------------------- */
@@ -426,9 +463,14 @@
       kakao-dialog, kakao-aside-sheet, kakao-floating-window, kakao-command-palette,
       kakao-action-bar, kakao-popover, kakao-tooltip, kakao-menu, kakao-select,
       kakao-combobox, kakao-tag-input, kakao-multi-dropdown, kakao-color-picker,
-      kakao-button) {
+      kakao-button, kakao-tabs, kakao-step-switch, kakao-kbd) {
     --_glass-sheet: Canvas;
     --_glass-edge: CanvasText;
     --_glass-lift: 0 0 0 0 transparent;
+    --_glass-track: Canvas;
+    --_glass-bead: ButtonFace;
+  }
+  :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-kbd) {
+    --kakao-kbd-fill: Canvas;
   }
 }

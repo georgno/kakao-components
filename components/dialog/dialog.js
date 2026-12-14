@@ -190,7 +190,7 @@
       :host {
         /* @kakao-settings:start prefix=--kakao-dialog- (written by construction.html, edit there) */
         --_scrim: var(--kakao-dialog-scrim, rgb(0 0 0 / .45));
-        --_bg: var(--kakao-dialog-bg, var(--kakao-color-raised, #ffffff));
+        --_bg: var(--kakao-dialog-bg, var(--kakao-color-overlay, var(--kakao-color-raised, #ffffff)));
         --_text: var(--kakao-dialog-text, var(--kakao-color-text, #18181b));
         --_radius: var(--kakao-dialog-radius, var(--kakao-radius-lg, 14px));
         --_padding: var(--kakao-dialog-padding, 1.25rem);

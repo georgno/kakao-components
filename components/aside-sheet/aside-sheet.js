@@ -210,7 +210,7 @@
       :host {
         /* @kakao-settings:start prefix=--kakao-aside-sheet- (written by construction.html, edit there) */
         --_scrim: var(--kakao-aside-sheet-scrim, rgb(0 0 0 / .45));
-        --_bg: var(--kakao-aside-sheet-bg, var(--kakao-color-raised, #ffffff));
+        --_bg: var(--kakao-aside-sheet-bg, var(--kakao-color-overlay, var(--kakao-color-raised, #ffffff)));
         --_text: var(--kakao-aside-sheet-text, var(--kakao-color-text, #18181b));
         --_line: var(--kakao-aside-sheet-line, var(--kakao-color-line, #e5e7eb));
         --_handle-color: var(--kakao-aside-sheet-handle-color, var(--kakao-color-border, #82828b));

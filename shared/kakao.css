@@ -31,6 +31,7 @@
   --kakao-color-page: #f6f7f9;
   --kakao-color-bg: #ffffff;
   --kakao-color-raised: #ffffff;
+  --kakao-color-overlay: #ffffff;
   --kakao-color-field-border: #ececef;
   --kakao-color-subtle: #f0f0f1;
   --kakao-color-subtle-strong: #e6e6e8;
@@ -280,6 +281,7 @@
   --kakao-color-page: #f6f7f9;
   --kakao-color-bg: #ffffff;
   --kakao-color-raised: #ffffff;
+  --kakao-color-overlay: #ffffff;
   --kakao-color-field-border: #ececef;
   --kakao-color-subtle: #f0f0f1;
   --kakao-color-subtle-strong: #e6e6e8;
@@ -309,6 +311,7 @@
   --kakao-color-page: #d6c8ad;
   --kakao-color-bg: #e9dfcb;
   --kakao-color-raised: #f6efe2;
+  --kakao-color-overlay: #f6efe2;
   --kakao-color-field-border: #d9cdb6;
   --kakao-color-subtle: #ded2ba;
   --kakao-color-subtle-strong: #d0c2a6;
@@ -333,15 +336,16 @@
   --kakao-color-primary: #f0b96b;
   --kakao-color-text: #f3ece0;
   --kakao-color-text-soft: #ddd2c0;
-  --kakao-color-muted: #c0b5a2;
+  --kakao-color-muted: #cbc1af;
   --kakao-color-page: #332c23;
   --kakao-color-bg: #423a2f;
   --kakao-color-raised: #6b6151;
+  --kakao-color-overlay: #564e40;
   --kakao-color-field-border: #4d4438;
   --kakao-color-subtle: #4d4438;
   --kakao-color-subtle-strong: #5a5042;
   --kakao-color-line: #4a4136;
-  --kakao-color-border: #9c9080;
+  --kakao-color-border: #a79c8c;
   --kakao-color-ink: #f3ece0;
   --kakao-color-ink-hover: #ddd2c0;
   --kakao-color-on-ink: #2a241d;
@@ -364,11 +368,12 @@
   --kakao-color-page: #0f0f11;
   --kakao-color-bg: #18181b;
   --kakao-color-raised: #45454c;
+  --kakao-color-overlay: #2f2f34;
   --kakao-color-field-border: #2b2b2f;
   --kakao-color-subtle: #27272a;
   --kakao-color-subtle-strong: #323238;
   --kakao-color-line: #2e2e33;
-  --kakao-color-border: #71717a;
+  --kakao-color-border: #787880;
   --kakao-color-ink: #f4f4f5;
   --kakao-color-ink-hover: #d4d4d8;
   --kakao-color-on-ink: #18181b;
@@ -392,6 +397,7 @@
   --kakao-color-page: #000000;
   --kakao-color-bg: #000000;
   --kakao-color-raised: #2a2a2e;
+  --kakao-color-overlay: #121215;
   --kakao-color-field-border: #1c1c1f;
   --kakao-color-subtle: #141416;
   --kakao-color-subtle-strong: #1e1e21;
@@ -420,11 +426,12 @@
   --kakao-color-page: #11111b;
   --kakao-color-bg: #1e1e2e;
   --kakao-color-raised: #585b70;
+  --kakao-color-overlay: #3b3c4f;
   --kakao-color-field-border: #313244;
   --kakao-color-subtle: #313244;
   --kakao-color-subtle-strong: #45475a;
   --kakao-color-line: #313244;
-  --kakao-color-border: #7f849c;
+  --kakao-color-border: #8287a0;
   --kakao-color-ink: #b4befe;
   --kakao-color-ink-hover: #cdd3ff;
   --kakao-color-on-ink: #11111b;
@@ -448,6 +455,7 @@
   --kakao-color-page: #0b1512;
   --kakao-color-bg: #13211b;
   --kakao-color-raised: #3d5046;
+  --kakao-color-overlay: #283830;
   --kakao-color-field-border: #22342b;
   --kakao-color-subtle: #1b2d25;
   --kakao-color-subtle-strong: #263a30;
@@ -475,11 +483,12 @@
     --kakao-color-page: #0f0f11;
     --kakao-color-bg: #18181b;
     --kakao-color-raised: #45454c;
+    --kakao-color-overlay: #2f2f34;
     --kakao-color-field-border: #2b2b2f;
     --kakao-color-subtle: #27272a;
     --kakao-color-subtle-strong: #323238;
     --kakao-color-line: #2e2e33;
-    --kakao-color-border: #71717a;
+    --kakao-color-border: #787880;
     --kakao-color-ink: #f4f4f5;
     --kakao-color-ink-hover: #d4d4d8;
     --kakao-color-on-ink: #18181b;
@@ -524,6 +533,15 @@
   :root:not([data-kakao-theme]):not([data-bs-theme]) kakao-toast {
     --kakao-alert-surface: var(--kakao-color-raised);
   }
+}
+
+/* ---- secondary buttons in overlays ------------------------------------- */
+/* On a dark overlay the subtle fill sits next to the overlay's own colour,
+   so a secondary button would lose its shape. In overlays it is lifted a
+   step instead, in the text colour (light schemes keep the subtle fill). */
+:is(kakao-dialog, kakao-aside-sheet, kakao-floating-window, kakao-action-bar) {
+  --kakao-button-secondary-bg: light-dark(var(--kakao-color-subtle, #f0f0f1), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 12%, var(--kakao-color-overlay, #2f2f34)));
+  --kakao-button-secondary-hover-bg: light-dark(var(--kakao-color-subtle-strong, #e6e6e8), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 18%, var(--kakao-color-overlay, #2f2f34)));
 }
 
 /* ---- AMOLED cards & floating surfaces ---------------------------------- */

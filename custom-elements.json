@@ -327,7 +327,7 @@
           "cssProperties": [
             {
               "name": "--kakao-action-bar-bg",
-              "default": "var(--kakao-color-raised, #ffffff)"
+              "default": "var(--kakao-color-overlay, var(--kakao-color-raised, #ffffff))"
             },
             {
               "name": "--kakao-action-bar-text",
@@ -1144,7 +1144,7 @@
             },
             {
               "name": "--kakao-aside-sheet-bg",
-              "default": "var(--kakao-color-raised, #ffffff)"
+              "default": "var(--kakao-color-overlay, var(--kakao-color-raised, #ffffff))"
             },
             {
               "name": "--kakao-aside-sheet-text",
@@ -5824,7 +5824,7 @@
             },
             {
               "name": "--kakao-dialog-bg",
-              "default": "var(--kakao-color-raised, #ffffff)"
+              "default": "var(--kakao-color-overlay, var(--kakao-color-raised, #ffffff))"
             },
             {
               "name": "--kakao-dialog-text",
@@ -7013,7 +7013,7 @@
           "cssProperties": [
             {
               "name": "--kakao-floating-window-bg",
-              "default": "var(--kakao-color-raised, #ffffff)"
+              "default": "var(--kakao-color-overlay, var(--kakao-color-raised, #ffffff))"
             },
             {
               "name": "--kakao-floating-window-header-bg",

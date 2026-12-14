@@ -144,7 +144,7 @@
     <style>
       :host {
         /* @kakao-settings:start prefix=--kakao-action-bar- (written by construction.html, edit there) */
-        --_bg: var(--kakao-action-bar-bg, var(--kakao-color-raised, #ffffff));
+        --_bg: var(--kakao-action-bar-bg, var(--kakao-color-overlay, var(--kakao-color-raised, #ffffff)));
         --_text: var(--kakao-action-bar-text, var(--kakao-color-text, #18181b));
         --_shadow: var(--kakao-action-bar-shadow, 0 8px 24px rgb(0 0 0 / .12));
         --_font-size: var(--kakao-action-bar-font-size, var(--kakao-font-size, 0.95rem));

@@ -15,6 +15,13 @@ upgrade is safe; the entries below them give the detail.
 **Upgrade:** none.
 
 ### Added
+- `--kakao-color-overlay`: the surface of dialogs, aside sheets, floating windows and the action
+  bar, a step above the page. They used `--kakao-color-raised` (still their fallback), which in
+  the dark themes is a light chip grey that left captions at 3.0-3.9:1; on the overlay every theme
+  keeps text, secondary text and captions at 4.5:1 and field borders at 3:1, and
+  `tools/check-themes.js` now checks those pairs. Umber's muted text and the border colour of
+  umber, dark and catppuccin are a touch lighter to meet them. In dark themes a secondary button inside one
+  of these is filled a step lighter than the overlay, so it keeps its shape.
 - Skins: a material layer on top of the colour themes, chosen with `data-kakao-skin="<name>"` on
   `<html>` or any element and loaded as its own stylesheet from `shared/skins/`. A skin takes every
   hue from the theme's colour roles (only white and near-black for light and depth), so every
@@ -31,6 +38,8 @@ upgrade is safe; the entries below them give the detail.
   button menu, select, combobox, tag input, multi-dropdown and colour picker. Corners are 20px
   for panels and overlays, 16px for popups (items 12px), 12px for tooltips. All of it is set through the
   components' public `--kakao-<component>-*` properties; input fields keep their look.
+  Tabs and the step switch get the segment's frosted track and glass bead, keys become top-lit
+  keycaps, and chips, breadcrumbs and page numbers are capsules like the buttons.
   White labels keep at least 4.5:1 behind the letters in the seven shipped themes, hover included
   (measured; a pale custom accent on a light theme may need a lower body lightness). Tune it with
   `--kakao-glass-gloss` (0.38 on light themes, 0.85 on dark), `--kakao-glass-glow` (0.75 / 0.7),
