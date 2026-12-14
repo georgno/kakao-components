@@ -38,6 +38,8 @@
  * frosted track and glass bead, a checked box or radio is a small gem of the
  * primary glass, thumbs are white pearls, keys become top-lit keycaps, and chips,
  * breadcrumbs and page numbers are capsules like the buttons.
+ * Tables, the aside menu, error pages and skeletons share the panels'
+ * material; progress, meter and breakdown tracks are grooves.
  *
  * Forced-colours mode drops the glass; prefers-reduced-motion drops the press.
  *
@@ -216,7 +218,10 @@
     kakao-action-bar, kakao-popover, kakao-tooltip, kakao-menu, kakao-select,
     kakao-combobox, kakao-tag-input, kakao-multi-dropdown, kakao-color-picker,
     kakao-button, kakao-tabs, kakao-step-switch, kakao-kbd, kakao-checkbox,
-    kakao-radio-group, kakao-switch-group, kakao-slider, kakao-range-slider) {
+    kakao-radio-group, kakao-switch-group, kakao-slider, kakao-range-slider,
+    kakao-aside-menu, kakao-error-page, kakao-table, kakao-skeleton,
+    kakao-tree-view, kakao-theme-switch, kakao-empty-state, kakao-progress,
+    kakao-meter, kakao-breakdown-bar) {
   --_glass-b: var(--_glass-base-raised);
   --_glass-sheet: linear-gradient(180deg,
     light-dark(color-mix(in oklab, var(--_glass-b) 70%, #fff), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 3%, var(--_glass-b))) 0%,
@@ -259,6 +264,10 @@
     inset 0 -1px 1px rgb(0 0 0 / 0.08),
     0 1px 2px rgb(0 0 0 / 0.25),
     0 3px 8px -2px rgb(0 0 0 / 0.3);
+  /* a key or a small round control: the subtle fill, lit from above */
+  --_glass-cap: linear-gradient(180deg,
+    light-dark(color-mix(in oklab, var(--kakao-color-subtle, #f0f0f1) 40%, #fff), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 8%, var(--kakao-color-subtle, #27272a))) 0%,
+    var(--kakao-color-subtle, #f0f0f1) 100%);
   /* a slider track: a groove in the track colour, shaded at the top */
   --_glass-groove: linear-gradient(180deg,
     color-mix(in oklab, var(--kakao-color-subtle-strong, #e6e6e8) 78%, var(--_glass-deep)) 0%,
@@ -493,9 +502,7 @@
     inset 0 0 0 0.5px var(--_glass-frost-edge);
 }
 :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-kbd) {
-  --kakao-kbd-fill: linear-gradient(180deg,
-    light-dark(color-mix(in oklab, var(--kakao-color-subtle, #f0f0f1) 40%, #fff), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 8%, var(--kakao-color-subtle, #27272a))) 0%,
-    var(--kakao-color-subtle, #f0f0f1) 100%);
+  --kakao-kbd-fill: var(--_glass-cap);
 }
 :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-chip) {
   --kakao-chip-radius: var(--kakao-radius-pill, 999px);
@@ -507,6 +514,77 @@
   --kakao-pagination-radius: var(--kakao-radius-pill, 999px);
   --kakao-pagination-sm-radius: var(--kakao-radius-pill, 999px);
   --kakao-pagination-lg-radius: var(--kakao-radius-pill, 999px);
+}
+
+/* ---- the rest: panels, lists, tables, bars ------------------------------
+   Everything else that draws a surface takes the same materials. Where a
+   component mixes its colour into another (alert and file-upload fills,
+   the header bar's scrolled fill, speech bubbles drawn as SVG, the table's
+   checked box, which is also its border colour) it must stay one colour:
+   there only the corners change. Toasts and plain lists keep their own
+   look: a toast is an alert with no edge, and a list sits inside a panel. */
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-aside-menu) {
+  --kakao-aside-bg: var(--_glass-sheet);
+}
+/* alerts are banners, cornered like popups; toasts and the error summary
+   draw with the same alert, so they follow */
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-alert) {
+  --kakao-alert-radius: 16px;
+}
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-error-page) {
+  --_glass-b: var(--_glass-base);
+  --kakao-error-page-radius: 20px;
+  --kakao-error-page-surface: var(--_glass-sheet);
+  --kakao-error-page-border: var(--_glass-edge);
+}
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-table) {
+  --kakao-table-radius: 20px;
+  /* the header row: lit from above, like a panel's top */
+  --kakao-table-head-bg: linear-gradient(180deg,
+    light-dark(color-mix(in oklab, var(--kakao-color-bg, #fff) 60%, #fff), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 6%, var(--kakao-color-bg, #18181b))) 0%,
+    light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 4%, var(--kakao-color-bg, #fff)), var(--kakao-color-bg, #18181b)) 100%);
+  --kakao-table-box-bg: var(--_glass-well);
+}
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-tree-view) {
+  --kakao-tree-view-row-radius: 12px;
+  --kakao-tree-view-box-bg: var(--_glass-well);
+}
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-skeleton) {
+  --_glass-b: var(--_glass-base);
+  --kakao-skeleton-card-radius: 20px;
+  --kakao-skeleton-card-background: var(--_glass-sheet);
+  --kakao-skeleton-card-border: var(--_glass-edge);
+}
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-code-block) {
+  --kakao-code-block-radius: 20px;
+  --kakao-code-block-border: light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 10%, transparent), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 10%, transparent));
+}
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-file-upload) {
+  --kakao-file-upload-radius: 20px;
+  --kakao-file-upload-item-radius: 12px;
+}
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-theme-switch) {
+  --kakao-theme-switch-bg: var(--_glass-cap);
+}
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-empty-state) {
+  --kakao-empty-state-icon-surface: var(--_glass-cap);
+}
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-progress) {
+  --kakao-progress-track: var(--_glass-groove);
+}
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-meter) {
+  --kakao-meter-track: var(--_glass-groove);
+}
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-breakdown-bar) {
+  --kakao-breakdown-bar-track: var(--_glass-groove);
+}
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-copy-button) {
+  --kakao-copy-button-sm-radius: var(--kakao-radius-pill, 999px);
+  --kakao-copy-button-md-radius: var(--kakao-radius-pill, 999px);
+  --kakao-copy-button-lg-radius: var(--kakao-radius-pill, 999px);
+}
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-grid-view) {
+  --kakao-grid-view-action-radius: var(--kakao-radius-pill, 999px);
 }
 
 /* ---- accessibility ----------------------------------------------------- */
@@ -538,7 +616,10 @@
       kakao-action-bar, kakao-popover, kakao-tooltip, kakao-menu, kakao-select,
       kakao-combobox, kakao-tag-input, kakao-multi-dropdown, kakao-color-picker,
       kakao-button, kakao-tabs, kakao-step-switch, kakao-kbd, kakao-checkbox,
-      kakao-radio-group, kakao-switch-group, kakao-slider, kakao-range-slider) {
+      kakao-radio-group, kakao-switch-group, kakao-slider, kakao-range-slider,
+      kakao-aside-menu, kakao-error-page, kakao-table, kakao-skeleton,
+      kakao-tree-view, kakao-theme-switch, kakao-empty-state, kakao-progress,
+      kakao-meter, kakao-breakdown-bar) {
     --_glass-sheet: Canvas;
     --_glass-edge: CanvasText;
     --_glass-lift: 0 0 0 0 transparent;
@@ -549,9 +630,7 @@
     --_glass-pearl: ButtonFace;
     --_glass-well: Canvas;
     --_glass-groove: CanvasText;
-  }
-  :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-kbd) {
-    --kakao-kbd-fill: Canvas;
+    --_glass-cap: ButtonFace;
   }
   :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-checkbox) {
     --kakao-checkbox-mark: HighlightText;

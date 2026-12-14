@@ -44,6 +44,12 @@ upgrade is safe; the entries below them give the detail.
   behind the mark, measured), an empty one a shallow well; switch and slider thumbs are white
   pearls, slider tracks grooves. The switch track stays one flat colour (its "on" colour also
   tints the label and spinner), and thumbs inside a clipped track are shaded inside only.
+  Tables (top-lit header row), the aside menu, error pages and skeleton cards share the panels'
+  material; code blocks and file-upload areas get the 20px panel corners, alerts (and the toasts
+  and error summary built on them) 16px; progress, meter and breakdown tracks are grooves; the
+  theme switch, the empty-state icon and keys are the subtle fill lit from above; copy buttons
+  and grid-view actions are capsules. Fills a component mixes into other colours (alert,
+  file-upload, the header bar when scrolled, speech bubbles) stay flat.
   White labels keep at least 4.5:1 behind the letters in the seven shipped themes, hover included
   (measured; a pale custom accent on a light theme may need a lower body lightness). Tune it with
   `--kakao-glass-gloss` (0.38 on light themes, 0.85 on dark), `--kakao-glass-glow` (0.75 / 0.7),
