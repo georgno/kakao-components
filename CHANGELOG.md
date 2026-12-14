@@ -22,43 +22,10 @@ upgrade is safe; the entries below them give the detail.
   `tools/check-themes.js` now checks those pairs. Umber's muted text and the border colour of
   umber, dark and catppuccin are a touch lighter to meet them. In dark themes a secondary button inside one
   of these is filled a step lighter than the overlay, so it keeps its shape.
-- Skins: a material layer on top of the colour themes, chosen with `data-kakao-skin="<name>"` on
-  `<html>` or any element and loaded as its own stylesheet from `shared/skins/`. A skin takes every
-  hue from the theme's colour roles (only white and near-black for light and depth), so every
-  skin works with every theme.
-- The first skin, `glass` (`shared/skins/glass.css`): glossy Aero-style glass capsules. Primary
-  and danger are glass in their role colour (lighter at the top, deeper at the foot), with a white
-  gloss over the upper half (set in evenly from the edge: inner radius = outer radius − inset),
-  light glowing up from the bottom centre, a darker rim with a white line inside and a soft glow
-  of the colour; secondary is silver glass (smoked on dark themes). The body's lightness is capped
-  so pale accents still give deep glass. The segment track is frosted. Panels become soft, pillowy surfaces
-  (lighter at the top, a white top highlight, a fine outline, a soft shadow): card, accordion,
-  settings group and stack in the page; dialog, aside sheet, floating window, command palette,
-  action bar, popover and tooltip (now a light panel) above it; and the dropdown lists of menu,
-  button menu, select, combobox, tag input, multi-dropdown and colour picker. Corners are 20px
-  for panels and overlays, 16px for popups (items 12px), 12px for tooltips. All of it is set through the
-  components' public `--kakao-<component>-*` properties; input fields keep their look.
-  Tabs and the step switch get the segment's frosted track and glass bead, keys become top-lit
-  keycaps, and chips, breadcrumbs and page numbers are capsules like the buttons.
-  A checked checkbox or radio is a small gem of the primary glass with a white mark (3:1 or more
-  behind the mark, measured), an empty one a shallow well; switch and slider thumbs are white
-  pearls, slider tracks grooves. The switch track stays one flat colour (its "on" colour also
-  tints the label and spinner), and thumbs inside a clipped track are shaded inside only.
-  Tables (top-lit header row), the aside menu, error pages and skeleton cards share the panels'
-  material; code blocks and file-upload areas get the 20px panel corners, alerts (and the toasts
-  and error summary built on them) 16px; progress, meter and breakdown tracks are grooves; the
-  theme switch, the empty-state icon and keys are the subtle fill lit from above; copy buttons
-  and grid-view actions are capsules. Fills a component mixes into other colours (alert,
-  file-upload, the header bar when scrolled, speech bubbles) stay flat.
-  White labels keep at least 4.5:1 behind the letters in the seven shipped themes, hover included
-  (measured; a pale custom accent on a light theme may need a lower body lightness). Tune it with
-  `--kakao-glass-gloss` (0.38 on light themes, 0.85 on dark), `--kakao-glass-glow` (0.75 / 0.7),
-  `--kakao-glass-body-lightness` (0.58 / 0.42) and `--kakao-glass-gloss-inset` (2px); a value
-  you set applies to both.
 
 ### Fixed
 - `<kakao-dialog>`: the bottom corner that holds a footer button follows the button's radius as
-  drawn. A pill button (radius 999px, as the glass skin makes it) gave the dialog a corner of
+  drawn. A pill button (radius 999px) gave the dialog a corner of
   about 1000px, which cut a large curve into the panel; the radius is now capped at half the
   button's shorter side, as CSS draws it.
 

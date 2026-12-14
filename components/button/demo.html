@@ -14,7 +14,6 @@
 <!-- Font Awesome is for this demo's icon-class examples only; the button draws its own chevron, spinner and success check -->
 <link rel="stylesheet" href="../../shared/vendor/fontawesome/css/subset.css" />
 <link rel="stylesheet" href="button.css" />
-<link rel="stylesheet" href="../../shared/skins/glass.css" />
 <script src="../../shared/demo.js"></script>
 <script src="button.js" defer></script>
 <script src="../card/card.js" defer></script>
@@ -36,7 +35,6 @@
     <p><code>&lt;kakao-button&gt;</code> - button with variants, sizes, icons, toggle state and an async loading → success/fail animation via <code>run(promise)</code>. Light DOM: load <code>button.css</code> next to the script.</p>
   </header>
 
-  <div class="grid">
   <kakao-card>
     <h3 slot="header">Variants</h3>
     <p><code>variant</code>: primary (default), secondary, ghost, danger.</p>
@@ -48,29 +46,6 @@
       <kakao-button label="Disabled" disabled></kakao-button>
     </div>
   </kakao-card>
-
-  <kakao-card>
-    <h3 slot="header">Glass skin</h3>
-    <p>A skin changes what the controls are made of and keeps the theme's colours. Load <code>shared/skins/glass.css</code> and set <code>data-kakao-skin="glass"</code> on <code>&lt;html&gt;</code> or on any element: buttons become glossy glass capsules: primary and danger in their role colour, secondary in silver glass, each with a white gloss on top and light glowing up from below.</p>
-    <div data-kakao-skin="glass">
-      <div class="row" data-demo-wrap>
-        <kakao-button label="Primary"></kakao-button>
-        <kakao-button label="Secondary" variant="secondary"></kakao-button>
-        <kakao-button label="Ghost" variant="ghost"></kakao-button>
-        <kakao-button label="Delete" variant="danger" icon="fas fa-trash"></kakao-button>
-        <kakao-button label="Disabled" disabled></kakao-button>
-      </div>
-      <div class="row" data-demo-wrap>
-        <kakao-button label="Sort" variant="secondary" list-data='[{"value":"new","label":"Newest"},{"value":"old","label":"Oldest"}]' selected="new" show-selected></kakao-button>
-        <div class="kakao-button-segment" role="group" aria-label="View">
-          <kakao-button label="Day" toggle pressed></kakao-button>
-          <kakao-button label="Week" toggle></kakao-button>
-          <kakao-button label="Month" toggle></kakao-button>
-        </div>
-      </div>
-    </div>
-  </kakao-card>
-  </div>
 
   <h2>Sizes &amp; icons</h2>
   <p><code>size</code>: sm, md, lg. <code>icon-position</code>: left, right, only (inferred when no label). An icon is a child with <code>slot="icon"</code> (first row): an inline SVG needs nothing else; an icon-font element such as the gear works too when the page loads that font. The <code>icon</code> attribute is an optional shortcut for icon-font classes (second row); it also needs the font, which is why this site loads Font Awesome.</p>

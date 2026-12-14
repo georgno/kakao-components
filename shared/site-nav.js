@@ -11,6 +11,19 @@
  * Load it in the head without defer, so examples.html's own script finds
  * window.kakaoSiteExamples when it runs.
  */
+/* Skin preview (?skin=glass): loads shared/skin-preview.js only when the
+   address or this tab asks for a skin. Kept the same in demo.js, site-nav.js
+   and construction.js. */
+(function () {
+  let want = /[?&]skin=/.test(location.search);
+  try { want = want || !!sessionStorage.getItem('kakao-skin-preview'); } catch (e) { /* storage off */ }
+  if (!want || !document.currentScript || document.querySelector('script[data-skin-preview]')) return;
+  const s = document.createElement('script');
+  s.src = new URL('skin-preview.js', document.currentScript.src).href;
+  s.dataset.skinPreview = '';
+  document.head.append(s);
+})();
+
 (function () {
   const EXAMPLES = [
     {
