@@ -131,7 +131,7 @@
   opacity: 0.6;
 }
 
-/* ---- segment: a frosted track, the pressed item a lit glass bead -------- */
+/* ---- segment: a frosted track, the pressed item a neutral glass bead -------- */
 :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]).kakao-button-segment {
   border-radius: var(--kakao-radius-pill, 999px);
   background: color-mix(in oklab, var(--kakao-color-text, #18181b) 7%, transparent);
@@ -157,12 +157,14 @@
       color-mix(in oklab, var(--kakao-color-raised, #fff) 96%, #fff) 0%,
       var(--kakao-color-raised, #fff) 100%);
   box-shadow:
-    inset 0 1px 0 0 color-mix(in oklab, #fff 70%, transparent),
-    inset 0 -2px 0 0 color-mix(in oklab, var(--kakao-color-primary, #4f46e5) 70%, transparent),
-    0 2px 8px -2px color-mix(in oklab, var(--kakao-color-primary, #4f46e5) 45%, transparent);
+    inset 0 1px 0 0 var(--_glass-frost-rim),
+    inset 0 0 0 1px var(--_glass-frost-edge),
+    0 2px 8px -3px var(--_glass-frost-cast);
 }
 
-/* button.css lights hover text for dark hover fills; clear glass keeps the text colour. */
+/* button.css lights hover text for dark hover fills; clear glass keeps the text colour.
+   :is([variant], :not([variant])) matches every button: it is there only to add
+   one attribute of specificity, so this rule beats button.css's in any load order. */
 :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]).kakao-button-segment kakao-button:is([variant], :not([variant])):not([pressed]) .kakao-button-inner:hover {
   color: var(--kakao-color-text, #18181b);
 }
