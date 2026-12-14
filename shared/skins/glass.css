@@ -37,19 +37,29 @@
  * blur; prefers-reduced-motion drops the press.
  *
  * Tuning (set on the skinned element or any ancestor):
- *   --kakao-glass-gloss         strength of the white gloss, 0-1 (default 0.85)
- *   --kakao-glass-glow          strength of the light from below, 0-1 (default 0.7)
+ *   --kakao-glass-gloss         strength of the white gloss, 0-1 (default 0.38 on
+ *                               light themes, 0.85 on dark ones)
+ *   --kakao-glass-glow          strength of the light from below, 0-1 (default 0.75
+ *                               on light themes, 0.7 on dark ones)
  *   --kakao-glass-gloss-inset   the gloss's distance to the edge, the same on
  *                               every side; its radius follows (default 2px)
- *   --kakao-glass-body-lightness  the coloured body's highest OKLCH lightness (default 0.42)
+ *   --kakao-glass-body-lightness  the coloured body's highest OKLCH lightness (default
+ *                               0.58 on light themes, 0.42 on dark ones, where the
+ *                               accents are pale and white labels need the depth)
  *   --kakao-glass-blur          backdrop blur of the dropdown menu (default 30px)
  */
 
 :where([data-kakao-skin~="glass"]) {
-  --_glass-gloss: var(--kakao-glass-gloss, 0.85);
-  --_glass-glow: var(--kakao-glass-glow, 0.7);
+  /* Defaults per colour scheme (light themes / dark themes); a value set on
+     --kakao-glass-* applies to both. light-dark() takes colours only, so the
+     two numbers are carried separately and chosen inside the colours below. */
+  --_glass-gloss-l: var(--kakao-glass-gloss, 0.38);
+  --_glass-gloss-d: var(--kakao-glass-gloss, 0.85);
+  --_glass-glow-l: var(--kakao-glass-glow, 0.75);
+  --_glass-glow-d: var(--kakao-glass-glow, 0.7);
   --_glass-inset: var(--kakao-glass-gloss-inset, 2px);
-  --_glass-body-l: var(--kakao-glass-body-lightness, 0.42);
+  --_glass-body-l-l: var(--kakao-glass-body-lightness, 0.58);
+  --_glass-body-l-d: var(--kakao-glass-body-lightness, 0.42);
   --_glass-blur: var(--kakao-glass-blur, 30px);
   --_glass-deep: #0a0814;
   --_glass-press: translateY(1px);
@@ -68,8 +78,8 @@
   --_glass-frost-edge: light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 14%, transparent), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 16%, transparent));
   --_glass-frost-cast: light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 24%, transparent), rgba(0, 0, 0, 0.6));
   --_glass-hover: 0;
-  --_glass-gloss-top: rgb(255 255 255 / var(--_glass-gloss));
-  --_glass-gloss-end: rgb(255 255 255 / calc(var(--_glass-gloss) * 0.04));
+  --_glass-gloss-top: light-dark(rgb(255 255 255 / var(--_glass-gloss-l)), rgb(255 255 255 / var(--_glass-gloss-d)));
+  --_glass-gloss-end: light-dark(rgb(255 255 255 / calc(var(--_glass-gloss-l) * 0.04)), rgb(255 255 255 / calc(var(--_glass-gloss-d) * 0.04)));
 }
 
 /* The outer radius per size, as button.css draws it (for the concentric gloss). */
@@ -89,7 +99,7 @@
 
 :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button):is([variant="primary"], :not([variant]), [variant="danger"]) {
   --_glass-body: color-mix(in oklab, var(--_glass-hue) 72%, var(--_glass-deep));
-  --_glass-top: color-mix(in oklab, var(--_glass-body) 88%, #fff);
+  --_glass-top: color-mix(in oklab, var(--_glass-body) 94%, #fff);
   --_glass-foot: color-mix(in oklab, var(--_glass-body) 72%, var(--_glass-deep));
   --_glass-light: color-mix(in oklab, var(--_glass-hue) 55%, #fff);
   --_glass-rim: color-mix(in oklab, var(--_glass-body) 60%, var(--_glass-deep));
@@ -102,7 +112,9 @@
    lightness capped: pale accents (dark themes) become deep, saturated glass. */
 @supports (color: oklch(from red l c h)) {
   :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button):is([variant="primary"], :not([variant]), [variant="danger"]) {
-    --_glass-body: oklch(from var(--_glass-hue) min(l, var(--_glass-body-l)) max(c, 0.12) h);
+    --_glass-body: light-dark(
+      oklch(from var(--_glass-hue) min(l, var(--_glass-body-l-l)) max(c, 0.12) h),
+      oklch(from var(--_glass-hue) min(l, var(--_glass-body-l-d)) max(c, 0.12) h));
   }
 }
 
@@ -118,8 +130,8 @@
   --_glass-halo: light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 18%, transparent), rgba(0, 0, 0, 0.55));
   /* light-dark() takes colours only, so the weaker gloss of smoked glass is
      switched on the gloss colours themselves */
-  --_glass-gloss-top: light-dark(rgb(255 255 255 / var(--_glass-gloss)), rgb(255 255 255 / calc(var(--_glass-gloss) * 0.35)));
-  --_glass-gloss-end: light-dark(rgb(255 255 255 / calc(var(--_glass-gloss) * 0.22)), rgb(255 255 255 / calc(var(--_glass-gloss) * 0.06)));
+  --_glass-gloss-top: light-dark(rgb(255 255 255 / var(--_glass-gloss-l)), rgb(255 255 255 / calc(var(--_glass-gloss-d) * 0.35)));
+  --_glass-gloss-end: light-dark(rgb(255 255 255 / calc(var(--_glass-gloss-l) * 0.22)), rgb(255 255 255 / calc(var(--_glass-gloss-d) * 0.06)));
 }
 
 :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button):not([variant="ghost"]) .kakao-button-inner,
@@ -128,8 +140,10 @@
   text-shadow: var(--_glass-label-shadow);
   background:
     /* 3. light glowing up through the glass from the bottom centre */
-    radial-gradient(ellipse 70% 60% at 50% 105%,
-      color-mix(in oklab, var(--_glass-light) calc((var(--_glass-glow) + var(--_glass-hover) * 0.12) * 100%), transparent) 0%,
+    radial-gradient(ellipse 72% 48% at 50% 112%,
+      light-dark(
+        color-mix(in oklab, var(--_glass-light) calc((var(--_glass-glow-l) + var(--_glass-hover) * 0.12) * 100%), transparent),
+        color-mix(in oklab, var(--_glass-light) calc((var(--_glass-glow-d) + var(--_glass-hover) * 0.12) * 100%), transparent)) 0%,
       transparent 100%),
     /* 1. the coloured glass: lighter at the top, deeper at the foot */
     linear-gradient(180deg, var(--_glass-top) 0%, var(--_glass-body) 50%, var(--_glass-foot) 100%);
@@ -140,7 +154,6 @@
     inset 0 -1px 0 1px color-mix(in oklab, var(--_glass-light) 35%, transparent),
     0 1px 2px color-mix(in oklab, var(--_glass-deep) 25%, transparent),
     0 4px 14px -4px var(--_glass-halo);
-  filter: brightness(calc(1 + var(--_glass-hover) * 0.025));
   transition: filter var(--_transition) ease, box-shadow var(--_transition) ease, transform 0.12s ease;
 }
 
