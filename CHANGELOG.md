@@ -20,7 +20,8 @@ upgrade is safe; the entries below them give the detail.
   hue from the theme's colour roles (only white and near-black for light and depth), so every
   skin works with every theme.
 - The first skin, `glass` (`shared/skins/glass.css`): every `kakao-button` becomes a clear,
-  translucent glass capsule; the only colour is its sheen, the upper half catching the light in
+  translucent glass capsule; the only colour is its sheen, an inner capsule set in evenly from the
+  edge (inner radius = outer radius − inset) that catches the light in
   the button's role colour (primary, danger; neutral for secondary). The segment track and the
   dropdown menu are frosted. Labels keep the theme's text colour (at least 5.6:1 in every theme).
 

@@ -18,8 +18,9 @@
  *   - every kakao-button is a capsule (full pill radius, icon-only stays a circle)
  *     of clear, translucent frosted glass: the page shows through, blurred, and
  *     the label keeps the theme's text colour;
- *   - the only colour is the sheen, the curved upper half of the glass catching
- *     the light: primary's sheen is the primary colour, danger's the danger
+ *   - the only colour is the sheen, an inner capsule set in evenly from the
+ *     edge (concentric: inner radius = outer radius − inset) whose colour falls
+ *     from the top and fades out by the middle: primary's sheen is the primary colour, danger's the danger
  *     colour, secondary's neutral white. Hover brightens it, a press dims it;
  *   - ghost turns into the same clear glass on hover, without a sheen; the
  *     segment track and the dropdown menu are frosted too.
@@ -30,11 +31,14 @@
  * Tuning (set on the skinned element or any ancestor):
  *   --kakao-glass-sheen   strength of the coloured sheen at its top, 0-1 (default 0.6)
  *   --kakao-glass-blur    backdrop blur of the glass (default 12px)
+ *   --kakao-glass-sheen-inset   the sheen's distance to the button edge, the same on
+ *                         every side; its radius follows (default 2px)
  */
 
 :where([data-kakao-skin~="glass"]) {
   --_glass-sheen: var(--kakao-glass-sheen, 0.6);
   --_glass-blur: var(--kakao-glass-blur, 12px);
+  --_glass-sheen-inset: var(--kakao-glass-sheen-inset, 2px);
   --_glass-press: translateY(1px);
   --_glass-backdrop: blur(var(--_glass-blur)) saturate(1.4);
   --_glass-backdrop-menu: blur(calc(var(--_glass-blur) * 1.5)) saturate(1.5);
@@ -104,22 +108,34 @@
     0 12px 26px -12px var(--_glass-frost-cast);
 }
 
-/* ---- the sheen: the only colour, the curved upper half catching the light */
+/* ---- the sheen: the only colour, the glass catching the light ----------
+   An inner capsule set in by the same distance on every side, its radius by
+   the styleguide's rule: inner radius = outer radius − inset, so the two
+   curves are concentric. The colour sits at the top and fades out by the
+   middle: the shape is exact, the light is soft. */
 :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button):not([variant="ghost"]) .kakao-button-inner::before {
   content: "";
   position: absolute;
   z-index: -1;
-  top: 1px;
-  left: 5%;
-  right: 5%;
-  height: 54%;
-  border-radius: 999px 999px 45% 45% / 999px 999px 70% 70%;
+  inset: var(--_glass-sheen-inset);
+  border-radius: max(0px, calc(var(--_glass-radius) - var(--_glass-sheen-inset)));
   background: linear-gradient(180deg,
     color-mix(in oklab, var(--_glass-light) calc(min(var(--_glass-sheen-now), 1) * 100%), transparent) 0%,
-    color-mix(in oklab, var(--_glass-light) calc(min(var(--_glass-sheen-now), 1) * 35%), transparent) 55%,
-    transparent 100%);
+    color-mix(in oklab, var(--_glass-light) calc(min(var(--_glass-sheen-now), 1) * 30%), transparent) 32%,
+    transparent 58%);
   transition: opacity var(--_transition) ease;
   pointer-events: none;
+}
+
+/* The outer radius per size, as button.css draws it. */
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button)[size="sm"] { --_glass-radius: var(--_sm-radius); }
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button):is(:not([size]), [size="md"]) { --_glass-radius: var(--_md-radius); }
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button)[size="lg"] { --_glass-radius: var(--_lg-radius); }
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button)[data-menu][icon-position="only"]:not([no-chevron]) { --_glass-radius: var(--kakao-radius-pill, 999px); }
+
+/* An icon-only button is a circle: its sheen is the concentric circle inside. */
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button)[icon-position="only"]:not([data-menu]:not([no-chevron])) .kakao-button-inner::before {
+  border-radius: 50%;
 }
 
 /* Pressed: the glass sinks a pixel and the sheen dims. */
