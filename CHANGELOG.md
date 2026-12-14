@@ -15,6 +15,8 @@ upgrade is safe; the entries below them give the detail.
 **Upgrade:** none.
 
 ### Added
+- `<kakao-alert>`: `--kakao-alert-sheen` (an image over the tinted fill, such as a gradient) and
+  `--kakao-alert-shadow`; both are off by default.
 - `<kakao-card>`: `--kakao-card-corner-fit: 1` rounds a corner that holds a filled button (header,
   body or footer; not ghost) to that button's radius plus its distance to the edge, so the curves
   are concentric, as the dialog's footer corners already are. Off by default: cards keep their

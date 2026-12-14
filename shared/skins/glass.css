@@ -39,7 +39,8 @@
  * primary glass, thumbs are white pearls, keys become top-lit keycaps, and chips,
  * breadcrumbs and page numbers are capsules like the buttons.
  * Tables, the aside menu, error pages and skeletons share the panels'
- * material; progress, meter and breakdown tracks are grooves.
+ * material, and so does a page's own panel with class kakao-glass-panel;
+ * alerts in the page are tinted glass; progress, meter and breakdown tracks are grooves.
  *
  * Forced-colours mode drops the glass; prefers-reduced-motion drops the press.
  *
@@ -221,7 +222,7 @@
     kakao-radio-group, kakao-switch-group, kakao-slider, kakao-range-slider,
     kakao-aside-menu, kakao-error-page, kakao-table, kakao-skeleton,
     kakao-tree-view, kakao-theme-switch, kakao-empty-state, kakao-progress,
-    kakao-meter, kakao-breakdown-bar) {
+    kakao-meter, kakao-breakdown-bar, kakao-alert, :where(.kakao-glass-panel)) {
   --_glass-b: var(--_glass-base-raised);
   --_glass-sheet: linear-gradient(180deg,
     light-dark(color-mix(in oklab, var(--_glass-b) 70%, #fff), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 3%, var(--_glass-b))) 0%,
@@ -529,9 +530,29 @@
   --kakao-aside-bg: var(--_glass-sheet);
 }
 /* alerts are banners, cornered like popups; toasts and the error summary
-   draw with the same alert, so they follow */
+   draw with the same alert, so they follow. An alert in the page is tinted
+   glass: its tone stays the fill, a sheen lights it from the top and settles
+   at the foot, and it rests on the page with the panels' edge and shadow.
+   Toasts keep their own card look (no sheen, their own shadow). */
 :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-alert) {
   --kakao-alert-radius: 16px;
+  --kakao-alert-sheen: linear-gradient(180deg,
+    light-dark(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.07)) 0%,
+    transparent 55%,
+    light-dark(rgb(0 0 0 / 0.035), rgb(0 0 0 / 0.2)) 100%);
+  --kakao-alert-shadow: var(--_glass-lift), inset 0 0 0 1px var(--_glass-edge), var(--_glass-rest);
+}
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-toast > kakao-alert) {
+  --kakao-alert-sheen: initial;
+  --kakao-alert-shadow: initial;
+}
+/* a page's own panel (any element, class kakao-glass-panel): the card's material */
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(.kakao-glass-panel) {
+  --_glass-b: var(--_glass-base);
+  background: var(--_glass-sheet);
+  border: 1px solid var(--_glass-edge);
+  border-radius: 20px;
+  box-shadow: var(--_glass-lift), var(--_glass-rest);
 }
 :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-error-page) {
   --_glass-b: var(--_glass-base);
@@ -621,7 +642,7 @@
       kakao-radio-group, kakao-switch-group, kakao-slider, kakao-range-slider,
       kakao-aside-menu, kakao-error-page, kakao-table, kakao-skeleton,
       kakao-tree-view, kakao-theme-switch, kakao-empty-state, kakao-progress,
-      kakao-meter, kakao-breakdown-bar) {
+      kakao-meter, kakao-breakdown-bar, kakao-alert, :where(.kakao-glass-panel)) {
     --_glass-sheet: Canvas;
     --_glass-edge: CanvasText;
     --_glass-lift: 0 0 0 0 transparent;

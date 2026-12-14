@@ -603,6 +603,14 @@
               "default": "72%"
             },
             {
+              "name": "--kakao-alert-sheen",
+              "default": "none"
+            },
+            {
+              "name": "--kakao-alert-shadow",
+              "default": "none"
+            },
+            {
               "name": "--kakao-alert-duration",
               "default": "8000ms"
             },

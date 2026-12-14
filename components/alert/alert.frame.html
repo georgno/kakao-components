@@ -17,6 +17,8 @@
         --_focus: var(--kakao-alert-focus, var(--kakao-color-focus, #2563eb));
         --_tint: var(--kakao-alert-tint, 10%);
         --_icon-mix: var(--kakao-alert-icon-mix, 72%);
+        --_sheen: var(--kakao-alert-sheen, none);
+        --_shadow: var(--kakao-alert-shadow, none);
         --_duration: var(--kakao-alert-duration, 8000ms);
         --_fade-duration: var(--kakao-alert-fade-duration, var(--kakao-motion-duration, 320ms));
         --_ease: var(--kakao-alert-ease, var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)));
@@ -46,7 +48,9 @@
         padding: var(--_padding-y) var(--_padding-x);
         border: 0;
         border-radius: var(--_radius);
-        background: color-mix(in srgb, var(--_tone) var(--_tint), var(--_surface));
+        /* The sheen is an image layered over the tinted fill (none by default). */
+        background: var(--_sheen), color-mix(in srgb, var(--_tone) var(--_tint), var(--_surface));
+        box-shadow: var(--_shadow);
         color: var(--_text);
         font-family: inherit;
         line-height: 1.5;
@@ -116,7 +120,7 @@
       }
       @media (forced-colors: active) {
         /* Forced colours drop the tint, so a line marks the box there only. */
-        .alert { outline: 1px solid CanvasText; outline-offset: -1px; }
+        .alert { outline: 1px solid CanvasText; outline-offset: -1px; background-image: none; }
         .icon { color: CanvasText; }
       }
     </style>

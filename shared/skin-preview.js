@@ -34,6 +34,8 @@
   root.style.visibility = 'hidden';
   const show = () => { root.style.visibility = ''; };
   link.onload = () => {
+    // The site's own boxes (.card in demo.css) take the panels' material.
+    document.querySelectorAll('.card').forEach((el) => el.classList.add('kakao-' + skin + '-panel'));
     root.dataset.kakaoSkin = skin;
     show();
     // Cards measure their corners on their own changes; the skin arriving
