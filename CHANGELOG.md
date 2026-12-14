@@ -28,8 +28,8 @@ upgrade is safe; the entries below them give the detail.
   of these is filled a step lighter than the overlay, so it keeps its shape.
 
 ### Fixed
-- `<kakao-dialog>`: the bottom corner that holds a footer button follows the button's radius as
-  drawn. A pill button (radius 999px) gave the dialog a corner of
+- `<kakao-dialog>`, `<kakao-floating-window>`: the bottom corner that holds a footer button follows the button's radius as
+  drawn. A pill button (radius 999px) gave the panel a corner of
   about 1000px, which cut a large curve into the panel; the radius is now capped at half the
   button's shorter side, as CSS draws it.
 
