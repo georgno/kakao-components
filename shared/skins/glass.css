@@ -5,9 +5,10 @@
  * (shared/themes.css, data-kakao-theme) says which colours; a skin says what
  * the controls are made of. They combine freely: any skin works with every
  * theme, because a skin takes every hue from the theme's roles
- * (--kakao-color-*) and lights them differently. The only literals it may
- * use are the physics of the material: white for light, near-black for depth
- * and shadow, never a hue a theme would want to change.
+ * (--kakao-color-*) and lights them differently. Its own literals are only
+ * the physics of the material: white for light, near-black for depth and
+ * shadow. A var(--kakao-color-*, #…) fallback mirrors the token's default, as
+ * in the components, and is not a hue of the skin's own.
  *
  *   <link rel="stylesheet" href="shared/skins/glass.css">   (anywhere in the head: its
  *                                                          selectors outrank button.css,
@@ -41,7 +42,7 @@
  *   --kakao-glass-gloss-inset   the gloss's distance to the edge, the same on
  *                               every side; its radius follows (default 2px)
  *   --kakao-glass-body-lightness  the coloured body's highest OKLCH lightness (default 0.42)
- *   --kakao-glass-blur          backdrop blur of frosted parts (default 30px)
+ *   --kakao-glass-blur          backdrop blur of the dropdown menu (default 30px)
  */
 
 :where([data-kakao-skin~="glass"]) {
@@ -52,7 +53,6 @@
   --_glass-blur: var(--kakao-glass-blur, 30px);
   --_glass-deep: #0a0814;
   --_glass-press: translateY(1px);
-  --_glass-backdrop: blur(var(--_glass-blur)) saturate(1.4);
   --_glass-backdrop-menu: blur(var(--_glass-blur)) saturate(1.5);
 }
 
@@ -244,7 +244,6 @@
     --_glass-backdrop: none;
     --_glass-backdrop-menu: none;
     --_glass-menu-alpha: 100%;
-    --_glass-opaque: 100%;
   }
 }
 
