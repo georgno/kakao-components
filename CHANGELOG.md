@@ -19,9 +19,10 @@ upgrade is safe; the entries below them give the detail.
   `<html>` or any element and loaded as its own stylesheet from `shared/skins/`. A skin takes every
   hue from the theme's colour roles (only white and near-black for light and depth), so every
   skin works with every theme.
-- The first skin, `glass` (`shared/skins/glass.css`): every `kakao-button` becomes a capsule of
-  glass, lit from the top by its own role colour (primary, danger), with a frosted secondary, a
-  frosted segment track and dropdown menu. The label keeps at least 6.8:1 in every theme.
+- The first skin, `glass` (`shared/skins/glass.css`): every `kakao-button` becomes a clear,
+  translucent glass capsule; the only colour is its sheen, the upper half catching the light in
+  the button's role colour (primary, danger; neutral for secondary). The segment track and the
+  dropdown menu are frosted. Labels keep the theme's text colour (at least 5.6:1 in every theme).
 
 ## [0.16.0] - 2026-12-11
 
