@@ -31,6 +31,12 @@ upgrade is safe; the entries below them give the detail.
   `--kakao-glass-body-lightness` (0.58 / 0.42), `--kakao-glass-gloss-inset` (2px) and
   `--kakao-glass-blur` (30px); a value you set applies to both.
 
+### Fixed
+- `<kakao-dialog>`: the bottom corner that holds a footer button follows the button's radius as
+  drawn. A pill button (radius 999px, as the glass skin makes it) gave the dialog a corner of
+  about 1000px, which cut a large curve into the panel; the radius is now capped at half the
+  button's height, as CSS draws it.
+
 ## [0.16.0] - 2026-12-11
 
 **Upgrade:** renamed API. Every old name below still works in this release (old events are sent

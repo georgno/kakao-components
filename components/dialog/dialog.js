@@ -546,8 +546,11 @@
           if (!r.width) return;
           if (!near((box.bottom - r.bottom) / scale, pad.bottom)) return;
           const fs = getComputedStyle(face);
-          const radiusOf = (v) => (v.trim().endsWith('%')
-            ? (Math.min(face.offsetWidth, face.offsetHeight) * parseFloat(v)) / 100
+          // The radius as drawn: CSS caps a corner at half the shorter side, so a
+          // pill (999px, as a skin's capsule sets it) curves at half its height.
+          const half = Math.min(face.offsetWidth, face.offsetHeight) / 2;
+          const radiusOf = (v) => Math.min(half, v.trim().endsWith('%')
+            ? (half * 2 * parseFloat(v)) / 100
             : parseFloat(v) || 0);
           if (near((box.right - r.right) / scale, pad.right)) {
             const rr = radiusOf(fs.borderBottomRightRadius);
