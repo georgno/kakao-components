@@ -241,7 +241,6 @@
    they hold whatever the specificity of the rules that use them. */
 @media (prefers-reduced-transparency: reduce) {
   :where([data-kakao-skin~="glass"]) {
-    --_glass-backdrop: none;
     --_glass-backdrop-menu: none;
     --_glass-menu-alpha: 100%;
   }
