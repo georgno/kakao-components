@@ -31,7 +31,8 @@
  * The body's lightness is capped, so a pale accent (dark themes) still gives a
  * deep, saturated glass and the white label keeps its contrast.
  * Ghost turns into silver glass on hover; the segment track and the dropdown
- * menu are frosted.
+ * menu are frosted. Cards become soft, pillowy panels (set through the card's
+ * public --kakao-card-* properties, as a skin reaches any shadow-DOM component).
  *
  * Forced-colours mode drops the glass; prefers-reduced-transparency drops the
  * blur; prefers-reduced-motion drops the press.
@@ -50,6 +51,8 @@
  */
 
 :where([data-kakao-skin~="glass"]) {
+  /* the card surface a theme sets (AMOLED lifts it off #000), else the page */
+  --_glass-card-base: var(--kakao-card-bg, var(--kakao-color-bg, #fff));
   /* Defaults per colour scheme (light themes / dark themes); a value set on
      --kakao-glass-* applies to both. light-dark() takes colours only, so the
      two numbers are carried separately and chosen inside the colours below. */
@@ -195,6 +198,36 @@
   opacity: 0.7;
 }
 
+/* ---- card: a soft, pillowy panel ----------------------------------------
+   kakao-card draws in shadow DOM, so the skin reaches it only through its
+   public --kakao-card-* properties (they inherit into the shadow root): a
+   surface that is lightest at the top and settles a touch darker at the
+   foot, a white highlight along the top edge, a fine outline, rounder
+   corners and a soft shadow underneath. light-dark() follows the theme. */
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-card) {
+  --kakao-card-radius: 20px;
+  --kakao-card-bg: linear-gradient(180deg,
+    light-dark(color-mix(in oklab, var(--_glass-card-base) 70%, #fff), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 9%, var(--_glass-card-base))) 0%,
+    var(--_glass-card-base) 38%,
+    light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 5%, var(--_glass-card-base)), color-mix(in oklab, #000 18%, var(--_glass-card-base))) 100%);
+  --kakao-card-border: light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 13%, transparent), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 12%, transparent));
+  --kakao-card-shadow:
+    inset 0 1px 0 0 light-dark(#ffffff, color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 18%, transparent)),
+    inset 0 -2px 0 0 light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 5%, transparent), rgba(0, 0, 0, 0.25)),
+    0 1px 2px light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 10%, transparent), rgba(0, 0, 0, 0.4)),
+    0 10px 26px -12px light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 22%, transparent), rgba(0, 0, 0, 0.7));
+}
+
+/* The --kakao-card-* values inherit into the card's slotted content; reset
+   them there so a nested panel that reads them (settings dialog) keeps its
+   own look. A nested kakao-card gets the skin rule again (higher specificity). */
+:where([data-kakao-skin~="glass"] kakao-card > *) {
+  --kakao-card-bg: initial;
+  --kakao-card-border: initial;
+  --kakao-card-shadow: initial;
+  --kakao-card-radius: initial;
+}
+
 /* ---- segment: a frosted track, the pressed item a neutral glass bead -------- */
 :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]).kakao-button-segment {
   border-radius: var(--kakao-radius-pill, 999px);
@@ -277,5 +310,10 @@
   }
   :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button) .kakao-button-inner::before {
     content: none !important;
+  }
+  :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-card) {
+    --kakao-card-bg: Canvas;
+    --kakao-card-border: CanvasText;
+    --kakao-card-shadow: none;
   }
 }
