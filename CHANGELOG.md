@@ -25,7 +25,8 @@ upgrade is safe; the entries below them give the detail.
   light glowing up from the bottom centre, a darker rim with a white line inside and a soft glow
   of the colour; secondary is silver glass (smoked on dark themes). The body's lightness is capped
   so pale accents still give deep glass. The segment track and the dropdown menu are frosted.
-  White labels keep at least 4.5:1 behind the letters in every theme, hover included. Tune it with
+  White labels keep at least 4.5:1 behind the letters in the seven shipped themes, hover included
+  (measured; a pale custom accent on a light theme may need a lower body lightness). Tune it with
   `--kakao-glass-gloss` (0.38 on light themes, 0.85 on dark), `--kakao-glass-glow` (0.75 / 0.7),
   `--kakao-glass-body-lightness` (0.58 / 0.42), `--kakao-glass-gloss-inset` (2px) and
   `--kakao-glass-blur` (30px); a value you set applies to both.
