@@ -17,6 +17,7 @@
         --_glow-y: var(--kakao-card-glow-y, calc(var(--_padding) + 22px));
         --_resize-duration: var(--kakao-card-resize-duration, 280ms);
         --_resize-easing: var(--kakao-card-resize-easing, cubic-bezier(.25, 1, .5, 1));
+        --_corner-fit: var(--kakao-card-corner-fit, 0);
         /* @kakao-settings:end */
         display: block;
         min-width: 0;
@@ -37,6 +38,13 @@
         color: var(--_text);
         border: 1px solid var(--_border);
         border-radius: var(--_radius);
+        /* With --kakao-card-corner-fit: 1, a corner that holds a filled button
+           follows the nesting rule (see _fitCorners). Elliptical when the
+           distances differ ("r+x r+y"). */
+        border-top-left-radius: var(--_corner-tl, var(--_radius));
+        border-top-right-radius: var(--_corner-tr, var(--_radius));
+        border-bottom-right-radius: var(--_corner-br, var(--_radius));
+        border-bottom-left-radius: var(--_corner-bl, var(--_radius));
         box-shadow: var(--_shadow);
       }
 

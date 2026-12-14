@@ -15,6 +15,10 @@ upgrade is safe; the entries below them give the detail.
 **Upgrade:** none.
 
 ### Added
+- `<kakao-card>`: `--kakao-card-corner-fit: 1` rounds a corner that holds a filled button (header,
+  body or footer; not ghost) to that button's radius plus its distance to the edge, so the curves
+  are concentric, as the dialog's footer corners already are. Off by default: cards keep their
+  radius. Meant for buttons rounder than the default, such as capsules.
 - `--kakao-color-overlay`: the surface of dialogs, aside sheets, floating windows and the action
   bar, a step above the page. They used `--kakao-color-raised` (still their fallback), which in
   the dark themes is a light chip grey that left captions at 3.0-3.9:1; on the overlay every theme

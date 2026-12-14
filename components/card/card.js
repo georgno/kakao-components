@@ -104,6 +104,11 @@
  *  --kakao-card-bg / -border / -text      surface, border (transparent by default) and text
  *  --kakao-card-shadow                    subtle elevation shadow
  *  --kakao-card-radius / -padding / -gap
+ *  --kakao-card-corner-fit      0       1: a corner that holds a filled
+ *                                       button rounds to that button's
+ *                                       radius + its distance to the edge
+ *                                       (nesting rule), as the dialog's do;
+ *                                       for rounder buttons than the default
  *  --kakao-card-glow-strength   14%     colour mix at the centre
  *  --kakao-card-glow-size       320px   radius of the glow
  *  --kakao-card-glow-blur       28px    extra softness
@@ -192,6 +197,7 @@
         --_glow-y: var(--kakao-card-glow-y, calc(var(--_padding) + 22px));
         --_resize-duration: var(--kakao-card-resize-duration, 280ms);
         --_resize-easing: var(--kakao-card-resize-easing, cubic-bezier(.25, 1, .5, 1));
+        --_corner-fit: var(--kakao-card-corner-fit, 0);
         /* @kakao-settings:end */
         display: block;
         min-width: 0;
@@ -212,6 +218,13 @@
         color: var(--_text);
         border: 1px solid var(--_border);
         border-radius: var(--_radius);
+        /* With --kakao-card-corner-fit: 1, a corner that holds a filled button
+           follows the nesting rule (see _fitCorners). Elliptical when the
+           distances differ ("r+x r+y"). */
+        border-top-left-radius: var(--_corner-tl, var(--_radius));
+        border-top-right-radius: var(--_corner-tr, var(--_radius));
+        border-bottom-right-radius: var(--_corner-br, var(--_radius));
+        border-bottom-left-radius: var(--_corner-bl, var(--_radius));
         box-shadow: var(--_shadow);
       }
 
@@ -305,6 +318,8 @@
       this._anim = null;
       this._themeColor = null;
       this._updateGlowColor = this._updateGlowColor.bind(this);
+      this._fitCorners = this._fitCorners.bind(this);
+      this._buttonAttrs = typeof MutationObserver === 'function' ? new MutationObserver(this._fitCorners) : null;
     }
 
     static get observedAttributes() {
@@ -331,6 +346,10 @@
       if (this._resizeObserver) {
         [this._headerBox, this._body, this._footerBox, this._card].forEach((el) => this._resizeObserver.observe(el));
       }
+      // A button's variant or size decides its corner.
+      if (this._buttonAttrs) this._buttonAttrs.observe(this, { subtree: true, attributes: true, attributeFilter: ['variant', 'size'] });
+      requestAnimationFrame(this._fitCorners);
+      if (document.readyState !== 'complete') window.addEventListener('load', this._fitCorners, { once: true });
       if (typeof KakaoComponents !== 'undefined') {
         this._offThemeTrigger = KakaoComponents.on('theme-change', (detail) => {
           this._themeColor = detail.color || null;
@@ -343,6 +362,8 @@
       this._headerSlot.removeEventListener('slotchange', this._onSlotChange);
       this._footerSlot.removeEventListener('slotchange', this._onSlotChange);
       if (this._resizeObserver) this._resizeObserver.disconnect();
+      if (this._buttonAttrs) this._buttonAttrs.disconnect();
+      window.removeEventListener('load', this._fitCorners);
       if (this._anim) this._anim.cancel();
       this._last = null;
       if (this._offThemeTrigger) { this._offThemeTrigger(); this._offThemeTrigger = null; }
@@ -357,6 +378,7 @@
      * alone (window resize, grid row) just becomes the new baseline.
      */
     _onContentResize(entries) {
+      this._fitCorners();
       const contentChanged = entries.some((e) => e.target !== this._card);
       if (this._anim && !contentChanged) return; // our own animation resizing the card
 
@@ -399,6 +421,65 @@
       this._headerBox.hidden = this._headerSlot.assignedElements().length === 0;
       this._footerBox.hidden = this._footerSlot.assignedElements().length === 0;
       this._updateGlowColor();
+      this._fitCorners();
+    }
+
+    /**
+     * Nesting rule for the corners, with --kakao-card-corner-fit: 1 (off by
+     * default: the card keeps its radius). A corner gets (button radius + the
+     * button's distance to the card's edge) only when a filled button (not
+     * ghost) of this card, in the header, body or footer, sits right in it, so
+     * the two curves are concentric. Measured, so it follows the button's
+     * size, alignment and wrapping; the dialog does the same for its footer.
+     */
+    _fitCorners() {
+      const card = this._card;
+      const corners = { tl: null, tr: null, bl: null, br: null };
+      const on = parseFloat(getComputedStyle(this).getPropertyValue('--_corner-fit')) === 1;
+      if (on && card.offsetWidth) {
+        const box = card.getBoundingClientRect();
+        const scale = box.width / card.offsetWidth || 1; // a running animation may scale the card
+        const cs = getComputedStyle(card);
+        // Where a button in a corner sits: the padding inside the border.
+        const inset = {
+          top: parseFloat(cs.paddingTop) + parseFloat(cs.borderTopWidth),
+          left: parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth),
+          right: parseFloat(cs.paddingRight) + parseFloat(cs.borderRightWidth),
+          bottom: parseFloat(cs.paddingBottom) + parseFloat(cs.borderBottomWidth),
+        };
+        const near = (a, b) => Math.abs(a - b) <= 1.5;
+        this.querySelectorAll('kakao-button').forEach((btn) => {
+          if (btn.parentElement.closest('kakao-card') !== this) return; // a nested card's own
+          // A ghost button has no fill, so there is no shape for the corner to follow.
+          if (btn.getAttribute('variant') === 'ghost') return;
+          const face = btn.querySelector('.kakao-button-inner') || btn;
+          const r = face.getBoundingClientRect();
+          if (!r.width) return;
+          const atTop = near((r.top - box.top) / scale, inset.top);
+          const atBottom = near((box.bottom - r.bottom) / scale, inset.bottom);
+          const atLeft = near((r.left - box.left) / scale, inset.left);
+          const atRight = near((box.right - r.right) / scale, inset.right);
+          if (!(atTop || atBottom) || !(atLeft || atRight)) return;
+          const fs = getComputedStyle(face);
+          // The radius as drawn: CSS caps a corner at half the shorter side.
+          const half = Math.min(face.offsetWidth, face.offsetHeight) / 2;
+          const radiusOf = (v) => Math.min(half, v.trim().endsWith('%')
+            ? (half * 2 * parseFloat(v)) / 100
+            : parseFloat(v) || 0);
+          const fit = (key, prop, x, y) => {
+            const rad = radiusOf(fs[prop]);
+            corners[key] = `${rad + x}px ${rad + y}px`;
+          };
+          if (atTop && atLeft) fit('tl', 'borderTopLeftRadius', inset.left, inset.top);
+          if (atTop && atRight) fit('tr', 'borderTopRightRadius', inset.right, inset.top);
+          if (atBottom && atLeft) fit('bl', 'borderBottomLeftRadius', inset.left, inset.bottom);
+          if (atBottom && atRight) fit('br', 'borderBottomRightRadius', inset.right, inset.bottom);
+        });
+      }
+      Object.entries(corners).forEach(([corner, radius]) => {
+        if (radius == null) card.style.removeProperty(`--_corner-${corner}`);
+        else card.style.setProperty(`--_corner-${corner}`, radius);
+      });
     }
 
     /**

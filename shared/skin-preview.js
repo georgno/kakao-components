@@ -33,7 +33,13 @@
   link.href = new URL('skins/' + skin + '.css', base).href;
   root.style.visibility = 'hidden';
   const show = () => { root.style.visibility = ''; };
-  link.onload = () => { root.dataset.kakaoSkin = skin; show(); };
+  link.onload = () => {
+    root.dataset.kakaoSkin = skin;
+    show();
+    // Cards measure their corners on their own changes; the skin arriving
+    // after them is not one, so ask them once more.
+    requestAnimationFrame(() => document.querySelectorAll('kakao-card').forEach((c) => c._fitCorners && c._fitCorners()));
+  };
   link.onerror = show;
   setTimeout(show, 2000);
   document.head.append(link);

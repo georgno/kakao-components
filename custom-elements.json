@@ -2713,6 +2713,10 @@
             {
               "name": "--kakao-card-resize-easing",
               "default": "cubic-bezier(.25, 1, .5, 1)"
+            },
+            {
+              "name": "--kakao-card-corner-fit",
+              "default": "0"
             }
           ],
           "cssParts": [

@@ -289,6 +289,8 @@
 :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-card) {
   --_glass-b: var(--_glass-base);
   --kakao-card-radius: 20px;
+  /* capsule buttons in a corner: the corner follows them (nesting rule) */
+  --kakao-card-corner-fit: 1;
   --kakao-card-bg: var(--_glass-sheet);
   --kakao-card-border: var(--_glass-edge);
   --kakao-card-shadow: var(--_glass-lift), var(--_glass-rest);
