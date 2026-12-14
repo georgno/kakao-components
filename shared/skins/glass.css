@@ -52,15 +52,21 @@
   --kakao-button-lg-radius: var(--kakao-radius-pill, 999px);
   --kakao-button-segment-item-radius: var(--kakao-radius-pill, 999px);
   --kakao-button-transition: 0.22s;
-  /* The glass itself. light-dark() follows the theme's color-scheme: white
-     light on light themes, light in the text colour on dark ones (white rims
-     read as chalk there). */
-  --_glass-frost-top: light-dark(color-mix(in oklab, var(--kakao-color-bg, #fff) 48%, transparent), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 13%, transparent));
-  --_glass-frost-foot: light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 8%, color-mix(in oklab, var(--kakao-color-bg, #fff) 30%, transparent)), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 6%, transparent));
-  --_glass-frost-rim: light-dark(color-mix(in oklab, #fff 80%, transparent), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 34%, transparent));
-  --_glass-frost-edge: color-mix(in oklab, var(--kakao-color-text, #18181b) 14%, transparent);
-  --_glass-frost-pool: color-mix(in oklab, var(--kakao-color-text, #18181b) 18%, transparent);
-  --_glass-frost-cast: light-dark(rgba(0, 0, 0, 0.26), rgba(0, 0, 0, 0.6));
+  /* The glass itself. light-dark() follows the theme's color-scheme. On a
+     light page there is little behind the glass to see, so it is drawn by its
+     edges: a clear white body (no grey: grey reads as plastic, and the text
+     colour turns warm themes muddy), a crisp hairline, a white rim on top and
+     the light leaving the glass as a bright rim at the foot. Dark themes use
+     light in the text colour (white rims read as chalk there) and a shadowed foot. */
+  --_glass-frost-top: light-dark(color-mix(in oklab, #fff 62%, transparent), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 13%, transparent));
+  --_glass-frost-foot: light-dark(color-mix(in oklab, #fff 24%, transparent), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 6%, transparent));
+  --_glass-frost-rim: light-dark(#ffffff, color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 34%, transparent));
+  --_glass-frost-edge: light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 11%, transparent), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 14%, transparent));
+  --_glass-frost-pool: light-dark(color-mix(in oklab, #fff 95%, transparent), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 18%, transparent));
+  --_glass-frost-cast: light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 22%, transparent), rgba(0, 0, 0, 0.6));
+  /* The hot spot at the centre of the light, where it is brightest: white on
+     light themes, so a coloured sheen reads as light and not as a stain. */
+  --_glass-hotspot: light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.16));
   /* The light the sheen catches: neutral unless the variant has a colour. */
   --_glass-light: light-dark(#ffffff, color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 60%, transparent));
   /* The sheen's strength is worked out where it is drawn (in ::before), from
@@ -103,7 +109,7 @@
 }
 
 :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button):not([variant="ghost"]) .kakao-button-inner:hover {
-  --_glass-hover: 1.18;
+  --_glass-hover: 1.1;
   box-shadow:
     inset 0 1px 0 0 var(--_glass-frost-rim),
     inset 0 0 0 1px color-mix(in oklab, var(--kakao-color-text, #18181b) 22%, transparent),
@@ -126,7 +132,14 @@
   /* A radial light whose centre sits above the button, in the middle: the
      brightest point is just over the top edge, the light spreads in an
      ellipse down and out to the sides. */
-  background: radial-gradient(ellipse 85% 120% at 50% -35%,
+  background:
+    radial-gradient(ellipse 34% 55% at 50% -12%, var(--_glass-hotspot) 0%, transparent 100%),
+    /* On light themes a pale wash of colour reads as a stain: there the light
+       gets a saturated core, so it reads as coloured light on clear glass. */
+    radial-gradient(ellipse 48% 80% at 50% -20%,
+      light-dark(color-mix(in oklab, var(--_glass-light) calc(min(var(--_glass-sheen) * var(--_glass-sheen-k) * var(--_glass-hover), 1) * 70%), transparent), transparent) 0%,
+      transparent 100%),
+    radial-gradient(ellipse 72% 120% at 50% -35%,
     color-mix(in oklab, var(--_glass-light) calc(min(var(--_glass-sheen) * var(--_glass-sheen-k) * var(--_glass-hover), 1) * 100%), transparent) 0%,
     color-mix(in oklab, var(--_glass-light) calc(min(var(--_glass-sheen) * var(--_glass-sheen-k) * var(--_glass-hover), 1) * 45%), transparent) 45%,
     transparent 78%);

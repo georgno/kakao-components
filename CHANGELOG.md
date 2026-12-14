@@ -23,7 +23,7 @@ upgrade is safe; the entries below them give the detail.
   translucent glass capsule; the only colour is its sheen, an inner capsule set in evenly from the
   edge (inner radius = outer radius − inset) that catches the light in
   the button's role colour (primary, danger; neutral for secondary). The segment track and the
-  dropdown menu are frosted. Labels keep the theme's text colour (measured at least 4.9:1 over each
+  dropdown menu are frosted. Labels keep the theme's text colour (measured at least 4.7:1 over each
   theme's page colour, hover included; over a busy backdrop it depends on what shows through).
   Tune it with `--kakao-glass-sheen` (0.74), `--kakao-glass-blur` (30px) and
   `--kakao-glass-sheen-inset` (2px).
