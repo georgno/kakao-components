@@ -88,6 +88,18 @@
   --_glass-gloss-end: light-dark(rgb(255 255 255 / calc(var(--_glass-gloss-l) * 0.04)), rgb(255 255 255 / calc(var(--_glass-gloss-d) * 0.04)));
 }
 
+/* The copy button is a secondary button in shadow DOM: it takes the same
+   silver glass through its button part. */
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-copy-button) {
+  --_glass-hover: 0;
+  --_glass-radius: var(--kakao-radius-pill, 999px);
+}
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-copy-button)::part(button) {
+  position: relative;
+  isolation: isolate;
+}
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-copy-button)::part(button):hover { --_glass-hover: 1; }
+
 /* The outer radius per size, as button.css draws it (for the concentric gloss). */
 :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button)[size="sm"] { --_glass-radius: var(--_sm-radius); }
 :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button):is(:not([size]), [size="md"]) { --_glass-radius: var(--_md-radius); }
@@ -125,7 +137,8 @@
 }
 
 /* Silver glass on light themes, smoked glass on dark ones. */
-:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button):is([variant="secondary"], [variant="ghost"]) {
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button):is([variant="secondary"], [variant="ghost"]),
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-copy-button) {
   --_glass-top: light-dark(#ffffff, color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 26%, var(--kakao-color-page, #0f0f11)));
   --_glass-body: light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 7%, #fff), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 12%, var(--kakao-color-page, #0f0f11)));
   --_glass-foot: light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 16%, #fff), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 6%, var(--kakao-color-page, #0f0f11)));
@@ -141,7 +154,9 @@
 }
 
 :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button):not([variant="ghost"]) .kakao-button-inner,
-:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button)[variant="ghost"] .kakao-button-inner:hover {
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button)[variant="ghost"] .kakao-button-inner:hover,
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-copy-button):not([variant="ghost"])::part(button),
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-copy-button)[variant="ghost"]::part(button):hover {
   color: var(--_glass-label);
   text-shadow: var(--_glass-label-shadow);
   background:
@@ -169,7 +184,9 @@
 
 /* ---- 2. the gloss: white, over the upper half, concentric with the edge --- */
 :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button):not([variant="ghost"]) .kakao-button-inner::before,
-:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button)[variant="ghost"] .kakao-button-inner:hover::before {
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button)[variant="ghost"] .kakao-button-inner:hover::before,
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-copy-button):not([variant="ghost"])::part(button)::before,
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-copy-button)[variant="ghost"]::part(button):hover::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -301,6 +318,11 @@
   --kakao-accordion-radius: 20px;
   --kakao-accordion-bg: var(--_glass-sheet);
   --kakao-accordion-border: var(--_glass-edge);
+  /* a nested tile is a shallow well in the panel, cornered like items */
+  --kakao-accordion-tile-radius: 12px;
+  --kakao-accordion-tile-bg: linear-gradient(180deg,
+    light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 4%, var(--kakao-color-subtle, #f0f0f1)), color-mix(in oklab, #000 22%, var(--kakao-color-subtle, #27272a))) 0%,
+    var(--kakao-color-subtle, #f0f0f1) 45%);
 }
 :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-settings-group) {
   --_glass-b: var(--_glass-base);
@@ -498,6 +520,11 @@
   --kakao-tabs-thumb-shadow: var(--_glass-bead-shadow);
 }
 :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-step-switch) {
+  /* a groove shaded at the top, dark enough for the white ticks */
+  --kakao-step-switch-track-bg: linear-gradient(180deg,
+    color-mix(in oklab, var(--kakao-color-border, #6b7280) 78%, var(--_glass-deep)) 0%,
+    var(--kakao-color-border, #6b7280) 100%);
+  --kakao-step-switch-thumb-bg: var(--_glass-pearl);
   /* clipped like the switch's thumb: shading inside only, no cast shadow */
   --kakao-step-switch-thumb-shadow:
     inset 0 1px 0 0 var(--_glass-frost-rim),
