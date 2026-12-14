@@ -1,5 +1,5 @@
 /*
- * skins/glass.css - the "glass" skin: buttons as top-lit glass capsules.
+ * skins/glass.css - the "glass" skin: glossy Aero-style glass capsules.
  *
  * A skin is the shape-and-material layer on top of a colour theme. A theme
  * (shared/themes.css, data-kakao-theme) says which colours; a skin says what
@@ -14,35 +14,46 @@
  *                                                          so the loader's order is fine)
  *   <html data-kakao-skin="glass">                          (or on any element: that part only)
  *
- * The glass skin:
- *   - every kakao-button is a capsule (full pill radius, icon-only stays a circle)
- *     of clear, translucent frosted glass: the page shows through, blurred, and
- *     the label keeps the theme's text colour;
- *   - the only colour is the sheen, an inner capsule set in evenly from the
- *     edge (concentric: inner radius = outer radius − inset) lit by a radial
- *     light centred above the button: primary's sheen is the primary colour, danger's the danger
- *     colour, secondary's neutral white. Hover brightens it, a press dims it;
- *   - ghost turns into the same clear glass on hover, without a sheen; the
- *     segment track and the dropdown menu are frosted too.
+ * The glass skin, built the way glossy "Aero" glass buttons are:
+ *   1. the body is coloured glass in the button's role colour (primary,
+ *      danger), lighter at the top and deeper at the foot; secondary is
+ *      silver glass (smoked glass on dark themes);
+ *   2. a white gloss covers the upper half: an inner capsule set in evenly
+ *      from the edge (inner radius = outer radius − inset), bright at the top
+ *      and fading to a soft lower edge;
+ *   3. light glows up through the glass from the bottom centre, in a lighter
+ *      tint of the same colour;
+ *   4. a darker rim of the colour outlines the glass, a thin white line runs
+ *      just inside it, and the button casts a soft glow of its colour;
+ *   5. the label is white with a faint shadow on coloured glass, the text
+ *      colour on silver.
+ * The body's lightness is capped, so a pale accent (dark themes) still gives a
+ * deep, saturated glass and the white label keeps its contrast.
+ * Ghost turns into silver glass on hover; the segment track and the dropdown
+ * menu are frosted.
  *
  * Forced-colours mode drops the glass; prefers-reduced-transparency drops the
- * blur and makes the glass opaque; prefers-reduced-motion drops the press.
+ * blur; prefers-reduced-motion drops the press.
  *
  * Tuning (set on the skinned element or any ancestor):
- *   --kakao-glass-sheen   strength of the coloured sheen at its top, 0-1 (default 0.74)
- *   --kakao-glass-blur    backdrop blur of the glass (default 30px)
- *   --kakao-glass-sheen-inset   the sheen's distance to the button edge, the same on
- *                         every side; its radius follows (default 2px)
+ *   --kakao-glass-gloss         strength of the white gloss, 0-1 (default 0.85)
+ *   --kakao-glass-glow          strength of the light from below, 0-1 (default 0.7)
+ *   --kakao-glass-gloss-inset   the gloss's distance to the edge, the same on
+ *                               every side; its radius follows (default 2px)
+ *   --kakao-glass-body-lightness  the coloured body's highest OKLCH lightness (default 0.42)
+ *   --kakao-glass-blur          backdrop blur of frosted parts (default 30px)
  */
 
 :where([data-kakao-skin~="glass"]) {
-  --_glass-sheen: var(--kakao-glass-sheen, 0.74);
+  --_glass-gloss: var(--kakao-glass-gloss, 0.85);
+  --_glass-glow: var(--kakao-glass-glow, 0.7);
+  --_glass-inset: var(--kakao-glass-gloss-inset, 2px);
+  --_glass-body-l: var(--kakao-glass-body-lightness, 0.42);
   --_glass-blur: var(--kakao-glass-blur, 30px);
-  --_glass-sheen-inset: var(--kakao-glass-sheen-inset, 2px);
+  --_glass-deep: #0a0814;
   --_glass-press: translateY(1px);
   --_glass-backdrop: blur(var(--_glass-blur)) saturate(1.4);
-  --_glass-backdrop-menu: blur(calc(var(--_glass-blur) * 1.5)) saturate(1.5);
-  --_glass-opaque: 0%;
+  --_glass-backdrop-menu: blur(var(--_glass-blur)) saturate(1.5);
 }
 
 /* ---- the capsule ------------------------------------------------------- */
@@ -51,120 +62,124 @@
   --kakao-button-md-radius: var(--kakao-radius-pill, 999px);
   --kakao-button-lg-radius: var(--kakao-radius-pill, 999px);
   --kakao-button-segment-item-radius: var(--kakao-radius-pill, 999px);
-  --kakao-button-transition: 0.22s;
-  /* The glass itself. light-dark() follows the theme's color-scheme. On a
-     light page there is little behind the glass to see, so it is drawn by its
-     edges: a clear white body (no grey: grey reads as plastic, and the text
-     colour turns warm themes muddy), a crisp hairline, a white rim on top and
-     the light leaving the glass as a bright rim at the foot. Dark themes use
-     light in the text colour (white rims read as chalk there) and a shadowed foot. */
-  --_glass-frost-top: light-dark(color-mix(in oklab, #fff 62%, transparent), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 13%, transparent));
-  --_glass-frost-foot: light-dark(color-mix(in oklab, #fff 24%, transparent), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 6%, transparent));
+  --kakao-button-transition: 0.2s;
+  /* shared by the frosted parts (segment, menu) */
   --_glass-frost-rim: light-dark(#ffffff, color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 34%, transparent));
-  --_glass-frost-edge: light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 11%, transparent), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 14%, transparent));
-  --_glass-frost-pool: light-dark(color-mix(in oklab, #fff 95%, transparent), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 18%, transparent));
-  --_glass-frost-cast: light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 22%, transparent), rgba(0, 0, 0, 0.6));
-  /* The hot spot at the centre of the light, where it is brightest: white on
-     light themes, so a coloured sheen reads as light and not as a stain. */
-  --_glass-hotspot: light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.16));
-  /* The light the sheen catches: neutral unless the variant has a colour. */
-  --_glass-light: light-dark(#ffffff, color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 60%, transparent));
-  /* The sheen's strength is worked out where it is drawn (in ::before), from
-     three factors: the skin's sheen, the variant's weight and the hover boost,
-     so a hover multiplies whatever the variant set instead of replacing it. */
-  --_glass-sheen-k: 1;
-  --_glass-hover: 1;
+  --_glass-frost-edge: light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 14%, transparent), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 16%, transparent));
+  --_glass-frost-cast: light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 24%, transparent), rgba(0, 0, 0, 0.6));
+  --_glass-hover: 0;
+  --_glass-gloss-top: rgb(255 255 255 / var(--_glass-gloss));
+  --_glass-gloss-end: rgb(255 255 255 / calc(var(--_glass-gloss) * 0.04));
 }
 
-/* Per variant: the colour of the sheen. */
-:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button):is([variant="primary"], :not([variant])) {
-  --_glass-light: var(--kakao-color-primary, #4f46e5);
-}
-
-:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button)[variant="danger"] {
-  --_glass-light: var(--kakao-color-danger, #dc2626);
-}
-
-/* A neutral sheen is white glare, a little softer on dark themes. */
-:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button)[variant="secondary"] {
-  --_glass-sheen-k: 1.2;
-}
-
-/* ---- the glass: the same clear capsule for every variant --------------- */
-:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button):not([variant="ghost"]) .kakao-button-inner,
-:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button)[variant="ghost"] .kakao-button-inner:hover {
-  color: var(--kakao-color-text, #18181b);
-  background:
-    linear-gradient(var(--kakao-color-bg, #fff), var(--kakao-color-bg, #fff)) 0 0 / 100% var(--_glass-opaque) no-repeat,
-    linear-gradient(180deg, var(--_glass-frost-top) 0%, var(--_glass-frost-foot) 100%);
-  -webkit-backdrop-filter: var(--_glass-backdrop);
-  backdrop-filter: var(--_glass-backdrop);
-  box-shadow:
-    inset 0 1px 0 0 var(--_glass-frost-rim),
-    inset 0 0 0 1px var(--_glass-frost-edge),
-    inset 0 -6px 10px -7px var(--_glass-frost-pool),
-    0 1px 2px rgba(0, 0, 0, 0.08),
-    0 8px 20px -12px var(--_glass-frost-cast);
-  transition: filter var(--_transition) ease, box-shadow var(--_transition) ease, transform 0.12s ease;
-}
-
-:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button):not([variant="ghost"]) .kakao-button-inner:hover {
-  --_glass-hover: 1.1;
-  box-shadow:
-    inset 0 1px 0 0 var(--_glass-frost-rim),
-    inset 0 0 0 1px color-mix(in oklab, var(--kakao-color-text, #18181b) 22%, transparent),
-    inset 0 -7px 12px -7px var(--_glass-frost-pool),
-    0 1px 2px rgba(0, 0, 0, 0.08),
-    0 12px 26px -12px var(--_glass-frost-cast);
-}
-
-/* ---- the sheen: the only colour, the glass catching the light ----------
-   An inner capsule set in by the same distance on every side, its radius by
-   the styleguide's rule: inner radius = outer radius − inset, so the two
-   curves are concentric. The colour comes from a radial light above the
-   button: the shape is exact, the light is soft. */
-:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button):not([variant="ghost"]) .kakao-button-inner::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: var(--_glass-sheen-inset);
-  border-radius: max(0px, calc(var(--_glass-radius) - var(--_glass-sheen-inset)));
-  /* A radial light whose centre sits above the button, in the middle: the
-     brightest point is just over the top edge, the light spreads in an
-     ellipse down and out to the sides. */
-  background:
-    radial-gradient(ellipse 34% 55% at 50% -12%, var(--_glass-hotspot) 0%, transparent 100%),
-    /* On light themes a pale wash of colour reads as a stain: there the light
-       gets a saturated core, so it reads as coloured light on clear glass. */
-    radial-gradient(ellipse 48% 80% at 50% -20%,
-      light-dark(color-mix(in oklab, var(--_glass-light) calc(min(var(--_glass-sheen) * var(--_glass-sheen-k) * var(--_glass-hover), 1) * 70%), transparent), transparent) 0%,
-      transparent 100%),
-    radial-gradient(ellipse 72% 120% at 50% -35%,
-    color-mix(in oklab, var(--_glass-light) calc(min(var(--_glass-sheen) * var(--_glass-sheen-k) * var(--_glass-hover), 1) * 100%), transparent) 0%,
-    color-mix(in oklab, var(--_glass-light) calc(min(var(--_glass-sheen) * var(--_glass-sheen-k) * var(--_glass-hover), 1) * 45%), transparent) 45%,
-    transparent 78%);
-  transition: opacity var(--_transition) ease;
-  pointer-events: none;
-}
-
-/* The outer radius per size, as button.css draws it. */
+/* The outer radius per size, as button.css draws it (for the concentric gloss). */
 :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button)[size="sm"] { --_glass-radius: var(--_sm-radius); }
 :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button):is(:not([size]), [size="md"]) { --_glass-radius: var(--_md-radius); }
 :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button)[size="lg"] { --_glass-radius: var(--_lg-radius); }
 :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button)[data-menu][icon-position="only"]:not([no-chevron]) { --_glass-radius: var(--kakao-radius-pill, 999px); }
 
-/* An icon-only button is a circle: its sheen is the concentric circle inside. */
+/* ---- the glass, per variant: body (top, foot), glow from below, rim, label */
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button):is([variant="primary"], :not([variant])) {
+  --_glass-hue: var(--kakao-color-primary, #4f46e5);
+}
+
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button)[variant="danger"] {
+  --_glass-hue: var(--kakao-color-danger, #dc2626);
+}
+
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button):is([variant="primary"], :not([variant]), [variant="danger"]) {
+  --_glass-body: color-mix(in oklab, var(--_glass-hue) 72%, var(--_glass-deep));
+  --_glass-top: color-mix(in oklab, var(--_glass-body) 88%, #fff);
+  --_glass-foot: color-mix(in oklab, var(--_glass-body) 72%, var(--_glass-deep));
+  --_glass-light: color-mix(in oklab, var(--_glass-hue) 55%, #fff);
+  --_glass-rim: color-mix(in oklab, var(--_glass-body) 60%, var(--_glass-deep));
+  --_glass-label: #ffffff;
+  --_glass-label-shadow: 0 1px 1px color-mix(in oklab, var(--_glass-deep) 60%, transparent), 0 0 6px color-mix(in oklab, var(--_glass-deep) 30%, transparent);
+  --_glass-halo: color-mix(in oklab, var(--_glass-hue) 45%, transparent);
+}
+
+/* Where relative colours work, the body is the role's own hue with its
+   lightness capped: pale accents (dark themes) become deep, saturated glass. */
+@supports (color: oklch(from red l c h)) {
+  :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button):is([variant="primary"], :not([variant]), [variant="danger"]) {
+    --_glass-body: oklch(from var(--_glass-hue) min(l, var(--_glass-body-l)) max(c, 0.12) h);
+  }
+}
+
+/* Silver glass on light themes, smoked glass on dark ones. */
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button):is([variant="secondary"], [variant="ghost"]) {
+  --_glass-top: light-dark(#ffffff, color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 26%, var(--kakao-color-page, #0f0f11)));
+  --_glass-body: light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 7%, #fff), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 12%, var(--kakao-color-page, #0f0f11)));
+  --_glass-foot: light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 16%, #fff), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 6%, var(--kakao-color-page, #0f0f11)));
+  --_glass-light: light-dark(#ffffff, color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 40%, transparent));
+  --_glass-rim: light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 30%, #fff), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 30%, var(--kakao-color-page, #0f0f11)));
+  --_glass-label: var(--kakao-color-text, #18181b);
+  --_glass-label-shadow: light-dark(0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 1px rgba(0, 0, 0, 0.5));
+  --_glass-halo: light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 18%, transparent), rgba(0, 0, 0, 0.55));
+  /* light-dark() takes colours only, so the weaker gloss of smoked glass is
+     switched on the gloss colours themselves */
+  --_glass-gloss-top: light-dark(rgb(255 255 255 / var(--_glass-gloss)), rgb(255 255 255 / calc(var(--_glass-gloss) * 0.35)));
+  --_glass-gloss-end: light-dark(rgb(255 255 255 / calc(var(--_glass-gloss) * 0.22)), rgb(255 255 255 / calc(var(--_glass-gloss) * 0.06)));
+}
+
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button):not([variant="ghost"]) .kakao-button-inner,
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button)[variant="ghost"] .kakao-button-inner:hover {
+  color: var(--_glass-label);
+  text-shadow: var(--_glass-label-shadow);
+  background:
+    /* 3. light glowing up through the glass from the bottom centre */
+    radial-gradient(ellipse 70% 60% at 50% 105%,
+      color-mix(in oklab, var(--_glass-light) calc((var(--_glass-glow) + var(--_glass-hover) * 0.12) * 100%), transparent) 0%,
+      transparent 100%),
+    /* 1. the coloured glass: lighter at the top, deeper at the foot */
+    linear-gradient(180deg, var(--_glass-top) 0%, var(--_glass-body) 50%, var(--_glass-foot) 100%);
+  /* 4. the rim, the white line inside it, the glow it casts */
+  box-shadow:
+    inset 0 0 0 1px var(--_glass-rim),
+    inset 0 1px 0 1px color-mix(in oklab, #fff 45%, transparent),
+    inset 0 -1px 0 1px color-mix(in oklab, var(--_glass-light) 35%, transparent),
+    0 1px 2px color-mix(in oklab, var(--_glass-deep) 25%, transparent),
+    0 4px 14px -4px var(--_glass-halo);
+  filter: brightness(calc(1 + var(--_glass-hover) * 0.025));
+  transition: filter var(--_transition) ease, box-shadow var(--_transition) ease, transform 0.12s ease;
+}
+
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button) .kakao-button-inner:hover {
+  --_glass-hover: 1;
+}
+
+/* ---- 2. the gloss: white, over the upper half, concentric with the edge --- */
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button):not([variant="ghost"]) .kakao-button-inner::before,
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button)[variant="ghost"] .kakao-button-inner:hover::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: var(--_glass-inset);
+  left: var(--_glass-inset);
+  right: var(--_glass-inset);
+  height: calc(46% - var(--_glass-inset));
+  /* the top corners follow the edge (inner radius = outer radius − inset);
+     the lower edge is the flat line where the gloss ends */
+  border-radius: max(0px, calc(var(--_glass-radius) - var(--_glass-inset))) max(0px, calc(var(--_glass-radius) - var(--_glass-inset))) 6px 6px / max(0px, calc(var(--_glass-radius) - var(--_glass-inset))) max(0px, calc(var(--_glass-radius) - var(--_glass-inset))) 4px 4px;
+  /* bright at the top, gone by the time it reaches the letters' cap height,
+     so the white label keeps its contrast */
+  background: linear-gradient(180deg, var(--_glass-gloss-top) 0%, color-mix(in srgb, var(--_glass-gloss-top) 35%, var(--_glass-gloss-end)) 45%, var(--_glass-gloss-end) 100%);
+  pointer-events: none;
+}
+
+/* An icon-only button is a circle: its gloss is the top of the concentric circle. */
 :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button)[icon-position="only"]:not([data-menu]:not([no-chevron])) .kakao-button-inner::before {
-  border-radius: 50%;
+  border-radius: 999px 999px 40% 40% / 999px 999px 25% 25%;
 }
 
-/* Pressed: the glass sinks a pixel and the sheen dims. */
-:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button):not([variant="ghost"]) .kakao-button-inner:active {
+/* Pressed: the glass sinks a pixel and the gloss dims. */
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button) .kakao-button-inner:active {
   transform: var(--_glass-press);
+  filter: brightness(0.95);
 }
 
-:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button):not([variant="ghost"]) .kakao-button-inner:active::before {
-  opacity: 0.6;
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button) .kakao-button-inner:active::before {
+  opacity: 0.7;
 }
 
 /* ---- segment: a frosted track, the pressed item a neutral glass bead -------- */

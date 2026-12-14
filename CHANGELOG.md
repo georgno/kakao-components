@@ -19,14 +19,15 @@ upgrade is safe; the entries below them give the detail.
   `<html>` or any element and loaded as its own stylesheet from `shared/skins/`. A skin takes every
   hue from the theme's colour roles (only white and near-black for light and depth), so every
   skin works with every theme.
-- The first skin, `glass` (`shared/skins/glass.css`): every `kakao-button` becomes a clear,
-  translucent glass capsule; the only colour is its sheen, an inner capsule set in evenly from the
-  edge (inner radius = outer radius − inset) that catches the light in
-  the button's role colour (primary, danger; neutral for secondary). The segment track and the
-  dropdown menu are frosted. Labels keep the theme's text colour (measured at least 4.7:1 over each
-  theme's page colour, hover included; over a busy backdrop it depends on what shows through).
-  Tune it with `--kakao-glass-sheen` (0.74), `--kakao-glass-blur` (30px) and
-  `--kakao-glass-sheen-inset` (2px).
+- The first skin, `glass` (`shared/skins/glass.css`): glossy Aero-style glass capsules. Primary
+  and danger are glass in their role colour (lighter at the top, deeper at the foot), with a white
+  gloss over the upper half (set in evenly from the edge: inner radius = outer radius − inset),
+  light glowing up from the bottom centre, a darker rim with a white line inside and a soft glow
+  of the colour; secondary is silver glass (smoked on dark themes). The body's lightness is capped
+  so pale accents still give deep glass. The segment track and the dropdown menu are frosted.
+  White labels keep at least 4.9:1 behind the letters in every theme, hover included. Tune it with
+  `--kakao-glass-gloss` (0.85), `--kakao-glass-glow` (0.7), `--kakao-glass-gloss-inset` (2px),
+  `--kakao-glass-body-lightness` (0.42) and `--kakao-glass-blur` (30px).
 
 ## [0.16.0] - 2026-12-11
 
