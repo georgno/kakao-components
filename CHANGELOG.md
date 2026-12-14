@@ -35,7 +35,7 @@ upgrade is safe; the entries below them give the detail.
 - `<kakao-dialog>`: the bottom corner that holds a footer button follows the button's radius as
   drawn. A pill button (radius 999px, as the glass skin makes it) gave the dialog a corner of
   about 1000px, which cut a large curve into the panel; the radius is now capped at half the
-  button's height, as CSS draws it.
+  button's shorter side, as CSS draws it.
 
 ## [0.16.0] - 2026-12-11
 
