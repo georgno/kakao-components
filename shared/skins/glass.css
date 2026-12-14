@@ -35,7 +35,8 @@
  * soft, pillowy surfaces, set through each component's public
  * --kakao-<component>-* properties, as a skin reaches any shadow-DOM component.
  * Input fields keep their look. Tabs and the step switch get the segment's
- * frosted track and glass bead, keys become top-lit keycaps, and chips,
+ * frosted track and glass bead, a checked box or radio is a small gem of the
+ * primary glass, thumbs are white pearls, keys become top-lit keycaps, and chips,
  * breadcrumbs and page numbers are capsules like the buttons.
  *
  * Forced-colours mode drops the glass; prefers-reduced-motion drops the press.
@@ -214,7 +215,8 @@
     kakao-dialog, kakao-aside-sheet, kakao-floating-window, kakao-command-palette,
     kakao-action-bar, kakao-popover, kakao-tooltip, kakao-menu, kakao-select,
     kakao-combobox, kakao-tag-input, kakao-multi-dropdown, kakao-color-picker,
-    kakao-button, kakao-tabs, kakao-step-switch, kakao-kbd) {
+    kakao-button, kakao-tabs, kakao-step-switch, kakao-kbd, kakao-checkbox,
+    kakao-radio-group, kakao-switch-group, kakao-slider, kakao-range-slider) {
   --_glass-b: var(--_glass-base-raised);
   --_glass-sheet: linear-gradient(180deg,
     light-dark(color-mix(in oklab, var(--_glass-b) 70%, #fff), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 3%, var(--_glass-b))) 0%,
@@ -241,6 +243,30 @@
   --_glass-frost-edge: light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 14%, transparent), color-mix(in oklab, var(--kakao-color-text, #f4f4f5) 16%, transparent));
   --_glass-frost-cast: light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 24%, transparent), rgba(0, 0, 0, 0.6));
   --_glass-track: color-mix(in oklab, var(--kakao-color-text, #18181b) 7%, transparent);
+  /* a checked box or radio: a small piece of the primary glass (body as
+     the buttons', capped in lightness), its upper half glossed */
+  --_glass-gem-body: color-mix(in oklab, var(--kakao-color-primary, #4f46e5) 82%, var(--_glass-deep));
+  --_glass-gem: linear-gradient(180deg,
+      rgb(255 255 255 / 0.4) 0%, rgb(255 255 255 / 0.12) 48%, transparent 50%),
+    linear-gradient(180deg,
+      color-mix(in oklab, var(--_glass-gem-body) 86%, #fff) 0%,
+      var(--_glass-gem-body) 55%,
+      color-mix(in oklab, var(--_glass-gem-body) 80%, var(--_glass-deep)) 100%);
+  --_glass-gem-rim: color-mix(in oklab, var(--_glass-gem-body) 70%, var(--_glass-deep));
+  /* a thumb: a white pearl, lit from above */
+  --_glass-pearl: linear-gradient(180deg, #ffffff 35%, color-mix(in oklab, #ffffff 88%, var(--_glass-deep)) 100%);
+  --_glass-pearl-shadow:
+    inset 0 -1px 1px rgb(0 0 0 / 0.08),
+    0 1px 2px rgb(0 0 0 / 0.25),
+    0 3px 8px -2px rgb(0 0 0 / 0.3);
+  /* a slider track: a groove in the track colour, shaded at the top */
+  --_glass-groove: linear-gradient(180deg,
+    color-mix(in oklab, var(--kakao-color-subtle-strong, #e6e6e8) 78%, var(--_glass-deep)) 0%,
+    var(--kakao-color-subtle-strong, #e6e6e8) 100%);
+  /* an empty box or radio: a shallow well, shaded at the top */
+  --_glass-well: linear-gradient(180deg,
+    light-dark(color-mix(in oklab, var(--kakao-color-text, #18181b) 7%, var(--kakao-color-bg, #fff)), color-mix(in oklab, #000 30%, var(--kakao-color-bg, #18181b))) 0%,
+    var(--kakao-color-bg, #fff) 70%);
   --_glass-bead: linear-gradient(180deg,
     color-mix(in oklab, var(--kakao-color-raised, #fff) 96%, #fff) 0%,
     var(--kakao-color-raised, #fff) 100%);
@@ -403,6 +429,50 @@
   color: var(--kakao-color-text, #18181b);
 }
 
+/* The gem's body with the buttons' lightness cap, where relative colours work. */
+@supports (color: oklch(from red l c h)) {
+  :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-checkbox, kakao-radio-group) {
+    --_glass-gem-body: light-dark(
+      oklch(from var(--kakao-color-primary, #4f46e5) min(l, var(--_glass-body-l-l)) max(c, 0.12) h),
+      oklch(from var(--kakao-color-primary, #818cf8) min(l, var(--_glass-body-l-d)) max(c, 0.12) h));
+  }
+}
+
+/* ---- choices: checkboxes, radios, switches, sliders ----------------------
+   A checked box or radio is a small gem of the primary glass with a white
+   mark; an empty one a shallow well. Thumbs of switches and sliders are
+   white pearls, slider tracks grooves. The switch's track keeps its colours:
+   its "on" colour also tints its label and spinner, so it must stay one
+   colour, not a gradient. */
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-checkbox) {
+  --kakao-checkbox-box-bg: var(--_glass-well);
+  --kakao-checkbox-box-checked-bg: var(--_glass-gem);
+  --kakao-checkbox-box-checked-border: var(--_glass-gem-rim);
+  --kakao-checkbox-mark: #ffffff;
+}
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-radio-group) {
+  --kakao-radio-group-dot-bg: var(--_glass-well);
+  --kakao-radio-group-dot-checked-bg: var(--_glass-gem);
+  --kakao-radio-group-dot-checked-border: var(--_glass-gem-rim);
+  --kakao-radio-group-mark: #ffffff;
+}
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-switch-group) {
+  --kakao-switch-thumb-bg: var(--_glass-pearl);
+  /* the track clips its thumb exactly at the thumb's edge, so a cast
+     shadow would be cut flat: the pearl's depth stays inside it */
+  --kakao-switch-thumb-shadow:
+    inset 0 -2px 3px rgb(0 0 0 / 0.1),
+    inset 0 0 0 0.5px rgb(0 0 0 / 0.14);
+}
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-slider) {
+  --kakao-slider-thumb-bg: var(--_glass-pearl);
+  --kakao-slider-track-bg: var(--_glass-groove);
+}
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-range-slider) {
+  --kakao-range-slider-thumb-bg: var(--_glass-pearl);
+  --kakao-range-slider-track-bg: var(--_glass-groove);
+}
+
 /* ---- small parts: capsules, beads and keycaps --------------------------
    The same language at small sizes: tabs are a frosted track with the glass
    bead of the segment, the step switch's thumb is that bead, keys are
@@ -416,7 +486,11 @@
   --kakao-tabs-thumb-shadow: var(--_glass-bead-shadow);
 }
 :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-step-switch) {
-  --kakao-step-switch-thumb-shadow: var(--_glass-bead-shadow);
+  /* clipped like the switch's thumb: shading inside only, no cast shadow */
+  --kakao-step-switch-thumb-shadow:
+    inset 0 1px 0 0 var(--_glass-frost-rim),
+    inset 0 -2px 3px rgb(0 0 0 / 0.1),
+    inset 0 0 0 0.5px var(--_glass-frost-edge);
 }
 :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-kbd) {
   --kakao-kbd-fill: linear-gradient(180deg,
@@ -463,14 +537,26 @@
       kakao-dialog, kakao-aside-sheet, kakao-floating-window, kakao-command-palette,
       kakao-action-bar, kakao-popover, kakao-tooltip, kakao-menu, kakao-select,
       kakao-combobox, kakao-tag-input, kakao-multi-dropdown, kakao-color-picker,
-      kakao-button, kakao-tabs, kakao-step-switch, kakao-kbd) {
+      kakao-button, kakao-tabs, kakao-step-switch, kakao-kbd, kakao-checkbox,
+      kakao-radio-group, kakao-switch-group, kakao-slider, kakao-range-slider) {
     --_glass-sheet: Canvas;
     --_glass-edge: CanvasText;
     --_glass-lift: 0 0 0 0 transparent;
     --_glass-track: Canvas;
     --_glass-bead: ButtonFace;
+    --_glass-gem: Highlight;
+    --_glass-gem-rim: Highlight;
+    --_glass-pearl: ButtonFace;
+    --_glass-well: Canvas;
+    --_glass-groove: CanvasText;
   }
   :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-kbd) {
     --kakao-kbd-fill: Canvas;
+  }
+  :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-checkbox) {
+    --kakao-checkbox-mark: HighlightText;
+  }
+  :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-radio-group) {
+    --kakao-radio-group-mark: HighlightText;
   }
 }

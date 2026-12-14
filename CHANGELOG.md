@@ -40,6 +40,10 @@ upgrade is safe; the entries below them give the detail.
   components' public `--kakao-<component>-*` properties; input fields keep their look.
   Tabs and the step switch get the segment's frosted track and glass bead, keys become top-lit
   keycaps, and chips, breadcrumbs and page numbers are capsules like the buttons.
+  A checked checkbox or radio is a small gem of the primary glass with a white mark (3:1 or more
+  behind the mark, measured), an empty one a shallow well; switch and slider thumbs are white
+  pearls, slider tracks grooves. The switch track stays one flat colour (its "on" colour also
+  tints the label and spinner), and thumbs inside a clipped track are shaded inside only.
   White labels keep at least 4.5:1 behind the letters in the seven shipped themes, hover included
   (measured; a pale custom accent on a light theme may need a lower body lightness). Tune it with
   `--kakao-glass-gloss` (0.38 on light themes, 0.85 on dark), `--kakao-glass-glow` (0.75 / 0.7),
