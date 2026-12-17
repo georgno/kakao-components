@@ -1291,6 +1291,224 @@
     },
     {
       "kind": "javascript-module",
+      "path": "components/audio-player/audio-player.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "KakaoAudioPlayer",
+          "tagName": "kakao-audio-player",
+          "summary": "Playing one audio clip.",
+          "description": "A compact player for one audio file: play/pause, elapsed time, seek bar and total time in one row that shrinks with its container (it never needs more width than it gets, unlike the native <audio controls>). Starting one player pauses the others on the page. Vanilla JS, Shadow DOM, no deps.",
+          "attributes": [
+            {
+              "name": "src",
+              "description": "The audio file's URL."
+            },
+            {
+              "name": "label",
+              "description": "What the clip is; added to the controls' accessible names (\"Play Interview, part 1\"). Not shown."
+            },
+            {
+              "name": "preload",
+              "description": "none (default) · metadata · auto: passed to the audio element. none downloads nothing until the user presses play.",
+              "type": {
+                "text": "'none' | 'metadata' | 'auto'"
+              },
+              "default": "'none'"
+            },
+            {
+              "name": "loop",
+              "description": "Start again at the end."
+            },
+            {
+              "name": "disabled",
+              "description": "Disables the button and the seek bar."
+            },
+            {
+              "name": "force",
+              "description": "Style-checker only: marks a deliberate exception (no effect in the browser)."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "paused",
+              "description": "true while not playing (read-only)."
+            },
+            {
+              "kind": "field",
+              "name": "currentTime",
+              "description": "The position in seconds (read and write)."
+            },
+            {
+              "kind": "field",
+              "name": "duration",
+              "description": "The length in seconds, NaN until known (read-only)."
+            },
+            {
+              "kind": "method",
+              "name": "play",
+              "description": "Start playing (returns the play() promise)."
+            },
+            {
+              "kind": "method",
+              "name": "pause",
+              "description": "Pause."
+            },
+            {
+              "kind": "method",
+              "name": "toggle",
+              "description": "Play when paused, pause when playing."
+            },
+            {
+              "kind": "method",
+              "name": "seek",
+              "description": "Move to s seconds.",
+              "parameters": [
+                {
+                  "name": "s"
+                }
+              ]
+            }
+          ],
+          "events": [
+            {
+              "name": "audio-play",
+              "description": "{ time }   playback started",
+              "type": {
+                "text": "CustomEvent<{ time }>"
+              }
+            },
+            {
+              "name": "audio-pause",
+              "description": "{ time }   playback paused (also when another player starts)",
+              "type": {
+                "text": "CustomEvent<{ time }>"
+              }
+            },
+            {
+              "name": "audio-ended",
+              "description": "{ }   the clip reached its end (not with loop)",
+              "type": {
+                "text": "CustomEvent<{ }>"
+              }
+            },
+            {
+              "name": "audio-seek",
+              "description": "{ time, previous }   the user or seek() moved the position",
+              "type": {
+                "text": "CustomEvent<{ time, previous }>"
+              }
+            },
+            {
+              "name": "audio-error",
+              "description": "{ src }   the file could not be loaded or played",
+              "type": {
+                "text": "CustomEvent<{ src }>"
+              }
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--kakao-audio-player-font-family",
+              "default": "var(--kakao-font-family, system-ui, -apple-system, BlinkMacSystemFont, sans-serif)"
+            },
+            {
+              "name": "--kakao-audio-player-time-font-size",
+              "default": "13px"
+            },
+            {
+              "name": "--kakao-audio-player-time-color",
+              "default": "var(--kakao-color-text-soft, #555)"
+            },
+            {
+              "name": "--kakao-audio-player-button-size",
+              "default": "36px"
+            },
+            {
+              "name": "--kakao-audio-player-touch-button-size",
+              "default": "44px"
+            },
+            {
+              "name": "--kakao-audio-player-button-bg",
+              "default": "var(--kakao-color-ink, #111)"
+            },
+            {
+              "name": "--kakao-audio-player-button-color",
+              "default": "var(--kakao-color-on-ink, #fff)"
+            },
+            {
+              "name": "--kakao-audio-player-button-hover-bg",
+              "default": "var(--kakao-color-ink-hover, #333)"
+            },
+            {
+              "name": "--kakao-audio-player-accent",
+              "default": "var(--kakao-color-ink, #111)"
+            },
+            {
+              "name": "--kakao-audio-player-track-bg",
+              "default": "var(--kakao-color-subtle-strong, #e0e0e0)"
+            },
+            {
+              "name": "--kakao-audio-player-track-height",
+              "default": "4px"
+            },
+            {
+              "name": "--kakao-audio-player-thumb-size",
+              "default": "14px"
+            },
+            {
+              "name": "--kakao-audio-player-touch-thumb-size",
+              "default": "22px"
+            },
+            {
+              "name": "--kakao-audio-player-thumb-bg",
+              "default": "var(--kakao-color-ink, #111)"
+            },
+            {
+              "name": "--kakao-audio-player-seek-min-width",
+              "default": "64px"
+            },
+            {
+              "name": "--kakao-audio-player-gap",
+              "default": "10px"
+            },
+            {
+              "name": "--kakao-audio-player-disabled-opacity",
+              "default": "0.45"
+            },
+            {
+              "name": "--kakao-audio-player-error-color",
+              "default": "var(--kakao-color-danger, #c62828)"
+            }
+          ],
+          "kakao": {
+            "script": "components/audio-player/audio-player.js",
+            "css": [],
+            "frames": [
+              "components/audio-player/audio-player.frame.html"
+            ],
+            "lightDom": false,
+            "requires": [],
+            "enhancedBy": [],
+            "notFor": "Video or playlists."
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "kakao-audio-player",
+          "declaration": {
+            "name": "KakaoAudioPlayer",
+            "module": "components/audio-player/audio-player.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "components/avatar/avatar.js",
       "declarations": [
         {

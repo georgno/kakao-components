@@ -15,6 +15,12 @@ upgrade is safe; the entries below them give the detail.
 **Upgrade:** none.
 
 ### Added
+- `<kakao-audio-player>`: a compact player for one audio file (play/pause, elapsed time, seek
+  bar, total time) that shrinks with its container instead of the browser's fixed-width
+  `<audio controls>`; when the row gets too short, the total time steps aside. `preload="none"` by default,
+  starting one player pauses the others, keyboard seeking (arrows ±5 s, Page Up/Down ±10 %),
+  an error state, a 44px button on touch screens, and the usual settings block, first frame,
+  demo and construction page.
 - `<kakao-alert>`: `--kakao-alert-sheen` (an image over the tinted fill, such as a gradient) and
   `--kakao-alert-shadow`; both are off by default.
 - `<kakao-card>`: `--kakao-card-corner-fit: 1` rounds a corner that holds a filled button (header,

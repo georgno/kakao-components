@@ -68,6 +68,7 @@
     "kakao-animated-number": ["components/animated-number/animated-number.js",[],[],[]],
     "kakao-aside-menu": ["components/aside-menu/aside-menu.js",["components/aside-menu/aside-menu.css"],["kakao-button"],[]],
     "kakao-aside-sheet": ["components/aside-sheet/aside-sheet.js",[],[],[]],
+    "kakao-audio-player": ["components/audio-player/audio-player.js",[],[],[]],
     "kakao-avatar": ["components/avatar/avatar.js",[],[],[]],
     "kakao-avatar-group": ["components/avatar/avatar.js",[],[],[]],
     "kakao-badge": ["components/badge/badge.js",[],[],[]],

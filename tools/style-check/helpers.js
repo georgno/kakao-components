@@ -46,6 +46,7 @@ const VALUES = {
   'kakao-animated-number': { 'sign-display': ['auto', 'always', 'except-zero', 'negative'] },
   'kakao-aside-menu': { position: ['left', 'right'], effect: ['push', 'squash'] },
   'kakao-aside-sheet': { side: ['bottom', 'top', 'start', 'end'] },
+  'kakao-audio-player': { preload: ['none', 'metadata', 'auto'] },
   'kakao-avatar': {
     size: AVATAR_SIZES,
     shape: ['circle', 'square'],
