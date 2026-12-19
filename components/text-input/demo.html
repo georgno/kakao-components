@@ -14,6 +14,34 @@
 <!-- Font Awesome is for this demo's icon-font examples only; the component needs no icon font -->
 <link rel="stylesheet" href="../../shared/vendor/fontawesome/css/subset.css" />
 <link rel="stylesheet" href="../button/button.css" />
+<style>
+  /* Focus ring proposal: tiles side by side, then the fields to try one on. */
+  .ring-intro { margin: 0; color: var(--kakao-color-text-soft); font-size: 0.92rem; max-width: 70ch; }
+  .ring-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem;
+    margin-block: 1rem;
+  }
+  .ring-tile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 0.75rem;
+    padding: 1rem;
+    border: 1px solid var(--kakao-color-line);
+    border-radius: var(--kakao-radius-md, 10px);
+  }
+  .ring-tile h4 { margin: 0; font-size: 0.95rem; }
+  .ring-note { margin: 0; color: var(--kakao-color-muted); font-size: 0.8rem; line-height: 1.45; }
+  .ring-try { display: grid; gap: 1rem; margin-block: 1.5rem 1rem; }
+  .ring-try > kakao-select { max-width: 20rem; }
+  .ring-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+    gap: 1rem;
+  }
+</style>
 <script src="../../shared/demo.js"></script>
 <script src="../button/button.js" defer></script>
     <script src="text-input.js" defer></script>
@@ -21,6 +49,15 @@
 <script src="../accordion/accordion.js" defer></script>
 <script src="../breadcrumb/breadcrumb.js" defer></script>
 <script src="../header-bar/header-bar.js" defer></script>
+<!-- The focus ring proposal shows the ring on every field type. -->
+<script src="../textarea/textarea.js" defer></script>
+<script src="../password-input/password-input.js" defer></script>
+<script src="../select/select.js" defer></script>
+<script src="../combobox/combobox.js" defer></script>
+<script src="../chip/chip.js" defer></script>
+<script src="../tag-input/tag-input.js" defer></script>
+<script src="../date-input/date-input.js" defer></script>
+<script src="../time-input/time-input.js" defer></script>
 </head>
 <body class="demo-page">
 <kakao-header-bar>
@@ -104,6 +141,134 @@
     <div class="log" id="log" role="log" aria-label="Event log"></div>
   </kakao-card>
 
+  <h2>Proposal</h2>
+  <kakao-card id="ring-proposal" data-no-code>
+    <h3 slot="header">Proposal · focus ring variants</h3>
+    <p class="ring-intro">The current ring is a 2px outline in the focus colour, 2px outside the field. Six alternatives, all page CSS on the fields' <code>field</code> part, so they reach every field type without changing a component. In each tile the first field is drawn focused for comparison; tab into the second to see it live. Errors keep the danger colour in every variant. One difference to the real thing: page CSS cannot see keyboard focus inside a field, so here a mouse click on the select also shows the ring.</p>
+    <style>
+      /* Focus ring variants for every kakao field, from the page: the
+         field's box is its part "field". --ring is the colour; an error or
+         invalid field switches it to danger. */
+      [data-ring] { --ring: var(--kakao-color-focus); }
+      [data-ring="ink"] { --ring: var(--kakao-color-text); }
+      [data-ring] :is(kakao-text-input, kakao-textarea, kakao-password-input, kakao-select, kakao-combobox, kakao-tag-input, kakao-date-input, kakao-time-input):is([error], [invalid]) {
+        --ring: var(--kakao-color-danger);
+      }
+      [data-ring]:not([data-ring="current"]) :is(kakao-text-input, kakao-textarea, kakao-password-input, kakao-select, kakao-combobox, kakao-tag-input, kakao-date-input, kakao-time-input)::part(field) {
+        transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+      }
+      [data-ring]:not([data-ring="current"]) :is(kakao-text-input, kakao-textarea, kakao-password-input, kakao-select, kakao-combobox, kakao-tag-input, kakao-date-input, kakao-time-input):is(:focus-within, [data-show-focus])::part(field) {
+        outline: none;
+        border-color: var(--ring);
+      }
+      /* Current: what the fields draw themselves on focus; drawn here for the
+         sample that only looks focused. */
+      [data-ring="current"] [data-show-focus]::part(field) {
+        border-color: var(--ring);
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+      }
+      /* Soft halo: a 2px edge and a light halo around it. */
+      [data-ring="halo"] :is(kakao-text-input, kakao-textarea, kakao-password-input, kakao-select, kakao-combobox, kakao-tag-input, kakao-date-input, kakao-time-input):is(:focus-within, [data-show-focus])::part(field) {
+        box-shadow: 0 0 0 1px var(--ring), 0 0 0 5px color-mix(in srgb, var(--ring) 20%, transparent);
+      }
+      /* Inset: 2px inside the box; nothing grows outside it. */
+      [data-ring="inset"] :is(kakao-text-input, kakao-textarea, kakao-password-input, kakao-select, kakao-combobox, kakao-tag-input, kakao-date-input, kakao-time-input):is(:focus-within, [data-show-focus])::part(field) {
+        box-shadow: inset 0 0 0 1px var(--ring);
+      }
+      /* Ink: the 2px edge in the text colour instead of the accent. */
+      [data-ring="ink"] :is(kakao-text-input, kakao-textarea, kakao-password-input, kakao-select, kakao-combobox, kakao-tag-input, kakao-date-input, kakao-time-input):is(:focus-within, [data-show-focus])::part(field) {
+        box-shadow: 0 0 0 1px var(--ring);
+      }
+      /* Tint: the 2px edge and a light fill of the focus colour. */
+      [data-ring="tint"] :is(kakao-text-input, kakao-textarea, kakao-password-input, kakao-select, kakao-combobox, kakao-tag-input, kakao-date-input, kakao-time-input):is(:focus-within, [data-show-focus])::part(field) {
+        box-shadow: 0 0 0 1px var(--ring);
+        background-color: color-mix(in srgb, var(--ring) 7%, var(--kakao-color-bg));
+      }
+      /* Lift: the 2px edge and a soft coloured shadow below. */
+      [data-ring="lift"] :is(kakao-text-input, kakao-textarea, kakao-password-input, kakao-select, kakao-combobox, kakao-tag-input, kakao-date-input, kakao-time-input):is(:focus-within, [data-show-focus])::part(field) {
+        box-shadow: 0 0 0 1px var(--ring), 0 8px 20px -8px color-mix(in srgb, var(--ring) 55%, transparent);
+      }
+      /* Underline: only the bottom edge, 2px, and a faint fill. */
+      [data-ring="underline"] :is(kakao-text-input, kakao-textarea, kakao-password-input, kakao-select, kakao-combobox, kakao-tag-input, kakao-date-input, kakao-time-input):is(:focus-within, [data-show-focus])::part(field) {
+        border-color: var(--kakao-color-field-border);
+        box-shadow: inset 0 -2px 0 var(--ring);
+        background-color: color-mix(in srgb, var(--ring) 4%, var(--kakao-color-bg));
+      }
+      @media (prefers-reduced-motion: reduce) {
+        [data-ring] :is(kakao-text-input, kakao-textarea, kakao-password-input, kakao-select, kakao-combobox, kakao-tag-input, kakao-date-input, kakao-time-input)::part(field) { transition: none; }
+      }
+    </style>
+    <div class="ring-tiles" data-demo-wrap>
+      <section class="ring-tile" data-ring="current">
+        <h4>Current · outline ring</h4>
+        <p class="ring-note">2px outline, 2px away from the box. Clear on any background, but it reads as a second box and can be cut off by a card or table edge. Meets WCAG 2.4.13 (AAA).</p>
+        <kakao-text-input label="Focused" value="ada@example.com" data-show-focus tabindex="-1"></kakao-text-input>
+        <kakao-text-input label="Tab here" placeholder="Try it"></kakao-text-input>
+      </section>
+      <section class="ring-tile" data-ring="halo">
+        <h4>Soft halo</h4>
+        <p class="ring-note">A 2px edge in the focus colour, with a light halo around it and no gap. Feels like one element rather than two. The solid edge carries the contrast (AAA); the halo is decoration.</p>
+        <kakao-text-input label="Focused" value="ada@example.com" data-show-focus tabindex="-1"></kakao-text-input>
+        <kakao-text-input label="Tab here" placeholder="Try it"></kakao-text-input>
+      </section>
+      <section class="ring-tile" data-ring="inset">
+        <h4>Inset</h4>
+        <p class="ring-note">The 2px edge sits inside the box: nothing grows, nothing is clipped by a card or table cell. Calm and exact; best for dense forms. Meets AAA.</p>
+        <kakao-text-input label="Focused" value="ada@example.com" data-show-focus tabindex="-1"></kakao-text-input>
+        <kakao-text-input label="Tab here" placeholder="Try it"></kakao-text-input>
+      </section>
+      <section class="ring-tile" data-ring="ink">
+        <h4>Ink</h4>
+        <p class="ring-note">The 2px edge in the text colour, no accent. Quiet, and the strongest contrast in every theme (7:1 or more). An error still turns red.</p>
+        <kakao-text-input label="Focused" value="ada@example.com" data-show-focus tabindex="-1"></kakao-text-input>
+        <kakao-text-input label="Tab here" placeholder="Try it"></kakao-text-input>
+      </section>
+      <section class="ring-tile" data-ring="tint">
+        <h4>Tint</h4>
+        <p class="ring-note">The 2px edge and a light fill of the focus colour: the focused field is found at a glance in a long form. The fill alone would not be enough; the edge stays.</p>
+        <kakao-text-input label="Focused" value="ada@example.com" data-show-focus tabindex="-1"></kakao-text-input>
+        <kakao-text-input label="Tab here" placeholder="Try it"></kakao-text-input>
+      </section>
+      <section class="ring-tile" data-ring="lift">
+        <h4>Lift</h4>
+        <p class="ring-note">The 2px edge and a soft coloured shadow below, as if the field rose a little. Friendly; the shadow fades on dark themes, the edge does the work there.</p>
+        <kakao-text-input label="Focused" value="ada@example.com" data-show-focus tabindex="-1"></kakao-text-input>
+        <kakao-text-input label="Tab here" placeholder="Try it"></kakao-text-input>
+      </section>
+      <section class="ring-tile" data-ring="underline">
+        <h4>Underline</h4>
+        <p class="ring-note">Only the bottom edge turns 2px, with a faint fill. The most discreet, and the weakest cue: fine for AA (2.4.7), not for AAA, and easy to miss on a phone.</p>
+        <kakao-text-input label="Focused" value="ada@example.com" data-show-focus tabindex="-1"></kakao-text-input>
+        <kakao-text-input label="Tab here" placeholder="Try it"></kakao-text-input>
+      </section>
+    </div>
+
+    <div class="ring-try" data-demo-only>
+      <kakao-select id="ring-pick" label="Try one on every field" value="halo" list-data='[
+        {"value": "current", "label": "Current · outline ring"},
+        {"value": "halo", "label": "Soft halo"},
+        {"value": "inset", "label": "Inset"},
+        {"value": "ink", "label": "Ink"},
+        {"value": "tint", "label": "Tint"},
+        {"value": "lift", "label": "Lift"},
+        {"value": "underline", "label": "Underline"}
+      ]'></kakao-select>
+      <div class="ring-fields" id="ring-fields" data-ring="halo">
+        <kakao-text-input label="Text input" placeholder="Name"></kakao-text-input>
+        <kakao-password-input label="Password input"></kakao-password-input>
+        <kakao-select label="Select" list-data='["Design", "Engineering", "Support"]'></kakao-select>
+        <kakao-combobox label="Combobox" list-data='["Berlin", "London", "Seoul"]'></kakao-combobox>
+        <kakao-date-input label="Date input"></kakao-date-input>
+        <kakao-time-input label="Time input"></kakao-time-input>
+        <kakao-tag-input label="Tag input" value="design"></kakao-tag-input>
+        <kakao-text-input label="With an error" value="acme" error="That name is already taken."></kakao-text-input>
+        <kakao-textarea label="Textarea" rows="2"></kakao-textarea>
+      </div>
+    </div>
+    <p class="ring-intro">My pick: <strong>Soft halo</strong> as the default (one element, still AAA), with <strong>Inset</strong> for dense forms and tables, where an outer ring gets clipped. Adopting one means moving its rule into each field's own focus style and settings, so every page gets it.</p>
+  </kakao-card>
+
   <footer>Full reference in the header of <code>text-input.js</code>.</footer>
 </main>
 <script>
@@ -117,6 +282,10 @@
   on('apiError', () => {
     if (t1.hasAttribute('error')) t1.removeAttribute('error');
     else t1.setAttribute('error', 'Something is wrong.');
+  });
+  // Proposal: the picked focus ring on every field type.
+  document.getElementById('ring-pick').addEventListener('select-change', (e) => {
+    document.getElementById('ring-fields').dataset.ring = e.detail.value || 'current';
   });
   document.getElementById('form').addEventListener('submit', (e) => {
     e.preventDefault();

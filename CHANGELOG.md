@@ -67,6 +67,9 @@ upgrade is safe; the entries below them give the detail.
   ahead and holds at the start of playback.
 
 ### Site only
+- Text input demo: a proposal card with six focus ring variants beside the current one (soft
+  halo, inset, ink, tint, lift, underline), each page CSS on the fields' `field` part, with a
+  picker that tries one on every field type.
 - Onboarding wizard: each step's error summary wraps its buttons, so it opens above Continue.
 - Examples: a new Onboarding wizard page (`onboarding.html`): a clickable stepper drives five
   steps, each its own form with an error summary (password requirements, an address suggested
