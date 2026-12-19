@@ -74,6 +74,10 @@
       /* Content keeps its natural height while the card's height animates */
       .header-box, .body, .footer-box { flex-shrink: 0; }
       .footer-box {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--_footer-gap);
         margin-top: auto;
         padding-top: calc(var(--_footer-spacing) - var(--_gap));
       }
@@ -87,7 +91,9 @@
         align-items: center;
         gap: var(--_footer-gap);
       }
+      ::slotted(div[slot="footer"]) { flex: 1 1 auto; min-width: 0; }
       ::slotted(kakao-button[slot="footer"]) { display: inline-flex; }
+      ::slotted(kakao-error-summary[slot="footer"]) { display: block; flex: 1 1 16rem; min-width: 0; }
 
       /* Body children are spaced by the card's gap, not by their own margins */
       .body { min-width: 0; display: flex; flex-direction: column; gap: var(--_gap); }

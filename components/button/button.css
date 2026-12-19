@@ -27,6 +27,10 @@ kakao-button,
   --_danger-text: var(--kakao-button-danger-text, var(--kakao-color-on-danger, #fdf4f3));
   --_danger-hover-bg: var(--kakao-button-danger-hover-bg, var(--kakao-color-danger-hover, #a83f38));
   --_danger-shadow: var(--kakao-button-danger-shadow, 0 2px 24px rgba(189, 75, 67, 0.06));
+  --_success-bg: var(--kakao-button-success-bg, var(--kakao-color-success, #15803d));
+  --_success-text: var(--kakao-button-success-text, var(--kakao-color-on-success, #ffffff));
+  --_success-hover-bg: var(--kakao-button-success-hover-bg, var(--kakao-color-success-hover, #166534));
+  --_success-shadow: var(--kakao-button-success-shadow, 0 2px 24px rgba(21, 128, 61, 0.06));
   --_sm-height: var(--kakao-button-sm-height, 36px);
   --_sm-padding-x: var(--kakao-button-sm-padding-x, 16px);
   --_sm-font-size: var(--kakao-button-sm-font-size, 13px);
@@ -211,6 +215,16 @@ kakao-button[variant="danger"] .kakao-button-inner:hover {
   background: var(--_danger-hover-bg);
 }
 
+kakao-button[variant="success"] .kakao-button-inner {
+  background: var(--_success-bg);
+  color: var(--_success-text);
+  box-shadow: var(--_success-shadow);
+}
+
+kakao-button[variant="success"] .kakao-button-inner:hover {
+  background: var(--_success-hover-bg);
+}
+
 /* disabled */
 kakao-button[disabled] .kakao-button-inner {
   opacity: var(--_disabled-opacity);
@@ -275,6 +289,10 @@ kakao-button[variant="primary"] {
 
 kakao-button[variant="danger"] {
   --_progress-color: var(--kakao-button-progress-color, var(--_danger-bg));
+}
+
+kakao-button[variant="success"] {
+  --_progress-color: var(--kakao-button-progress-color, var(--_success-bg));
 }
 
 .kakao-button-ring {
@@ -429,6 +447,10 @@ kakao-button:dir(rtl) .kakao-button-ring {
 
 .kakao-button-segment kakao-button[variant="danger"]:not([pressed]) .kakao-button-inner:hover {
   color: var(--_danger-text);
+}
+
+.kakao-button-segment kakao-button[variant="success"]:not([pressed]) .kakao-button-inner:hover {
+  color: var(--_success-text);
 }
 
 .kakao-button-segment kakao-button[pressed] .kakao-button-inner {

@@ -39,7 +39,7 @@
     {
       href: 'issue-triage.html',
       label: 'Issue triage',
-      text: 'Selectable table, bulk action bar, filter chips, detail sheet with speech-bubble comments, dialogs and a command palette.',
+      text: 'Selectable table, bulk action bar, segmented status and priority filters, detail sheet with draft saving and nudged toasts, dialogs and a command palette.',
     },
     {
       href: 'onboarding.html',
@@ -50,7 +50,25 @@
   const MENU_MAX = 5;
   const ALL = { href: 'examples.html', label: 'All examples' };
   const DEBUG_KEY = 'kakao-site-debug-bar';
-  const SCRIPT_URL = document.currentScript ? new URL('debug-bar.js', document.currentScript.src).href : 'shared/debug-bar.js';
+  const SELF_URL = document.currentScript ? document.currentScript.src : location.href;
+  const ROOT_URL = new URL('../', SELF_URL);
+  const rootHref = (rel) => new URL(rel, ROOT_URL).href;
+  const SCRIPT_URL = new URL('debug-bar.js', SELF_URL).href;
+
+  const THEME_LIST = JSON.stringify([
+    { value: 'light', label: 'Light' }, { value: 'beige', label: 'Beige' }, { value: 'umber', label: 'Umber' },
+    { value: 'dark', label: 'Dark' }, { value: 'amoled', label: 'AMOLED' }, { value: 'catppuccin', label: 'Catppuccin' },
+    { value: 'forest', label: 'Forest' },
+  ]);
+
+  const SITE_LINKS = [
+    ['index.html', 'Home'],
+    ['components.html', 'Components'],
+    null, // Examples menu slot
+    ['styleguide.html', 'Style guide'],
+    ['tokens.html', 'Main variables'],
+    ['changelog.html', 'Changelog'],
+  ];
 
   window.kakaoSiteExamples = EXAMPLES.slice();
 
@@ -81,8 +99,8 @@
   }
 
   function menuItems() {
-    const items = EXAMPLES.slice(0, MENU_MAX).map(({ href, label }) => ({ label, value: href, href }));
-    if (EXAMPLES.length > MENU_MAX) items.push('-', { label: ALL.label, value: ALL.href, href: ALL.href });
+    const items = EXAMPLES.slice(0, MENU_MAX).map(({ href, label }) => ({ label, value: href, href: rootHref(href) }));
+    if (EXAMPLES.length > MENU_MAX) items.push('-', { label: ALL.label, value: ALL.href, href: rootHref(ALL.href) });
     items.push('-', { type: 'checkbox', label: 'Debug bar', value: 'debug-bar', checked: isDebugBarEnabled() });
     return items;
   }
@@ -139,7 +157,110 @@
     else trigger.removeAttribute('aria-current');
   }
 
+  function ensureCss(rel, match) {
+    if (document.querySelector(`link[rel="stylesheet"][href*="${match}"]`)) return;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = rootHref(rel);
+    document.head.append(link);
+  }
+
+  function ensureScript(rel, match, tagName) {
+    if (tagName && customElements.get(tagName)) return;
+    if (document.querySelector(`script[src*="${match}"]`)) return;
+    const s = document.createElement('script');
+    s.src = rootHref(rel);
+    s.defer = true;
+    document.head.append(s);
+  }
+
+  /**
+   * Upgrades a minimal page bar (demo.html / construction.html) into the same
+   * site-wide header bar used on every top-level page, keeping any start-slot
+   * content the page put there.
+   */
+  function upgradePageBar() {
+    const bar = document.querySelector('body > kakao-header-bar');
+    if (!bar || bar.hasAttribute('data-site-bar')) return;
+
+    ensureCss('shared/site-shell.css', 'site-shell.css');
+    ensureCss('shared/vendor/fontawesome/css/subset.css', 'fontawesome');
+    ensureCss('components/button/button.css', 'button.css');
+    if (window.kakaoLoader) {
+      window.kakaoLoader.load('kakao-header-bar', 'kakao-menu', 'kakao-button', 'kakao-theme-switch').catch(() => {});
+    } else {
+      ensureScript('components/header-bar/header-bar.js', 'header-bar.js', 'kakao-header-bar');
+      ensureScript('components/button/button.js', 'button.js', 'kakao-button');
+      ensureScript('components/menu/menu.js', 'menu.js', 'kakao-menu');
+      ensureScript('components/theme-switch/theme-switch.js', 'theme-switch.js', 'kakao-theme-switch');
+    }
+    ensureScript('shared/settings-dialog.js', 'settings-dialog.js');
+
+    const startKeep = Array.from(bar.children).filter((el) => el.getAttribute('slot') === 'start');
+    const inComponents = location.pathname.includes('/components/');
+    const here = fileOf(location.href);
+
+    bar.setAttribute('nav-label', 'Pages');
+    bar.setAttribute('nav-position', 'start');
+    bar.setAttribute('data-site-bar', '');
+
+    const frag = document.createDocumentFragment();
+    startKeep.forEach((el) => frag.append(el));
+
+    for (const entry of SITE_LINKS) {
+      if (!entry) {
+        const btn = document.createElement('button');
+        btn.setAttribute('slot', 'nav');
+        btn.type = 'button';
+        btn.id = 'site-examples';
+        btn.className = 'site-nav-menu';
+        btn.innerHTML = '<span data-text="Examples">Examples</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        const menu = document.createElement('kakao-menu');
+        menu.setAttribute('slot', 'nav');
+        menu.setAttribute('for', 'site-examples');
+        menu.setAttribute('label', 'Examples');
+        menu.setAttribute('data-site-examples', '');
+        frag.append(btn, menu);
+        continue;
+      }
+      const [rel, text] = entry;
+      const a = document.createElement('a');
+      a.setAttribute('slot', 'nav');
+      a.href = rootHref(rel);
+      a.dataset.text = text;
+      a.textContent = text;
+      if ((rel === 'components.html' && inComponents) || (!inComponents && here === rel)) {
+        a.setAttribute('aria-current', 'page');
+      }
+      frag.append(a);
+    }
+
+    const themeBtn = document.createElement('kakao-button');
+    themeBtn.setAttribute('slot', 'end');
+    themeBtn.className = 'page-theme-menu';
+    themeBtn.setAttribute('theme-picker', '');
+    themeBtn.setAttribute('label', 'Theme');
+    themeBtn.setAttribute('variant', 'secondary');
+    themeBtn.setAttribute('size', 'sm');
+    themeBtn.setAttribute('show-selected', '');
+    themeBtn.setAttribute('list-data', THEME_LIST);
+
+    const gear = document.createElement('button');
+    gear.setAttribute('slot', 'end');
+    gear.type = 'button';
+    gear.className = 'page-icon-link';
+    gear.setAttribute('data-settings-open', '');
+    gear.setAttribute('aria-haspopup', 'dialog');
+    gear.title = 'Settings';
+    gear.setAttribute('aria-label', 'Settings');
+    gear.innerHTML = '<i class="fas fa-gear" aria-hidden="true"></i>';
+
+    frag.append(themeBtn, gear);
+    bar.replaceChildren(frag);
+  }
+
   function setup() {
+    upgradePageBar();
     const menu = document.querySelector('kakao-menu[data-site-examples]');
     if (menu) {
       menu.setAttribute('list-data', JSON.stringify(menuItems()));

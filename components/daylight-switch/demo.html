@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>kakao-daylight-switch - Demo</title>
+<link rel="stylesheet" href="../../shared/tokens.css" />
+<link rel="stylesheet" href="../../shared/font.css" />
+<link rel="stylesheet" href="../../shared/themes.css" />
+<script src="../../shared/component-api.js"></script>
+<script src="../../shared/page-cloak.js"></script>
+<script src="../../components/theme-switch/theme-switch.js"></script>
+<link rel="stylesheet" href="../../shared/demo.css" />
+<link rel="stylesheet" href="../button/button.css" />
+<script src="../../shared/demo.js"></script>
+<script src="../button/button.js" defer></script>
+<script src="../menu/menu.js" defer></script>
+<script src="daylight-switch.js" defer></script>
+<script src="../slider/slider.js" defer></script>
+<script src="../card/card.js" defer></script>
+<script src="../accordion/accordion.js" defer></script>
+<script src="../breadcrumb/breadcrumb.js" defer></script>
+<script src="../header-bar/header-bar.js" defer></script>
+</head>
+<body class="demo-page">
+<kakao-header-bar>
+  <kakao-theme-switch slot="end"></kakao-theme-switch>
+</kakao-header-bar>
+<main>
+  <header>
+    <div class="demo-nav">
+      <kakao-breadcrumb start-text="Home" start-url="../../index.html" list-data='[["Components", "../../components.html"], ["Daylight switch"]]'></kakao-breadcrumb>
+      <a class="back" href="construction.html">Construction page →</a>
+    </div>
+    <h1>Daylight switch</h1>
+    <p><code>&lt;kakao-daylight-switch&gt;</code> - a theme switch that follows the light outside: light by day, beige in the golden hour around sunrise and sunset, umber in civil twilight, dark at night. The sun's position is computed in the browser, for the place the visitor shares, the page's <code>latitude</code> / <code>longitude</code>, or an estimate from the time zone; nothing goes over the network. The main button cycles "follow daylight" and the themes; the chevron opens the menu with today's sunrise and sunset.</p>
+  </header>
+
+  <h2>Variants</h2>
+  <p>Switches that share a storage key share the mode: turn auto on or off in one and the others follow.</p>
+  <div class="grid">
+    <kakao-card>
+      <h3 slot="header">Follows the daylight</h3>
+      <kakao-daylight-switch></kakao-daylight-switch>
+      <p class="note">In auto mode the icon shows the phase with a small A. A click on it moves to the first theme, then on through the themes and back to auto.</p>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">With label · <code>show-label</code></h3>
+      <kakao-daylight-switch show-label></kakao-daylight-switch>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">The page's place · <code>latitude</code> · <code>longitude</code></h3>
+      <kakao-daylight-switch latitude="69.65" longitude="18.96" auto="off" storage-key="" show-label></kakao-daylight-switch>
+      <p class="note">Tromsø, Norway, in manual mode and remembering nothing. Open the menu: around midwinter the sun does not rise there, around midsummer it does not set.</p>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">Own themes · <code>phases</code> · <code>list-data</code></h3>
+      <kakao-daylight-switch auto="off" storage-key="" phases='{"twilight":"dark","night":"amoled"}'
+        list-data='[{"value":"light","label":"Light"},{"value":"dark","label":"Dark"},{"value":"amoled","label":"AMOLED","icon":"night"}]'></kakao-daylight-switch>
+      <p class="note">Golden hour stays beige, twilight goes dark and the night is AMOLED; the ring and the menu offer light, dark and AMOLED.</p>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">Disabled</h3>
+      <kakao-daylight-switch disabled></kakao-daylight-switch>
+    </kakao-card>
+  </div>
+
+  <kakao-card>
+    <h3 slot="header">Simulate the day</h3>
+    <p class="note" data-demo-only>Drag through today, as the sun moves at this switch's place: the whole page takes the colours of that moment. The switch below is in manual mode and remembers nothing; "Back to now" ends the preview.</p>
+    <kakao-daylight-switch id="sim" auto="off" storage-key="" show-label></kakao-daylight-switch>
+    <div data-demo-only>
+      <kakao-slider id="simTime" label="Time of day" min="0" max="1435" step="5" value="720"></kakao-slider>
+      <p class="note" id="simReadout" aria-live="polite">Move the slider to preview a moment.</p>
+      <div class="toolbar">
+        <kakao-button id="simGolden" label="Golden hour" variant="secondary" size="sm"></kakao-button>
+        <kakao-button id="simDusk" label="Dusk" variant="secondary" size="sm"></kakao-button>
+        <kakao-button id="simNight" label="Night" variant="secondary" size="sm"></kakao-button>
+        <kakao-button id="simNow" label="Back to now" variant="secondary" size="sm"></kakao-button>
+      </div>
+    </div>
+  </kakao-card>
+
+  <kakao-card>
+    <h3 slot="header">Phases</h3>
+    <p>The names come from the elevation of the sun's centre: <b>day</b> from +6° up, <b>golden hour</b> from −0.833° (the standard sunrise and sunset altitude) to +6°, <b>civil twilight</b> from −6° to −0.833°, <b>night</b> below −6°. The colours don't wait for those moments: the four themes are anchors (dark at −12° and below, umber at −4°, beige at +2°, light at +10° and above) and every colour in between is mixed in OKLab, recomputed about once a minute. Text and other foregrounds are adjusted in lightness only as far as needed, so every pair the theme checker tests passes at every moment; the text turns from dark to light once at dusk. <code>blend="off"</code> snaps between the four themes instead.</p>
+    <p>Without a shared location the switch estimates one from the time zone (longitude from the UTC offset, latitude from the region). That can be an hour off where clocks run ahead of the sun; the menu says so, and "Use my location" fixes it. The rounded coordinates (0.1°, about 11 km) stay in this browser.</p>
+  </kakao-card>
+
+  <kakao-card>
+    <h3 slot="header">Accessibility</h3>
+    <p>Two native buttons in a group named "Theme". The main button's name says the state and what a click does ("Daylight, golden hour, switch to light theme"). The chevron is a menu button (<code>aria-haspopup</code>, <code>aria-expanded</code>): Enter, Space or ↓ open the menu on its first item, Escape closes it and returns focus. Mode changes and location results are announced politely; a location that could not be found is also written in the menu. With reduced motion the theme and the icon change at once.</p>
+  </kakao-card>
+
+  <kakao-card>
+    <h3 slot="header">Playground</h3>
+    <p>Drive the first switch by hand.</p>
+    <div class="toolbar">
+      <kakao-button id="autoOn" label="setAuto(true)" variant="secondary" size="sm"></kakao-button>
+      <kakao-button id="autoOff" label="setAuto(false)" variant="secondary" size="sm"></kakao-button>
+      <kakao-button id="next" label="next()" variant="secondary" size="sm"></kakao-button>
+      <kakao-button id="locate" label="locate()" variant="secondary" size="sm"></kakao-button>
+      <kakao-button id="forget" label="forgetLocation()" variant="secondary" size="sm"></kakao-button>
+      <kakao-button id="times" label="sunTimes" variant="secondary" size="sm"></kakao-button>
+    </div>
+    <template data-code>
+      <script>
+        const sw = document.querySelector('kakao-daylight-switch');
+        sw.setAuto(true);       // follow the daylight
+        sw.setTheme('umber');   // by hand: auto mode is off
+        sw.locate();            // ask for the visitor's location
+        sw.addEventListener('phase-change', (e) => console.log(e.detail.phase));
+        // The sun math is on the class, without a switch:
+        customElements.get('kakao-daylight-switch').sunTimes(new Date(), 48.2, 16.4);
+      </script>
+    </template>
+    <div class="log" id="log" role="log" aria-label="Event log"></div>
+  </kakao-card>
+
+  <footer>Attributes: <code>label</code>, <code>list-data</code>, <code>phases</code>, <code>latitude</code>, <code>longitude</code>, <code>auto</code>, <code>blend</code>, <code>storage-key</code>, <code>show-label</code>, <code>disabled</code>. Events: <code>phase-change</code>, <code>auto-change</code>, <code>location-change</code> (and <code>theme-change</code> from the theme switch module). Full reference in the header of <code>daylight-switch.js</code>.</footer>
+</main>
+
+<script>
+  const sw = document.querySelector('main kakao-daylight-switch');
+  const log = document.getElementById('log');
+  logEvents(log, ['phase-change', 'auto-change', 'location-change', 'theme-change']);
+  const on = (id, fn) => document.getElementById(id).addEventListener('kakao-button-action', fn);
+  const time = (d) => (d ? d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : null);
+  on('autoOn', () => sw.setAuto(true));
+  on('autoOff', () => sw.setAuto(false));
+  on('next', () => sw.next());
+  on('locate', () => sw.locate().then((ok) => logLine(log, 'locate()', { shared: ok, location: sw.location })));
+  on('forget', () => sw.forgetLocation());
+  const sim = document.getElementById('sim');
+  const simTime = document.getElementById('simTime');
+  const readout = document.getElementById('simReadout');
+  const simDate = (minutes) => { const d = new Date(); d.setHours(0, minutes, 0, 0); return d; };
+  const preview = (e) => {
+    const date = simDate(Number(e.detail.value));
+    sim._preview(date);
+    const loc = sim.location;
+    const { phase, elevation } = customElements.get('kakao-daylight-switch').phaseAt(date, loc.latitude, loc.longitude);
+    readout.textContent = `${time(date)} · sun ${elevation.toFixed(1)}° · ${phase} · ${document.documentElement.dataset.kakaoTheme}`;
+  };
+  // The first minute this evening with the sun at or below an elevation.
+  const evening = (elevation) => {
+    const { latitude, longitude } = sim.location;
+    const api = customElements.get('kakao-daylight-switch');
+    for (let m = 12 * 60; m < 24 * 60; m += 5) {
+      if (api.phaseAt(simDate(m), latitude, longitude).elevation <= elevation) return m;
+    }
+    return 23 * 60;
+  };
+  const jump = (elevation) => {
+    const m = evening(elevation);
+    simTime.setValue(m);
+    preview({ detail: { value: m } });
+  };
+  on('simGolden', () => jump(3));
+  on('simDusk', () => jump(-2));
+  on('simNight', () => jump(-12));
+  simTime.addEventListener('slider-input', preview);
+  simTime.addEventListener('slider-change', preview);
+  on('simNow', () => { sim._preview(null); readout.textContent = 'Back to now.'; });
+  on('times', () => {
+    const t = sw.sunTimes;
+    logLine(log, 'sunTimes', {
+      location: sw.location, phase: sw.phase, dawn: time(t.dawn), sunrise: time(t.sunrise),
+      sunset: time(t.sunset), dusk: time(t.dusk), polar: t.polar,
+    });
+  });
+</script>
+</body>
+</html>

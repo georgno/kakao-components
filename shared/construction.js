@@ -43,6 +43,14 @@
   document.head.append(s);
 })();
 
+/* Site bar: every construction page gets the same header bar as the top-level pages. */
+(function () {
+  if (!document.currentScript || document.querySelector('script[src*="site-nav.js"]')) return;
+  const s = document.createElement('script');
+  s.src = new URL('site-nav.js', document.currentScript.src).href;
+  document.head.append(s);
+})();
+
 (function () {
   'use strict';
 

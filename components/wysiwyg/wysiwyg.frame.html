@@ -1,0 +1,330 @@
+<template shadowrootmode="open"><style>
+      :host {
+        /* @kakao-settings:start prefix=--kakao-wysiwyg- (written by construction.html, edit there) */
+        --_bg: var(--kakao-wysiwyg-bg, var(--kakao-color-bg, #ffffff));
+        --_text: var(--kakao-wysiwyg-text, var(--kakao-color-text, #18181b));
+        --_muted: var(--kakao-wysiwyg-muted, var(--kakao-color-muted, #62626c));
+        --_border: var(--kakao-wysiwyg-border, var(--kakao-color-field-border, #ececef));
+        --_action-border: var(--kakao-wysiwyg-action-border, var(--kakao-color-border, #82828b));
+        --_line: var(--kakao-wysiwyg-line, var(--kakao-color-line, #e5e7eb));
+        --_subtle: var(--kakao-wysiwyg-subtle, var(--kakao-color-subtle, #f0f0f1));
+        --_hover-bg: var(--kakao-wysiwyg-hover-bg, var(--kakao-color-subtle-strong, #e6e6e8));
+        --_focus: var(--kakao-wysiwyg-focus, var(--kakao-color-focus, #2563eb));
+        --_danger: var(--kakao-wysiwyg-danger, var(--kakao-color-danger, #dc2626));
+        --_font: var(--kakao-wysiwyg-font, 0.95rem/1.4 var(--kakao-font-family, system-ui, -apple-system, sans-serif));
+        --_height: var(--kakao-wysiwyg-height, 44px);
+        --_padding-x: var(--kakao-wysiwyg-padding-x, 12px);
+        --_padding-y: var(--kakao-wysiwyg-padding-y, 10px);
+        --_line-gap: var(--kakao-wysiwyg-line-gap, 8px);
+        --_col-gap: var(--kakao-wysiwyg-col-gap, 8px);
+        --_radius: var(--kakao-wysiwyg-radius, var(--kakao-radius-md, 10px));
+        --_icon-size: var(--kakao-wysiwyg-icon-size, 15px);
+        --_clear-size: var(--kakao-wysiwyg-clear-size, 22px);
+        --_label-gap: var(--kakao-wysiwyg-label-gap, 6px);
+        --_message-gap: var(--kakao-wysiwyg-message-gap, 5px);
+        --_label-weight: var(--kakao-wysiwyg-label-weight, 600);
+        --_focus-width: var(--kakao-wysiwyg-focus-width, 2px);
+        --_focus-offset: var(--kakao-wysiwyg-focus-offset, 2px);
+        --_disabled-opacity: var(--kakao-wysiwyg-disabled-opacity, 0.55);
+        --_sm-height: var(--kakao-wysiwyg-sm-height, 36px);
+        --_sm-padding-x: var(--kakao-wysiwyg-sm-padding-x, 10px);
+        --_sm-padding-y: var(--kakao-wysiwyg-sm-padding-y, 7px);
+        --_lg-height: var(--kakao-wysiwyg-lg-height, 52px);
+        --_lg-padding-x: var(--kakao-wysiwyg-lg-padding-x, 14px);
+        --_lg-padding-y: var(--kakao-wysiwyg-lg-padding-y, 13px);
+        /* @kakao-settings:end */
+        display: block;
+        container-type: inline-size;
+        font: var(--_font);
+        color: var(--_text);
+      }
+      :host([hidden]) { display: none; }
+      :host([size="sm"]) {
+        --_height: var(--_sm-height);
+        --_padding-x: var(--_sm-padding-x);
+        --_padding-y: var(--_sm-padding-y);
+        font-size: 0.875rem;
+      }
+      :host([size="lg"]) {
+        --_height: var(--_lg-height);
+        --_padding-x: var(--_lg-padding-x);
+        --_padding-y: var(--_lg-padding-y);
+        font-size: 1rem;
+      }
+      :host([disabled]) { opacity: var(--_disabled-opacity); }
+
+      .label {
+        display: block;
+        margin: 0 0 var(--_label-gap);
+        font-weight: var(--_label-weight);
+        font-size: 0.82rem;
+        color: var(--_text);
+        cursor: pointer;
+      }
+      .label:empty { display: none; }
+      /* First frame, before the script runs: a label from the attributes
+         keeps its row (one line) until the script writes it. */
+      :host(:not(:defined)[label]) .label:empty { display: block; }
+      :host(:not(:defined)[label]) .label:empty::before { content: "\a0"; }
+
+      .field {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+        box-sizing: border-box;
+        min-height: var(--_height);
+        background: var(--_bg);
+        color: var(--_text);
+        border: 1px solid var(--_border);
+        border-radius: var(--_radius);
+        transition: border-color 150ms ease, background-color 150ms ease;
+      }
+      :host([error]) .field { border-color: var(--_danger); }
+      .field:has(textarea:focus-visible) {
+        border-color: var(--_focus);
+        outline: var(--_focus-width) solid var(--_focus);
+        outline-offset: var(--_focus-offset);
+      }
+      :host([error]) .field:has(textarea:focus-visible) {
+        border-color: var(--_danger);
+        outline-color: var(--_danger);
+      }
+
+      .toolbar {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        min-height: 40px;
+        padding: 6px var(--_padding-x);
+        box-sizing: border-box;
+        background: var(--_bg);
+        border-bottom: 1px solid var(--_line);
+        border-radius: calc(var(--_radius) - 1px) calc(var(--_radius) - 1px) 0 0;
+      }
+      :host([no-toolbar]) .toolbar { display: none; }
+
+      .tool-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        min-height: 28px;
+        padding: 3px 8px;
+        box-sizing: border-box;
+        border: 0;
+        border-radius: var(--kakao-radius-sm, 6px);
+        background: transparent;
+        color: var(--_muted);
+        font: inherit;
+        font-size: 0.8125rem;
+        font-weight: 550;
+        cursor: pointer;
+        transition: background-color 150ms ease, color 150ms ease;
+      }
+      .tool-btn:hover:not(:disabled) { background: var(--_subtle); color: var(--_text); }
+      .tool-btn[aria-pressed="true"] {
+        background: var(--_hover-bg);
+        color: var(--_text);
+        font-weight: 600;
+      }
+      .tool-btn:focus-visible {
+        outline: var(--_focus-width) solid var(--_focus);
+        outline-offset: var(--_focus-offset);
+      }
+      .tool-btn:disabled { cursor: not-allowed; }
+      .tool-btn svg { width: 15px; height: 15px; flex: none; }
+      @media (pointer: coarse) {
+        .tool-btn { min-height: 36px; padding: 6px 10px; }
+      }
+
+      .source-pane {
+        display: flex;
+        align-items: flex-start;
+        gap: calc(var(--_padding-x) * 0.6);
+        min-width: 0;
+        padding: 0 var(--_padding-x);
+        background: var(--_bg);
+        border-bottom-left-radius: calc(var(--_radius) - 1px);
+      }
+      :host([no-toolbar]) .source-pane {
+        border-top-left-radius: calc(var(--_radius) - 1px);
+      }
+
+      .icon {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.2em;
+        min-height: calc(var(--_height) - 2px);
+        color: var(--_muted);
+        font-size: var(--_icon-size);
+      }
+      .icon:not(.has-icon) { display: none; }
+      ::slotted(svg) { width: 1em; height: 1em; flex: none; }
+
+      textarea {
+        box-sizing: border-box;
+        flex: 1;
+        min-width: 0;
+        min-height: calc(var(--_height) - 2px);
+        height: calc(var(--_height) - 2px);
+        margin: 0;
+        padding: var(--_padding-y) 0;
+        border: 0;
+        outline: none;
+        background: none;
+        color: inherit;
+        font: inherit;
+        resize: none;
+        overflow-y: auto;
+      }
+      textarea::placeholder { color: var(--_muted); opacity: 1; }
+      textarea:disabled { cursor: not-allowed; }
+
+      .clear-wrap {
+        flex: none;
+        display: none;
+        align-items: center;
+        min-height: calc(var(--_height) - 2px);
+      }
+      :host([clearable]) .clear-wrap.has-value { display: inline-flex; }
+      .clear {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        width: var(--_clear-size);
+        height: var(--_clear-size);
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: var(--_subtle);
+        color: var(--_muted);
+        cursor: pointer;
+        font-size: 0.78rem;
+        line-height: 1;
+      }
+      .clear:hover { background: var(--_hover-bg); color: var(--_text); }
+      .clear:focus-visible { outline: var(--_focus-width) solid var(--_focus); outline-offset: var(--_focus-offset); }
+
+      .preview-pane {
+        position: relative;
+        min-width: 0;
+        container-type: inline-size;
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        grid-auto-rows: max-content;
+        align-content: start;
+        align-items: stretch;
+        gap: var(--_line-gap) var(--_col-gap);
+        min-height: calc(var(--_height) - 2px);
+        padding: var(--_padding-y) var(--_padding-x);
+        box-sizing: border-box;
+        background: var(--_subtle);
+        border-inline-start: 1px solid var(--_line);
+        border-bottom-right-radius: calc(var(--_radius) - 1px);
+        overflow-y: auto;
+      }
+      :host([no-toolbar]) .preview-pane {
+        border-top-right-radius: calc(var(--_radius) - 1px);
+      }
+      .preview-empty {
+        grid-column: 1 / -1;
+        color: var(--_muted);
+        pointer-events: none;
+        user-select: none;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: none;
+      }
+      .preview-pane.is-empty .preview-empty { display: block; }
+      .preview-pane.is-empty ::slotted(span[data-block="text"]) { display: none; }
+
+      ::slotted(span[data-block="text"]) {
+        display: block;
+        min-height: 1.4em;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      @container (max-width: 24rem) {
+        .preview-pane { grid-template-columns: minmax(0, 1fr); }
+        .preview-pane ::slotted(span[data-block]) { grid-column: 1 / -1 !important; grid-row: auto !important; }
+      }
+
+      :host([layout="stacked"]) .field {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      :host([layout="stacked"]) .source-pane {
+        border-bottom-left-radius: 0;
+      }
+      :host([layout="stacked"][no-toolbar]) .source-pane {
+        border-top-right-radius: calc(var(--_radius) - 1px);
+      }
+      :host([layout="stacked"]) .preview-pane {
+        border-inline-start: 0;
+        border-top: 1px solid var(--_line);
+        border-top-right-radius: 0;
+        border-bottom-left-radius: calc(var(--_radius) - 1px);
+      }
+      @container (max-width: 34rem) {
+        .field { grid-template-columns: minmax(0, 1fr); }
+        .source-pane { border-bottom-left-radius: 0; }
+        :host([no-toolbar]) .source-pane { border-top-right-radius: calc(var(--_radius) - 1px); }
+        .preview-pane {
+          border-inline-start: 0;
+          border-top: 1px solid var(--_line);
+          border-top-right-radius: 0;
+          border-bottom-left-radius: calc(var(--_radius) - 1px);
+        }
+      }
+
+      .hint, .error {
+        margin: var(--_message-gap) 0 0;
+        font-family: var(--kakao-font-secondary, inherit);
+        font-size: 0.78rem;
+        color: var(--_muted);
+      }
+      .hint:empty, .error:empty { display: none; }
+      /* First frame: a hint or error from the attributes keeps its row too. */
+      :host(:not(:defined)[hint]:not([error])) .hint:empty,
+      :host(:not(:defined)[error]) .error:empty { display: block; }
+      :host(:not(:defined)[hint]:not([error])) .hint:empty::before,
+      :host(:not(:defined)[error]) .error:empty::before { content: "\a0"; }
+      .error { color: var(--_danger); }
+      :host([error]) .hint { display: none; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .field, .tool-btn { transition: none; }
+      }
+    </style>
+    <label class="label" part="label"></label>
+    <div class="field" part="field">
+      <div class="toolbar" part="toolbar" role="toolbar" aria-label="Editor tools">
+        <button class="tool-btn" part="markdown-toggle" type="button" data-tool="markdown" aria-pressed="false">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="16" height="12" rx="2"/><path d="M5 13V7l2.5 3L10 7v6m3.5-5v5m0 0-1.5-1.5m1.5 1.5 1.5-1.5"/></svg>
+          <span>Markdown</span>
+        </button>
+        <button class="tool-btn" part="ui-syntax-toggle" type="button" data-tool="ui-syntax" aria-pressed="false">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="6.5" height="5.5" rx="1.2"/><rect x="11" y="3.5" width="6.5" height="5.5" rx="1.2"/><rect x="2.5" y="11" width="15" height="5.5" rx="1.2"/></svg>
+          <span>UI syntax</span>
+        </button>
+        <slot name="toolbar"></slot>
+      </div>
+      <div class="source-pane" part="source">
+        <span class="icon" part="icon" aria-hidden="true"><slot name="icon"></slot></span>
+        <textarea part="input" rows="1"></textarea>
+        <span class="clear-wrap" part="clear-wrap">
+          <button class="clear" part="clear" type="button" tabindex="-1" aria-label="Clear">✕</button>
+        </span>
+      </div>
+      <div class="preview-pane is-empty" part="preview" role="region" aria-label="Rendered">
+        <span class="preview-empty" part="preview-empty" aria-hidden="true">Rendered preview…</span>
+        <slot></slot>
+      </div>
+    </div>
+    <p class="hint" part="hint" id="hint"></p>
+    <p class="error" part="error" id="error" role="alert"></p></template>

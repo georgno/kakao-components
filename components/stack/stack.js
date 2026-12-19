@@ -92,14 +92,15 @@
  * ----------------------------------------------------------------------------
  * BEHAVIOUR
  * ----------------------------------------------------------------------------
- *  - Fans out while the pointer is over the pile or focus is inside it; on
- *    touch a tap on the pile toggles it, a tap elsewhere collapses it. Taps
- *    on buttons and links inside a card don't toggle.
+ *  - Fans out while the pointer is over the pile (with a padded hover cushion
+ *    around the expanded stack, --kakao-stack-hover-pad) or focus is inside
+ *    it; on touch a tap on the pile toggles it, a tap elsewhere collapses it.
+ *    Taps on buttons and links inside a card don't toggle.
  *  - A card that holds focus stays visible even past max.
  *  - Corner stacks keep the safe-area insets, sit below the header bar in top
  *    corners (--kakao-header-bar-rendered-height) and move beside an aside
- *    menu that opens on their side when there is room (aside-open /
- *    aside-close triggers).
+ *    menu or side sheet that opens on their side when there is room
+ *    (aside-open / aside-close, sheet-open / sheet-close / sheet-closed).
  *  - Reduced motion: no sliding, fading or fanning animation.
  *
  * ----------------------------------------------------------------------------
@@ -138,6 +139,10 @@
  *  static stackStyles   CSS added to the shadow root after the stack's own.
  *                       Redefine the --_* values there (the subclass's own
  *                       settings block), style ::slotted([data-stack-item]).
+ *  static stackChrome   Optional HTML inserted into the shadow root (with
+ *                       data-stack-chrome on its root), e.g. toast's Clear all.
+ *  _hoverRects()        Rects included in the expanded hover cushion. Default:
+ *                       [this.getBoundingClientRect()].
  *  _isItem(el)          Which children are cards. Default: every element.
  *  _itemAdded(rec)      A card was adopted (rec.el). Default: stack-add.
  *  _itemRemoved(rec, reason)  It left and was removed. Default: stack-removed.
@@ -202,6 +207,7 @@
            shadow root may define --_radius too, so it is handed on under
            a name only the stack uses). */
         --_stack-card-radius: var(--_radius);
+        --_hover-pad: var(--kakao-stack-hover-pad, 2rem);
         --_inset-x: calc(var(--_gutter) + env(safe-area-inset-right, 0px));
         --_inset-x-start: calc(var(--_gutter) + env(safe-area-inset-left, 0px));
         position: relative;
@@ -338,10 +344,11 @@
      browser (the constructor) and the server (tools/export-first-frames.js
      writes stack.frame.html, and toast.frame.html with the toast's styles,
      pasted into the element as a declarative shadow root). */
-  function stackFrame(extra) {
+  function stackFrame(extra, chrome) {
     return `<style>${STYLE}</style>${extra ? `<style class="extra">${extra}</style>` : ''}`
       + '<style class="dyn"></style>'
       + '<div class="probe" aria-hidden="true"><span class="p-gap"></span><span class="p-peek"></span></div>'
+      + (chrome || '')
       + '<slot></slot>';
   }
 
@@ -353,17 +360,22 @@
     /** CSS a subclass adds after the stack's own (its settings, card styles). */
     static get stackStyles() { return ''; }
 
+    /** Optional shadow-DOM chrome added by a subclass (carries data-stack-chrome). */
+    static get stackChrome() { return ''; }
+
     constructor() {
       super();
       // A declarative shadow root (the server pasted the frame) is already
       // attached: adopt it when it is this pile's. Otherwise build it.
       const extra = this.constructor.stackStyles;
+      const chrome = this.constructor.stackChrome;
       let shadow = this.shadowRoot;
       const adopted = !!shadow && !!shadow.querySelector('.probe')
-        && !!extra === !!shadow.querySelector('style.extra');
+        && !!extra === !!shadow.querySelector('style.extra')
+        && !!chrome === !!shadow.querySelector('[data-stack-chrome]');
       if (!adopted) {
         shadow = shadow || this.attachShadow({ mode: 'open' });
-        shadow.innerHTML = stackFrame(extra);
+        shadow.innerHTML = stackFrame(extra, chrome);
       }
       this._dyn = shadow.querySelector('.dyn');
       this._probeGap = shadow.querySelector('.p-gap');
@@ -373,25 +385,46 @@
       this._records = new Map();   // element → record
       this._order = [];            // records, oldest first
       this._hover = false;
+      this._hoverWatching = false;
       this._focus = false;
       this._touchOpen = false;
       this._expanded = false;
       this._asideShift = 0;
       this._aside = null;          // { position, width } of an open aside menu on any side
+      this._sheets = new Map();    // sheet element → { edge, width } of open side sheets
       this._height = 0;
       this._frame = 0;
 
       this._slot.addEventListener('slotchange', () => this._scan());
 
+      this._onHoverMove = (e) => {
+        if (e.pointerType === 'touch' || !this._hover) return;
+        if (!this._inHoverZone(e.clientX, e.clientY)) {
+          this._hover = false;
+          this._stopHoverWatch();
+          this._update();
+        }
+      };
+      this._onHoverOut = () => {
+        if (!this._hover) return;
+        this._hover = false;
+        this._stopHoverWatch();
+        this._update();
+      };
+
       this.addEventListener('pointerenter', (e) => {
         if (e.pointerType === 'touch') return;
         this._hover = true;
+        this._startHoverWatch();
         this._update();
       });
       this.addEventListener('pointerleave', (e) => {
-        if (e.pointerType === 'touch') return;
-        this._hover = false;
-        this._update();
+        if (e.pointerType === 'touch' || !this._hover) return;
+        if (!this._inHoverZone(e.clientX, e.clientY)) {
+          this._hover = false;
+          this._stopHoverWatch();
+          this._update();
+        }
       });
       this.addEventListener('pointerup', (e) => {
         if (e.pointerType !== 'touch') return;
@@ -425,16 +458,34 @@
         this._offAside = [
           KakaoComponents.on('aside-open', (d) => { this._aside = { position: d.position, width: d.width }; this._applyAside(); }),
           KakaoComponents.on('aside-close', () => { this._aside = null; this._applyAside(); }),
+          KakaoComponents.on('sheet-open', (d) => this._onSheetOpen(d.source, d)),
+          KakaoComponents.on('sheet-close', (d) => this._onSheetClose(d.source)),
+          KakaoComponents.on('sheet-closed', (d) => this._onSheetClose(d.source)),
         ];
+      } else {
+        this._onDocSheetOpen = (e) => this._onSheetOpen(e.target, e.detail);
+        this._onDocSheetClose = (e) => this._onSheetClose(e.target);
+        document.addEventListener('sheet-open', this._onDocSheetOpen);
+        document.addEventListener('sheet-close', this._onDocSheetClose);
+        document.addEventListener('sheet-closed', this._onDocSheetClose);
       }
+      this._scanOpenPanels();
       this._scan();
     }
 
     disconnectedCallback() {
+      this._stopHoverWatch();
       document.removeEventListener('pointerdown', this._onOutside, true);
       window.removeEventListener('resize', this._onResize);
       if (this._offAside) this._offAside.forEach((off) => off());
       this._offAside = null;
+      if (this._onDocSheetOpen) {
+        document.removeEventListener('sheet-open', this._onDocSheetOpen);
+        document.removeEventListener('sheet-close', this._onDocSheetClose);
+        document.removeEventListener('sheet-closed', this._onDocSheetClose);
+        this._onDocSheetOpen = this._onDocSheetClose = null;
+      }
+      this._sheets.clear();
       if (this._place && this._resizeObserver) this._resizeObserver.unobserve(this._place);
       this._place = null;
     }
@@ -557,7 +608,11 @@
       this._order = this._order.filter((r) => r !== rec);
       el.remove();
       this._drop(rec, reason);
-      if (!this._order.length) { this._hover = false; this._touchOpen = false; }
+      if (!this._order.length) {
+        this._hover = false;
+        this._touchOpen = false;
+        this._stopHoverWatch();
+      }
       this._update();
     }
 
@@ -642,6 +697,55 @@
     _peekSide() {
       const rtl = getComputedStyle(this).direction === 'rtl';
       return (this.dataset.dir === 'end') !== rtl ? 'right' : 'left';
+    }
+
+    _hoverRects() {
+      return [this.getBoundingClientRect()];
+    }
+
+    /** True while (x, y) stays within the padded cushion around the expanded stack. */
+    _inHoverZone(x, y) {
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
+      const rects = this._hoverRects().filter((r) => r && (r.width > 0 || r.height > 0));
+      if (!rects.length) return false;
+      let left = Infinity;
+      let right = -Infinity;
+      let top = Infinity;
+      let bottom = -Infinity;
+      for (const r of rects) {
+        if (r.left < left) left = r.left;
+        if (r.right > right) right = r.right;
+        if (r.top < top) top = r.top;
+        if (r.bottom > bottom) bottom = r.bottom;
+      }
+      const pad = toPx(getComputedStyle(this).getPropertyValue('--_hover-pad')) || 32;
+      left -= pad;
+      right += pad;
+      top -= pad;
+      bottom += pad;
+      // On anchored viewport edges (when not shifted beside an aside panel), extend
+      // the cushion to the screen edge so reaching the corner keeps it open.
+      if (this.dataset.v === 'bottom') bottom = Math.max(bottom, window.innerHeight);
+      if (this.dataset.v === 'top') top = Math.min(top, 0);
+      if (this.dataset.h === 'right' && this._asideShift === 0) right = Math.max(right, window.innerWidth);
+      if (this.dataset.h === 'left' && this._asideShift === 0) left = Math.min(left, 0);
+      return x >= left && x <= right && y >= top && y <= bottom;
+    }
+
+    _startHoverWatch() {
+      if (this._hoverWatching) return;
+      this._hoverWatching = true;
+      document.addEventListener('pointermove', this._onHoverMove, { passive: true });
+      if (document.documentElement) document.documentElement.addEventListener('pointerleave', this._onHoverOut);
+      window.addEventListener('blur', this._onHoverOut);
+    }
+
+    _stopHoverWatch() {
+      if (!this._hoverWatching) return;
+      this._hoverWatching = false;
+      document.removeEventListener('pointermove', this._onHoverMove);
+      if (document.documentElement) document.documentElement.removeEventListener('pointerleave', this._onHoverOut);
+      window.removeEventListener('blur', this._onHoverOut);
     }
 
     _reducedMotion() {
@@ -811,15 +915,79 @@
       this._dyn.textContent = `:host { --_stack-height: ${this._height}px;${width} --_hit: ${hit}; --_shift: ${this._asideShift}px; }`;
     }
 
-    /** Move beside an aside panel that opened on our side, if there is room. */
+    _onSheetOpen(source, detail) {
+      if (!source || !detail || detail.contained) return;
+      const edge = detail.edge || detail.side;
+      if (edge !== 'left' && edge !== 'right') return;
+      this._sheets.set(source, { edge, width: detail.width || '24rem' });
+      this._applyAside();
+    }
+
+    _onSheetClose(source) {
+      if (!source || !this._sheets.has(source)) return;
+      this._sheets.delete(source);
+      this._applyAside();
+    }
+
+    /** Pick up an aside menu or side sheet that was already open when this stack mounted. */
+    _scanOpenPanels() {
+      const root = document.documentElement;
+      const asidePos = root && root.getAttribute && root.getAttribute('data-kakao-aside-open');
+      if (asidePos) {
+        const push = root.style && root.style.getPropertyValue('--kakao-aside-push').trim();
+        if (push && toPx(push) > 0) this._aside = { position: asidePos, width: push };
+      }
+      if (typeof document.querySelectorAll === 'function') {
+        document.querySelectorAll('kakao-aside-sheet[open]:not([contained])').forEach((sheet) => {
+          let edge = sheet.getAttribute('data-edge');
+          if (!edge) {
+            const side = (sheet.getAttribute('side') || '').trim().toLowerCase();
+            if (side === 'start' || side === 'end') {
+              const rtl = getComputedStyle(sheet).direction === 'rtl';
+              edge = (side === 'start') !== rtl ? 'left' : 'right';
+            } else {
+              edge = side;
+            }
+          }
+          if (edge !== 'left' && edge !== 'right') return;
+          const panel = sheet.shadowRoot && sheet.shadowRoot.querySelector('.panel');
+          const live = panel && panel.offsetWidth;
+          const cs = getComputedStyle(sheet);
+          const width = live > 0
+            ? `${live}px`
+            : ((cs.getPropertyValue('--_width') || cs.getPropertyValue('--kakao-aside-sheet-width') || '').trim() || '24rem');
+          this._sheets.set(sheet, { edge, width });
+        });
+      }
+      this._applyAside();
+    }
+
+    /** Move beside an aside panel or side sheet that opened on our side, if there is room. */
     _applyAside() {
       let shift = 0;
-      const a = this._aside;
-      if (a && this.dataset.h && a.position === this.dataset.h) {
-        const panel = Math.min(toPx(a.width), window.innerWidth);
-        const gutter = parseFloat(getComputedStyle(this).getPropertyValue('--_gutter')) || 16;
-        const width = this.getBoundingClientRect().width;
-        if (window.innerWidth - panel - 2 * gutter >= width) shift = this.dataset.h === 'left' ? panel : -panel;
+      const h = this.dataset.h;
+      if (h) {
+        let panel = 0;
+        const a = this._aside;
+        if (a && a.position === h) panel = Math.max(panel, Math.min(toPx(a.width), window.innerWidth));
+        this._sheets.forEach((info, sheet) => {
+          if (info.edge !== h) return;
+          if (typeof Element !== 'undefined' && sheet instanceof Element && (!sheet.isConnected || !sheet.hasAttribute('open'))) {
+            this._sheets.delete(sheet);
+            return;
+          }
+          const livePanel = sheet && sheet.shadowRoot && sheet.shadowRoot.querySelector('.panel');
+          const live = livePanel && livePanel.offsetWidth;
+          const w = live > 0 ? live : toPx(info.width);
+          panel = Math.max(panel, Math.min(w, window.innerWidth));
+        });
+        if (panel > 0) {
+          const cs = getComputedStyle(this);
+          const gutter = toPx(cs.getPropertyValue('--_gutter')) || 16;
+          const rectW = this.getBoundingClientRect().width;
+          const width = rectW > 0 ? rectW : (toPx(cs.getPropertyValue('--_width')) || 352);
+          if (window.innerWidth - panel - 2 * gutter >= width) shift = h === 'left' ? panel : -panel;
+        }
       }
       if (shift !== this._asideShift) {
         this._asideShift = shift;
@@ -836,7 +1004,7 @@
   /** The first frame (see stackFrame), for tools/export-first-frames.js. */
   // Called on a subclass (KakaoToast.firstFrame()), this is that class, so the
   // frame carries its stackStyles: a pasted toast frame is the toast's own.
-  KakaoStack.firstFrame = function firstFrame() { return stackFrame(this.stackStyles); };
+  KakaoStack.firstFrame = function firstFrame() { return stackFrame(this.stackStyles, this.stackChrome); };
 
   customElements.define(TAG_NAME, KakaoStack);
   window.KakaoStack = KakaoStack;
@@ -844,7 +1012,13 @@
   if (typeof KakaoComponents !== 'undefined') {
     KakaoComponents.register(TAG_NAME, {
       triggers: ['stack-add', 'stack-removed', 'stack-expand'],
-      reactions: { 'aside-open': 'a corner stack moves beside the panel on its side', 'aside-close': 'moves back' },
+      reactions: {
+        'aside-open': 'a corner stack moves beside the panel on its side',
+        'aside-close': 'moves back',
+        'sheet-open': 'a corner stack moves beside a side sheet on its side',
+        'sheet-close': 'moves back',
+        'sheet-closed': 'moves back',
+      },
     });
   }
 })();

@@ -1,0 +1,106 @@
+/*
+ * kakao-form styles
+ *
+ * Light DOM: spaces the fields of a form consistently and lays out a trailing
+ * <footer> as the form's actions row (secondary controls at the start, primary
+ * actions pushed to the end with data-end, wrapping cleanly on narrow screens).
+ * Works before and without form.js, whether the author wrote a <form> inside
+ * <kakao-form> or let form.js wrap its children in one.
+ *
+ * Theming: every --kakao-form-* property in the settings block below can be
+ * set on <kakao-form> or any ancestor. The defaults live in that block:
+ * change them on construction.html.
+ */
+
+kakao-form {
+  /* @kakao-settings:start prefix=--kakao-form- (written by construction.html, edit there) */
+  --_gap: var(--kakao-form-gap, var(--kakao-space-gap, 1rem));
+  --_actions-gap: var(--kakao-form-actions-gap, var(--kakao-space-y, 0.5rem));
+  --_actions-padding-top: var(--kakao-form-actions-padding-top, var(--kakao-space-y, 0.5rem));
+  /* @kakao-settings:end */
+  display: block;
+}
+
+kakao-form[hidden] { display: none; }
+
+kakao-form > form {
+  display: flow-root;
+  margin: 0;
+}
+
+/* Even vertical spacing between visible form blocks (fields, groups, error
+   summary, footer), before and after form.js wraps children into <form>. */
+kakao-form > form > :nth-child(n),
+kakao-form:not(:has(> form)) > :nth-child(n) {
+  margin-block: 0;
+}
+
+kakao-form > form > :not([hidden], script, style, template, link) ~ :not([hidden], script, style, template, link),
+kakao-form:not(:has(> form)) > :not([hidden], script, style, template, link) ~ :not([hidden], script, style, template, link) {
+  margin-block-start: var(--_gap);
+}
+
+/* Form actions row: a trailing <footer> inside the form. Secondary / back
+   controls stay at the start; an item or wrapper with data-end moves to the
+   end, and wraps cleanly on phones. */
+kakao-form > form > footer,
+kakao-form:not(:has(> form)) > footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--_actions-gap);
+  padding-top: var(--_actions-padding-top);
+}
+
+kakao-form > form > footer > [data-end],
+kakao-form:not(:has(> form)) > footer > [data-end] {
+  margin-inline-start: auto;
+}
+
+kakao-form > form > footer > :not(kakao-button)[data-end],
+kakao-form:not(:has(> form)) > footer > :not(kakao-button)[data-end] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--_actions-gap);
+}
+
+/* Built-in error summary placed in the footer beside the submit button: takes
+   no space or flex gap while empty, fills the available row beside the submit
+   button when errors are open, and wraps onto its own line on narrow screens. */
+kakao-form kakao-error-summary[data-auto-summary]:not([has-errors]) {
+  display: none;
+}
+
+kakao-form > form > footer > kakao-error-summary[data-auto-summary],
+kakao-form kakao-card [slot="footer"] > kakao-error-summary[data-auto-summary],
+kakao-form kakao-card > kakao-error-summary[slot="footer"][data-auto-summary] {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+/* When the footer holds anything beyond a single button (two or more buttons,
+   a button group, or extra content), the error summary takes a full-width row
+   above the actions instead of squeezing between them. */
+kakao-form > form > footer:is(
+  :has(> :not(kakao-error-summary, [hidden]) ~ :not(kakao-error-summary, [hidden])),
+  :has(> :not(kakao-error-summary, kakao-button, button, input, [hidden]))
+) > kakao-error-summary[data-auto-summary],
+kakao-form kakao-card [slot="footer"]:is(
+  :has(> :not(kakao-error-summary, [hidden]) ~ :not(kakao-error-summary, [hidden])),
+  :has(> :not(kakao-error-summary, kakao-button, button, input, [hidden]))
+) > kakao-error-summary[data-auto-summary],
+kakao-form kakao-card:is(
+  :has(> [slot="footer"]:not(kakao-error-summary, [hidden]) ~ [slot="footer"]:not(kakao-error-summary, [hidden])),
+  :has(> [slot="footer"]:not(kakao-error-summary, kakao-button, button, input, [hidden]))
+) > kakao-error-summary[slot="footer"][data-auto-summary] {
+  flex: 1 0 100%;
+  order: -1;
+}
+
+kakao-form > form > footer:has(> kakao-error-summary[data-auto-summary][has-errors]):not(
+  :has(> :not(kakao-error-summary, [hidden]) ~ :not(kakao-error-summary, [hidden])),
+  :has(> :not(kakao-error-summary, kakao-button, button, input, [hidden]))
+) {
+  align-items: flex-end;
+}

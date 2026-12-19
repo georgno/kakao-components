@@ -93,7 +93,7 @@
  * ----------------------------------------------------------------------------
  * EVENTS (bubble, composed; also emitted as triggers)
  * ----------------------------------------------------------------------------
- *   sheet-open     { side }                 it opened.
+ *   sheet-open     { side, edge, width, contained }  it opened.
  *   sheet-close    { reason, returnValue }  cancelable, before a close by the
  *                  user or close(). reason: escape · scrim · button (close
  *                  button or data-close) · swipe · method.
@@ -680,7 +680,12 @@
         }
         this._syncTriggers();
         requestAnimationFrame(this._syncEdges);
-        this._dispatch('sheet-open', { side: this._side() }, OLD.open);
+        this._dispatch('sheet-open', {
+          side: this._side(),
+          edge: this.getAttribute('data-edge') || this._side(),
+          width: this._panelWidth(),
+          contained: this.hasAttribute('contained'),
+        }, OLD.open);
         return;
       }
 
@@ -714,6 +719,14 @@
     _side() {
       const side = (this.getAttribute('side') || '').trim().toLowerCase();
       return SIDES.includes(side) ? side : 'bottom';
+    }
+
+    /** Rendered panel width as a CSS length, for stacks/toasts that nudge beside a side sheet. */
+    _panelWidth() {
+      const live = this._panel && this._panel.offsetWidth;
+      if (live > 0) return `${live}px`;
+      const cs = getComputedStyle(this);
+      return (cs.getPropertyValue('--_width') || cs.getPropertyValue('--kakao-aside-sheet-width') || '').trim() || '24rem';
     }
 
     /** The physical edge: start / end follow the writing direction. */

@@ -19,6 +19,10 @@
 (function () {
   'use strict';
 
+  const SELF_URL = document.currentScript ? document.currentScript.src : location.href;
+  const ROOT_URL = new URL('../', SELF_URL);
+  const rootHref = (rel) => new URL(rel, ROOT_URL).href;
+
   const HASH = '#settings';
   const THEMES = [
     { value: 'light', label: 'Light' }, { value: 'beige', label: 'Beige' }, { value: 'umber', label: 'Umber' },
@@ -127,7 +131,7 @@
         <h3>Component settings</h3>
         <p>Each component's look is a set of <code>--kakao-&lt;component&gt;-*</code> custom properties, edited live on its construction page.</p>
         <div class="site-settings-grid">
-          ${PAGES.map(([href, name, what]) => `<a class="site-settings-card" href="${href}"><b>${esc(name)}</b><span>${esc(what)}</span></a>`).join('')}
+          ${PAGES.map(([href, name, what]) => `<a class="site-settings-card" href="${rootHref(href)}"><b>${esc(name)}</b><span>${esc(what)}</span></a>`).join('')}
         </div>
         <p>Saving needs the construction server: <code>node tools/construct-server.js</code>, then open a construction page from <code>http://localhost:8790</code>.</p>
       </div>
@@ -151,7 +155,27 @@
       }
       return dialog;
     };
+    const ensureDialogDeps = () => {
+      if (window.kakaoLoader) {
+        return window.kakaoLoader.load('kakao-dialog', 'kakao-switch-group', 'kakao-multi-dropdown', 'kakao-button').catch(() => {});
+      }
+      const need = [
+        ['kakao-dialog', 'components/dialog/dialog.js'],
+        ['kakao-switch-group', 'components/switch-group/switch-group.js'],
+        ['kakao-multi-dropdown', 'components/multi-dropdown/multi-dropdown.js'],
+        ['kakao-button', 'components/button/button.js'],
+      ];
+      need.forEach(([tag, rel]) => {
+        if (customElements.get(tag) || document.querySelector(`script[src*="${rel.split('/').pop()}"]`)) return;
+        const s = document.createElement('script');
+        s.src = rootHref(rel);
+        s.defer = true;
+        document.head.append(s);
+      });
+      return Promise.resolve();
+    };
     const open = () => {
+      ensureDialogDeps();
       customElements.whenDefined('kakao-dialog').then(() => {
         const d = get();
         if (!d.isOpen) d.open();

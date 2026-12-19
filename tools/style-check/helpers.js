@@ -58,7 +58,7 @@ const VALUES = {
   'kakao-breadcrumb': { start: ['icon', 'text', 'none'] },
   'kakao-breakdown-bar': { format: ['value', 'percent', 'both'], size: SIZES },
   'kakao-button': {
-    variant: ['primary', 'secondary', 'ghost', 'danger'],
+    variant: ['primary', 'secondary', 'ghost', 'success', 'danger'],
     size: SIZES,
     'icon-position': ['left', 'right', 'only'],
     type: ['button', 'submit', 'reset'],
@@ -77,6 +77,7 @@ const VALUES = {
   'kakao-floating-window': { placement: ['center', 'bottom-end', 'bottom-start', 'top-end', 'top-start'] },
   'kakao-flow': { gap: SIZES },
   'kakao-grid': { min: SIZES, gap: SIZES },
+  'kakao-header-bar': { 'title-position': ['start', 'center', 'end'], 'nav-position': ['start', 'center', 'end'] },
   'kakao-image': { fit: ['cover', 'contain'], loading: ['lazy', 'eager'] },
   'kakao-kbd': { platform: ['auto', 'mac', 'other'], size: SIZES_SM },
   'kakao-list': { groups: BOOL_TEXT },
@@ -96,8 +97,9 @@ const VALUES = {
   'kakao-progress': { size: SIZES, tone: ['primary', 'success', 'warning', 'danger'] },
   'kakao-radio-group': { orientation: ['vertical', 'horizontal'], size: SIZES },
   'kakao-rating': { size: SIZES, step: ['1', '0.5'] },
-  'kakao-select': { size: SIZES },
   'kakao-section-header': { level: ['2', '3', '4', '5', '6'], 'count-tone': ['neutral', 'primary', 'success', 'warning', 'danger'] },
+  'kakao-segmented-control': { size: SIZES },
+  'kakao-select': { size: SIZES },
   'kakao-setting': { layout: ['auto', 'inline', 'stacked'], tone: ['none', 'danger'] },
   'kakao-settings-group': { variant: ['box', 'plain'] },
   'kakao-skeleton': {
@@ -119,9 +121,10 @@ const VALUES = {
   'kakao-toc': { collapse: ['never', 'always', 'auto'], nested: ['all', 'active'] },
   'kakao-tooltip': { placement: SIDES, 'data-tooltip-placement': SIDES },
   'kakao-tree-view': { selection: ['single', 'multiple', 'none'] },
+  'kakao-wysiwyg': { layout: LAYOUT, size: SIZES },
 };
 
-const FILLED = new Set(['primary', 'secondary', 'danger']);
+const FILLED = new Set(['primary', 'secondary', 'success', 'danger']);
 
 function attr(el, name) {
   return (el && el.attrs.get(name)) || null;
@@ -168,7 +171,7 @@ function footerButtons(el) {
 function mainButton(buttons) {
   const variants = buttons.map(variant);
   if (variants.includes(null)) return null;
-  let index = variants.findIndex((v) => v === 'primary' || v === 'danger');
+  let index = variants.findIndex((v) => v === 'primary' || v === 'success' || v === 'danger');
   if (index < 0) index = variants.findIndex((v) => FILLED.has(v));
   return index;
 }

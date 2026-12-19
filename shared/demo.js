@@ -15,6 +15,14 @@
   document.head.append(s);
 })();
 
+/* Site bar: every demo page gets the same header bar as the top-level pages. */
+(function () {
+  if (!document.currentScript || document.querySelector('script[src*="site-nav.js"]')) return;
+  const s = document.createElement('script');
+  s.src = new URL('site-nav.js', document.currentScript.src).href;
+  document.head.append(s);
+})();
+
 /**
  * Appends every fired event (name + detail) to a log element.
  * @param {HTMLElement} logEl

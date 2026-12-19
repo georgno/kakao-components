@@ -36,7 +36,7 @@
  * ATTRIBUTES
  * ----------------------------------------------------------------------------
  *  label           The button's text (and its name).
- *  variant         primary (default) · secondary · ghost · danger
+ *  variant         primary (default) · secondary · ghost · success · danger
  *  size            sm · md (default) · lg
  *  icon            Optional shortcut: icon-font classes put on an <i>, e.g.
  *                  icon="fas fa-gear". Only draws when the page loads that icon
@@ -830,7 +830,8 @@
       message.textContent = question;
       cancel.setAttribute('label', texts.cancel);
       ok.setAttribute('label', this.getAttribute('label') || this.getAttribute('aria-label') || 'OK');
-      ok.setAttribute('variant', this.getAttribute('variant') === 'danger' ? 'danger' : 'primary');
+      const v = this.getAttribute('variant');
+      ok.setAttribute('variant', v === 'danger' || v === 'success' ? v : 'primary');
       return new Promise((resolve) => {
         dialog.addEventListener('dialog-close', (ev) => resolve(!!ev.detail && ev.detail.returnValue === 'confirm'), { once: true });
         dialog.open();

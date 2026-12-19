@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>kakao-segmented-control</title>
+<link rel="stylesheet" href="../../shared/tokens.css" />
+<link rel="stylesheet" href="../../shared/font.css" />
+<link rel="stylesheet" href="../../shared/themes.css" />
+<script src="../../shared/component-api.js"></script>
+<script src="../../shared/page-cloak.js"></script>
+<script src="../theme-switch/theme-switch.js"></script>
+<link rel="stylesheet" href="../../shared/demo.css" />
+<link rel="stylesheet" href="../../shared/vendor/fontawesome/css/subset.css" />
+<link rel="stylesheet" href="../button/button.css" />
+<script src="../button/button.js" defer></script>
+<script src="../card/card.js" defer></script>
+<script src="../accordion/accordion.js" defer></script>
+<script src="../header-bar/header-bar.js" defer></script>
+<script src="segmented-control.js" defer></script>
+<script src="../../shared/demo.js" defer></script>
+</head>
+<body class="demo-page">
+<kakao-header-bar>
+  <kakao-theme-switch slot="end"></kakao-theme-switch>
+</kakao-header-bar>
+<main>
+  <header>
+    <div class="demo-nav">
+      <a href="../../components.html">← All components</a>
+      <a href="construction.html">Construction →</a>
+    </div>
+    <h1>&lt;kakao-segmented-control&gt;</h1>
+    <p>A compact segmented picker for two to five options on one track: single-choice with a sliding pill, or multi-toggle with <code>multiple</code>. Options come from <code>list-data</code> JSON or direct <code>&lt;button&gt;</code> children with inline SVGs. Form-associated.</p>
+  </header>
+
+  <h2>Basic (<code>list-data</code>)</h2>
+  <div class="grid">
+    <kakao-card>
+      <h3 slot="header">View switcher</h3>
+      <kakao-segmented-control id="demo-view" label="View" value="board"
+        list-data='[{"value":"list","label":"List"},{"value":"board","label":"Board"},{"value":"grid","label":"Grid"}]'></kakao-segmented-control>
+      <div class="log" id="log"></div>
+    </kakao-card>
+
+    <kakao-card>
+      <h3 slot="header">Full width with hint</h3>
+      <kakao-segmented-control label="Billing period" hint="Switch any time in settings." value="yearly" full-width
+        list-data='[{"value":"monthly","label":"Monthly"},{"value":"yearly","label":"Yearly"}]'></kakao-segmented-control>
+    </kakao-card>
+  </div>
+
+  <h2>Icons and tones</h2>
+  <p>Pass direct <code>&lt;button value="…"&gt;</code> children to include inline SVGs and semantic icon tints via <code>data-tone</code>.</p>
+  <div class="grid">
+    <kakao-card>
+      <h3 slot="header">Priority picker (inline SVGs)</h3>
+      <kakao-segmented-control label="Priority" value="medium">
+        <button value="low" data-tone="neutral"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="9.5" width="3" height="4" rx="1" fill="currentColor"/><rect x="6.5" y="6" width="3" height="7.5" rx="1" fill="currentColor" opacity="0.24"/><rect x="11" y="2.5" width="3" height="11" rx="1" fill="currentColor" opacity="0.24"/></svg> Low</button>
+        <button value="medium" data-tone="warning"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="9.5" width="3" height="4" rx="1" fill="currentColor"/><rect x="6.5" y="6" width="3" height="7.5" rx="1" fill="currentColor"/><rect x="11" y="2.5" width="3" height="11" rx="1" fill="currentColor" opacity="0.24"/></svg> Medium</button>
+        <button value="high" data-tone="danger"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="9.5" width="3" height="4" rx="1" fill="currentColor"/><rect x="6.5" y="6" width="3" height="7.5" rx="1" fill="currentColor"/><rect x="11" y="2.5" width="3" height="11" rx="1" fill="currentColor"/></svg> High</button>
+      </kakao-segmented-control>
+    </kakao-card>
+
+    <kakao-card>
+      <h3 slot="header">Icon-only alignment</h3>
+      <kakao-segmented-control label="Alignment" value="center">
+        <button value="left" aria-label="Align left"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h7M2.5 12h9.5"/></svg></button>
+        <button value="center" aria-label="Align center"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M4.5 8h7M3.25 12h9.5"/></svg></button>
+        <button value="right" aria-label="Align right"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M6.5 8h7M4 12h9.5"/></svg></button>
+      </kakao-segmented-control>
+    </kakao-card>
+  </div>
+
+  <h2>Sizes &amp; multiple</h2>
+  <div class="grid">
+    <kakao-card>
+      <h3 slot="header">Sizes (<code>sm</code> · <code>md</code> · <code>lg</code>)</h3>
+      <div class="stack" data-demo-wrap>
+        <kakao-segmented-control label="Small (36px)" size="sm" value="open"
+          list-data='[{"value":"all","label":"All"},{"value":"open","label":"Open"},{"value":"closed","label":"Closed"}]'></kakao-segmented-control>
+        <kakao-segmented-control label="Medium (44px, default)" size="md" value="open"
+          list-data='[{"value":"all","label":"All"},{"value":"open","label":"Open"},{"value":"closed","label":"Closed"}]'></kakao-segmented-control>
+        <kakao-segmented-control label="Large (52px)" size="lg" value="open"
+          list-data='[{"value":"all","label":"All"},{"value":"open","label":"Open"},{"value":"closed","label":"Closed"}]'></kakao-segmented-control>
+      </div>
+    </kakao-card>
+
+    <kakao-card>
+      <h3 slot="header">Multiple toggles (<code>multiple</code>)</h3>
+      <kakao-segmented-control label="Format" multiple value="bold,italic"
+        list-data='[{"value":"bold","label":"Bold"},{"value":"italic","label":"Italic"},{"value":"underline","label":"Underline"}]'></kakao-segmented-control>
+    </kakao-card>
+  </div>
+
+  <h2>States &amp; forms</h2>
+  <div class="grid">
+    <kakao-card>
+      <h3 slot="header">Disabled option &amp; error</h3>
+      <div class="stack" data-demo-wrap>
+        <kakao-segmented-control label="Environment" value="staging"
+          list-data='[{"value":"dev","label":"Dev"},{"value":"staging","label":"Staging"},{"value":"prod","label":"Production","disabled":true}]'></kakao-segmented-control>
+        <kakao-segmented-control label="Severity" error="Choose a severity before filing."
+          list-data='[{"value":"low","label":"Low"},{"value":"high","label":"High"}]'></kakao-segmented-control>
+      </div>
+    </kakao-card>
+
+    <kakao-card>
+      <h3 slot="header">Form participation &amp; reset</h3>
+      <form id="demo-form" data-demo-wrap>
+        <kakao-segmented-control name="plan" label="Plan" value="team" required
+          list-data='[{"value":"solo","label":"Solo"},{"value":"team","label":"Team"},{"value":"enterprise","label":"Enterprise"}]'></kakao-segmented-control>
+        <div class="row" style="margin-top: 0.75rem">
+          <kakao-button type="submit" label="Submit" size="sm"></kakao-button>
+          <kakao-button type="reset" label="Reset" variant="secondary" size="sm"></kakao-button>
+        </div>
+      </form>
+      <div class="log" id="form-log"></div>
+    </kakao-card>
+  </div>
+
+  <footer>Attributes: <code>list-data</code>, <code>label</code>, <code>hint</code>, <code>error</code>, <code>value</code>, <code>name</code>, <code>size</code> (<code>sm</code> · <code>md</code> · <code>lg</code>), <code>multiple</code>, <code>full-width</code>, <code>disabled</code>, <code>required</code>, <code>aria-label</code>. Methods: <code>getData()</code>, <code>setData()</code>, <code>focus()</code>, <code>checkValidity()</code>, <code>reportValidity()</code>. Events: <code>input</code>, <code>change</code>, <code>segment-change</code>. Full reference in the header of <code>segmented-control.js</code>.</footer>
+</main>
+
+<script>
+  const view = document.getElementById('demo-view');
+  const log = document.getElementById('log');
+  view.addEventListener('segment-change', (e) => {
+    log.textContent = `segment-change: ${e.detail.previous || '(none)'} → ${e.detail.value} (${e.detail.label})`;
+  });
+
+  const form = document.getElementById('demo-form');
+  const formLog = document.getElementById('form-log');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    formLog.textContent = `FormData: plan=${new FormData(form).get('plan')}`;
+  });
+  form.addEventListener('reset', () => {
+    queueMicrotask(() => {
+      formLog.textContent = `Reset: plan=${new FormData(form).get('plan')}`;
+    });
+  });
+</script>
+</body>
+</html>

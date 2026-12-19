@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>kakao-segmented-control - Construction</title>
+<link rel="stylesheet" href="../../shared/tokens.css" />
+<link rel="stylesheet" href="../../shared/font.css" />
+<link rel="stylesheet" href="../../shared/themes.css" />
+<script src="../../shared/component-api.js"></script>
+<script src="../../shared/page-cloak.js"></script>
+<script src="../../components/theme-switch/theme-switch.js"></script>
+<link rel="stylesheet" href="../../shared/construction.css" />
+<link rel="stylesheet" href="../../shared/vendor/fontawesome/css/subset.css" />
+<link rel="stylesheet" href="../button/button.css" />
+<script src="../button/button.js" defer></script>
+<script src="segmented-control.js" defer></script>
+<script src="../../shared/construction.js" defer></script>
+<script src="../header-bar/header-bar.js" defer></script>
+</head>
+<body>
+<kakao-header-bar>
+  <kakao-theme-switch slot="end"></kakao-theme-switch>
+</kakao-header-bar>
+<main data-construction data-target="segmented-control" data-source="segmented-control.js" data-title="Segmented control">
+  <div class="construction-preview">
+    <figure>
+      <figcaption>Default (md)</figcaption>
+      <kakao-segmented-control label="View" value="board"
+        list-data='[{"value":"list","label":"List"},{"value":"board","label":"Board"},{"value":"grid","label":"Grid"}]'></kakao-segmented-control>
+    </figure>
+    <figure>
+      <figcaption>Small with icons</figcaption>
+      <kakao-segmented-control label="Priority" size="sm" value="medium">
+        <button value="low" data-tone="neutral"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="9.5" width="3" height="4" rx="1" fill="currentColor"/><rect x="6.5" y="6" width="3" height="7.5" rx="1" fill="currentColor" opacity="0.24"/><rect x="11" y="2.5" width="3" height="11" rx="1" fill="currentColor" opacity="0.24"/></svg> Low</button>
+        <button value="medium" data-tone="warning"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="9.5" width="3" height="4" rx="1" fill="currentColor"/><rect x="6.5" y="6" width="3" height="7.5" rx="1" fill="currentColor"/><rect x="11" y="2.5" width="3" height="11" rx="1" fill="currentColor" opacity="0.24"/></svg> Medium</button>
+        <button value="high" data-tone="danger"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="9.5" width="3" height="4" rx="1" fill="currentColor"/><rect x="6.5" y="6" width="3" height="7.5" rx="1" fill="currentColor"/><rect x="11" y="2.5" width="3" height="11" rx="1" fill="currentColor"/></svg> High</button>
+      </kakao-segmented-control>
+    </figure>
+    <figure>
+      <figcaption>Error</figcaption>
+      <kakao-segmented-control label="Required" error="Please select an option."
+        list-data='[{"value":"a","label":"Option A"},{"value":"b","label":"Option B"}]'></kakao-segmented-control>
+    </figure>
+  </div>
+
+  <script type="application/json" class="construction-manifest">
+    [
+      { "property": "--kakao-segmented-control-track-bg", "label": "Track background", "group": "Colour", "type": "color" },
+      { "property": "--kakao-segmented-control-active-bg", "label": "Active pill", "group": "Colour", "type": "color" },
+      { "property": "--kakao-segmented-control-active-shadow", "label": "Active shadow", "group": "Shape", "type": "shadow" },
+      { "property": "--kakao-segmented-control-hover-bg", "label": "Hover fill", "group": "Colour", "type": "color" },
+      { "property": "--kakao-segmented-control-text", "label": "Text", "group": "Colour", "type": "color" },
+      { "property": "--kakao-segmented-control-inactive-text", "label": "Inactive text", "group": "Colour", "type": "color" },
+      { "property": "--kakao-segmented-control-muted", "label": "Muted text", "group": "Colour", "type": "color" },
+      { "property": "--kakao-segmented-control-focus", "label": "Focus", "group": "Colour", "type": "color" },
+      { "property": "--kakao-segmented-control-danger", "label": "Danger", "group": "Colour", "type": "color" },
+      { "property": "--kakao-segmented-control-font", "label": "Font", "group": "Typography", "type": "font" },
+      { "property": "--kakao-segmented-control-label-weight", "label": "Label weight", "group": "Typography", "type": "number" },
+      { "property": "--kakao-segmented-control-label-gap", "label": "Label gap", "group": "Size & spacing", "type": "length" },
+      { "property": "--kakao-segmented-control-height", "label": "Height (md)", "group": "Size & spacing", "type": "length" },
+      { "property": "--kakao-segmented-control-sm-height", "label": "Height (sm)", "group": "Size & spacing", "type": "length" },
+      { "property": "--kakao-segmented-control-lg-height", "label": "Height (lg)", "group": "Size & spacing", "type": "length" },
+      { "property": "--kakao-segmented-control-padding", "label": "Track padding", "group": "Size & spacing", "type": "length" },
+      { "property": "--kakao-segmented-control-gap", "label": "Item gap", "group": "Size & spacing", "type": "length" },
+      { "property": "--kakao-segmented-control-item-padding-x", "label": "Item padding X (md)", "group": "Size & spacing", "type": "length" },
+      { "property": "--kakao-segmented-control-sm-item-padding-x", "label": "Item padding X (sm)", "group": "Size & spacing", "type": "length" },
+      { "property": "--kakao-segmented-control-lg-item-padding-x", "label": "Item padding X (lg)", "group": "Size & spacing", "type": "length" },
+      { "property": "--kakao-segmented-control-radius", "label": "Track radius (md/lg)", "group": "Shape", "type": "radius" },
+      { "property": "--kakao-segmented-control-item-radius", "label": "Item radius (md/lg)", "group": "Shape", "type": "radius" },
+      { "property": "--kakao-segmented-control-sm-radius", "label": "Track radius (sm)", "group": "Shape", "type": "radius" },
+      { "property": "--kakao-segmented-control-sm-item-radius", "label": "Item radius (sm)", "group": "Shape", "type": "radius" },
+      { "property": "--kakao-segmented-control-focus-width", "label": "Focus width", "group": "Size & spacing", "type": "length" },
+      { "property": "--kakao-segmented-control-focus-offset", "label": "Focus offset", "group": "Size & spacing", "type": "length" },
+      { "property": "--kakao-segmented-control-disabled-opacity", "label": "Disabled opacity", "group": "States", "type": "number" },
+      { "property": "--kakao-segmented-control-duration", "label": "Slide duration", "group": "Motion", "type": "duration" },
+      { "property": "--kakao-segmented-control-ease", "label": "Slide easing", "group": "Motion", "type": "text" }
+    ]
+  </script>
+</main>
+</body>
+</html>

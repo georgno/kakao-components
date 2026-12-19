@@ -75,7 +75,7 @@
     "kakao-breadcrumb": ["components/breadcrumb/breadcrumb.js",[],[],[]],
     "kakao-breakdown-bar": ["components/breakdown-bar/breakdown-bar.js",[],[],[]],
     "kakao-button": ["components/button/button.js",["components/button/button.css"],[],["kakao-tooltip"]],
-    "kakao-card": ["components/card/card.js",[],[],[]],
+    "kakao-card": ["components/card/card.js",[],[],["kakao-form"]],
     "kakao-checkbox": ["components/checkbox/checkbox.js",[],[],[]],
     "kakao-chip": ["components/chip/chip.js",[],[],[]],
     "kakao-chip-list": ["components/chip-list/chip-list.js",["components/chip-list/chip-list.css"],[],[]],
@@ -88,6 +88,7 @@
     "kakao-command-palette": ["components/command-palette/command-palette.js",[],[],["kakao-kbd"]],
     "kakao-copy-button": ["components/copy-button/copy-button.js",[],[],[]],
     "kakao-date-input": ["components/date-input/date-input.js",[],[],[]],
+    "kakao-daylight-switch": ["components/daylight-switch/daylight-switch.js",[],["kakao-theme-switch","kakao-menu"],[]],
     "kakao-description-list": ["components/description-list/description-list.js",[],[],[]],
     "kakao-dialog": ["components/dialog/dialog.js",[],[],[]],
     "kakao-empty-state": ["components/empty-state/empty-state.js",[],[],[]],
@@ -96,6 +97,7 @@
     "kakao-file-upload": ["components/file-upload/file-upload.js",[],[],["kakao-button"]],
     "kakao-floating-window": ["components/floating-window/floating-window.js",[],[],[]],
     "kakao-flow": ["components/flow/flow.js",["components/flow/flow.css"],[],[]],
+    "kakao-form": ["components/form/form.js",["components/form/form.css"],["kakao-error-summary"],[]],
     "kakao-grid": ["components/grid/grid.js",["components/grid/grid.css"],[],[]],
     "kakao-grid-view": ["components/grid-view/grid-view.js",["components/grid-view/grid-view.css"],["kakao-table"],["kakao-button","kakao-dialog","kakao-empty-state","kakao-pagination","kakao-select","kakao-skeleton","kakao-text-input"]],
     "kakao-header-bar": ["components/header-bar/header-bar.js",[],[],[]],
@@ -116,6 +118,7 @@
     "kakao-range-slider": ["components/range-slider/range-slider.js",[],[],["kakao-number-input"]],
     "kakao-rating": ["components/rating/rating.js",[],[],[]],
     "kakao-section-header": ["components/section-header/section-header.js",["components/section-header/section-header.css"],[],["kakao-badge"]],
+    "kakao-segmented-control": ["components/segmented-control/segmented-control.js",[],[],[]],
     "kakao-select": ["components/select/select.js",[],[],[]],
     "kakao-settings-group": ["components/settings-group/settings-group.js",[],[],[]],
     "kakao-setting": ["components/settings-group/settings-group.js",[],[],[]],
@@ -139,6 +142,7 @@
     "kakao-toc": ["components/toc/toc.js",[],[],[]],
     "kakao-tooltip": ["components/tooltip/tooltip.js",[],[],[]],
     "kakao-tree-view": ["components/tree-view/tree-view.js",[],[],[]],
+    "kakao-wysiwyg": ["components/wysiwyg/wysiwyg.js",[],[],[]],
   };
   /* @generated:end map */
 

@@ -4,7 +4,7 @@ description: Build web pages with kakao-components (kakao-* web components, plai
 license: MIT
 metadata:
   author: kakao-components
-  version: "1.5"
+  version: "1.6"
 ---
 
 kakao-components: web components for server-rendered pages (PHP, Python, plain HTML). Plain JS, no build step, no framework, light and dark themes. Use it for every UI piece it has; write your own markup only for what CATALOG.md lists nothing for.
@@ -59,7 +59,7 @@ Shell of every page:
 
 Things the library has no component for, and what to use:
 - **Stat tiles** (a label and a big number): `<kakao-grid min="sm">` of `<kakao-card>`, each with `<h3 slot="header">Label</h3><p class="stat">12</p>` and the `.stat` rule from `recipes/dashboard.html` in the page's `<style>`.
-- **A row of buttons** in a form: a plain `<div>` (they wrap with a small gap by themselves).
+- **Forms:** wrap fields in `<kakao-form>` (vertical spacing, trailing `<footer>` actions row with `data-end`, built-in live `<kakao-error-summary>`, `form-submit`, `setErrors()`), or put `form` on `<kakao-card form>`.
 
 Space comes from `kakao-flow` (vertical gaps) and `kakao-grid` (columns that wrap), colours from the `--kakao-color-*` tokens, spacing from `--kakao-space-*`.
 
@@ -70,7 +70,7 @@ Space comes from `kakao-flow` (vertical gaps) and `kakao-grid` (columns that wra
 - JSON configuration goes in `list-data`, never `data`. Escape it in HTML attributes: PHP `htmlspecialchars(json_encode($d), ENT_QUOTES)`, Python `html.escape(json.dumps(d))`, JS `el.setAttribute('list-data', JSON.stringify(d))`.
 - `label` is the accessible name; an icon-only control always gets one.
 - Fields are form-associated (`name`, `value`) and go back to their first value on `form.reset()`.
-- Every action is a `<kakao-button>` (variant primary · secondary · ghost · danger); links in text stay `<a>`.
+- Every action is a `<kakao-button>` (variant primary · secondary · ghost · success · danger); links in text stay `<a>`.
 - No hard-coded colours, no margins between blocks (use kakao-flow), no CSS for things a component already draws.
 - Text in sentence case, never uppercase. No thick coloured stripe on one side of a box; use a tint, a full thin border or weight.
 - Events have no `kakao-` prefix (`tab-change`, `sheet-open`), except the button's: `kakao-button-action`. `api.js` lists each tag's events. Overlays (dialog, aside-sheet, popover, …) use `open()` / `close()`; a change event's detail has the earlier value as `previous`.
@@ -108,6 +108,9 @@ node tools/vendor.js ../myproject/web/kakao toast tabs  # only these and what th
 - A pile of photos is `<kakao-stack direction="end">` of `kakao-image`; inside a speech bubble's `slot="attachments"` it fans out to the bubble's width by itself.
 - `kakao-breakdown-bar`: proportional multi-part slices in one bar (`list-data` or `.items`); add `interactive` for clickable selection (`selected`, cancelable `segment-select`) and `max` when showing remaining capacity on the track.
 - `kakao-floating-window`: non-modal draggable utility panel (`open`, `close()`, `toggle()`); use `persist="key"` to remember `{ x, y }` (and `{ width, height }` with `resizable`) in `localStorage`, `minimizable` for title-bar collapse, and `placement` for the first-open corner.
+- `kakao-segmented-control`: compact 2–5 option picker (single with sliding pill, or `multiple` toggles); use `list-data` JSON or direct `<button value="…">` children with inline `<svg>` icons and `data-tone`.
+- `kakao-toast`: automatically nudges beside an open `<kakao-aside-menu>` or side `<kakao-aside-sheet>` on its edge, keeps a `2rem` hover cushion while fanned out, and shows a built-in **Clear all** ghost button for 2+ toasts (`KakaoToast.clear()`).
+- `kakao-header-bar`: `title-position` (`start` default · `center` · `end`) places the default slot beside `slot="start"`; `nav-position` (`center` default · `start` · `end`) moves `slot="nav"`.
 - `kakao/tools/` holds the checkers (`api.js`, `style-check.js`, `visual-check.js`): run them from the project, as `node kakao/tools/…`. visual-check needs Playwright, which is not vendored.
 
 ## Before you finish

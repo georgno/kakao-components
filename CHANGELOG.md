@@ -12,6 +12,10 @@ upgrade is safe; the entries below them give the detail.
 
 ## [Unreleased]
 
+**Upgrade:** none.
+
+## [0.18.0] - 2026-12-19
+
 **Upgrade:**
 - Required fields now draw a red asterisk after their label by themselves: drop an asterisk
   your labels already carry (`label="Name *"`), or it shows twice.
@@ -20,6 +24,46 @@ upgrade is safe; the entries below them give the detail.
   set `outline` back in that rule.
 
 ### Added
+- `<kakao-button variant="success">` and `--kakao-color-success-hover` / `--kakao-color-on-success`
+  tokens across all seven themes and `<kakao-daylight-switch>` (4.5:1 WCAG AA checked), plus card
+  glow and glass skin support.
+- `<kakao-segmented-control>`: a form-associated Shadow DOM segmented picker (`segmented-control.js`,
+  zero dependencies) for two to five mutually exclusive choices (with an animated sliding active
+  pill and roving arrow-key navigation) or independent toggles with `multiple`. Accepts options via
+  `list-data` JSON or direct `<button value>` children (supporting inline `<svg>` icons and
+  per-icon semantic `data-tone` colours), and matches `sm` / `md` / `lg` sibling field heights.
+- `<kakao-form>`: a light-DOM form wrapper (`form.js` + `form.css`, requires `error-summary`) that
+  enhances an existing `<form>` (e.g. Yii2 `ActiveForm`) or wraps its children in one, giving
+  consistent vertical field spacing, a trailing `<footer>` actions row (`data-end` pushes primary
+  buttons to the end), a built-in `<kakao-error-summary live>` placed in the footer beside the
+  submit button by default (overridden by any author-placed `<kakao-error-summary>` or `no-summary`),
+  `values` / `formData` / `dirty` (`form-dirty-change`), `setErrors()` / `clearErrors()`,
+  `markClean()` and a cancelable validated `form-submit` event.
+- `<kakao-card form>`: boolean attribute (with forwarded `action`, `method`, `enctype`, `target`,
+  `name`, `novalidate`, `autocomplete`, `no-summary`) that auto-wraps the card in a light-DOM
+  `<kakao-form>` (when loaded) or a plain `<form>`, keeping header, body fields, footer submit
+  buttons, glow and corner-fit working together (`card.form` returns the enclosing `<form>`).
+- `<kakao-daylight-switch>`: a split-button theme switch whose colours follow the daylight. In auto
+  mode every `--kakao-color-*` role is blended in OKLab between four anchor themes on the sun's
+  elevation (dark at −12° and below, umber at −4°, beige at +2°, light at +10° and above), read from
+  the page's own theme CSS, recomputed about once a minute and written inline on `<html>`; every
+  pair `tools/check-themes.js` checks passes at every elevation (foregrounds are adjusted in
+  lightness only). The sun is computed in the browser (NOAA, no network), for the location the
+  visitor shares from the menu (rounded, stored), `latitude` / `longitude`, else an estimate from
+  the time zone. `phases` remaps the anchors, `blend="off"` snaps between the four themes. The main
+  button cycles auto and the themes; the chevron opens a `<kakao-menu>` with today's sunrise and
+  sunset, the mode, the themes and the location. Events `phase-change`, `auto-change`,
+  `location-change`; static `sunTimes()`, `phaseAt()`, `colorsAt()`, `estimateLocation()`.
+  Requires `theme-switch.js` and `menu.js`.
+- `tools/check-themes.js` can be required: it exports its pair list (`PAIRS`) and contrast helpers.
+- `<kakao-wysiwyg>`: a form-associated split-view editor with a built-in toolbar (including a
+  Markdown conversion toggle and `slot="toolbar"` for custom tools) pairing a native auto-growing
+  text field on the left with a 12-column responsive rendered grid on the right (`layout="auto" |
+  "stacked"`, `markdown`, `no-toolbar`). Editing a rendered widget or Markdown task checkbox
+  live-reflects into the matching source line, and editing a source line updates the rendered side;
+  scripts control blocks via `blocks`, `insertBlock()`, `replaceBlock()`, `replaceText()`,
+  `updateBlock()`, `removeBlock()`, `revertBlock()` and `applyOperations()` (including repeatable
+  `add-action` "new entry" blocks), with optional `idle-delay` debouncing (`wysiwyg-idle`).
 - Form fields mark themselves after a failed check. When a submit, `checkValidity()` or an
   error summary finds a field invalid, the field turns red, shows the browser's message under
   it and gets the read-only `invalid` attribute (with `aria-invalid` and the message in its
@@ -58,6 +102,33 @@ upgrade is safe; the entries below them give the detail.
 - Visual check: a spacing check flags cards stacked with less than 8px between them.
 
 ### Changed
+- `<kakao-toast>` / `<kakao-stack>`: corner stacks now detect open non-contained side
+  `<kakao-aside-sheet>` panels (via `sheet-open` / `sheet-close` / `sheet-closed`, bubbling DOM
+  fallback and an initial mount scan) and nudge cleanly outside the sheet when viewport room allows;
+  expanded stacks keep a click-through `2rem` hover cushion (`--kakao-stack-hover-pad` /
+  `--kakao-toast-hover-pad`), and `<kakao-toast>` shows a built-in **Clear all** ghost button above
+  the top toast (below for top corners) whenever 2+ toasts are fanned out (`clear-all-label`,
+  `no-clear-all`, `clear()`, `KakaoToast.clear()`).
+- `<kakao-aside-sheet>`: `sheet-open` detail now includes physical `edge`, rendered panel `width`
+  and `contained`.
+- `<kakao-header-bar>`: added `title-position` (`start` default · `center` · `end`) and
+  `nav-position` (`center` default · `start` · `end`) so the default (title) slot now sits
+  left-bounded right beside `slot="start"` (e.g. the logo) by default, and both slots can be
+  positioned in any region; empty centre regions collapse to two columns cleanly.
+- `<kakao-error-summary>`: each row now shows the error message on top with its clickable field
+  links directly underneath in a smaller font (`0.82em`); when multiple required fields share the
+  same empty-field message, the row pluralises to `KakaoErrorSummary.texts.requiredPlural`
+  (`"Please fill out these fields."`, keeping non-English browser messages untouched unless
+  `texts.requiredPlural` is customised).
+- Input field validation / error messages (`error` and `invalid`) now pop up as a danger-coloured
+  corner badge inside the bottom-left corner of the field box (shifting the input text up to keep
+  the field's height steady instead of pushing the form below it). Text input, textarea, password
+  input, select, combobox, date input, time input, tag input and number input.
+- `<kakao-toc>`: clicking an entry (or calling `scrollToId()`) more than eight viewports away jumps
+  straight there instead of smooth-scrolling across the page; nearby entries still scroll smoothly
+  (and any re-aim after an instant jump stays instant). Jumps and scrollspy now also honour each
+  heading's CSS `scroll-margin-top` (falling back to 16px when unset) and land directly on generated
+  `#id` hashes on initial page load.
 - Field focus is a soft halo instead of the outline ring: the border keeps its width and turns the
   focus colour (danger on an error), with a 2px halo of that colour around the box and no gap.
   Text input, textarea, password input, select (trigger and search), combobox, tag input, date
@@ -82,6 +153,18 @@ upgrade is safe; the entries below them give the detail.
   open upwards when there is no room below, and follow their field while the page scrolls.
 
 ### Site only
+- Site header bar (`data-site-bar`): now shared across every page on the site, including all
+  component `demo.html` and `construction.html` pages (upgraded by `shared/site-nav.js` with
+  root-relative links and lazy Settings dialog dependencies), using `nav-position="start"` with
+  Style guide, Main variables and Changelog right-aligned beside the end tools.
+- Issue triage (`issue-triage.html`): Status and Priority filters and triage controls now use
+  `<kakao-segmented-control>` with colour-coded icons; the detail sheet uses explicit draft saving
+  with a pending-changes `from → to` `<kakao-alert>` and a full-width green `variant="success"`
+  **Save changes** button, moving Delete to the top metadata row and dropping the redundant Close
+  button.
+- Onboarding (`onboarding.html`), Kitchen sink (`kitchen-sink.html`) and recipes
+  (`recipes/form.html`, `recipes/list-detail.html`): updated to use `<kakao-form>`,
+  `<kakao-segmented-control>`, and `<kakao-button variant="success">`.
 - Text input demo: a focus ring card that sets the soft halo beside the old outline ring and five
   other variants (inset, ink, tint, lift, underline), each page CSS on the fields' `field` part,
   with a picker that tries one on every field type.

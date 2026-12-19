@@ -30,6 +30,14 @@
   }
 
   /* Filter strip */
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+  }
+  .filter-row > kakao-text-input { flex: 1 1 13rem; min-width: 0; }
+  .filter-row > kakao-segmented-control { flex: 0 0 auto; max-width: 100%; }
   .filter-chips {
     display: flex;
     flex-wrap: wrap;
@@ -119,6 +127,14 @@
     align-items: center;
     gap: 0.45rem;
   }
+  .detail-delete-btn {
+    margin-inline-start: auto;
+  }
+  .detail-delete-btn .kakao-button-inner:hover,
+  .detail-delete-btn .kakao-button-inner:focus-visible {
+    color: var(--kakao-color-danger);
+    background: color-mix(in srgb, var(--kakao-color-danger) 10%, transparent);
+  }
   .detail-desc {
     margin: 0;
     color: var(--kakao-color-text-soft);
@@ -140,12 +156,44 @@
   }
   .sheet-footer {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    flex-direction: column;
+    align-items: stretch;
     gap: 0.5rem;
     width: 100%;
   }
-  .sheet-footer-spacer { flex: 1; }
+  .sheet-save-btn,
+  .sheet-save-btn .kakao-button-inner,
+  .sheet-discard-btn,
+  .sheet-discard-btn .kakao-button-inner {
+    width: 100%;
+  }
+  .detail-changes-alert {
+    width: 100%;
+    --kakao-alert-padding-y: 0.5rem;
+    --kakao-alert-padding-x: 0.7rem;
+    --kakao-alert-gap: 0.5rem;
+    --kakao-alert-font-size: 0.8rem;
+    --kakao-alert-icon-size: 0.95rem;
+  }
+  .detail-changes-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .detail-changes-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem;
+    line-height: 1.35;
+  }
+  .detail-changes-field { font-weight: 600; color: var(--kakao-color-text); }
+  .detail-changes-from { color: var(--kakao-color-muted); text-decoration: line-through; }
+  .detail-changes-arrow { color: var(--kakao-color-muted); }
+  .detail-changes-to { font-weight: 600; color: var(--kakao-color-text); }
   .dialog-footer {
     display: flex;
     flex-wrap: wrap;
@@ -159,15 +207,16 @@
     justify-content: space-between;
     gap: 0.75rem 1rem;
   }
-  .segment-field {
+  .switch-field {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.4rem;
+    gap: 6px;
   }
-  .segment-field-label {
-    font-size: 0.875rem;
-    font-weight: 500;
+  .switch-field-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.4;
     color: var(--kakao-color-text);
   }
   .switch-align {
@@ -178,7 +227,7 @@
 </style>
 </head>
 <body>
-<kakao-header-bar nav-label="Pages" data-site-bar>
+<kakao-header-bar nav-label="Pages" nav-position="start" data-site-bar>
   <!-- The site's bar, the same on every top-level page (shared/site-shell.css).
        The kitchen sink puts its section menu in the start slot. -->
   <a slot="nav" href="index.html" data-text="Home">Home</a>
@@ -239,23 +288,23 @@
             </kakao-button>
           </kakao-section-header>
 
-          <kakao-grid min="sm" gap="sm">
+          <div class="filter-row">
             <kakao-text-input id="filter-search" label="Search" type="search" size="sm" clearable placeholder="Title, #id, component or reporter…">
               <svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
             </kakao-text-input>
-            <kakao-select id="filter-status" label="Status" size="sm" value="all" list-data='[
-              {"value": "all", "label": "All statuses"},
-              {"value": "open", "label": "Open"},
-              {"value": "in-progress", "label": "In progress"},
-              {"value": "closed", "label": "Closed"}
-            ]'></kakao-select>
-            <kakao-select id="filter-priority" label="Priority" size="sm" value="all" list-data='[
-              {"value": "all", "label": "All priorities"},
-              {"value": "high", "label": "High"},
-              {"value": "medium", "label": "Medium"},
-              {"value": "low", "label": "Low"}
-            ]'></kakao-select>
-          </kakao-grid>
+            <kakao-segmented-control id="filter-status" label="Status" size="sm" value="all">
+              <button value="all">All</button>
+              <button value="open" data-tone="ink"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg> Open</button>
+              <button value="in-progress" data-tone="primary"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.6"/><path d="M8 4.2a3.8 3.8 0 0 1 0 7.6Z" fill="currentColor"/></svg> In progress</button>
+              <button value="closed" data-tone="success"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M5.6 8.2l1.6 1.6 3.3-3.5"/></svg> Closed</button>
+            </kakao-segmented-control>
+            <kakao-segmented-control id="filter-priority" label="Priority" size="sm" value="all">
+              <button value="all">All</button>
+              <button value="low" data-tone="neutral"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="9.5" width="3" height="4" rx="1" fill="currentColor"/><rect x="6.5" y="6" width="3" height="7.5" rx="1" fill="currentColor" opacity="0.24"/><rect x="11" y="2.5" width="3" height="11" rx="1" fill="currentColor" opacity="0.24"/></svg> Low</button>
+              <button value="medium" data-tone="warning"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="9.5" width="3" height="4" rx="1" fill="currentColor"/><rect x="6.5" y="6" width="3" height="7.5" rx="1" fill="currentColor"/><rect x="11" y="2.5" width="3" height="11" rx="1" fill="currentColor" opacity="0.24"/></svg> Medium</button>
+              <button value="high" data-tone="danger"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="9.5" width="3" height="4" rx="1" fill="currentColor"/><rect x="6.5" y="6" width="3" height="7.5" rx="1" fill="currentColor"/><rect x="11" y="2.5" width="3" height="11" rx="1" fill="currentColor"/></svg> High</button>
+            </kakao-segmented-control>
+          </div>
 
           <div class="filter-chips">
             <span class="filter-label">Labels</span>
@@ -298,6 +347,7 @@
       <kakao-badge id="detail-status-badge">Open</kakao-badge>
       <span id="detail-priority-indicator"></span>
       <kakao-badge id="detail-private-badge" tone="neutral" hidden>Private</kakao-badge>
+      <kakao-button id="detail-delete" class="detail-delete-btn" label="Delete" variant="ghost" size="sm"></kakao-button>
     </div>
     <p id="detail-description" class="detail-desc"></p>
     <kakao-description-list id="detail-facts" dividers size="sm"></kakao-description-list>
@@ -305,18 +355,16 @@
     <section>
       <kakao-flow gap="sm">
         <kakao-section-header heading="Triage" level="3"></kakao-section-header>
-        <kakao-grid gap="sm" style="--kakao-grid-min: 9.5rem">
-          <kakao-select id="detail-status" label="Status" size="sm" list-data='[
-            {"value": "open", "label": "Open"},
-            {"value": "in-progress", "label": "In progress"},
-            {"value": "closed", "label": "Closed"}
-          ]'></kakao-select>
-          <kakao-select id="detail-priority" label="Priority" size="sm" list-data='[
-            {"value": "high", "label": "High"},
-            {"value": "medium", "label": "Medium"},
-            {"value": "low", "label": "Low"}
-          ]'></kakao-select>
-        </kakao-grid>
+        <kakao-segmented-control id="detail-status" label="Status" size="sm" full-width>
+          <button value="open" data-tone="ink"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg> Open</button>
+          <button value="in-progress" data-tone="primary"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.6"/><path d="M8 4.2a3.8 3.8 0 0 1 0 7.6Z" fill="currentColor"/></svg> In progress</button>
+          <button value="closed" data-tone="success"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M5.6 8.2l1.6 1.6 3.3-3.5"/></svg> Closed</button>
+        </kakao-segmented-control>
+        <kakao-segmented-control id="detail-priority" label="Priority" size="sm" full-width>
+          <button value="low" data-tone="neutral"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="9.5" width="3" height="4" rx="1" fill="currentColor"/><rect x="6.5" y="6" width="3" height="7.5" rx="1" fill="currentColor" opacity="0.24"/><rect x="11" y="2.5" width="3" height="11" rx="1" fill="currentColor" opacity="0.24"/></svg> Low</button>
+          <button value="medium" data-tone="warning"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="9.5" width="3" height="4" rx="1" fill="currentColor"/><rect x="6.5" y="6" width="3" height="7.5" rx="1" fill="currentColor"/><rect x="11" y="2.5" width="3" height="11" rx="1" fill="currentColor" opacity="0.24"/></svg> Medium</button>
+          <button value="high" data-tone="danger"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="9.5" width="3" height="4" rx="1" fill="currentColor"/><rect x="6.5" y="6" width="3" height="7.5" rx="1" fill="currentColor"/><rect x="11" y="2.5" width="3" height="11" rx="1" fill="currentColor"/></svg> High</button>
+        </kakao-segmented-control>
         <kakao-select id="detail-assignee" label="Assignee" size="sm" list-data='[
           {"value": "unassigned", "label": "Unassigned"},
           {"value": "Ada Lovelace", "label": "Ada Lovelace"},
@@ -345,10 +393,11 @@
     </section>
   </kakao-flow>
   <div slot="footer" class="sheet-footer">
-    <kakao-button id="detail-delete" label="Delete" variant="ghost"></kakao-button>
-    <span class="sheet-footer-spacer"></span>
-    <kakao-button label="Close" variant="secondary" data-close="close"></kakao-button>
-    <kakao-button id="detail-toggle-close" label="Close issue"></kakao-button>
+    <kakao-alert id="detail-changes-alert" class="detail-changes-alert" tone="info" duration="0" hidden>
+      <ul id="detail-changes-list" class="detail-changes-list"></ul>
+    </kakao-alert>
+    <kakao-button id="detail-save" class="sheet-save-btn" label="Save changes" variant="success" disabled></kakao-button>
+    <kakao-button id="detail-discard" class="sheet-discard-btn" label="Discard changes" variant="ghost" size="sm" hidden></kakao-button>
   </div>
 </kakao-aside-sheet>
 
@@ -359,16 +408,13 @@
     <kakao-flow>
       <kakao-error-summary id="new-issue-errors" for="new-issue-form" heading-level="3" live></kakao-error-summary>
       <div class="dialog-top-row">
-        <div class="segment-field">
-          <span class="segment-field-label" id="new-priority-label">Priority</span>
-          <div class="kakao-button-segment" id="new-priority" role="group" aria-labelledby="new-priority-label">
-            <kakao-button label="Low" value="low" variant="secondary" toggle></kakao-button>
-            <kakao-button label="Medium" value="medium" variant="secondary" toggle pressed></kakao-button>
-            <kakao-button label="High" value="high" variant="secondary" toggle></kakao-button>
-          </div>
-        </div>
-        <div class="segment-field">
-          <span class="segment-field-label" aria-hidden="true">Visibility</span>
+        <kakao-segmented-control id="new-priority" name="priority" label="Priority" value="medium">
+          <button value="low" data-tone="neutral"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="9.5" width="3" height="4" rx="1" fill="currentColor"/><rect x="6.5" y="6" width="3" height="7.5" rx="1" fill="currentColor" opacity="0.24"/><rect x="11" y="2.5" width="3" height="11" rx="1" fill="currentColor" opacity="0.24"/></svg> Low</button>
+          <button value="medium" data-tone="warning"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="9.5" width="3" height="4" rx="1" fill="currentColor"/><rect x="6.5" y="6" width="3" height="7.5" rx="1" fill="currentColor"/><rect x="11" y="2.5" width="3" height="11" rx="1" fill="currentColor" opacity="0.24"/></svg> Medium</button>
+          <button value="high" data-tone="danger"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="9.5" width="3" height="4" rx="1" fill="currentColor"/><rect x="6.5" y="6" width="3" height="7.5" rx="1" fill="currentColor"/><rect x="11" y="2.5" width="3" height="11" rx="1" fill="currentColor"/></svg> High</button>
+        </kakao-segmented-control>
+        <div class="switch-field">
+          <span class="switch-field-label" aria-hidden="true">Visibility</span>
           <div class="switch-align">
             <kakao-switch-group id="new-private" label="Visibility" color-labels list-data='[{"name":"private","label":"Private","checked":false}]'></kakao-switch-group>
           </div>
@@ -633,6 +679,7 @@
       let issues = cloneInitial();
       let nextId = 109;
       let activeIssueId = null;
+      let detailDraft = null;
       let pendingDeleteIds = [];
       let syncingDetail = false;
       const filters = { search: '', status: 'all', priority: 'all', labels: new Set() };
@@ -680,7 +727,10 @@
       const commentForm = document.getElementById('comment-form');
       const commentInput = document.getElementById('comment-input');
       const detailDelete = document.getElementById('detail-delete');
-      const detailToggleClose = document.getElementById('detail-toggle-close');
+      const detailDiscard = document.getElementById('detail-discard');
+      const detailSave = document.getElementById('detail-save');
+      const detailChangesAlert = document.getElementById('detail-changes-alert');
+      const detailChangesList = document.getElementById('detail-changes-list');
 
       const newIssueBtn = document.getElementById('new-issue-btn');
       const newIssueDialog = document.getElementById('new-issue-dialog');
@@ -930,9 +980,72 @@
         },
       ];
 
-      function renderDetail(issue) {
-        syncingDetail = true;
-        activeIssueId = issue.id;
+      const assigneeLabel = (val) => (!val || val === 'unassigned' ? 'Unassigned' : val);
+
+      function computeDetailChanges(issue, draft) {
+        if (!issue || !draft) return [];
+        const changes = [];
+        if (draft.status !== issue.status) {
+          changes.push({
+            field: 'Status',
+            from: STATUS_META[issue.status].label,
+            to: STATUS_META[draft.status].label,
+          });
+        }
+        if (draft.priority !== issue.priority) {
+          changes.push({
+            field: 'Priority',
+            from: PRIORITY_META[issue.priority].label,
+            to: PRIORITY_META[draft.priority].label,
+          });
+        }
+        const savedAssignee = issue.assignee || 'unassigned';
+        if (draft.assignee !== savedAssignee) {
+          changes.push({
+            field: 'Assignee',
+            from: assigneeLabel(savedAssignee),
+            to: assigneeLabel(draft.assignee),
+          });
+        }
+        const sameLabels = issue.labels.length === draft.labels.length
+          && issue.labels.every((l, i) => l === draft.labels[i]);
+        if (!sameLabels) {
+          changes.push({
+            field: 'Labels',
+            from: issue.labels.length ? issue.labels.join(', ') : 'None',
+            to: draft.labels.length ? draft.labels.join(', ') : 'None',
+          });
+        }
+        return changes;
+      }
+
+      function renderDetailChanges() {
+        const issue = activeIssueId ? findIssue(activeIssueId) : null;
+        const changes = computeDetailChanges(issue, detailDraft);
+        const dirty = changes.length > 0;
+        detailSave.toggleAttribute('disabled', !dirty);
+        detailDiscard.hidden = !dirty;
+        if (!dirty) {
+          detailChangesAlert.hidden = true;
+          detailChangesList.replaceChildren();
+          return;
+        }
+        detailChangesList.replaceChildren(
+          ...changes.map((c) => {
+            const li = el('li');
+            li.append(
+              el('span', `${c.field}:`, { class: 'detail-changes-field' }),
+              el('span', c.from, { class: 'detail-changes-from' }),
+              el('span', '→', { class: 'detail-changes-arrow', 'aria-hidden': 'true' }),
+              el('span', c.to, { class: 'detail-changes-to' })
+            );
+            return li;
+          })
+        );
+        detailChangesAlert.hidden = false;
+      }
+
+      function renderDetailHeader(issue) {
         detailHeading.textContent = issue.title;
         detailId.textContent = `#${issue.id}`;
 
@@ -960,14 +1073,25 @@
           el('dt', 'Created'), el('dd', issue.created),
           el('dt', 'Updated'), el('dd', issue.updatedLabel)
         );
+      }
 
-        detailStatus.value = issue.status;
-        detailPriority.value = issue.priority;
-        detailAssignee.value = issue.assignee || 'unassigned';
-        detailLabels.values = issue.labels.slice();
+      function renderDetail(issue) {
+        syncingDetail = true;
+        activeIssueId = issue.id;
+        detailDraft = {
+          status: issue.status,
+          priority: issue.priority,
+          assignee: issue.assignee || 'unassigned',
+          labels: issue.labels.slice(),
+        };
+        renderDetailHeader(issue);
 
-        detailToggleClose.setAttribute('label', issue.status === 'closed' ? 'Reopen issue' : 'Close issue');
+        detailStatus.value = detailDraft.status;
+        detailPriority.value = detailDraft.priority;
+        detailAssignee.value = detailDraft.assignee;
+        detailLabels.values = detailDraft.labels.slice();
 
+        renderDetailChanges();
         renderComments(issue);
         syncingDetail = false;
       }
@@ -999,7 +1123,7 @@
         const issue = findIssue(id);
         if (!issue) return;
         renderDetail(issue);
-        detailSheet.show();
+        detailSheet.open();
       }
 
       function clearFilters() {
@@ -1027,17 +1151,6 @@
         confirmDeleteDialog.open();
       }
 
-      function setNewPriority(val) {
-        newPriority.querySelectorAll('kakao-button').forEach((b) => {
-          b.toggleAttribute('pressed', b.getAttribute('value') === val);
-        });
-      }
-
-      function getNewPriority() {
-        const active = newPriority.querySelector('kakao-button[pressed]');
-        return (active && active.getAttribute('value')) || 'medium';
-      }
-
       function openNewIssueDialog() {
         newIssueForm.reset();
         newTitle.value = '';
@@ -1045,7 +1158,7 @@
         newComponent.value = '';
         newDescription.value = '';
         newDescription.removeAttribute('error');
-        setNewPriority('medium');
+        newPriority.value = 'medium';
         newPrivate.setChecked(0, false);
         newAssignee.value = 'unassigned';
         newLabels.values = ['bug'];
@@ -1085,11 +1198,11 @@
         filters.search = '';
         renderAll();
       });
-      filterStatus.addEventListener('select-change', (e) => {
+      filterStatus.addEventListener('segment-change', (e) => {
         filters.status = e.detail.value || 'all';
         renderAll();
       });
-      filterPriority.addEventListener('select-change', (e) => {
+      filterPriority.addEventListener('segment-change', (e) => {
         filters.priority = e.detail.value || 'all';
         renderAll();
       });
@@ -1175,70 +1288,54 @@
         requestDelete(table.selected);
       });
 
-      // Detail sheet live editing
-      detailStatus.addEventListener('select-change', (e) => {
-        if (syncingDetail || !activeIssueId) return;
-        const issue = findIssue(activeIssueId);
-        if (!issue) return;
-        const stamp = nowStamp();
-        issue.status = e.detail.value;
-        issue.updatedLabel = stamp.label;
-        issue.updatedSort = stamp.sort;
-        renderDetail(issue);
-        renderAll();
-        KakaoToast.show({ tone: 'info', message: `#${issue.id} status set to ${STATUS_META[issue.status].label}.` });
+      // Detail sheet draft editing (explicit save via footer Save button)
+      detailStatus.addEventListener('segment-change', (e) => {
+        if (syncingDetail || !activeIssueId || !detailDraft) return;
+        if (!e.detail.value) return;
+        detailDraft.status = e.detail.value;
+        renderDetailChanges();
       });
-      detailPriority.addEventListener('select-change', (e) => {
-        if (syncingDetail || !activeIssueId) return;
-        const issue = findIssue(activeIssueId);
-        if (!issue) return;
-        const stamp = nowStamp();
-        issue.priority = e.detail.value;
-        issue.updatedLabel = stamp.label;
-        issue.updatedSort = stamp.sort;
-        renderDetail(issue);
-        renderAll();
-        KakaoToast.show({ tone: 'info', message: `#${issue.id} priority set to ${PRIORITY_META[issue.priority].label}.` });
+      detailPriority.addEventListener('segment-change', (e) => {
+        if (syncingDetail || !activeIssueId || !detailDraft) return;
+        if (!e.detail.value) return;
+        detailDraft.priority = e.detail.value;
+        renderDetailChanges();
       });
       detailAssignee.addEventListener('select-change', (e) => {
-        if (syncingDetail || !activeIssueId) return;
-        const issue = findIssue(activeIssueId);
-        if (!issue) return;
-        const stamp = nowStamp();
-        issue.assignee = e.detail.value || 'unassigned';
-        issue.updatedLabel = stamp.label;
-        issue.updatedSort = stamp.sort;
-        renderDetail(issue);
-        renderAll();
-        const who = issue.assignee === 'unassigned' ? 'Unassigned' : issue.assignee;
-        KakaoToast.show({ tone: 'info', message: `#${issue.id} assigned to ${who}.` });
+        if (syncingDetail || !activeIssueId || !detailDraft) return;
+        detailDraft.assignee = e.detail.value || 'unassigned';
+        renderDetailChanges();
       });
       detailLabels.addEventListener('change', () => {
-        if (syncingDetail || !activeIssueId) return;
-        const issue = findIssue(activeIssueId);
-        if (!issue) return;
-        const stamp = nowStamp();
-        issue.labels = detailLabels.values.slice();
-        issue.updatedLabel = stamp.label;
-        issue.updatedSort = stamp.sort;
-        renderAll();
+        if (syncingDetail || !activeIssueId || !detailDraft) return;
+        detailDraft.labels = detailLabels.values.slice();
+        renderDetailChanges();
       });
 
-      detailToggleClose.addEventListener('kakao-button-action', () => {
-        if (!activeIssueId) return;
+      detailSave.addEventListener('kakao-button-action', () => {
+        if (!activeIssueId || !detailDraft) return;
         const issue = findIssue(activeIssueId);
         if (!issue) return;
+        const changes = computeDetailChanges(issue, detailDraft);
+        if (!changes.length) return;
         const stamp = nowStamp();
-        const closing = issue.status !== 'closed';
-        issue.status = closing ? 'closed' : 'open';
+        issue.status = detailDraft.status;
+        issue.priority = detailDraft.priority;
+        issue.assignee = detailDraft.assignee;
+        issue.labels = detailDraft.labels.slice();
         issue.updatedLabel = stamp.label;
         issue.updatedSort = stamp.sort;
         renderDetail(issue);
         renderAll();
-        KakaoToast.show({
-          tone: closing ? 'success' : 'info',
-          message: closing ? `Issue #${issue.id} closed.` : `Issue #${issue.id} reopened.`,
-        });
+        const summary = changes.length === 1
+          ? `${changes[0].field}: ${changes[0].from} → ${changes[0].to}`
+          : `${changes.length} changes saved`;
+        KakaoToast.show({ tone: 'success', message: `#${issue.id} updated (${summary}).` });
+      });
+      detailDiscard.addEventListener('kakao-button-action', () => {
+        if (!activeIssueId) return;
+        const issue = findIssue(activeIssueId);
+        if (issue) renderDetail(issue);
       });
       detailDelete.addEventListener('kakao-button-action', () => {
         if (!activeIssueId) return;
@@ -1266,8 +1363,8 @@
         issue.updatedLabel = stamp.label;
         issue.updatedSort = stamp.sort;
         commentInput.value = '';
+        renderDetailHeader(issue);
         renderComments(issue);
-        renderDetail(issue);
         renderAll();
         KakaoToast.show({ tone: 'success', message: `Note added to #${issue.id}.` });
       });
@@ -1276,9 +1373,6 @@
       });
 
       // New issue dialog
-      newPriority.addEventListener('kakao-button-action', (e) => {
-        setNewPriority(e.target.getAttribute('value'));
-      });
       newIssueBtn.addEventListener('kakao-button-action', openNewIssueDialog);
       newIssueSubmit.addEventListener('kakao-button-action', () => {
         newIssueForm.requestSubmit();
@@ -1300,7 +1394,7 @@
           title,
           description,
           status: 'open',
-          priority: getNewPriority(),
+          priority: newPriority.value || 'medium',
           isPrivate: Boolean(newPrivate.getData()[0] && newPrivate.getData()[0].checked),
           assignee: newAssignee.value || 'unassigned',
           reporter: 'You',
@@ -1338,7 +1432,8 @@
         issues = issues.filter((item) => !removeSet.has(item.id));
         if (activeIssueId && removeSet.has(activeIssueId)) {
           activeIssueId = null;
-          detailSheet.hide('deleted');
+          detailDraft = null;
+          detailSheet.close('deleted');
         }
         table.clearSelection();
         pendingDeleteIds = [];
@@ -1363,7 +1458,7 @@
           nextId = 109;
           clearFilters();
           table.clearSelection();
-          if (detailSheet.isOpen) detailSheet.hide('restore');
+          if (detailSheet.isOpen) detailSheet.close('restore');
           KakaoToast.show({ tone: 'info', message: 'Sample inbox restored.' });
         } else if (id === 'filter:all') {
           filters.status = 'all';

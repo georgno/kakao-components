@@ -23,25 +23,15 @@
   .step-intro { margin: 0; color: var(--kakao-color-text-soft); }
   .fine-print { margin: 0; font-size: 0.82rem; color: var(--kakao-color-muted); }
 
-  /* The wizard's own buttons: Back at the start, the way forward at the end. */
-  .wizard-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--kakao-space-y);
-    padding-top: var(--kakao-space-y);
-  }
-  .wizard-actions .wizard-forward { margin-inline-start: auto; display: flex; flex-wrap: wrap; gap: var(--kakao-space-y); }
-
   /* The finished screen: no library block for "it worked" (empty-state is for missing content). */
   .wizard-done { text-align: center; padding-block: var(--kakao-space-gap); }
   .wizard-done h2 { margin: 0; font-size: 1.35rem; }
   .wizard-done p { margin: 0 auto; max-width: 42ch; color: var(--kakao-color-text-soft); }
-  .wizard-done .wizard-actions { justify-content: center; }
+  .wizard-done .wizard-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--kakao-space-y); padding-top: var(--kakao-space-y); }
 </style>
 </head>
 <body>
-<kakao-header-bar nav-label="Pages" data-site-bar>
+<kakao-header-bar nav-label="Pages" nav-position="start" data-site-bar>
   <!-- The site's bar, the same on every top-level page (shared/site-shell.css). -->
   <a slot="nav" href="index.html" data-text="Home">Home</a>
   <a slot="nav" href="components.html" data-text="Components">Components</a>
@@ -74,188 +64,160 @@
         {"value": "review", "label": "Review", "description": "Check and create"}
       ]'></kakao-stepper>
 
-      <!-- Step 1. One form per step: the error summary checks only the step on screen. It wraps
-           the buttons, so it opens next to the one that was pressed. -->
+      <!-- Step 1. One <kakao-form> per step: its built-in error summary opens in
+           the footer beside the Continue button. -->
       <kakao-card data-step="account">
         <h2 slot="header" tabindex="-1">Your account</h2>
-        <form id="form-account" novalidate>
-          <kakao-flow>
-            <p class="step-intro">You sign in with this email. We never show it to anyone outside your workspace.</p>
-            <kakao-text-input label="Full name" name="name" autocomplete="name" required></kakao-text-input>
-            <kakao-text-input label="Work email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></kakao-text-input>
-            <kakao-password-input label="Password" name="password" requirements required-strength required></kakao-password-input>
-            <kakao-error-summary live>
-              <div class="wizard-actions">
-                <span class="wizard-forward">
-                  <kakao-button type="submit" label="Continue"></kakao-button>
-                </span>
-              </div>
-            </kakao-error-summary>
-          </kakao-flow>
-        </form>
+        <kakao-form id="form-account">
+          <p class="step-intro">You sign in with this email. We never show it to anyone outside your workspace.</p>
+          <kakao-text-input label="Full name" name="name" autocomplete="name" required></kakao-text-input>
+          <kakao-text-input label="Work email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></kakao-text-input>
+          <kakao-password-input label="Password" name="password" requirements required-strength required></kakao-password-input>
+          <footer>
+            <kakao-button type="submit" label="Continue" data-end></kakao-button>
+          </footer>
+        </kakao-form>
       </kakao-card>
 
       <!-- Step 2 -->
       <kakao-card data-step="workspace" hidden>
         <h2 slot="header" tabindex="-1">Your workspace</h2>
-        <form id="form-workspace" novalidate>
-          <kakao-flow>
-            <kakao-text-input id="workspace-name" label="Workspace name" name="workspace" placeholder="Acme design team" required></kakao-text-input>
-            <kakao-text-input id="workspace-slug" label="Address" name="slug" required minlength="3" maxlength="30"
-              pattern="[a-z0-9]+(-[a-z0-9]+)*" autocomplete="off" spellcheck="false"
-              hint="Lower-case letters, digits and dashes. Your address: https://….example.app"></kakao-text-input>
-            <kakao-radio-group label="Team size" name="size" value="small" list-data='[
-              {"value": "solo", "label": "Just me"},
-              {"value": "small", "label": "2 to 10"},
-              {"value": "medium", "label": "11 to 50"},
-              {"value": "large", "label": "More than 50"}
-            ]'></kakao-radio-group>
-            <kakao-select label="What will you use it for?" name="use" required list-data='[
-              {"value": "design", "label": "Design reviews"},
-              {"value": "engineering", "label": "Engineering planning"},
-              {"value": "support", "label": "Customer support"},
-              {"value": "marketing", "label": "Marketing campaigns"},
-              {"value": "other", "label": "Something else"}
-            ]'></kakao-select>
-            <kakao-error-summary live>
-              <div class="wizard-actions">
-                <kakao-button label="Back" variant="secondary" data-wizard-back></kakao-button>
-                <span class="wizard-forward">
-                  <kakao-button type="submit" label="Continue"></kakao-button>
-                </span>
-              </div>
-            </kakao-error-summary>
-          </kakao-flow>
-        </form>
+        <kakao-form id="form-workspace">
+          <kakao-text-input id="workspace-name" label="Workspace name" name="workspace" placeholder="Acme design team" required></kakao-text-input>
+          <kakao-text-input id="workspace-slug" label="Address" name="slug" required minlength="3" maxlength="30"
+            pattern="[a-z0-9]+(-[a-z0-9]+)*" autocomplete="off" spellcheck="false"
+            hint="Lower-case letters, digits and dashes. Your address: https://….example.app"></kakao-text-input>
+          <kakao-radio-group label="Team size" name="size" value="small" list-data='[
+            {"value": "solo", "label": "Just me"},
+            {"value": "small", "label": "2 to 10"},
+            {"value": "medium", "label": "11 to 50"},
+            {"value": "large", "label": "More than 50"}
+          ]'></kakao-radio-group>
+          <kakao-select label="What will you use it for?" name="use" required list-data='[
+            {"value": "design", "label": "Design reviews"},
+            {"value": "engineering", "label": "Engineering planning"},
+            {"value": "support", "label": "Customer support"},
+            {"value": "marketing", "label": "Marketing campaigns"},
+            {"value": "other", "label": "Something else"}
+          ]'></kakao-select>
+          <footer>
+            <kakao-button label="Back" variant="secondary" data-wizard-back></kakao-button>
+            <kakao-button type="submit" label="Continue" data-end></kakao-button>
+          </footer>
+        </kakao-form>
       </kakao-card>
 
       <!-- Step 3 -->
       <kakao-card data-step="preferences" hidden>
         <h2 slot="header" tabindex="-1">Preferences</h2>
-        <form id="form-preferences" novalidate>
-          <kakao-flow>
-            <kakao-grid min="sm">
-              <kakao-select label="Language" name="language" value="en" list-data='[
-                {"value": "en", "label": "English"},
-                {"value": "de", "label": "Deutsch"},
-                {"value": "fr", "label": "Français"},
-                {"value": "es", "label": "Español"},
-                {"value": "ja", "label": "日本語"},
-                {"value": "ko", "label": "한국어"}
-              ]'></kakao-select>
-              <kakao-select id="timezone" label="Time zone" name="timezone" required list-data='[
-                {"label": "Europe", "options": [
-                  {"value": "Europe/London", "label": "London"},
-                  {"value": "Europe/Berlin", "label": "Berlin"},
-                  {"value": "Europe/Paris", "label": "Paris"}
-                ]},
-                {"label": "Americas", "options": [
-                  {"value": "America/New_York", "label": "New York"},
-                  {"value": "America/Chicago", "label": "Chicago"},
-                  {"value": "America/Los_Angeles", "label": "Los Angeles"}
-                ]},
-                {"label": "Asia and Pacific", "options": [
-                  {"value": "Asia/Seoul", "label": "Seoul"},
-                  {"value": "Asia/Tokyo", "label": "Tokyo"},
-                  {"value": "Australia/Sydney", "label": "Sydney"}
-                ]}
-              ]'></kakao-select>
-            </kakao-grid>
-            <kakao-radio-group label="Summary email" name="digest" value="weekly" list-data='[
-              {"value": "daily", "label": "Daily", "hint": "Every morning at 8:00"},
-              {"value": "weekly", "label": "Weekly", "hint": "Monday mornings"},
-              {"value": "never", "label": "Never"}
-            ]'></kakao-radio-group>
-            <kakao-flow gap="sm">
-              <kakao-checkbox label="Email me when someone mentions me" name="notify" value="mentions" checked></kakao-checkbox>
-              <kakao-checkbox label="Email me about product news" name="notify" value="news" hint="About once a month"></kakao-checkbox>
-            </kakao-flow>
-            <kakao-error-summary live>
-              <div class="wizard-actions">
-                <kakao-button label="Back" variant="secondary" data-wizard-back></kakao-button>
-                <span class="wizard-forward">
-                  <kakao-button type="submit" label="Continue"></kakao-button>
-                </span>
-              </div>
-            </kakao-error-summary>
+        <kakao-form id="form-preferences">
+          <kakao-grid min="sm">
+            <kakao-select label="Language" name="language" value="en" list-data='[
+              {"value": "en", "label": "English"},
+              {"value": "de", "label": "Deutsch"},
+              {"value": "fr", "label": "Français"},
+              {"value": "es", "label": "Español"},
+              {"value": "ja", "label": "日本語"},
+              {"value": "ko", "label": "한국어"}
+            ]'></kakao-select>
+            <kakao-select id="timezone" label="Time zone" name="timezone" required list-data='[
+              {"label": "Europe", "options": [
+                {"value": "Europe/London", "label": "London"},
+                {"value": "Europe/Berlin", "label": "Berlin"},
+                {"value": "Europe/Paris", "label": "Paris"}
+              ]},
+              {"label": "Americas", "options": [
+                {"value": "America/New_York", "label": "New York"},
+                {"value": "America/Chicago", "label": "Chicago"},
+                {"value": "America/Los_Angeles", "label": "Los Angeles"}
+              ]},
+              {"label": "Asia and Pacific", "options": [
+                {"value": "Asia/Seoul", "label": "Seoul"},
+                {"value": "Asia/Tokyo", "label": "Tokyo"},
+                {"value": "Australia/Sydney", "label": "Sydney"}
+              ]}
+            ]'></kakao-select>
+          </kakao-grid>
+          <kakao-radio-group label="Summary email" name="digest" value="weekly" list-data='[
+            {"value": "daily", "label": "Daily", "hint": "Every morning at 8:00"},
+            {"value": "weekly", "label": "Weekly", "hint": "Monday mornings"},
+            {"value": "never", "label": "Never"}
+          ]'></kakao-radio-group>
+          <kakao-flow gap="sm">
+            <kakao-checkbox label="Email me when someone mentions me" name="notify" value="mentions" checked></kakao-checkbox>
+            <kakao-checkbox label="Email me about product news" name="notify" value="news" hint="About once a month"></kakao-checkbox>
           </kakao-flow>
-        </form>
+          <footer>
+            <kakao-button label="Back" variant="secondary" data-wizard-back></kakao-button>
+            <kakao-button type="submit" label="Continue" data-end></kakao-button>
+          </footer>
+        </kakao-form>
       </kakao-card>
 
       <!-- Step 4: optional, so it has a way past it. -->
       <kakao-card data-step="invite" hidden>
         <h2 slot="header" tabindex="-1">Invite your team</h2>
-        <form id="form-invite" novalidate>
-          <kakao-flow>
-            <p class="step-intro">Each person gets an email with a link. You can invite more people later from the workspace settings.</p>
-            <kakao-tag-input id="invitees" label="Email addresses" name="invite" max-tags="20" delimiters=", ;"
-              placeholder="name@example.com" hint="Press Enter, a comma or a space after each address. Up to 20."></kakao-tag-input>
-            <kakao-radio-group label="They join as" name="role" value="member" list-data='[
-              {"value": "member", "label": "Members", "hint": "Create and edit projects"},
-              {"value": "guest", "label": "Guests", "hint": "See and comment on projects shared with them"},
-              {"value": "admin", "label": "Admins", "hint": "Everything, including billing and members"}
-            ]'></kakao-radio-group>
-            <kakao-error-summary live>
-              <div class="wizard-actions">
-                <kakao-button label="Back" variant="secondary" data-wizard-back></kakao-button>
-                <span class="wizard-forward">
-                  <kakao-button id="invite-skip" label="Skip for now" variant="ghost"></kakao-button>
-                  <kakao-button type="submit" label="Continue"></kakao-button>
-                </span>
-              </div>
-            </kakao-error-summary>
-          </kakao-flow>
-        </form>
+        <kakao-form id="form-invite">
+          <p class="step-intro">Each person gets an email with a link. You can invite more people later from the workspace settings.</p>
+          <kakao-tag-input id="invitees" label="Email addresses" name="invite" max-tags="20" delimiters=", ;"
+            placeholder="name@example.com" hint="Press Enter, a comma or a space after each address. Up to 20."></kakao-tag-input>
+          <kakao-radio-group label="They join as" name="role" value="member" list-data='[
+            {"value": "member", "label": "Members", "hint": "Create and edit projects"},
+            {"value": "guest", "label": "Guests", "hint": "See and comment on projects shared with them"},
+            {"value": "admin", "label": "Admins", "hint": "Everything, including billing and members"}
+          ]'></kakao-radio-group>
+          <footer>
+            <kakao-button label="Back" variant="secondary" data-wizard-back></kakao-button>
+            <span data-end>
+              <kakao-button id="invite-skip" label="Skip for now" variant="ghost"></kakao-button>
+              <kakao-button type="submit" label="Continue"></kakao-button>
+            </span>
+          </footer>
+        </kakao-form>
       </kakao-card>
 
       <!-- Step 5: every answer, with a way back to its step. -->
       <kakao-card data-step="review" hidden>
         <h2 slot="header" tabindex="-1">Review and create</h2>
-        <form id="form-review" novalidate>
-          <kakao-flow>
-            <section>
-              <kakao-flow gap="sm">
-                <kakao-section-header heading="Account" level="3">
-                  <kakao-button slot="actions" label="Edit" variant="ghost" size="sm" data-wizard-edit="account" aria-label="Edit account"></kakao-button>
-                </kakao-section-header>
-                <kakao-description-list id="review-account" dividers></kakao-description-list>
-              </kakao-flow>
-            </section>
-            <section>
-              <kakao-flow gap="sm">
-                <kakao-section-header heading="Workspace" level="3">
-                  <kakao-button slot="actions" label="Edit" variant="ghost" size="sm" data-wizard-edit="workspace" aria-label="Edit workspace"></kakao-button>
-                </kakao-section-header>
-                <kakao-description-list id="review-workspace" dividers></kakao-description-list>
-              </kakao-flow>
-            </section>
-            <section>
-              <kakao-flow gap="sm">
-                <kakao-section-header heading="Preferences" level="3">
-                  <kakao-button slot="actions" label="Edit" variant="ghost" size="sm" data-wizard-edit="preferences" aria-label="Edit preferences"></kakao-button>
-                </kakao-section-header>
-                <kakao-description-list id="review-preferences" dividers></kakao-description-list>
-              </kakao-flow>
-            </section>
-            <section>
-              <kakao-flow gap="sm">
-                <kakao-section-header id="review-invite-header" heading="Invitations" level="3">
-                  <kakao-button slot="actions" label="Edit" variant="ghost" size="sm" data-wizard-edit="invite" aria-label="Edit invitations"></kakao-button>
-                </kakao-section-header>
-                <kakao-description-list id="review-invite" dividers empty-text="Nobody yet" empty-label="Nobody yet"></kakao-description-list>
-              </kakao-flow>
-            </section>
-            <kakao-checkbox label="I accept the terms of service and the privacy policy" name="terms" value="yes" required></kakao-checkbox>
-            <kakao-error-summary live>
-              <div class="wizard-actions">
-                <kakao-button label="Back" variant="secondary" data-wizard-back></kakao-button>
-                <span class="wizard-forward">
-                  <kakao-button id="create" type="submit" label="Create workspace"></kakao-button>
-                </span>
-              </div>
-            </kakao-error-summary>
-          </kakao-flow>
-        </form>
+        <kakao-form id="form-review">
+          <section>
+            <kakao-flow gap="sm">
+              <kakao-section-header heading="Account" level="3">
+                <kakao-button slot="actions" label="Edit" variant="ghost" size="sm" data-wizard-edit="account" aria-label="Edit account"></kakao-button>
+              </kakao-section-header>
+              <kakao-description-list id="review-account" dividers></kakao-description-list>
+            </kakao-flow>
+          </section>
+          <section>
+            <kakao-flow gap="sm">
+              <kakao-section-header heading="Workspace" level="3">
+                <kakao-button slot="actions" label="Edit" variant="ghost" size="sm" data-wizard-edit="workspace" aria-label="Edit workspace"></kakao-button>
+              </kakao-section-header>
+              <kakao-description-list id="review-workspace" dividers></kakao-description-list>
+            </kakao-flow>
+          </section>
+          <section>
+            <kakao-flow gap="sm">
+              <kakao-section-header heading="Preferences" level="3">
+                <kakao-button slot="actions" label="Edit" variant="ghost" size="sm" data-wizard-edit="preferences" aria-label="Edit preferences"></kakao-button>
+              </kakao-section-header>
+              <kakao-description-list id="review-preferences" dividers></kakao-description-list>
+            </kakao-flow>
+          </section>
+          <section>
+            <kakao-flow gap="sm">
+              <kakao-section-header id="review-invite-header" heading="Invitations" level="3">
+                <kakao-button slot="actions" label="Edit" variant="ghost" size="sm" data-wizard-edit="invite" aria-label="Edit invitations"></kakao-button>
+              </kakao-section-header>
+              <kakao-description-list id="review-invite" dividers empty-text="Nobody yet" empty-label="Nobody yet"></kakao-description-list>
+            </kakao-flow>
+          </section>
+          <kakao-checkbox label="I accept the terms of service and the privacy policy" name="terms" value="yes" required></kakao-checkbox>
+          <footer>
+            <kakao-button label="Back" variant="secondary" data-wizard-back></kakao-button>
+            <kakao-button id="create" type="submit" label="Create workspace" variant="success" data-end></kakao-button>
+          </footer>
+        </kakao-form>
       </kakao-card>
 
       <!-- Finished -->
@@ -303,25 +265,13 @@
       }
     }
 
-    // Everything a step's form holds, by field name (checkboxes and tags as lists).
-    function collect(name) {
-      const data = {};
-      for (const [key, value] of new FormData(forms[name])) {
-        if (key in data) data[key] = [].concat(data[key], value);
-        else data[key] = value;
-      }
-      return data;
-    }
-
-    // The error summary (around each step's buttons, so it opens right above
-    // the one pressed) checks the form first and cancels an invalid submit,
-    // so a submit that gets here is a valid step.
+    // Each step's <kakao-form> validates via its built-in footer error summary
+    // first, so form-submit only fires when the step is valid.
     for (const name of ORDER) {
-      forms[name].addEventListener('submit', (event) => {
-        if (event.defaultPrevented) return;
+      forms[name].addEventListener('form-submit', (event) => {
         event.preventDefault();
         if (name === 'workspace' && !checkSlug()) return;
-        answers[name] = collect(name);
+        answers[name] = event.detail.values;
         if (name === 'review') return create();
         stepper.next();
       });
@@ -360,9 +310,7 @@
     // Stand-in for the server: "taken" is in use. A real page asks with fetch().
     function checkSlug() {
       if (slug.value !== 'taken') return true;
-      const message = 'This address is in use. Try another one.';
-      slug.setAttribute('error', message);
-      forms.workspace.querySelector('kakao-error-summary').show([{ field: slug, message }]);
+      forms.workspace.setErrors({ slug: 'This address is in use. Try another one.' });
       return false;
     }
 
@@ -381,7 +329,7 @@
     document.getElementById('invite-skip').addEventListener('kakao-button-action', () => {
       invitees.clear();
       invitees.removeAttribute('error');
-      answers.invite = collect('invite');
+      answers.invite = forms.invite.values;
       stepper.next();
     });
 

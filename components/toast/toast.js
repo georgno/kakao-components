@@ -50,6 +50,8 @@
  *  KakaoToast.show(options)  Adds a toast to options.region (an element or a
  *                selector), else the first <kakao-toast> in the page, else
  *                to one it adds to the body. Returns its handle.
+ *  KakaoToast.clear(region?)  Dismisses every active toast in region (element
+ *                or selector, else the first <kakao-toast> in the page).
  *
  * ----------------------------------------------------------------------------
  * METHODS
@@ -57,6 +59,8 @@
  *  show(options)         Adds a toast to this region. Returns its handle.
  *  dismiss(el, reason)   Closes the toast el (an alert in the region); reason
  *                        defaults to "method". Returns its closed promise.
+ *  clear(reason)         Closes every active toast in this region (including
+ *                        ones queued behind max); reason defaults to "close".
  *
  * ----------------------------------------------------------------------------
  * OPTIONS (both show calls)
@@ -84,6 +88,9 @@
  *             wait hidden behind the stack; their timers don't run.
  *  label      Accessible name of the region. Default "Notifications".
  *  expanded   Set while the stack is fanned out (the region toggles it).
+ *  clear-all-label  Label of the "Clear all" ghost button shown when two or
+ *             more toasts are fanned out. Default "Clear all".
+ *  no-clear-all     Hide the built-in "Clear all" button.
  * The stacking, fanning, max and motion are <kakao-stack>'s (stack.js);
  * the toast adds the alerts, their timers, Escape and the live region. It
  * fires toast-show / toast-hidden instead of the stack's events.
@@ -91,8 +98,10 @@
  * ----------------------------------------------------------------------------
  * BEHAVIOUR
  * ----------------------------------------------------------------------------
- *  - Fans out while the pointer is over the stack or focus is inside it; on
- *    touch a tap on the stack toggles it, a tap elsewhere collapses it.
+ *  - Fans out while the pointer is over the stack (or within its padded hover
+ *    cushion) or focus is inside it; on touch a tap on the stack toggles it, a
+ *    tap elsewhere collapses it. While two or more toasts are fanned out, a
+ *    "Clear all" ghost button appears at the outer end of the stack.
  *  - The timers of the whole stack pause while it is fanned out and while
  *    the page is hidden. (The region runs them and turns the alerts' own
  *    timers off with duration="0", using the same rule and setting.)
@@ -102,8 +111,9 @@
  *    and each toast keeps the alert's role (status / alert), so new toasts
  *    are announced. Toasts already in the page at load are not announced.
  *  - Keeps the safe-area insets, sits below the header bar in top corners
- *    (--kakao-header-bar-rendered-height) and moves beside an aside menu that
- *    opens on its side when there is room (aside-open / aside-close triggers).
+ *    (--kakao-header-bar-rendered-height) and moves beside an aside menu or
+ *    side sheet that opens on its side when there is room (aside-open /
+ *    aside-close, sheet-open / sheet-close / sheet-closed triggers).
  *  - Reduced motion: no sliding, fading or fanning animation.
  *
  * ----------------------------------------------------------------------------
@@ -168,8 +178,87 @@
         --_ease: var(--kakao-toast-ease, var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)));
         /* @kakao-settings:end */
         --_radius: var(--kakao-alert-radius, var(--kakao-radius-md, 10px));
+        --_hover-pad: var(--kakao-toast-hover-pad, var(--kakao-stack-hover-pad, 2rem));
+      }
+      .toast-clear-bar {
+        position: absolute;
+        inset-inline-end: 0;
+        bottom: calc(100% + var(--_gap));
+        z-index: 201;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateY(4px);
+        transition:
+          opacity var(--_motion-duration) var(--_ease),
+          transform var(--_motion-duration) var(--_ease),
+          visibility 0s linear var(--_motion-duration);
+      }
+      :host([data-dir="down"]) .toast-clear-bar {
+        bottom: auto;
+        top: calc(100% + var(--_gap));
+        transform: translateY(-4px);
+      }
+      :host([expanded][data-clearable]) .toast-clear-bar {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateY(0);
+        transition:
+          opacity var(--_motion-duration) var(--_ease),
+          transform var(--_motion-duration) var(--_ease),
+          visibility 0s;
+      }
+      .toast-clear {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        height: 1.85rem;
+        padding: 0 0.7rem;
+        border: 0;
+        border-radius: var(--kakao-radius-md, 10px);
+        background: color-mix(in srgb, var(--kakao-color-bg, #ffffff) 78%, transparent);
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+        color: var(--kakao-color-text-soft, #3f3f46);
+        font-family: var(--kakao-font-family, inherit);
+        font-size: 0.8rem;
+        font-weight: 550;
+        line-height: 1;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color 150ms ease, color 150ms ease;
+      }
+      .toast-clear:hover {
+        background: var(--kakao-color-bg, #ffffff);
+        color: var(--kakao-color-text, #18181b);
+      }
+      .toast-clear:focus-visible {
+        outline: 2px solid var(--kakao-color-focus, #2563eb);
+        outline-offset: 2px;
+      }
+      @media (prefers-reduced-transparency: reduce) {
+        .toast-clear {
+          background: var(--kakao-color-bg, #ffffff);
+          -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .toast-clear-bar, .toast-clear { transition: none; }
+      }
+      @media (forced-colors: active) {
+        .toast-clear {
+          background: Canvas;
+          color: ButtonText;
+          border: 1px solid ButtonText;
+          backdrop-filter: none;
+        }
       }
   `;
+
+  const CHROME = '<div class="toast-clear-bar" part="clear-bar" data-stack-chrome><button class="toast-clear" part="clear" type="button">Clear all</button></div>';
 
   /** "8000ms", "8s", "8000" → milliseconds. */
   function toMs(value) {
@@ -182,11 +271,20 @@
   let warnedAlert = false;
 
   class KakaoToast extends KakaoStack {
+    static get observedAttributes() {
+      return [...super.observedAttributes, 'no-clear-all', 'clear-all-label'];
+    }
     static get stackStyles() { return STYLE; }
+    static get stackChrome() { return CHROME; }
 
     constructor() {
       super();
       this._toasts = new Map();    // alert → toast record (handle, timer, reason)
+      this._clearBar = this.shadowRoot.querySelector('.toast-clear-bar');
+      this._clearBtn = this.shadowRoot.querySelector('.toast-clear');
+      if (this._clearBtn) {
+        this._clearBtn.addEventListener('click', () => this.clear('close'));
+      }
 
       this.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
@@ -269,6 +367,17 @@
       return t.handle.closed;
     }
 
+    /** Closes every active toast in this region (including queued ones). */
+    clear(reason = 'close') {
+      const list = this.items;
+      if (!list.length) return Promise.resolve([]);
+      this._hover = false;
+      this._focus = false;
+      this._touchOpen = false;
+      this._stopHoverWatch();
+      return Promise.all(list.map((el) => this.dismiss(el, reason)));
+    }
+
     /* ------------------------ Stack hooks ----------------------------- */
 
     _position() {
@@ -279,6 +388,25 @@
     _renderAttrs() {
       super._renderAttrs();
       this.setAttribute('aria-label', this.getAttribute('label') || 'Notifications');
+      if (this._clearBtn) {
+        this._clearBtn.textContent = this.getAttribute('clear-all-label') || 'Clear all';
+      }
+      this._syncClearable();
+    }
+
+    _hoverRects() {
+      const rects = super._hoverRects();
+      if (this._clearBar && this.hasAttribute('data-clearable')) {
+        rects.push(this._clearBar.getBoundingClientRect());
+      }
+      return rects;
+    }
+
+    _syncClearable() {
+      if (!this._order) return;
+      const count = this._order.filter((r) => !r.leaving).length;
+      const on = count >= 2 && !this.hasAttribute('no-clear-all');
+      this.toggleAttribute('data-clearable', on);
     }
 
     _isItem(el) { return el.localName === 'kakao-alert' && !!customElements.get('kakao-alert'); }
@@ -307,7 +435,10 @@
 
     _expandedChanged() {}
 
-    _updated() { this._syncTimers(); }
+    _updated() {
+      this._syncClearable();
+      this._syncTimers();
+    }
 
     // Cards further back are paler: less tone in the fill. They stay opaque,
     // so nothing behind the stack shows through them.
@@ -434,7 +565,7 @@
 
   customElements.define(TAG_NAME, KakaoToast);
 
-  /** Page helper: KakaoToast.show(options) → handle. */
+  /** Page helper: KakaoToast.show(options) → handle; KakaoToast.clear(region?). */
   window.KakaoToast = {
     show(options = {}) {
       let region = options.region;
@@ -448,12 +579,24 @@
       }
       return region.show(options, fresh);
     },
+    clear(region, reason = 'close') {
+      let target = region;
+      if (typeof target === 'string') target = document.querySelector(target);
+      if (!target) target = document.querySelector(TAG_NAME);
+      return target && typeof target.clear === 'function' ? target.clear(reason) : Promise.resolve([]);
+    },
   };
 
   if (typeof KakaoComponents !== 'undefined') {
     KakaoComponents.register(TAG_NAME, {
       triggers: ['toast-show', 'toast-hidden'],
-      reactions: { 'aside-open': 'moves beside the panel on its side', 'aside-close': 'moves back' },
+      reactions: {
+        'aside-open': 'moves beside the panel on its side',
+        'aside-close': 'moves back',
+        'sheet-open': 'moves beside a side sheet on its side',
+        'sheet-close': 'moves back',
+        'sheet-closed': 'moves back',
+      },
     });
   }
 })();

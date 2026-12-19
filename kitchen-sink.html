@@ -59,7 +59,7 @@
 </style>
 </head>
 <body>
-<kakao-header-bar nav-label="Pages" data-site-bar>
+<kakao-header-bar nav-label="Pages" nav-position="start" data-site-bar>
   <!-- The site's bar, the same on every top-level page (shared/site-shell.css).
        The kitchen sink puts its section menu in the start slot. -->
   <!-- The section menu: its hamburger shows in the bar's start; the panel is fixed to the left edge. -->
@@ -174,11 +174,21 @@
         <div class="field-control">
           <kakao-step-switch id="subtitle-size" label="Subtitle size" value="m"
             list-data='[{"value":"s","label":"S"},{"value":"m","label":"M"},{"value":"l","label":"L"},{"value":"xl","label":"XL"}]'></kakao-step-switch>
-          <div class="kakao-button-segment" id="subtitle-align" style="margin-top: 0.75rem">
-            <kakao-button icon="fas fa-align-left" aria-label="Align left" value="left" toggle></kakao-button>
-            <kakao-button icon="fas fa-align-center" aria-label="Align center" value="center" toggle pressed></kakao-button>
-            <kakao-button icon="fas fa-align-right" aria-label="Align right" value="right" toggle></kakao-button>
-          </div>
+          <kakao-segmented-control id="subtitle-align" name="subtitle_align" aria-label="Subtitle alignment" value="center" style="margin-top: 0.75rem">
+            <button value="left" aria-label="Align left"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h7M2.5 12h9.5"/></svg></button>
+            <button value="center" aria-label="Align center"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M4.5 8h7M3.25 12h9.5"/></svg></button>
+            <button value="right" aria-label="Align right"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M6.5 8h7M4 12h9.5"/></svg></button>
+          </kakao-segmented-control>
+        </div>
+      </div>
+
+      <div class="field">
+        <div>
+          <div class="field-label">Appearance</div>
+          <p class="field-hint">Follow sunrise and sunset where you are, or pick a theme. The menu shows today's times.</p>
+        </div>
+        <div class="field-control">
+          <kakao-daylight-switch id="appearance" auto="off" show-label></kakao-daylight-switch>
         </div>
       </div>
 
@@ -353,6 +363,17 @@
 
       <div class="field">
         <div>
+          <div class="field-label">Watchlist notes</div>
+          <p class="field-hint">Press Enter to keep each note on its own editable line.</p>
+        </div>
+        <div class="field-control">
+          <kakao-wysiwyg id="watchlist-notes" name="watchlist_notes" clearable aria-label="Watchlist notes"
+            placeholder="Add a movie night note…"></kakao-wysiwyg>
+        </div>
+      </div>
+
+      <div class="field">
+        <div>
           <div class="field-label">Date of birth</div>
           <p class="field-hint">Don't remember the exact day? Pick “Unknown” for day or month.</p>
         </div>
@@ -498,7 +519,7 @@
       </kakao-accordion>
     </kakao-flow>
     <div slot="footer">
-      <kakao-button id="save" label="Save changes" icon="fas fa-check" type="submit" form="settings"></kakao-button>
+      <kakao-button id="save" label="Save changes" variant="success" icon="fas fa-check" type="submit" form="settings"></kakao-button>
       <kakao-button id="reset" label="Reset" variant="ghost" data-tooltip="Undo every change on this page"></kakao-button>
     </div>
   </kakao-card>
@@ -507,7 +528,7 @@
   <kakao-action-bar id="unsaved" fixed count="0" label="Unsaved changes">
     <span id="unsaved-text">No unsaved changes</span>
     <kakao-button slot="actions" id="unsaved-reset" label="Reset" variant="ghost"></kakao-button>
-    <kakao-button slot="actions" id="unsaved-save" label="Save"></kakao-button>
+    <kakao-button slot="actions" id="unsaved-save" label="Save" variant="success"></kakao-button>
   </kakao-action-bar>
 
   <kakao-section-header id="submitted" heading="Submitted values" count="0" count-label="no entries" description="What a save would send, collected from the component APIs.">
@@ -555,12 +576,6 @@
   $('quality').addEventListener('step-change', updatePrice);
   $('screens').addEventListener('input', updatePrice);
   $('billing').addEventListener('switch-change', updatePrice);
-
-  // ---- subtitle alignment: exclusive segment ----
-  const align = $('subtitle-align');
-  align.addEventListener('kakao-button-action', (e) => {
-    align.querySelectorAll('kakao-button').forEach((b) => b.toggleAttribute('pressed', b === e.target));
-  });
 
   // ---- subtitle colour: the hint shows the current value ----
   // The picker reflects its value to the attribute (also on reset), so watch that.

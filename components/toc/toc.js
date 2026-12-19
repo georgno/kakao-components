@@ -60,7 +60,8 @@
  *  offset         Pixels from the top of the viewport where a section starts
  *                 counting as current (and where a jump puts its heading).
  *                 Default: the page bar's height (--kakao-header-bar-rendered-height)
- *                 plus 16px, plus the toc's own bar when it is sticky and folded.
+ *                 plus the toc's own bar when sticky and folded, plus the
+ *                 heading's CSS scroll-margin-top (or 16px when it is 0).
  *  sticky         Boolean. Sticks below the page bar (in a sidebar); a list
  *                 taller than the viewport scrolls inside, keeping the active
  *                 entry in view.
@@ -97,8 +98,9 @@
  * offset line; at the bottom of the page the last one. It carries
  * aria-current="location". Headings added, removed or retitled in the target
  * rebuild the list (MutationObserver); hash navigation and back / forward
- * update the current entry. A click scrolls smoothly (instantly under
- * reduced motion), pushes the hash without a jump and moves focus to the
+ * update the current entry. A click scrolls smoothly when the target is nearby
+ * (within eight viewports) and jumps straight there when it is further away (or
+ * under reduced motion), pushes the hash without a jump and moves focus to the
  * heading. If content above the heading changes height on the way, the scroll
  * re-aims and still lands on it (until the reader scrolls themselves).
  * Folded: Escape or picking an entry closes the list.
@@ -150,6 +152,8 @@
   // Input that means the reader scrolls on their own, ending a click's steered scroll.
   const USER_SCROLL_EVENTS = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
   const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+  // Past this many viewports of travel, a click jumps straight there instead of smooth-scrolling.
+  const SMOOTH_SCROLL_MAX_SCREENS = 8;
   let texts = { ...DEFAULT_TEXTS };
 
   const CHEVRON = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3.5 6 4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -467,8 +471,9 @@
       this._flat = [];         // { id, title, level, link, target, top } in order
       this._signature = '';
       this._activeId = null;
+      this._generatedIds = new Set(); // ids assigned by _fromHeadings (not in the initial HTML)
       this._lock = null;       // { id, settled } while a click / hash jump owns the active entry
-      this._aim = null;        // { target, top, tries } while a click's scroll heads for its heading
+      this._aim = null;        // { target, top, tries, instant } while a click's scroll heads for its heading
       this._folded = false;
       this._open = false;
 
@@ -618,7 +623,7 @@
       headings.forEach((h) => {
         const title = clean(h.dataset.tocTitle || h.textContent);
         if (!title) return;
-        if (!h.id) h.id = uniqueId(slugify(title));
+        if (!h.id) { h.id = uniqueId(slugify(title)); this._generatedIds.add(h.id); }
         const entry = { title, href: `#${h.id}`, id: h.id, level: headingLevel(h), target: h, children: [] };
         while (stack.length && stack[stack.length - 1].level >= entry.level) stack.pop();
         (stack.length ? stack[stack.length - 1].children : tree).push(entry);
@@ -702,7 +707,8 @@
       if (this._io) this._io.disconnect();
       this._io = null;
       if (typeof IntersectionObserver === 'undefined') return;
-      const offset = Math.max(0, Math.round(this._offset()));
+      const first = this._flat.length ? this._resolve(this._flat[0]) : null;
+      const offset = Math.max(0, Math.round(this._offset(first)));
       this._io = new IntersectionObserver(() => this._schedule(), { rootMargin: `-${offset}px 0px 0px 0px`, threshold: [0, 1] });
       this._flat.forEach((f) => { const t = this._resolve(f); if (t) this._io.observe(t); });
     }
@@ -714,12 +720,20 @@
 
     /* ---- scrollspy ---- */
 
-    _offset() {
+    _barOffset() {
+      const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kakao-header-bar-rendered-height')) || 0;
+      const folded = this._folded && this.hasAttribute('sticky')
+        ? this._toggle.offsetHeight + (parseFloat(getComputedStyle(this).borderBottomWidth) || 0)
+        : 0;
+      return bar + folded;
+    }
+
+    _offset(target = null, base = null) {
       const own = this.getAttribute('offset');
       if (own != null && own !== '' && !Number.isNaN(Number(own))) return Number(own);
-      const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kakao-header-bar-rendered-height')) || 0;
-      const folded = this._folded && this.hasAttribute('sticky') ? this._toggle.offsetHeight : 0;
-      return bar + folded + 16;
+      const bar = base != null ? base : this._barOffset();
+      const margin = target ? parseFloat(getComputedStyle(target).scrollMarginTop) : NaN;
+      return bar + (Number.isFinite(margin) && margin > 0 ? margin : 16);
     }
 
     _schedule() {
@@ -751,8 +765,14 @@
     /** Where the page scrolls so the target's top meets the offset line, clamped to what it can scroll. */
     _aimTop(target) {
       const doc = document.scrollingElement || document.documentElement;
-      const top = target.getBoundingClientRect().top + window.scrollY - this._offset() + 1;
-      return Math.round(Math.min(Math.max(0, top), Math.max(0, doc.scrollHeight - window.innerHeight)));
+      const max = Math.max(0, doc.scrollHeight - window.innerHeight);
+      const top = target.getBoundingClientRect().top + window.scrollY - this._offset(target);
+      return Math.min(Math.max(0, Math.ceil(top - 0.01)), max);
+    }
+
+    /** Instant jump under reduced motion or when the target is more than eight viewports away. */
+    _shouldJump(top) {
+      return reducedMotion() || Math.abs(top - window.scrollY) > window.innerHeight * SMOOTH_SCROLL_MAX_SCREENS;
     }
 
     /**
@@ -770,20 +790,21 @@
       if (off <= 1) return false;
       aim.top = top;
       if (landed) aim.tries += 1;
-      window.scrollTo({ top, behavior: reducedMotion() ? 'instant' : 'smooth' });
+      if (this._shouldJump(top)) aim.instant = true;
+      window.scrollTo({ top, behavior: aim.instant ? 'instant' : 'smooth' });
       if (landed) this._armSettle();
       return true;
     }
 
     _spy() {
       if (this._lock) return;
-      const line = this._offset();
+      const base = this._barOffset();
       if (!this._flat.some((f) => this._resolve(f))) return; // nothing of it on this page
       let active = null;
       for (const f of this._flat) {
         const t = this._resolve(f);
         if (!t) continue;
-        if (t.getBoundingClientRect().top - line <= 1) active = f;
+        if (t.getBoundingClientRect().top - this._offset(t, base) <= 1) active = f;
       }
       const doc = document.scrollingElement || document.documentElement;
       if (window.scrollY > 0 && Math.ceil(window.scrollY + window.innerHeight) >= doc.scrollHeight - 2) {
@@ -930,11 +951,12 @@
 
     _go(id, target) {
       const top = this._aimTop(target);
+      const instant = this._shouldJump(top);
       this._lock = { id, settled: false };
-      this._aim = { target, top, tries: 0 };
+      this._aim = { target, top, tries: 0, instant };
       this._setActive(id);
       this._armSettle();
-      window.scrollTo({ top, behavior: reducedMotion() ? 'instant' : 'smooth' });
+      window.scrollTo({ top, behavior: instant ? 'instant' : 'smooth' });
       if (location.hash !== `#${encodeURIComponent(id)}` && location.hash !== `#${id}`) {
         try { history.pushState(null, '', `#${encodeURIComponent(id)}`); } catch (_) { /* sandboxed page */ }
       }
@@ -944,7 +966,22 @@
 
     _fromHash(lock) {
       const id = idFromHref(location.hash);
-      if (!id || !this._flat.some((f) => f.id === id)) { this._schedule(); return; }
+      const entry = id ? this._flat.find((f) => f.id === id) : null;
+      if (!entry) { this._schedule(); return; }
+      // On initial load, a heading whose id was generated by the toc could not be
+      // scrolled to by the browser natively: jump straight to it if still at the top.
+      if (!lock && this._generatedIds.has(id) && window.scrollY === 0) {
+        const target = this._resolve(entry);
+        if (target) {
+          const top = this._aimTop(target);
+          this._lock = { id, settled: false };
+          this._aim = { target, top, tries: 0, instant: true };
+          this._setActive(id);
+          this._armSettle();
+          window.scrollTo({ top, behavior: 'instant' });
+          return;
+        }
+      }
       if (lock) {
         this._lock = { id, settled: false };
         this._armSettle();

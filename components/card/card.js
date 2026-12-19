@@ -18,7 +18,7 @@
  *  script     card.js
  *  css        none
  *  requires   none
- *  enhanced   none
+ *  enhanced   form
  *
  * ----------------------------------------------------------------------------
  * USAGE
@@ -43,6 +43,17 @@
  *  theme-glow   Glow in the theme's primary colour after a theme change, when
  *               no footer button decides the colour (see THEME TRIGGER GLOW).
  *  no-animate   Don't animate height changes.
+ *  form         Boolean. Auto-wraps the card in a light-DOM <kakao-form> (when
+ *               form.js is loaded) or a plain <form> so fields in the body and
+ *               submit buttons in the footer belong to one native form. No-op
+ *               when the card is already inside a <form>.
+ *  action · method · enctype · target · name · novalidate · autocomplete · no-summary
+ *               Forwarded onto the generated form wrapper when `form` is set.
+ *
+ * ----------------------------------------------------------------------------
+ * PROPERTIES
+ * ----------------------------------------------------------------------------
+ *  form         The enclosing native <form> element, or null (read only).
  *
  * ----------------------------------------------------------------------------
  * SLOTS
@@ -160,6 +171,9 @@
     kakao-card:not([no-glow]):has(${FIRST_BUTTON('danger')}) {
       --kakao-card-glow-color: var(--kakao-button-danger-bg, var(--kakao-color-danger, #dc2626));
     }
+    kakao-card:not([no-glow]):has(${FIRST_BUTTON('success')}) {
+      --kakao-card-glow-color: var(--kakao-button-success-bg, var(--kakao-color-success, #15803d));
+    }
     @media (prefers-reduced-motion: reduce) {
       kakao-card { transition: none; }
     }
@@ -254,6 +268,10 @@
       /* Content keeps its natural height while the card's height animates */
       .header-box, .body, .footer-box { flex-shrink: 0; }
       .footer-box {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--_footer-gap);
         margin-top: auto;
         padding-top: calc(var(--_footer-spacing) - var(--_gap));
       }
@@ -267,7 +285,9 @@
         align-items: center;
         gap: var(--_footer-gap);
       }
+      ::slotted(div[slot="footer"]) { flex: 1 1 auto; min-width: 0; }
       ::slotted(kakao-button[slot="footer"]) { display: inline-flex; }
+      ::slotted(kakao-error-summary[slot="footer"]) { display: block; flex: 1 1 16rem; min-width: 0; }
 
       /* Body children are spaced by the card's gap, not by their own margins */
       .body { min-width: 0; display: flex; flex-direction: column; gap: var(--_gap); }
@@ -290,6 +310,8 @@
       if (slot.assignedNodes().length) slot.dispatchEvent(new Event('slotchange', { bubbles: true }));
     }));
   }
+
+  const CARD_FORM_ATTRS = ['action', 'method', 'enctype', 'target', 'name', 'novalidate', 'autocomplete', 'no-summary'];
 
   class KakaoCard extends HTMLElement {
     constructor() {
@@ -317,21 +339,38 @@
       this._settled = false; // true once the page has loaded and drawn
       this._anim = null;
       this._themeColor = null;
+      this._formWrap = null;
+      this._wrapping = false;
+      this._watchingFormDef = false;
       this._updateGlowColor = this._updateGlowColor.bind(this);
       this._fitCorners = this._fitCorners.bind(this);
       this._buttonAttrs = typeof MutationObserver === 'function' ? new MutationObserver(this._fitCorners) : null;
     }
 
     static get observedAttributes() {
-      return ['no-glow', 'theme-glow'];
+      return ['no-glow', 'theme-glow', 'form', ...CARD_FORM_ATTRS];
     }
 
-    attributeChangedCallback() {
+    get form() {
+      if (this._formWrap) {
+        return this._formWrap.tagName === 'FORM' ? this._formWrap : (this._formWrap.form || this._formWrap.querySelector('form'));
+      }
+      return this.closest('form');
+    }
+
+    attributeChangedCallback(name, oldValue, newValue) {
+      if (oldValue === newValue) return;
+      if (name === 'form' || CARD_FORM_ATTRS.includes(name)) {
+        if (this.isConnected) this._syncFormWrapper();
+        return;
+      }
       this._updateGlowColor();
     }
 
     connectedCallback() {
+      if (this._wrapping) return;
       ensurePageStyles();
+      this._syncFormWrapper();
       this._headerSlot.addEventListener('slotchange', this._onSlotChange);
       this._footerSlot.addEventListener('slotchange', this._onSlotChange);
       this._onSlotChange();
@@ -359,6 +398,7 @@
     }
 
     disconnectedCallback() {
+      if (this._wrapping) return;
       this._headerSlot.removeEventListener('slotchange', this._onSlotChange);
       this._footerSlot.removeEventListener('slotchange', this._onSlotChange);
       if (this._resizeObserver) this._resizeObserver.disconnect();
@@ -480,6 +520,90 @@
         if (radius == null) card.style.removeProperty(`--_corner-${corner}`);
         else card.style.setProperty(`--_corner-${corner}`, radius);
       });
+    }
+
+    /* --------------------------- Form wrapper ----------------------------- */
+
+    _forwardFormAttrs(wrap) {
+      const isKakao = wrap.localName === 'kakao-form';
+      CARD_FORM_ATTRS.forEach((attr) => {
+        if (attr === 'no-summary' && !isKakao) return;
+        const val = this.getAttribute(attr);
+        if (val != null) wrap.setAttribute(attr, val);
+        else wrap.removeAttribute(attr);
+      });
+    }
+
+    /**
+     * When `form` is set, wraps the card itself in a light-DOM <kakao-form>
+     * (when defined) or a plain <form> so slotted body fields and footer submit
+     * buttons belong to one native form without breaking shadow slots.
+     */
+    _syncFormWrapper() {
+      if (!this.isConnected || this._wrapping) return;
+      if (!this.hasAttribute('form')) {
+        if (this._formWrap && this._formWrap.contains(this)) {
+          const wrap = this._formWrap;
+          this._formWrap = null;
+          const autoSummary = this.querySelector('kakao-error-summary[data-auto-summary]');
+          if (autoSummary) autoSummary.remove();
+          this._wrapping = true;
+          try {
+            wrap.before(this);
+            wrap.remove();
+          } finally {
+            this._wrapping = false;
+          }
+        }
+        return;
+      }
+
+      if (this._formWrap && this._formWrap.contains(this)) {
+        this._forwardFormAttrs(this._formWrap);
+        return;
+      }
+
+      // Already inside an enclosing <form>: never create a nested <form>.
+      if (this.closest('form')) return;
+
+      const hasKakaoForm = typeof customElements !== 'undefined' && !!customElements.get('kakao-form');
+      const wrap = document.createElement(hasKakaoForm ? 'kakao-form' : 'form');
+      if (hasKakaoForm) wrap.setAttribute('data-card-wrap', '');
+      this._forwardFormAttrs(wrap);
+      this._formWrap = wrap;
+      const parent = this.parentNode;
+      const next = this.nextSibling;
+      this._wrapping = true;
+      try {
+        // Put the card into the wrapper BEFORE inserting the wrapper into the
+        // document so <kakao-form>.connectedCallback() sees the card immediately.
+        wrap.append(this);
+        parent.insertBefore(wrap, next);
+      } finally {
+        this._wrapping = false;
+      }
+
+      // If form.js loads after card.js, upgrade our plain <form> wrapper in place.
+      if (!hasKakaoForm && !this._watchingFormDef && typeof customElements !== 'undefined' && typeof customElements.whenDefined === 'function') {
+        this._watchingFormDef = true;
+        customElements.whenDefined('kakao-form').then(() => {
+          if (!this.isConnected || !this.hasAttribute('form') || !this._formWrap || this._formWrap.tagName !== 'FORM') return;
+          const plain = this._formWrap;
+          const kf = document.createElement('kakao-form');
+          kf.setAttribute('data-card-wrap', '');
+          this._forwardFormAttrs(kf);
+          this._formWrap = kf;
+          const p = plain.parentNode;
+          const n = plain.nextSibling;
+          this._wrapping = true;
+          try {
+            kf.append(plain);
+            p.insertBefore(kf, n);
+          } finally {
+            this._wrapping = false;
+          }
+        });
+      }
     }
 
     /**

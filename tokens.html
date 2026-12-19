@@ -15,7 +15,7 @@
 <script src="shared/site-nav.js"></script>
 </head>
 <body>
-<kakao-header-bar nav-label="Pages" data-site-bar>
+<kakao-header-bar nav-label="Pages" nav-position="start" data-site-bar>
   <!-- The site's bar, the same on every top-level page (shared/site-shell.css).
        The kitchen sink puts its section menu in the start slot. -->
   <a slot="nav" href="index.html" data-text="Home">Home</a>
@@ -35,6 +35,7 @@
       <figcaption>Buttons</figcaption>
       <kakao-button label="Primary"></kakao-button>
       <kakao-button label="Secondary" variant="secondary"></kakao-button>
+      <kakao-button label="Save" variant="success"></kakao-button>
       <kakao-button label="Delete" variant="danger"></kakao-button>
     </figure>
     <figure>
@@ -91,6 +92,8 @@
     { "property": "--kakao-color-danger-hover", "label": "Danger hover", "group": "Colour", "type": "color" },
     { "property": "--kakao-color-on-danger", "label": "Text on danger", "group": "Colour", "type": "color" },
     { "property": "--kakao-color-success", "label": "Success", "group": "Colour", "type": "color" },
+    { "property": "--kakao-color-success-hover", "label": "Success hover", "group": "Colour", "type": "color" },
+    { "property": "--kakao-color-on-success", "label": "Text on success", "group": "Colour", "type": "color" },
     { "property": "--kakao-color-warning", "label": "Warning", "group": "Colour", "type": "color", "hint": "warning alerts; 4.5:1 on surface" },
     { "property": "--kakao-color-focus", "label": "Focus ring", "group": "Colour", "type": "color" },
     { "property": "--kakao-space-x", "label": "Padding x", "group": "Size & spacing", "type": "length" },

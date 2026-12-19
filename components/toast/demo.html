@@ -63,13 +63,13 @@
 
   <div class="grid">
     <kakao-card>
-      <h3 slot="header">Stack · <code>max</code></h3>
-      <p>At most <code>max</code> toasts are visible (default 3); older ones wait hidden behind the stack, with their timers stopped, and come forward as newer ones leave. While the stack is fanned out (pointer or focus), every timer in it pauses. On touch, tap the stack to fan it out.</p>
+      <h3 slot="header">Stack · <code>max</code> · Clear all</h3>
+      <p>At most <code>max</code> toasts are visible (default 3); older ones wait hidden behind the stack, with their timers stopped, and come forward as newer ones leave. Hovering (with a generous <code>2rem</code> cushion around the cards) or focusing fans the stack out, pauses timers and shows a <strong>Clear all</strong> ghost button when two or more toasts are active (<code>clear-all-label</code> / <code>no-clear-all</code>). On touch, tap the stack to fan it out.</p>
       <div class="row" data-demo-only>
         <kakao-button id="burst-1" label="Show 1" size="sm"></kakao-button>
         <kakao-button id="burst-3" label="Show 3" size="sm"></kakao-button>
         <kakao-button id="burst-6" label="Show 6" size="sm"></kakao-button>
-        <kakao-button id="clear" label="Close all" variant="ghost" size="sm"></kakao-button>
+        <kakao-button id="clear" label="KakaoToast.clear()" variant="ghost" size="sm"></kakao-button>
       </div>
       <div class="row">
         <kakao-button data-max="1" label="max 1" variant="ghost" size="sm"></kakao-button>
@@ -80,8 +80,8 @@
         <kakao-toast max="5"></kakao-toast>
         <script>
           KakaoToast.show({ tone: 'success', message: 'Changes saved.' });
-          // close all of them
-          document.querySelectorAll('kakao-toast kakao-alert').forEach((alert) => alert.close());
+          // dismiss every active toast (including queued ones)
+          KakaoToast.clear();
         </script>
       </template>
     </kakao-card>
@@ -90,7 +90,7 @@
   <div class="grid">
     <kakao-card>
       <h3 slot="header">Corner · <code>position</code></h3>
-      <p><code>bottom-right</code> (default), <code>bottom-left</code>, <code>top-right</code>, <code>top-left</code>. The newest toast is nearest the corner. Top corners sit below the header bar; below 30rem the stack spans the screen. An aside menu opening on the same side pushes the stack beside its panel when there is room.</p>
+      <p><code>bottom-right</code> (default), <code>bottom-left</code>, <code>top-right</code>, <code>top-left</code>. The newest toast is nearest the corner. Top corners sit below the header bar; below 30rem the stack spans the screen. An aside menu or side <code>&lt;kakao-aside-sheet&gt;</code> opening on the same edge nudges the stack beside its panel when there is room.</p>
       <div class="row" data-demo-only>
         <kakao-button data-position="bottom-right" label="Bottom right" variant="secondary" size="sm"></kakao-button>
         <kakao-button data-position="bottom-left" label="Bottom left" variant="secondary" size="sm"></kakao-button>
@@ -151,7 +151,7 @@
     </kakao-card>
   </div>
 
-  <footer>Attributes: <code>position</code>, <code>max</code>, <code>label</code>, <code>expanded</code> (set by the region). Method: <code>show(options)</code>; helper <code>KakaoToast.show(options)</code> with <code>tone</code>, <code>heading</code>, <code>message</code>, <code>duration</code>, <code>dismissible</code>, <code>closeLabel</code>, <code>action</code>, <code>region</code>. Events: <code>toast-show</code>, <code>toast-hidden</code> (with <code>reason</code>). Full reference in the header of <code>toast.js</code>.</footer>
+  <footer>Attributes: <code>position</code>, <code>max</code>, <code>label</code>, <code>clear-all-label</code>, <code>no-clear-all</code>, <code>expanded</code> (set by the region). Methods: <code>show(options)</code>, <code>dismiss(el, reason)</code>, <code>clear(reason)</code>; helpers <code>KakaoToast.show(options)</code> and <code>KakaoToast.clear(region?)</code>. Events: <code>toast-show</code>, <code>toast-hidden</code> (with <code>reason</code>). Full reference in the header of <code>toast.js</code>.</footer>
 </main>
 
 <kakao-toast id="toasts">
@@ -186,7 +186,7 @@
     on('burst-1', () => burst(1));
     on('burst-3', () => burst(3));
     on('burst-6', () => burst(6));
-    on('clear', () => region.querySelectorAll('kakao-alert').forEach((a) => a.close()));
+    on('clear', () => KakaoToast.clear(region));
     document.querySelectorAll('[data-max]').forEach((b) => on(b, () => { region.max = b.dataset.max; }));
     document.querySelectorAll('[data-position]').forEach((b) => on(b, () => {
       region.setAttribute('position', b.dataset.position);

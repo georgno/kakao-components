@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>kakao-wysiwyg - Construction</title>
+<link rel="stylesheet" href="../../shared/tokens.css" />
+<link rel="stylesheet" href="../../shared/font.css" />
+<link rel="stylesheet" href="../../shared/themes.css" />
+<script src="../../shared/component-api.js"></script>
+<script src="../../shared/page-cloak.js"></script>
+<script src="../../components/theme-switch/theme-switch.js"></script>
+<link rel="stylesheet" href="../../shared/construction.css" />
+<link rel="stylesheet" href="../../shared/vendor/fontawesome/css/subset.css" />
+<link rel="stylesheet" href="../button/button.css" />
+<script src="../button/button.js" defer></script>
+<script src="wysiwyg.js" defer></script>
+<script src="../../shared/construction.js" defer></script>
+<script src="../header-bar/header-bar.js" defer></script>
+</head>
+<body>
+<kakao-header-bar>
+  <kakao-theme-switch slot="end"></kakao-theme-switch>
+</kakao-header-bar>
+<main data-construction data-target="wysiwyg" data-source="wysiwyg.js" data-title="Wysiwyg">
+  <div class="construction-preview">
+    <figure>
+      <figcaption>Icon · clearable</figcaption>
+      <kakao-wysiwyg label="Note" icon="fas fa-file-lines" clearable markdown value="## Release note&#10;- Ready with **Markdown** toggle" hint="Toolbar + split preview."></kakao-wysiwyg>
+    </figure>
+    <figure>
+      <figcaption>Grid spans · action · error</figcaption>
+      <kakao-wysiwyg label="Draft">
+        <span data-block="element" data-span="6"><span class="kakao-wysiwyg-el-body">Half A</span></span>
+        <span data-block="element" data-span="6"><span class="kakao-wysiwyg-el-body">Half B</span></span>
+        <span data-block="text" data-divider>---</span>
+        <span data-block="action" data-meta='{"label":"New entry"}'><button type="button" data-wysiwyg-add>+ New entry</button></span>
+      </kakao-wysiwyg>
+      <div style="height:.75rem"></div>
+      <kakao-wysiwyg value="Incomplete" error="Please add one more detail." aria-label="Incomplete draft"></kakao-wysiwyg>
+    </figure>
+    <figure>
+      <figcaption>Sizes</figcaption>
+      <div style="display:grid;gap:.5rem">
+        <kakao-wysiwyg size="sm" value="Small" aria-label="Small wysiwyg field"></kakao-wysiwyg>
+        <kakao-wysiwyg value="Medium" aria-label="Medium wysiwyg field"></kakao-wysiwyg>
+        <kakao-wysiwyg size="lg" value="Large" aria-label="Large wysiwyg field"></kakao-wysiwyg>
+      </div>
+    </figure>
+  </div>
+
+  <script type="application/json" class="construction-manifest">
+    [
+      { "property": "--kakao-wysiwyg-bg", "label": "Background", "group": "Colour", "type": "color" },
+      { "property": "--kakao-wysiwyg-text", "label": "Text", "group": "Colour", "type": "color" },
+      { "property": "--kakao-wysiwyg-muted", "label": "Muted text", "group": "Colour", "type": "color" },
+      { "property": "--kakao-wysiwyg-border", "label": "Border", "group": "Colour", "type": "color" },
+      { "property": "--kakao-wysiwyg-action-border", "label": "Action border", "group": "Colour", "type": "color" },
+      { "property": "--kakao-wysiwyg-line", "label": "Hairline", "group": "Colour", "type": "color" },
+      { "property": "--kakao-wysiwyg-subtle", "label": "Subtle fill", "group": "Colour", "type": "color" },
+      { "property": "--kakao-wysiwyg-hover-bg", "label": "Hover fill", "group": "Colour", "type": "color" },
+      { "property": "--kakao-wysiwyg-focus", "label": "Focus", "group": "Colour", "type": "color" },
+      { "property": "--kakao-wysiwyg-danger", "label": "Danger", "group": "Colour", "type": "color" },
+      { "property": "--kakao-wysiwyg-font", "label": "Font", "group": "Typography", "type": "font" },
+      { "property": "--kakao-wysiwyg-height", "label": "Height", "group": "Size & spacing", "type": "length" },
+      { "property": "--kakao-wysiwyg-padding-x", "label": "Padding x", "group": "Size & spacing", "type": "length" },
+      { "property": "--kakao-wysiwyg-padding-y", "label": "Padding y", "group": "Size & spacing", "type": "length" },
+      { "property": "--kakao-wysiwyg-line-gap", "label": "Line gap", "group": "Size & spacing", "type": "length" },
+      { "property": "--kakao-wysiwyg-col-gap", "label": "Column gap", "group": "Size & spacing", "type": "length" },
+      { "property": "--kakao-wysiwyg-radius", "label": "Radius", "group": "Shape", "type": "radius" },
+      { "property": "--kakao-wysiwyg-icon-size", "label": "Icon size", "group": "Size & spacing", "type": "length" },
+      { "property": "--kakao-wysiwyg-clear-size", "label": "Clear button size", "group": "Size & spacing", "type": "length" },
+      { "property": "--kakao-wysiwyg-label-gap", "label": "Label gap", "group": "Size & spacing", "type": "length" },
+      { "property": "--kakao-wysiwyg-message-gap", "label": "Message gap", "group": "Size & spacing", "type": "length" },
+      { "property": "--kakao-wysiwyg-label-weight", "label": "Label weight", "group": "Typography", "type": "number" },
+      { "property": "--kakao-wysiwyg-focus-width", "label": "Focus width", "group": "Size & spacing", "type": "length" },
+      { "property": "--kakao-wysiwyg-focus-offset", "label": "Focus offset", "group": "Size & spacing", "type": "length" },
+      { "property": "--kakao-wysiwyg-disabled-opacity", "label": "Disabled opacity", "group": "Effects", "type": "number" },
+      { "property": "--kakao-wysiwyg-sm-height", "label": "Height", "group": "Size sm", "type": "length" },
+      { "property": "--kakao-wysiwyg-sm-padding-x", "label": "Padding x", "group": "Size sm", "type": "length" },
+      { "property": "--kakao-wysiwyg-sm-padding-y", "label": "Padding y", "group": "Size sm", "type": "length" },
+      { "property": "--kakao-wysiwyg-lg-height", "label": "Height", "group": "Size lg", "type": "length" },
+      { "property": "--kakao-wysiwyg-lg-padding-x", "label": "Padding x", "group": "Size lg", "type": "length" },
+      { "property": "--kakao-wysiwyg-lg-padding-y", "label": "Padding y", "group": "Size lg", "type": "length" }
+    ]
+  </script>
+</main>
+</body>
+</html>

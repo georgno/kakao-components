@@ -46,6 +46,7 @@
       :host(:not(:defined)[label]) .label:empty::before { content: "\a0"; }
 
       .field {
+        position: relative;
         display: flex;
         box-sizing: border-box;
         background: var(--_bg);
@@ -80,6 +81,7 @@
       }
       textarea::placeholder { color: var(--_muted); opacity: 1; }
       textarea:disabled { cursor: not-allowed; }
+      :host([error]) textarea, :host([invalid]) textarea { padding-bottom: calc(var(--_padding) + 16px); }
       :host([resize="none"]) textarea { resize: none; }
       :host([resize="both"]) textarea { resize: both; }
       :host([resize="horizontal"]) textarea { resize: horizontal; }
@@ -96,7 +98,7 @@
         align-items: flex-start;
         justify-content: space-between;
       }
-      .hint, .error {
+      .hint {
         margin: var(--_message-gap) 0 0;
         font-family: var(--kakao-font-secondary, inherit);
         font-size: 0.78rem;
@@ -104,17 +106,43 @@
         flex: 1;
         min-width: 0;
       }
-      .hint:empty, .error:empty { display: none; }
-      /* First frame: a hint or error from the attributes keeps its row too. */
-      :host(:not(:defined)[hint]:not([error])) .hint:empty,
-      :host(:not(:defined)[error]) .error:empty { display: block; }
-      :host(:not(:defined)[hint]:not([error])) .hint:empty::before,
-      :host(:not(:defined)[error]) .error:empty::before { content: "\a0"; }
-      .error { color: var(--_danger); }
+      .hint:empty { display: none; }
+      /* First frame: a hint from the attributes keeps its row too. */
+      :host(:not(:defined)[hint]:not([error])) .hint:empty { display: block; }
+      :host(:not(:defined)[hint]:not([error])) .hint:empty::before { content: "\a0"; }
       :host([error]) .hint, :host([invalid]) .hint { display: none; }
+
+      @keyframes kakao-error-pop {
+        from { opacity: 0; transform: translateY(4px) scale(0.92); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      .error {
+        position: absolute;
+        inset-inline-start: 0;
+        bottom: 0;
+        z-index: 1;
+        margin: 0;
+        max-width: calc(100% - 20px);
+        padding: 1px 8px 2px;
+        border-start-end-radius: var(--kakao-radius-sm, 6px);
+        border-end-start-radius: calc(var(--_radius) - 1px);
+        background: var(--_danger);
+        color: var(--kakao-color-on-danger, #ffffff);
+        font-family: var(--kakao-font-secondary, inherit);
+        font-size: 0.6875rem;
+        font-weight: 600;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        pointer-events: none;
+        transform-origin: left bottom;
+        animation: kakao-error-pop 180ms var(--kakao-ease-release, cubic-bezier(.34, 1.3, .64, 1)) both;
+      }
+      .error:empty { display: none; }
       .counter {
         display: none;
-        margin: var(--_message-gap) 0 0 0;
+        margin: var(--_message-gap) 0 0 auto;
         font-size: 0.78rem;
         color: var(--_muted);
         font-variant-numeric: tabular-nums;
@@ -125,6 +153,10 @@
 
       @media (prefers-reduced-motion: reduce) {
         .field { transition: none; }
+        .error { animation: none; }
+      }
+      @media (forced-colors: active) {
+        .error { background: Canvas; color: Highlight; border-top: 1px solid Highlight; border-inline-end: 1px solid Highlight; }
       }
       .required {
         margin-inline-start: 0.2em;
@@ -135,9 +167,9 @@
     <label class="label" part="label"></label>
     <div class="field" part="field">
       <textarea part="textarea"></textarea>
+      <p class="error" part="error" id="error" role="alert"></p>
     </div>
     <div class="below">
       <p class="hint" part="hint" id="hint"></p>
-      <p class="error" part="error" id="error" role="alert"></p>
       <span class="counter" part="counter"></span>
     </div></template>

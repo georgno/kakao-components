@@ -269,6 +269,7 @@
 
       /* ---- Field: the text input's field ---- */
       .field {
+        position: relative;
         display: flex;
         align-items: center;
         gap: calc(var(--_padding-x) * 0.5);
@@ -306,6 +307,7 @@
         color: inherit;
         font: inherit;
       }
+      :host([error]) input, :host([invalid]) input { height: max(37px, calc(var(--_height) - 2px)); padding-bottom: 15px; }
       input::placeholder { color: var(--_muted); opacity: 1; }
       input:disabled { cursor: not-allowed; }
       /* Edge's own reveal button: ours is the one. */
@@ -350,21 +352,47 @@
         align-items: flex-start;
         gap: 0 0.75rem;
       }
-      .caps, .hint, .error {
+      .caps, .hint {
         margin: var(--_message-gap) 0 0;
         font-size: 0.78rem;
         color: var(--_muted);
       }
       /* Under about 9rem left for the hint, the warning moves below it. */
-      .hint, .error { flex: 1 1 9rem; min-width: 0; overflow-wrap: anywhere; font-family: var(--kakao-font-secondary, inherit); }
-      .hint:empty, .error:empty { display: none; }
-      /* First frame: a hint or error from the attributes keeps its row too. */
-      :host(:not(:defined)[hint]:not([error])) .hint:empty,
-      :host(:not(:defined)[error]) .error:empty { display: block; }
-      :host(:not(:defined)[hint]:not([error])) .hint:empty::before,
-      :host(:not(:defined)[error]) .error:empty::before { content: "\\a0"; }
-      .error { color: var(--_danger); }
+      .hint { flex: 1 1 9rem; min-width: 0; overflow-wrap: anywhere; font-family: var(--kakao-font-secondary, inherit); }
+      .hint:empty { display: none; }
+      /* First frame: a hint from the attributes keeps its row too. */
+      :host(:not(:defined)[hint]:not([error])) .hint:empty { display: block; }
+      :host(:not(:defined)[hint]:not([error])) .hint:empty::before { content: "\\a0"; }
       :host([error]) .hint, :host([invalid]) .hint { display: none; }
+
+      @keyframes kakao-error-pop {
+        from { opacity: 0; transform: translateY(4px) scale(0.92); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      .error {
+        position: absolute;
+        inset-inline-start: 0;
+        bottom: 0;
+        z-index: 1;
+        margin: 0;
+        max-width: calc(100% - var(--_toggle-size) - var(--_padding-x) - 6px);
+        padding: 1px 8px 2px;
+        border-start-end-radius: var(--kakao-radius-sm, 6px);
+        border-end-start-radius: calc(var(--_radius) - 1px);
+        background: var(--_danger);
+        color: var(--kakao-color-on-danger, #ffffff);
+        font-family: var(--kakao-font-secondary, inherit);
+        font-size: 0.6875rem;
+        font-weight: 600;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        pointer-events: none;
+        transform-origin: left bottom;
+        animation: kakao-error-pop 180ms var(--kakao-ease-release, cubic-bezier(.34, 1.3, .64, 1)) both;
+      }
+      .error:empty { display: none; }
 
       .caps {
         flex: none;
@@ -423,10 +451,12 @@
       @media (forced-colors: active) {
         .toggle:hover:not(:disabled) { background: transparent; outline: 1px solid ButtonText; }
         .caps svg, .reqs .on { color: CanvasText; }
+        .error { background: Canvas; color: Highlight; border-top: 1px solid Highlight; border-inline-end: 1px solid Highlight; }
       }
 
       @media (prefers-reduced-motion: reduce) {
         .field, .toggle, .reqs li { transition: none; }
+        .error { animation: none; }
       }
       .required {
         margin-inline-start: 0.2em;
@@ -440,10 +470,10 @@
       <button class="toggle" part="toggle" type="button" aria-pressed="false" aria-label="Show password" aria-controls="input">
         <span class="on">${EYE}</span><span class="off">${EYE_OFF}</span>
       </button>
+      <p class="error" part="error" id="error"></p>
     </div>
     <div class="messages">
       <p class="hint" part="hint" id="hint"></p>
-      <p class="error" part="error" id="error"></p>
       <p class="caps" part="caps" hidden aria-hidden="true">${CAPS}<span>Caps Lock is on</span></p>
     </div>
     <div class="strength" hidden>

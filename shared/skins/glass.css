@@ -115,7 +115,11 @@
   --_glass-hue: var(--kakao-color-danger, #dc2626);
 }
 
-:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button):is([variant="primary"], :not([variant]), [variant="danger"]) {
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button)[variant="success"] {
+  --_glass-hue: var(--kakao-color-success, #15803d);
+}
+
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button):is([variant="primary"], :not([variant]), [variant="danger"], [variant="success"]) {
   --_glass-body: color-mix(in oklab, var(--_glass-hue) 72%, var(--_glass-deep));
   --_glass-top: color-mix(in oklab, var(--_glass-body) 94%, #fff);
   --_glass-foot: color-mix(in oklab, var(--_glass-body) 72%, var(--_glass-deep));
@@ -129,7 +133,7 @@
 /* Where relative colours work, the body is the role's own hue with its
    lightness capped: pale accents (dark themes) become deep, saturated glass. */
 @supports (color: oklch(from red l c h)) {
-  :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button):is([variant="primary"], :not([variant]), [variant="danger"]) {
+  :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]):is(kakao-button):is([variant="primary"], :not([variant]), [variant="danger"], [variant="success"]) {
     --_glass-body: light-dark(
       oklch(from var(--_glass-hue) min(l, var(--_glass-body-l-l)) max(c, 0.12) h),
       oklch(from var(--_glass-hue) min(l, var(--_glass-body-l-d)) max(c, 0.12) h));
@@ -432,6 +436,15 @@
 }
 
 /* ---- segment: a frosted track, the pressed item a neutral glass bead -------- */
+:is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"])kakao-segmented-control {
+  --kakao-segmented-control-radius: var(--kakao-radius-pill, 999px);
+  --kakao-segmented-control-item-radius: var(--kakao-radius-pill, 999px);
+  --kakao-segmented-control-sm-radius: var(--kakao-radius-pill, 999px);
+  --kakao-segmented-control-sm-item-radius: var(--kakao-radius-pill, 999px);
+  --kakao-segmented-control-track-bg: color-mix(in oklab, var(--kakao-color-text, #18181b) 7%, transparent);
+  --kakao-segmented-control-active-bg: var(--_glass-bead);
+  --kakao-segmented-control-active-shadow: var(--_glass-bead-shadow);
+}
 :is([data-kakao-skin~="glass"] *, [data-kakao-skin~="glass"]).kakao-button-segment {
   border-radius: var(--kakao-radius-pill, 999px);
   background: color-mix(in oklab, var(--kakao-color-text, #18181b) 7%, transparent);  /* = --_glass-track; the track is a div, outside the material rule */

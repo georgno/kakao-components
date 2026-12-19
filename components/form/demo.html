@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="stylesheet" href="../../shared/tokens.css" />
+<link rel="stylesheet" href="../../shared/font.css" />
+<link rel="stylesheet" href="../../shared/themes.css" />
+<script src="../../shared/component-api.js"></script>
+<script src="../../shared/page-cloak.js"></script>
+<script src="../../components/theme-switch/theme-switch.js"></script>
+<title>kakao-form - Demo</title>
+<link rel="stylesheet" href="../../shared/demo.css" />
+<link rel="stylesheet" href="../button/button.css" />
+<link rel="stylesheet" href="form.css" />
+<script src="../../shared/demo.js"></script>
+<script src="../button/button.js" defer></script>
+<script src="../card/card.js" defer></script>
+<script src="../accordion/accordion.js" defer></script>
+<script src="../breadcrumb/breadcrumb.js" defer></script>
+<script src="../header-bar/header-bar.js" defer></script>
+<script src="../alert/alert.js" defer></script>
+<script src="../error-summary/error-summary.js" defer></script>
+<script src="../text-input/text-input.js" defer></script>
+<script src="../select/select.js" defer></script>
+<script src="../badge/badge.js" defer></script>
+<script src="form.js" defer></script>
+<style>
+  .status-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; font-size: 0.85rem; color: var(--muted); }
+</style>
+</head>
+<body class="demo-page">
+<kakao-header-bar>
+  <kakao-theme-switch slot="end"></kakao-theme-switch>
+</kakao-header-bar>
+<main>
+  <header>
+    <div class="demo-nav">
+      <kakao-breadcrumb start-text="Home" start-url="../../index.html" list-data='[["Components", "../../components.html"], ["Form"]]'></kakao-breadcrumb>
+      <a class="back" href="construction.html">Construction page →</a>
+    </div>
+    <h1>Form</h1>
+    <p><code>&lt;kakao-form&gt;</code> - Light-DOM form wrapper: consistent field spacing, a trailing <code>&lt;footer&gt;</code> actions row, automatic error summary, dirty tracking, <code>setErrors()</code> and a cancelable validated <code>form-submit</code> event.</p>
+  </header>
+
+  <h2>Form with validation and actions footer</h2>
+  <p>Put fields directly inside <code>&lt;kakao-form&gt;</code> and actions in a trailing <code>&lt;footer&gt;</code> (<code>data-end</code> pushes primary actions to the end). The built-in error summary appears in the footer beside the submit button by default—no separate <code>&lt;kakao-error-summary&gt;</code> needed (place your own anywhere inside the form to override it, or set <code>no-summary</code>). Try submitting empty.</p>
+  <kakao-card>
+    <h3 slot="header">Auto-wrapped form · footer actions, error summary, <code>form-submit</code></h3>
+    <div class="status-row" data-demo-only>
+      <span>Dirty:</span>
+      <kakao-badge id="dirty-badge">Clean</kakao-badge>
+    </div>
+    <kakao-form id="profile-form" action="#saved" method="post">
+      <kakao-text-input label="Full name" name="name" placeholder="Ada Lovelace" required></kakao-text-input>
+      <kakao-text-input label="Work email" name="email" type="email" placeholder="ada@example.com" required></kakao-text-input>
+      <kakao-select label="Role" name="role" placeholder="Choose a role" required list-data='[
+        {"value": "eng", "label": "Engineering"},
+        {"value": "design", "label": "Design"},
+        {"value": "product", "label": "Product"}
+      ]'></kakao-select>
+      <footer>
+        <kakao-button type="reset" label="Reset" variant="ghost"></kakao-button>
+        <span data-end>
+          <kakao-button id="sim-server-err" type="button" label="Simulate server error" variant="secondary"></kakao-button>
+          <kakao-button type="submit" label="Save changes"></kakao-button>
+        </span>
+      </footer>
+    </kakao-form>
+    <div class="log" id="profile-log" role="log" aria-label="Event log" style="margin-top:1rem"></div>
+    <template data-code>
+      <kakao-form action="/profile" method="post">
+        <kakao-text-input label="Full name" name="name" required></kakao-text-input>
+        <kakao-text-input label="Work email" name="email" type="email" required></kakao-text-input>
+        <footer>
+          <kakao-button type="reset" label="Reset" variant="ghost"></kakao-button>
+          <kakao-button type="submit" label="Save changes" data-end></kakao-button>
+        </footer>
+      </kakao-form>
+      <script>
+        const form = document.querySelector('kakao-form');
+        form.addEventListener('form-submit', (e) => {
+          e.preventDefault(); // handle via fetch
+          console.log(e.detail.values);
+        });
+      </script>
+    </template>
+  </kakao-card>
+
+  <h2>Enhancing a server-rendered form</h2>
+  <p>When a page already outputs a native <code>&lt;form&gt;</code> (for example, Yii2 <code>ActiveForm</code>), wrapping it in <code>&lt;kakao-form&gt;</code> enhances that form in place without creating a second <code>&lt;form&gt;</code>.</p>
+  <kakao-card>
+    <h3 slot="header">Progressive enhancement · existing <code>&lt;form&gt;</code> child</h3>
+    <kakao-form id="server-form" no-summary>
+      <form action="#server" method="post">
+        <kakao-text-input label="Workspace" name="workspace" value="acme" required></kakao-text-input>
+        <footer>
+          <kakao-button type="submit" label="Update" data-end></kakao-button>
+        </footer>
+      </form>
+    </kakao-form>
+  </kakao-card>
+
+  <h2>Card with <code>form</code></h2>
+  <p>Add <code>form</code> to a <code>&lt;kakao-card&gt;</code> to wrap the whole card in a <code>&lt;kakao-form&gt;</code> (or plain <code>&lt;form&gt;</code> when <code>form.js</code> is not loaded). The card's header, fields and footer submit button all share the same native form, keeping the card glow and layout intact.</p>
+  <div data-example>
+    <kakao-card id="card-form" form action="#invite" method="post">
+      <h3 slot="header">Invite teammate</h3>
+      <kakao-text-input label="Email" name="invite_email" type="email" placeholder="sam@example.com" required></kakao-text-input>
+      <kakao-button slot="footer" type="submit" label="Send invite"></kakao-button>
+      <kakao-button slot="footer" type="reset" label="Clear" variant="ghost"></kakao-button>
+    </kakao-card>
+  </div>
+</main>
+<script>
+  customElements.whenDefined('kakao-form').then(() => {
+    const form = document.getElementById('profile-form');
+    const log = document.getElementById('profile-log');
+    const badge = document.getElementById('dirty-badge');
+
+    form.addEventListener('form-dirty-change', (e) => {
+      badge.textContent = e.detail.dirty ? 'Unsaved changes' : 'Clean';
+      badge.setAttribute('tone', e.detail.dirty ? 'warning' : 'neutral');
+      logLine(log, 'form-dirty-change', e.detail);
+    });
+    form.addEventListener('form-submit', (e) => {
+      e.preventDefault();
+      logLine(log, 'form-submit', { values: e.detail.values });
+      form.markClean();
+    });
+    form.addEventListener('form-reset', () => logLine(log, 'form-reset', {}));
+
+    document.getElementById('sim-server-err').addEventListener('kakao-button-action', () => {
+      form.setErrors({
+        email: 'That address is already registered.',
+        _form: 'Please fix the highlighted field and try again.',
+      });
+    });
+
+    document.getElementById('server-form').addEventListener('form-submit', (e) => {
+      e.preventDefault();
+      logLine(log, 'server-form submit', { values: e.detail.values });
+    });
+
+    document.getElementById('card-form').parentElement.closest('kakao-form')?.addEventListener('form-submit', (e) => {
+      e.preventDefault();
+      logLine(log, 'card-form submit', { values: e.detail.values });
+    });
+  });
+</script>
+</body>
+</html>

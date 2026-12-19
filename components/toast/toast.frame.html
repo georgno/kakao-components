@@ -20,6 +20,7 @@
            shadow root may define --_radius too, so it is handed on under
            a name only the stack uses). */
         --_stack-card-radius: var(--_radius);
+        --_hover-pad: var(--kakao-stack-hover-pad, 2rem);
         --_inset-x: calc(var(--_gutter) + env(safe-area-inset-right, 0px));
         --_inset-x-start: calc(var(--_gutter) + env(safe-area-inset-left, 0px));
         position: relative;
@@ -150,5 +151,82 @@
         --_ease: var(--kakao-toast-ease, var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)));
         /* @kakao-settings:end */
         --_radius: var(--kakao-alert-radius, var(--kakao-radius-md, 10px));
+        --_hover-pad: var(--kakao-toast-hover-pad, var(--kakao-stack-hover-pad, 2rem));
       }
-  </style><style class="dyn"></style><div class="probe" aria-hidden="true"><span class="p-gap"></span><span class="p-peek"></span></div><slot></slot></template>
+      .toast-clear-bar {
+        position: absolute;
+        inset-inline-end: 0;
+        bottom: calc(100% + var(--_gap));
+        z-index: 201;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateY(4px);
+        transition:
+          opacity var(--_motion-duration) var(--_ease),
+          transform var(--_motion-duration) var(--_ease),
+          visibility 0s linear var(--_motion-duration);
+      }
+      :host([data-dir="down"]) .toast-clear-bar {
+        bottom: auto;
+        top: calc(100% + var(--_gap));
+        transform: translateY(-4px);
+      }
+      :host([expanded][data-clearable]) .toast-clear-bar {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateY(0);
+        transition:
+          opacity var(--_motion-duration) var(--_ease),
+          transform var(--_motion-duration) var(--_ease),
+          visibility 0s;
+      }
+      .toast-clear {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        height: 1.85rem;
+        padding: 0 0.7rem;
+        border: 0;
+        border-radius: var(--kakao-radius-md, 10px);
+        background: color-mix(in srgb, var(--kakao-color-bg, #ffffff) 78%, transparent);
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+        color: var(--kakao-color-text-soft, #3f3f46);
+        font-family: var(--kakao-font-family, inherit);
+        font-size: 0.8rem;
+        font-weight: 550;
+        line-height: 1;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color 150ms ease, color 150ms ease;
+      }
+      .toast-clear:hover {
+        background: var(--kakao-color-bg, #ffffff);
+        color: var(--kakao-color-text, #18181b);
+      }
+      .toast-clear:focus-visible {
+        outline: 2px solid var(--kakao-color-focus, #2563eb);
+        outline-offset: 2px;
+      }
+      @media (prefers-reduced-transparency: reduce) {
+        .toast-clear {
+          background: var(--kakao-color-bg, #ffffff);
+          -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .toast-clear-bar, .toast-clear { transition: none; }
+      }
+      @media (forced-colors: active) {
+        .toast-clear {
+          background: Canvas;
+          color: ButtonText;
+          border: 1px solid ButtonText;
+          backdrop-filter: none;
+        }
+      }
+  </style><style class="dyn"></style><div class="probe" aria-hidden="true"><span class="p-gap"></span><span class="p-peek"></span></div><div class="toast-clear-bar" part="clear-bar" data-stack-chrome><button class="toast-clear" part="clear" type="button">Clear all</button></div><slot></slot></template>

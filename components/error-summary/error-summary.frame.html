@@ -32,15 +32,13 @@
          from the shadow tree wins over them. */
       ::slotted([slot="description"]) { margin: 0 !important; }
 
-      /* The errors: a list (read as "list, 3 items", each "Email, link,
-         That address is taken") laid out as a two-column table, field |
-         issue. Rows share the columns through subgrid; on a narrow box the
-         issue drops below its field. */
-      .table { container: kakao-error-summary / inline-size; margin-top: var(--_list-gap); }
+      /* The errors: each row shows the error message on top and its clickable
+         field links right underneath in a smaller font size. DOM order stays
+         field → sep → issue so screen readers read "Email: That …". */
+      .table { margin-top: var(--_list-gap); }
       .list {
-        display: grid;
-        grid-template-columns: fit-content(var(--_field-max)) minmax(0, 1fr);
-        column-gap: var(--_column-gap);
+        display: flex;
+        flex-direction: column;
         margin: 0;
         padding: 0;
         list-style: none;
@@ -48,29 +46,28 @@
       }
       .item {
         position: relative;
-        display: grid;
-        grid-column: 1 / -1;
-        grid-template-columns: subgrid;
-        align-items: baseline;
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
         padding-block: var(--_item-gap);
       }
       .item:first-child { padding-top: 0; }
       .item:last-child { padding-bottom: 0; }
       .item + .item { border-top: 1px solid var(--_line); }
-      .field { font-weight: var(--kakao-alert-title-weight, 600); min-width: 0; }
-      .issue { min-width: 0; }
-      .issue.whole { grid-column: 1 / -1; }
-      /* Read between the two cells, so the line reads "Email: That …". */
+      .issue { order: -1; min-width: 0; }
+      .field {
+        font-size: 0.82em;
+        font-weight: var(--kakao-alert-title-weight, 600);
+        line-height: 1.35;
+        min-width: 0;
+      }
+      /* Read between the two parts, so the line reads "Email: That …". */
       .sep {
         position: absolute;
         width: 1px; height: 1px;
         overflow: hidden;
         clip-path: inset(50%);
         white-space: nowrap;
-      }
-      @container kakao-error-summary (max-width: 22rem) {
-        .list { grid-template-columns: minmax(0, 1fr); }
-        .item { grid-template-columns: minmax(0, 1fr); }
       }
       .list a {
         color: var(--_link);

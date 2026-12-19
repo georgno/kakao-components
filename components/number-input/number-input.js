@@ -249,8 +249,9 @@ class KakaoNumberInput extends HTMLElement {
       const errorEl = document.createElement('p');
       errorEl.className = 'kakao-number-input-error';
       errorEl.setAttribute('role', 'alert');
+      box.append(errorEl);
       box.before(labelEl);
-      box.after(hintEl, errorEl);
+      box.after(hintEl);
       this._field = { box, labelEl, hintEl, errorEl, ours: [] };
     }
 

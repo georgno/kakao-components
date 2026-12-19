@@ -184,6 +184,7 @@
       :host(:not(:defined)[label]) .label:empty::before { content: "\\a0"; }
 
       .field {
+        position: relative;
         display: flex;
         align-items: center;
         gap: calc(var(--_padding-x) * 0.6);
@@ -202,6 +203,7 @@
       input {
         flex: 1;
         min-width: 0;
+        box-sizing: border-box;
         height: calc(var(--_height) - 2px);
         margin: 0;
         padding: 0;
@@ -211,6 +213,8 @@
         color: inherit;
         font: inherit;
       }
+      :host([error]) input, :host([invalid]) input { height: max(37px, calc(var(--_height) - 2px)); padding-bottom: 15px; }
+      :host([error]) .icon.has-icon, :host([invalid]) .icon.has-icon { margin-bottom: 15px; }
       input::placeholder { color: var(--_muted); opacity: 1; }
       input:disabled { cursor: not-allowed; }
       :host([size="sm"]) input { font-size: 0.875rem; }
@@ -257,23 +261,54 @@
       .clear:focus-visible { outline: var(--_focus-width) solid var(--_focus); outline-offset: var(--_focus-offset); }
       :host([clearable]) .clear.has-value { display: inline-flex; }
 
-      .hint, .error {
+      .hint {
         margin: var(--_message-gap) 0 0;
         font-family: var(--kakao-font-secondary, inherit);
         font-size: 0.78rem;
         color: var(--_muted);
       }
-      .hint:empty, .error:empty { display: none; }
-      /* First frame: a hint or error from the attributes keeps its row too. */
-      :host(:not(:defined)[hint]:not([error])) .hint:empty,
-      :host(:not(:defined)[error]) .error:empty { display: block; }
-      :host(:not(:defined)[hint]:not([error])) .hint:empty::before,
-      :host(:not(:defined)[error]) .error:empty::before { content: "\\a0"; }
-      .error { color: var(--_danger); }
+      .hint:empty { display: none; }
+      /* First frame: a hint from the attributes keeps its row too. */
+      :host(:not(:defined)[hint]:not([error])) .hint:empty { display: block; }
+      :host(:not(:defined)[hint]:not([error])) .hint:empty::before { content: "\\a0"; }
       :host([error]) .hint, :host([invalid]) .hint { display: none; }
+
+      @keyframes kakao-error-pop {
+        from { opacity: 0; transform: translateY(4px) scale(0.92); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      .error {
+        position: absolute;
+        inset-inline-start: 0;
+        bottom: 0;
+        z-index: 1;
+        margin: 0;
+        max-width: calc(100% - 8px);
+        padding: 1px 8px 2px;
+        border-start-end-radius: var(--kakao-radius-sm, 6px);
+        border-end-start-radius: calc(var(--_radius) - 1px);
+        background: var(--_danger);
+        color: var(--kakao-color-on-danger, #ffffff);
+        font-family: var(--kakao-font-secondary, inherit);
+        font-size: 0.6875rem;
+        font-weight: 600;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        pointer-events: none;
+        transform-origin: left bottom;
+        animation: kakao-error-pop 180ms var(--kakao-ease-release, cubic-bezier(.34, 1.3, .64, 1)) both;
+      }
+      .error:empty { display: none; }
+      :host([clearable]) .error { max-width: calc(100% - var(--_clear-size) - var(--_padding-x) - 8px); }
 
       @media (prefers-reduced-motion: reduce) {
         .field { transition: none; }
+        .error { animation: none; }
+      }
+      @media (forced-colors: active) {
+        .error { background: Canvas; color: Highlight; border-top: 1px solid Highlight; border-inline-end: 1px solid Highlight; }
       }
       .required {
         margin-inline-start: 0.2em;
@@ -286,9 +321,9 @@
       <span class="icon" part="icon" aria-hidden="true"><slot name="icon"></slot></span>
       <input part="input" />
       <button class="clear" part="clear" type="button" tabindex="-1" aria-label="Clear">✕</button>
+      <p class="error" part="error" id="error" role="alert"></p>
     </div>
     <p class="hint" part="hint" id="hint"></p>
-    <p class="error" part="error" id="error" role="alert"></p>
   `;
   const TEMPLATE = document.createElement('template');
   TEMPLATE.innerHTML = FIRST_FRAME;

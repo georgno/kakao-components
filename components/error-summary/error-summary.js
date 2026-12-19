@@ -147,6 +147,11 @@
  *  clear()               Empties and hides the summary.
  *
  * ----------------------------------------------------------------------------
+ * STATIC
+ * ----------------------------------------------------------------------------
+ *  KakaoErrorSummary.texts  { heading, requiredPlural }: default words for every summary.
+ *
+ * ----------------------------------------------------------------------------
  * EVENTS (bubble, composed; also emitted as triggers)
  * ----------------------------------------------------------------------------
  *  error-summary-show    { errors }   the list was shown or changed.
@@ -195,9 +200,16 @@
   const TAG_NAME = 'kakao-error-summary';
   if (customElements.get(TAG_NAME)) return;
 
-  const DEFAULT_HEADING = 'There is a problem with the following fields';
+  const DEFAULT_TEXTS = Object.freeze({
+    heading: 'There is a problem with the following fields',
+    requiredPlural: 'Please fill out these fields.',
+  });
   const DEFAULT_LABEL = 'This field';
   const DEFAULT_MESSAGE = 'Check this field.';
+  const ENGLISH_FILL_OUT = /^(please\s+)?fill out this field\.?$/i;
+  let texts = { ...DEFAULT_TEXTS };
+  let customRequiredPlural = false;
+  const instances = new Set();
 
   /* The first frame: the initial shadow markup, the one render source for the
      browser (TEMPLATE) and the server (tools/export-first-frames.js writes it to
@@ -237,15 +249,13 @@
          from the shadow tree wins over them. */
       ::slotted([slot="description"]) { margin: 0 !important; }
 
-      /* The errors: a list (read as "list, 3 items", each "Email, link,
-         That address is taken") laid out as a two-column table, field |
-         issue. Rows share the columns through subgrid; on a narrow box the
-         issue drops below its field. */
-      .table { container: kakao-error-summary / inline-size; margin-top: var(--_list-gap); }
+      /* The errors: each row shows the error message on top and its clickable
+         field links right underneath in a smaller font size. DOM order stays
+         field → sep → issue so screen readers read "Email: That …". */
+      .table { margin-top: var(--_list-gap); }
       .list {
-        display: grid;
-        grid-template-columns: fit-content(var(--_field-max)) minmax(0, 1fr);
-        column-gap: var(--_column-gap);
+        display: flex;
+        flex-direction: column;
         margin: 0;
         padding: 0;
         list-style: none;
@@ -253,29 +263,28 @@
       }
       .item {
         position: relative;
-        display: grid;
-        grid-column: 1 / -1;
-        grid-template-columns: subgrid;
-        align-items: baseline;
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
         padding-block: var(--_item-gap);
       }
       .item:first-child { padding-top: 0; }
       .item:last-child { padding-bottom: 0; }
       .item + .item { border-top: 1px solid var(--_line); }
-      .field { font-weight: var(--kakao-alert-title-weight, 600); min-width: 0; }
-      .issue { min-width: 0; }
-      .issue.whole { grid-column: 1 / -1; }
-      /* Read between the two cells, so the line reads "Email: That …". */
+      .issue { order: -1; min-width: 0; }
+      .field {
+        font-size: 0.82em;
+        font-weight: var(--kakao-alert-title-weight, 600);
+        line-height: 1.35;
+        min-width: 0;
+      }
+      /* Read between the two parts, so the line reads "Email: That …". */
       .sep {
         position: absolute;
         width: 1px; height: 1px;
         overflow: hidden;
         clip-path: inset(50%);
         white-space: nowrap;
-      }
-      @container kakao-error-summary (max-width: 22rem) {
-        .list { grid-template-columns: minmax(0, 1fr); }
-        .item { grid-template-columns: minmax(0, 1fr); }
       }
       .list a {
         color: var(--_link);
@@ -377,6 +386,16 @@
   }
 
   class KakaoErrorSummary extends HTMLElement {
+    static get texts() { return { ...texts }; }
+    static set texts(value) {
+      customRequiredPlural = !!(value && Object.prototype.hasOwnProperty.call(value, 'requiredPlural') && value.requiredPlural != null);
+      texts = { ...DEFAULT_TEXTS, ...(value || {}) };
+      instances.forEach((el) => {
+        el._renderHeading();
+        if (el._errors.length) el._render(el._errors, false);
+      });
+    }
+
     static get observedAttributes() { return ['for', 'heading', 'heading-level']; }
 
     constructor() {
@@ -433,6 +452,7 @@
     }
 
     connectedCallback() {
+      instances.add(this);
       if (!customElements.get('kakao-alert')) {
         console.warn('kakao-error-summary: load alert.js (kakao-alert) for the summary to render.');
       }
@@ -443,6 +463,7 @@
     }
 
     disconnectedCallback() {
+      instances.delete(this);
       this._detach();
       cancelAnimationFrame(this._raf);
     }
@@ -595,7 +616,7 @@
         title.replaceWith(next);
         title = next;
       }
-      title.textContent = this.getAttribute('heading') || DEFAULT_HEADING;
+      title.textContent = this.getAttribute('heading') || texts.heading || DEFAULT_TEXTS.heading;
     }
 
     _render(errors, focus) {
@@ -620,10 +641,16 @@
         const li = document.createElement('li');
         li.className = 'item';
         li.setAttribute('part', 'item');
+        const allValueMissing = row.length > 1 && row.every(({ error: e }) =>
+          e.field && !(isCustom(e.field) && clean(e.field.getAttribute('error'))) && e.field.validity && e.field.validity.valueMissing
+        );
+        const rowMessage = allValueMissing && (customRequiredPlural || ENGLISH_FILL_OUT.test(error.message)) && texts.requiredPlural
+          ? texts.requiredPlural
+          : error.message;
         const issue = document.createElement('span');
         issue.className = 'issue';
         issue.setAttribute('part', 'issue');
-        issue.textContent = error.message;
+        issue.textContent = rowMessage;
         if (!error.label && !error.field) {
           // A line about the form, not a field: it spans both columns.
           issue.classList.add('whole');
@@ -785,9 +812,11 @@
     }
   }
 
+  KakaoErrorSummary.DEFAULT_TEXTS = DEFAULT_TEXTS;
   /** The first frame (see FIRST_FRAME), for tools/export-first-frames.js. */
   KakaoErrorSummary.firstFrame = () => FIRST_FRAME.trim();
 
+  window.KakaoErrorSummary = KakaoErrorSummary;
   customElements.define(TAG_NAME, KakaoErrorSummary);
 
   if (typeof KakaoComponents !== 'undefined') {

@@ -35,14 +35,28 @@
         position: relative;
         box-sizing: border-box;
         display: grid;
-        /* Equal outer columns keep the title centred; each is at least as wide
-           as its content, so tools never overlap when space is tight (the
-           title then gives way first). */
+        /* Equal outer columns keep the centre region centred; each is at least
+           as wide as its content so tools never overlap when space is tight. */
         grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
         align-items: center;
         gap: var(--_gap);
         min-height: var(--_height);
         padding: var(--_padding-y) var(--_padding-x);
+      }
+      /* When the centre region is empty, switch to two columns so a long title
+         or scrolling nav in start / end can shrink cleanly without clipping tools. */
+      header[data-center-empty] {
+        grid-template-columns: minmax(0, 1fr) minmax(max-content, auto);
+      }
+      header[data-center-empty] .center { display: none; }
+      header[data-center-empty][data-nav-region="end"] {
+        grid-template-columns: minmax(max-content, auto) minmax(0, 1fr);
+      }
+      header:not([data-center-empty])[data-nav-region="start"] {
+        grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(max-content, 1fr);
+      }
+      header:not([data-center-empty])[data-nav-region="end"] {
+        grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(0, 1fr);
       }
 
       .surface {
@@ -69,14 +83,17 @@
       .region { display: flex; align-items: center; gap: var(--_gap); min-width: 0; }
       .start { justify-content: flex-start; }
       .end { justify-content: flex-end; }
-      .center {
-        justify-content: center;
+      .center { justify-content: center; }
+      /* A long title is cut at its region's edge. */
+      .title {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-family: var(--kakao-font-family, inherit);
         font-size: var(--_title-size);
         font-weight: var(--_title-weight);
-        white-space: nowrap;
       }
-      /* A long title is cut at its region's edge. */
-      .title { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-family: var(--kakao-font-family, inherit); }
       .title[hidden] { display: none; }
       /* Links that don't fit scroll sideways instead of being cut off; the
          padding leaves room for their focus rings inside the scroll box. */
@@ -146,7 +163,7 @@
     </style>
     <header part="bar" data-frame>
       <div class="surface" part="surface"></div>
-      <div class="region start" part="start"><slot name="start"></slot></div>
-      <div class="region center" part="center"><span class="title" part="title"><slot></slot></span><nav part="nav" hidden><slot name="nav"></slot></nav></div>
+      <div class="region start" part="start"><slot name="start"></slot><span class="title" part="title"><slot></slot></span></div>
+      <div class="region center" part="center"><nav part="nav" hidden><slot name="nav"></slot></nav></div>
       <div class="region end" part="end"><slot name="end"></slot></div>
     </header></template>

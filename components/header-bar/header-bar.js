@@ -1,11 +1,13 @@
 /**
  * <kakao-header-bar>
  * ============================================================================
- * The page's top bar: a sticky <header> (the banner landmark) with a start,
- * a centre (title) and an end region, plus an optional navigation region.
- * Transparent at the top of the page; once the page is scrolled, a translucent
- * page-coloured background with a backdrop blur and a hairline below it.
- * Vanilla JS, Shadow DOM, no deps.
+ * The page's top bar: a sticky <header> (the banner landmark) with start,
+ * centre and end regions, plus an optional navigation region. The default slot
+ * (title) sits left-bounded right beside `slot="start"` (e.g. the logo) by
+ * default, and both the title and `nav` slots can be positioned in `start`,
+ * `center` or `end`. Transparent at the top of the page; once the page is
+ * scrolled, a translucent page-coloured background with a backdrop blur and a
+ * hairline below it. Vanilla JS, Shadow DOM, no deps.
  *
  * ----------------------------------------------------------------------------
  * CATALOG
@@ -46,15 +48,17 @@
  * SLOTS
  * ----------------------------------------------------------------------------
  *  start      At the inline start (left): a menu button, a logo.
- *  (default)  The title, centred in the bar while there is room.
- *  nav        Links, wrapped in a <nav> after the title. Without children no
- *             <nav> landmark is exposed.
+ *  (default)  The title; sits in `title-position` (default `start`, right beside the logo).
+ *  nav        Links, wrapped in a <nav> in `nav-position` (default `center`).
+ *             Without children no <nav> landmark is exposed.
  *  end        At the inline end (right): theme switch, settings, account.
  * Empty regions take no space.
  *
  * ----------------------------------------------------------------------------
  * ATTRIBUTES
  * ----------------------------------------------------------------------------
+ *  title-position   start (default) · center · end. Which region holds the default (title) slot.
+ *  nav-position     center (default) · start · end. Which region holds the `nav` slot.
  *  nav-label        Accessible name of the navigation region. Default "Main".
  *  scrolled         Set while the window is scrolled down (the bar toggles it).
  *  no-scroll-watch  Don't watch the window: the page sets / removes scrolled
@@ -152,14 +156,28 @@
         position: relative;
         box-sizing: border-box;
         display: grid;
-        /* Equal outer columns keep the title centred; each is at least as wide
-           as its content, so tools never overlap when space is tight (the
-           title then gives way first). */
+        /* Equal outer columns keep the centre region centred; each is at least
+           as wide as its content so tools never overlap when space is tight. */
         grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
         align-items: center;
         gap: var(--_gap);
         min-height: var(--_height);
         padding: var(--_padding-y) var(--_padding-x);
+      }
+      /* When the centre region is empty, switch to two columns so a long title
+         or scrolling nav in start / end can shrink cleanly without clipping tools. */
+      header[data-center-empty] {
+        grid-template-columns: minmax(0, 1fr) minmax(max-content, auto);
+      }
+      header[data-center-empty] .center { display: none; }
+      header[data-center-empty][data-nav-region="end"] {
+        grid-template-columns: minmax(max-content, auto) minmax(0, 1fr);
+      }
+      header:not([data-center-empty])[data-nav-region="start"] {
+        grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(max-content, 1fr);
+      }
+      header:not([data-center-empty])[data-nav-region="end"] {
+        grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(0, 1fr);
       }
 
       .surface {
@@ -186,14 +204,17 @@
       .region { display: flex; align-items: center; gap: var(--_gap); min-width: 0; }
       .start { justify-content: flex-start; }
       .end { justify-content: flex-end; }
-      .center {
-        justify-content: center;
+      .center { justify-content: center; }
+      /* A long title is cut at its region's edge. */
+      .title {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-family: var(--kakao-font-family, inherit);
         font-size: var(--_title-size);
         font-weight: var(--_title-weight);
-        white-space: nowrap;
       }
-      /* A long title is cut at its region's edge. */
-      .title { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-family: var(--kakao-font-family, inherit); }
       .title[hidden] { display: none; }
       /* Links that don't fit scroll sideways instead of being cut off; the
          padding leaves room for their focus rings inside the scroll box. */
@@ -263,8 +284,8 @@
     </style>
     <header part="bar" data-frame>
       <div class="surface" part="surface"></div>
-      <div class="region start" part="start"><slot name="start"></slot></div>
-      <div class="region center" part="center"><span class="title" part="title"><slot></slot></span><nav part="nav" hidden><slot name="nav"></slot></nav></div>
+      <div class="region start" part="start"><slot name="start"></slot><span class="title" part="title"><slot></slot></span></div>
+      <div class="region center" part="center"><nav part="nav" hidden><slot name="nav"></slot></nav></div>
       <div class="region end" part="end"><slot name="end"></slot></div>
     </header>
   `;
@@ -279,9 +300,11 @@
     }));
   }
 
+  const POSITIONS = new Set(['start', 'center', 'end']);
+
   class KakaoHeaderBar extends HTMLElement {
     static get observedAttributes() {
-      return ['nav-label', 'no-scroll-watch'];
+      return ['title-position', 'nav-position', 'nav-label', 'no-scroll-watch'];
     }
 
     constructor() {
@@ -295,7 +318,14 @@
         shadow.replaceChildren(TEMPLATE.content.cloneNode(true));
       }
       if (adopted) replaySlots(shadow);
+      this._header = shadow.querySelector('header');
       this._surface = shadow.querySelector('.surface');
+      this._regions = {
+        start: shadow.querySelector('.start'),
+        center: shadow.querySelector('.center'),
+        end: shadow.querySelector('.end'),
+      };
+      this._endSlot = shadow.querySelector('slot[name="end"]');
       this._nav = shadow.querySelector('nav');
       this._navSlot = shadow.querySelector('slot[name="nav"]');
       this._title = shadow.querySelector('.title');
@@ -331,8 +361,9 @@
     }
 
     connectedCallback() {
+      this._syncPositions();
       this._syncNav();
-      this.shadowRoot.querySelector('header').removeAttribute('data-frame');
+      this._header.removeAttribute('data-frame');
       this._watch();
       // The page bar (a direct child of <body>) tells the page its height.
       this._isPageBar = this.parentElement === document.body;
@@ -363,8 +394,42 @@
     }
 
     attributeChangedCallback(name) {
+      if (name === 'title-position' || name === 'nav-position') {
+        this._syncPositions();
+        this._syncNav();
+        this._queueFade();
+        return;
+      }
       if (name === 'nav-label') this._syncNav();
       if (name === 'no-scroll-watch' && this.isConnected) this._watch();
+    }
+
+    _regionOf(attr, fallback) {
+      const val = this.getAttribute(attr);
+      return POSITIONS.has(val) ? val : fallback;
+    }
+
+    /** Places the default (title) and nav slots into their configured regions. */
+    _syncPositions() {
+      const titlePos = this._regionOf('title-position', 'start');
+      const navPos = this._regionOf('nav-position', 'center');
+      const place = (el, pos) => {
+        const region = this._regions[pos];
+        if (!region) return;
+        if (pos === 'end' && this._endSlot && this._endSlot.parentNode === region) {
+          if (el.parentNode !== region || el.nextSibling !== this._endSlot) region.insertBefore(el, this._endSlot);
+        } else if (el.parentNode !== region) {
+          region.append(el);
+        }
+      };
+      // Place title first so when both share a region, title precedes nav.
+      place(this._title, titlePos);
+      place(this._nav, navPos);
+      if (titlePos === navPos) {
+        const region = this._regions[titlePos];
+        if (this._title.nextSibling !== this._nav) region.insertBefore(this._title, this._nav);
+      }
+      this._header.setAttribute('data-nav-region', navPos);
     }
 
     /** Empty regions take no space: no gap for a missing title, no empty nav landmark. */
@@ -373,6 +438,8 @@
       this._title.hidden = !filled(this._titleSlot);
       this._nav.hidden = !filled(this._navSlot);
       this._nav.setAttribute('aria-label', this.getAttribute('nav-label') || 'Main');
+      const centerEmpty = !Array.from(this._regions.center.children).some((el) => !el.hidden);
+      this._header.toggleAttribute('data-center-empty', centerEmpty);
     }
 
     /** Fade the nav's edge on each side with more to scroll; attributes change only when the state does. */

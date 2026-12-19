@@ -239,8 +239,14 @@ kakao-number-input[data-touch] .kakao-number-input-arrows span[data-side='right'
   border-left: 1px solid var(--_divider);
 }
 
+@keyframes kakao-number-error-pop {
+  from { opacity: 0; transform: translateY(4px) scale(0.92); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   kakao-number-input input[type="number"] { transition: none; }
+  kakao-number-input .kakao-number-input-error { animation: none; }
 }
 
 /* ---- Label, hint, error ----
@@ -257,18 +263,46 @@ kakao-number-input .kakao-number-input-label {
   color: var(--_label-color);
   cursor: pointer;
 }
-kakao-number-input .kakao-number-input-hint,
-kakao-number-input .kakao-number-input-error {
+kakao-number-input .kakao-number-input-hint {
   margin: var(--_message-gap) 0 0;
   font-size: 0.78rem;
   color: var(--_hint-color);
 }
-kakao-number-input .kakao-number-input-error { color: var(--_danger); }
+kakao-number-input .kakao-number-input-error {
+  position: absolute;
+  inset-inline-start: 1px;
+  bottom: 1px;
+  z-index: 1;
+  margin: 0;
+  max-width: calc(100% - var(--_arrow-width) - 6px);
+  padding: 1px 8px 2px;
+  border-start-end-radius: var(--kakao-radius-sm, 6px);
+  border-end-start-radius: calc(var(--_input-radius) - 1px);
+  background: var(--_danger);
+  color: var(--kakao-color-on-danger, #ffffff);
+  font-family: var(--kakao-font-secondary, inherit);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  transform-origin: left bottom;
+  animation: kakao-number-error-pop 180ms var(--kakao-ease-release, cubic-bezier(.34, 1.3, .64, 1)) both;
+}
+kakao-number-input[data-touch] .kakao-number-input-error {
+  inset-inline-start: calc(var(--_steps-left, 0) * var(--_touch-size) + 1px);
+  max-width: calc(100% - (var(--_steps-left, 0) + var(--_steps-right, 0)) * var(--_touch-size) - 6px);
+}
+@media (forced-colors: active) {
+  kakao-number-input .kakao-number-input-error { background: Canvas; color: Highlight; border-top: 1px solid Highlight; border-inline-end: 1px solid Highlight; }
+}
 kakao-number-input .kakao-number-input-label[hidden],
 kakao-number-input .kakao-number-input-hint[hidden],
 kakao-number-input .kakao-number-input-error[hidden] { display: none; }
 kakao-number-input[error] input[type="number"],
-kakao-number-input[invalid] input[type="number"] { border-color: var(--_danger); }
+kakao-number-input[invalid] input[type="number"] { border-color: var(--_danger); padding-top: 2px; padding-bottom: 16px; }
 kakao-number-input[error] input[type="number"]:focus-visible,
 kakao-number-input[invalid] input[type="number"]:focus-visible {
   border-color: var(--_danger);

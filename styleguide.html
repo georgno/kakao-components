@@ -185,7 +185,7 @@
 </style>
 </head>
 <body>
-<kakao-header-bar nav-label="Pages" data-site-bar>
+<kakao-header-bar nav-label="Pages" nav-position="start" data-site-bar>
   <!-- The site's bar, the same on every top-level page (shared/site-shell.css).
        The kitchen sink puts its section menu in the start slot. -->
   <a slot="nav" href="index.html" data-text="Home">Home</a>
@@ -345,9 +345,9 @@
       </div>
       <div class="card">
         <h4>Success - done &amp; confirmed</h4>
-        <p class="small muted">Passed checks, paid, confirmed: <code>--kakao-color-success</code>. <kakao-color-code>#15803d</kakao-color-code> is 5.0:1 on white; dark uses <kakao-color-code>#4ade80</kakao-color-code>. For status labels, not for "on" (that's the accent).</p>
+        <p class="small muted">Confirming buttons, passed checks, paid, confirmed: <code>--kakao-color-success</code>. <kakao-color-code>#15803d</kakao-color-code> is 5.0:1 with white; dark uses <kakao-color-code>#4ade80</kakao-color-code> with a dark label. For confirmation actions and status labels, not for "on" (that's the accent).</p>
         <div class="role-demo">
-          <kakao-badge tone="success">Yes</kakao-badge> <kakao-chip tone="success">Paid</kakao-chip>
+          <kakao-button label="Save" variant="success" size="sm"></kakao-button> <kakao-badge tone="success">Yes</kakao-badge> <kakao-chip tone="success">Paid</kakao-chip>
         </div>
       </div>
       <div class="card">
@@ -832,6 +832,7 @@ KakaoComponents.meta('kakao-card');</pre>
           <tr><td>Dialog</td><td>-</td><td><kakao-badge tone="success">Yes</kakao-badge></td><td><kakao-badge tone="success">Theme</kakao-badge></td><td class="num">14; button corner 34 (14 + 20)</td><td>✓</td><td class="num">-</td><td>None</td></tr>
           <tr><td>Card</td><td>-</td><td><kakao-badge tone="success">Yes</kakao-badge></td><td><kakao-badge tone="success">Theme</kakao-badge></td><td class="num">14</td><td>n/a</td><td class="num">-</td><td>None. Theme-change glow only with <code>theme-glow</code></td></tr>
           <tr><td>Theme switch</td><td>-</td><td><kakao-badge tone="success">Yes</kakao-badge></td><td><kakao-badge tone="success">Theme</kakao-badge></td><td class="num">pill</td><td>✓</td><td class="num">0.45</td><td>None</td></tr>
+          <tr><td>Daylight switch</td><td>-</td><td><kakao-badge tone="success">Yes</kakao-badge></td><td><kakao-badge tone="success">Theme</kakao-badge></td><td class="num">pill (split: outer corners)</td><td>✓</td><td class="num">0.45</td><td>None. The theme switch's pill split in two: main button and a 30px chevron, a 1px divider; the menu is kakao-menu</td></tr>
           <tr><td>Color picker</td><td>-</td><td><kakao-badge tone="success">Yes</kakao-badge></td><td><kakao-badge tone="success">Theme</kakao-badge></td><td class="num">10/6/14</td><td>✓</td><td class="num">0.45</td><td>None</td></tr>
           <tr><td>Text input</td><td>-</td><td><kakao-badge tone="success">Yes</kakao-badge></td><td><kakao-badge tone="success">Theme</kakao-badge></td><td class="num">10</td><td>✓</td><td class="num">0.55</td><td>None</td></tr>
           <tr><td>Textarea</td><td>-</td><td><kakao-badge tone="success">Yes</kakao-badge></td><td><kakao-badge tone="success">Theme</kakao-badge></td><td class="num">10</td><td>✓</td><td class="num">0.55</td><td>None</td></tr>
@@ -864,6 +865,7 @@ KakaoComponents.meta('kakao-card');</pre>
           <tr><td>Aside menu</td><td>-</td><td>Inherits</td><td><kakao-badge tone="success">Theme</kakao-badge></td><td class="num">10 (items, toggle); close round</td><td>✓</td><td class="num">0.55</td><td>None. z 40, under aside sheet (50) and dialog (60); no shadow by default</td></tr>
           <tr><td>Aside sheet</td><td>-</td><td>Inherits</td><td><kakao-badge tone="success">Theme</kakao-badge></td><td class="num">14, inner corners only; close 6</td><td>✓</td><td class="num">-</td><td>None. Overlay shadow (level 3) and scrim as dialog; z 50, between aside menu (40) and dialog (60)</td></tr>
           <tr><td>Floating window</td><td>-</td><td>Inherits</td><td><kakao-badge tone="success">Theme</kakao-badge></td><td class="num">14; controls 6</td><td>✓ (handle + header controls)</td><td class="num">-</td><td>None. Non-modal draggable panel (overlay shadow level 3, no scrim); z 55 between aside sheet (50) and dialog (60), brings to front on press; subtle tinted header bar with centered horizontal 6-dot drag handle, optional corner resize and localStorage position persistence</td></tr>
+          <tr><td>Segmented control</td><td>36 / 44 / 52</td><td><kakao-badge tone="success">Yes</kakao-badge></td><td><kakao-badge tone="success">Theme</kakao-badge></td><td class="num">14 / 10 (sm 10 / 6)</td><td>✓</td><td class="num">0.5</td><td>None. Compact segmented track on the subtle fill with a sliding raised active pill (individual pills in <code>multiple</code> mode); matches sibling field heights and label rhythm; optional per-option semantic icon tones keep label text at full ink contrast</td></tr>
           <tr><td>Select</td><td>-</td><td><kakao-badge tone="success">Yes</kakao-badge></td><td><kakao-badge tone="success">Theme</kakao-badge></td><td class="num">10 field / 10 panel / 6 option</td><td>✓</td><td class="num">0.55</td><td>None. Panel in the top layer, overlay shadow (level 3); checkbox look copied from checkbox</td></tr>
           <tr><td>Combobox</td><td>-</td><td><kakao-badge tone="success">Yes</kakao-badge></td><td><kakao-badge tone="success">Theme</kakao-badge></td><td class="num">10 field / 10 panel / 6 option</td><td>✓</td><td class="num">0.55</td><td>None. The select's panel (overlay shadow level 3 with its 1px ring) copied, not shared</td></tr>
           <tr><td>Date input</td><td>-</td><td><kakao-badge tone="success">Yes</kakao-badge></td><td><kakao-badge tone="success">Theme</kakao-badge></td><td class="num">10</td><td>✓</td><td class="num">0.55</td><td>None. Native field and picker; the picker icon is the browser's (Chromium: redrawn muted; Firefox: text colour, nudged onto the chevron line)</td></tr>
@@ -892,7 +894,9 @@ KakaoComponents.meta('kakao-card');</pre>
           <tr><td>Page</td><td>-</td><td>Inherits</td><td>n/a (no colour)</td><td class="num">-</td><td>n/a</td><td class="num">-</td><td>None. Light DOM, CSS only: centred, max-width 45 / 72 / 96rem or none (padding included), side padding 1.25rem (at least the safe-area insets), top <code>--kakao-space-below-bar</code>, bottom 4rem plus a fixed action bar's height</td></tr>
           <tr><td>Grid</td><td>-</td><td>Inherits</td><td>n/a (no colour)</td><td class="num">-</td><td>n/a</td><td class="num">-</td><td>None. Light DOM, CSS only: auto-fit columns of at least 12 / 18 / 24rem, capped at the grid's width (one column on a phone); gap 0.5rem (<code>--kakao-space-y</code>) / 1rem (<code>--kakao-space-gap</code>) / 2rem; source order kept</td></tr>
           <tr><td>Flow</td><td>-</td><td>Inherits</td><td>n/a (no colour)</td><td class="num">-</td><td>n/a</td><td class="num">-</td><td>None. Light DOM, CSS only: block flow, one gap between visible children (0.5rem / 1rem / 2rem from the same tokens), the children's own block margins replaced, none at the edges</td></tr>
+          <tr><td>Form</td><td>-</td><td>Inherits</td><td>n/a (no colour)</td><td class="num">-</td><td>n/a</td><td class="num">-</td><td>None. Light DOM (<code>form.css</code> + <code>form.js</code>): enhances an existing <code>&lt;form&gt;</code> or wraps children in one; field gap <code>--kakao-space-gap</code>, trailing <code>&lt;footer&gt;</code> actions row with <code>data-end</code>; auto <code>kakao-error-summary</code>, dirty state, <code>setErrors()</code> and cancelable <code>form-submit</code></td></tr>
           <tr><td>Plain list</td><td>-</td><td>Inherits</td><td><kakao-badge tone="success">Theme</kakao-badge> (muted markers)</td><td class="num">-</td><td>n/a</td><td class="num">-</td><td>None. Light DOM, CSS only, on a <code>&lt;ul&gt;</code> / <code>&lt;ol&gt;</code>: no outer margins, gap 0.375rem (sm 0.25rem at 0.875rem text), markers in the muted colour, numbers tabular, indent 1.25rem or none; leads (badge, icon) in one column as wide as the widest, 0.5rem before the text, on its baseline; long text wraps anywhere</td></tr>
+          <tr><td>Wysiwyg</td><td>-</td><td><kakao-badge tone="success">Yes</kakao-badge></td><td><kakao-badge tone="success">Theme</kakao-badge></td><td class="num">10 (field) / 6 (element block)</td><td>✓</td><td class="num">0.55</td><td>None. Split-view field (36/44/52px initial height, radius 10): native text field on the left, live rendered spans and dynamic element blocks on the subtle right pane with a hairline divider (stacks below 34rem or with <code>layout="stacked"</code>)</td></tr>
 </tbody>
       </table></div>
     </div>

@@ -15,8 +15,12 @@
 <style>
   /* The table of contents: a sticky sidebar column from 75rem, a sticky
      folded bar under the page bar below that. */
-  /* hash jumps stop below the sticky page bar, with a little air */
-  html { scroll-padding-top: calc(var(--kakao-header-bar-rendered-height, 0px) + 1rem); }
+  /* Anchor jumps put the sticky bar's bottom edge flush on the previous
+     card's bottom edge: .overview gap (1.25rem) + .card border-top (1px)
+     + padding-top (1.1rem). */
+  html { scroll-padding-top: var(--kakao-header-bar-rendered-height, 0px); }
+  .component-head h2 { scroll-margin-top: calc(1.25rem + 1.1rem + 1px); }
+  #missing { scroll-margin-top: 2.75rem; }
   .page-toc { margin: 0 -0.75rem 1.5rem; }
   @media (min-width: 75rem) {
     main.has-toc {
@@ -30,8 +34,8 @@
     main.has-toc > .page-toc { grid-column: 1; grid-row: 1 / span 6; margin: 0; }
   }
   @media (max-width: 74.99rem) {
-    /* a jump to a card stops below the folded toc bar too */
-    .component-head h2, #missing { scroll-margin-top: 3.5rem; }
+    /* Below 75rem the folded toc bar sticks right under the page bar (2.75rem + 1px border). */
+    html { scroll-padding-top: calc(var(--kakao-header-bar-rendered-height, 0px) + 2.75rem + 1px); }
   }
   /* The plain native list in the card example; not the description list's own rows. */
   dl { margin: 0; font-size: 14px; }
@@ -55,7 +59,7 @@
 </style>
 </head>
 <body>
-<kakao-header-bar nav-label="Pages" data-site-bar>
+<kakao-header-bar nav-label="Pages" nav-position="start" data-site-bar>
   <!-- The site's bar, the same on every top-level page (shared/site-shell.css).
        The kitchen sink puts its section menu in the start slot. -->
   <a slot="nav" href="index.html" data-text="Home">Home</a>
@@ -438,6 +442,7 @@
             <kakao-button label="Primary"></kakao-button>
             <kakao-button label="Secondary" variant="secondary"></kakao-button>
             <kakao-button label="Ghost" variant="ghost"></kakao-button>
+            <kakao-button label="Success" variant="success"></kakao-button>
             <kakao-button label="Danger" variant="danger"></kakao-button>
           </div>
         </div>
@@ -833,6 +838,31 @@ npm test
       </div>
     </article>
 
+    <!-- ============================== Daylight switch ============================== -->
+    <article class="card">
+      <div class="component-head">
+        <h2>Daylight switch</h2>
+        <code>&lt;kakao-daylight-switch&gt;</code>
+        <a href="components/daylight-switch/construction.html">Construction</a>
+        <a href="components/daylight-switch/demo.html">Open demo →</a>
+      </div>
+      <p class="component-desc">A theme switch that follows the daylight: light by day, beige in the golden hour, umber in twilight, dark at night, from the sun at the visitor's place, computed in the browser. The main button cycles auto and the themes; the chevron opens a menu with today's sunrise and sunset, the mode, the themes and "Use my location". Applies themes through the theme switch, so it needs <code>theme-switch.js</code> and <code>menu.js</code>.</p>
+      <div class="examples">
+        <div class="example">
+          <h3>Manual until picked · <code>auto="off"</code></h3>
+          <kakao-daylight-switch auto="off"></kakao-daylight-switch>
+        </div>
+        <div class="example">
+          <h3>With label · <code>show-label</code></h3>
+          <kakao-daylight-switch auto="off" show-label></kakao-daylight-switch>
+        </div>
+        <div class="example">
+          <h3>Disabled</h3>
+          <kakao-daylight-switch auto="off" disabled></kakao-daylight-switch>
+        </div>
+      </div>
+    </article>
+
     <!-- ============================== Date input ============================== -->
     <article class="card">
       <div class="component-head">
@@ -1092,6 +1122,38 @@ npm test
             <kakao-card><p>First block</p></kakao-card>
             <kakao-card><p>Second block, one gap below the first</p></kakao-card>
           </kakao-flow>
+        </div>
+      </div>
+    </article>
+
+    <!-- ============================== Form ============================== -->
+    <article class="card">
+      <div class="component-head">
+        <h2>Form</h2>
+        <code>&lt;kakao-form&gt;</code>
+        <a href="components/form/construction.html">Construction</a>
+        <a href="components/form/demo.html">Open demo →</a>
+      </div>
+      <p class="component-desc">A light-DOM form wrapper: consistent vertical field spacing, a trailing <code>&lt;footer&gt;</code> actions row (<code>data-end</code> pushes primary actions to the end), automatic live error summary, dirty tracking, <code>setErrors()</code> and cancelable <code>form-submit</code>. Enhances an existing <code>&lt;form&gt;</code> or wraps its children in one; <code>&lt;kakao-card form&gt;</code> wraps a card the same way.</p>
+      <div class="examples wide">
+        <div class="example">
+          <h3>Fields + actions footer</h3>
+          <kakao-form id="ov-form" action="#saved" method="post">
+            <kakao-text-input label="Name" name="ov_name" placeholder="Ada Lovelace" required></kakao-text-input>
+            <kakao-text-input label="Email" name="ov_email" type="email" placeholder="ada@example.com" required></kakao-text-input>
+            <footer>
+              <kakao-button type="reset" label="Reset" variant="ghost" size="sm"></kakao-button>
+              <kakao-button type="submit" label="Save" size="sm" data-end></kakao-button>
+            </footer>
+          </kakao-form>
+        </div>
+        <div class="example">
+          <h3>Card as a form · <code>&lt;kakao-card form&gt;</code></h3>
+          <kakao-card id="ov-card-form" form action="#invite" method="post">
+            <h3 slot="header">Quick invite</h3>
+            <kakao-text-input label="Teammate email" name="ov_invite" type="email" placeholder="sam@example.com" required></kakao-text-input>
+            <kakao-button slot="footer" type="submit" label="Send invite" size="sm"></kakao-button>
+          </kakao-card>
         </div>
       </div>
     </article>
@@ -1690,6 +1752,37 @@ npm test
         <div class="example">
           <h3>Count badge</h3>
           <kakao-section-header heading="Failed tests" level="4" count="3" count-tone="danger" count-label="3 failed"></kakao-section-header>
+        </div>
+      </div>
+    </article>
+
+    <!-- ============================== Segmented control ============================== -->
+    <article class="card">
+      <div class="component-head">
+        <h2>Segmented control</h2>
+        <code>&lt;kakao-segmented-control&gt;</code>
+        <a href="components/segmented-control/construction.html">Construction</a>
+        <a href="components/segmented-control/demo.html">Open demo →</a>
+      </div>
+      <p class="component-desc">A compact segmented picker for two to five options on one track, with a sliding active pill (or independent toggles with <code>multiple</code>). Takes <code>list-data</code> JSON or direct <code>&lt;button&gt;</code> children with inline SVGs and semantic icon tones (<code>data-tone</code>). Form-associated, matching <code>sm</code> / <code>md</code> / <code>lg</code> field heights.</p>
+      <div class="examples wide">
+        <div class="example">
+          <h3>Single · sliding pill</h3>
+          <kakao-segmented-control label="View" value="board"
+            list-data='[{"value":"list","label":"List"},{"value":"board","label":"Board"},{"value":"grid","label":"Grid"}]'></kakao-segmented-control>
+        </div>
+        <div class="example">
+          <h3>Icons &amp; tones · <code>sm</code></h3>
+          <kakao-segmented-control label="Priority" size="sm" value="medium">
+            <button value="low" data-tone="neutral"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="9.5" width="3" height="4" rx="1" fill="currentColor"/><rect x="6.5" y="6" width="3" height="7.5" rx="1" fill="currentColor" opacity="0.24"/><rect x="11" y="2.5" width="3" height="11" rx="1" fill="currentColor" opacity="0.24"/></svg> Low</button>
+            <button value="medium" data-tone="warning"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="9.5" width="3" height="4" rx="1" fill="currentColor"/><rect x="6.5" y="6" width="3" height="7.5" rx="1" fill="currentColor"/><rect x="11" y="2.5" width="3" height="11" rx="1" fill="currentColor" opacity="0.24"/></svg> Medium</button>
+            <button value="high" data-tone="danger"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="9.5" width="3" height="4" rx="1" fill="currentColor"/><rect x="6.5" y="6" width="3" height="7.5" rx="1" fill="currentColor"/><rect x="11" y="2.5" width="3" height="11" rx="1" fill="currentColor"/></svg> High</button>
+          </kakao-segmented-control>
+        </div>
+        <div class="example">
+          <h3>Multiple toggles</h3>
+          <kakao-segmented-control label="Format" multiple value="bold,italic"
+            list-data='[{"value":"bold","label":"Bold"},{"value":"italic","label":"Italic"},{"value":"underline","label":"Underline"}]'></kakao-segmented-control>
         </div>
       </div>
     </article>
@@ -2310,6 +2403,32 @@ npm test
       </div>
     </article>
 
+    <!-- ============================== Wysiwyg ============================== -->
+    <article class="card">
+      <div class="component-head">
+        <h2>Wysiwyg</h2>
+        <code>&lt;kakao-wysiwyg&gt;</code>
+        <a href="components/wysiwyg/construction.html">Construction</a>
+        <a href="components/wysiwyg/demo.html">Open demo →</a>
+      </div>
+      <p class="component-desc">Split-view editor: a native auto-growing text field on the left (keeping native selection, undo and shortcuts) paired with live rendered <code>&lt;span&gt;</code> lines and dynamic <code>&lt;kakao-*&gt;</code> widgets on the right. Editing a widget on the right live-reflects back into the matching line on the left. Stacks vertically on narrow widths (or with <code>layout="stacked"</code>). Form-associated.</p>
+      <div class="examples wide">
+        <div class="example">
+          <h3>Split view · source and rendered</h3>
+          <kakao-wysiwyg label="Task notes" clearable placeholder="Type on the left, see rendered spans on the right…"
+            hint="Side by side when wide, stacked when narrow."></kakao-wysiwyg>
+        </div>
+        <div class="example">
+          <h3>Sizes</h3>
+          <div style="display:grid;gap:0.6rem">
+            <kakao-wysiwyg size="sm" value="Small" aria-label="Small wysiwyg field"></kakao-wysiwyg>
+            <kakao-wysiwyg value="Medium" aria-label="Medium wysiwyg field"></kakao-wysiwyg>
+            <kakao-wysiwyg size="lg" value="Large" aria-label="Large wysiwyg field"></kakao-wysiwyg>
+          </div>
+        </div>
+      </div>
+    </article>
+
   </div>
 
   <!-- ============================== Not built yet ============================== -->
@@ -2353,8 +2472,10 @@ npm test
     segment.querySelectorAll('kakao-button').forEach((b) => b.toggleAttribute('pressed', b === e.target));
   });
 
-  // Error summary example: the summary checks on submit; a valid form is not sent.
+  // Error summary & form examples: a valid form stays on the overview page.
   document.getElementById('ov-summary-form').addEventListener('submit', (e) => e.preventDefault());
+  document.getElementById('ov-form').addEventListener('form-submit', (e) => e.preventDefault());
+  document.getElementById('ov-card-form').addEventListener('submit', (e) => e.preventDefault());
   }
 </script>
 <script>

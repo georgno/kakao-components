@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>kakao-form - Construction</title>
+<link rel="stylesheet" href="../../shared/tokens.css" />
+<link rel="stylesheet" href="../../shared/font.css" />
+<link rel="stylesheet" href="../../shared/themes.css" />
+<script src="../../shared/component-api.js"></script>
+<script src="../../shared/page-cloak.js"></script>
+<script src="../../components/theme-switch/theme-switch.js"></script>
+<link rel="stylesheet" href="../../shared/construction.css" />
+<link rel="stylesheet" href="../button/button.css" />
+<link rel="stylesheet" href="form.css" />
+<script src="../button/button.js" defer></script>
+<script src="../alert/alert.js" defer></script>
+<script src="../error-summary/error-summary.js" defer></script>
+<script src="../text-input/text-input.js" defer></script>
+<script src="form.js" defer></script>
+<script src="../../shared/construction.js" defer></script>
+<script src="../header-bar/header-bar.js" defer></script>
+</head>
+<body>
+<kakao-header-bar>
+  <kakao-theme-switch slot="end"></kakao-theme-switch>
+</kakao-header-bar>
+<main data-construction data-target="form" data-source="form.css" data-title="Form">
+  <div class="construction-preview">
+    <figure>
+      <figcaption>Fields and actions footer</figcaption>
+      <kakao-form no-summary style="max-width:26rem">
+        <kakao-text-input label="Name" name="name" placeholder="Ada Lovelace"></kakao-text-input>
+        <kakao-text-input label="Email" name="email" type="email" placeholder="ada@example.com"></kakao-text-input>
+        <footer>
+          <kakao-button type="reset" label="Cancel" variant="ghost"></kakao-button>
+          <kakao-button type="submit" label="Save" data-end></kakao-button>
+        </footer>
+      </kakao-form>
+    </figure>
+  </div>
+
+  <script type="application/json" class="construction-manifest">
+  [
+    { "property": "--kakao-form-gap", "label": "Field gap", "group": "Size & spacing", "type": "length", "units": ["rem", "px"], "hint": "vertical space between fields and blocks" },
+    { "property": "--kakao-form-actions-gap", "label": "Actions gap", "group": "Size & spacing", "type": "length", "units": ["rem", "px"], "hint": "space between buttons in the footer" },
+    { "property": "--kakao-form-actions-padding-top", "label": "Footer top space", "group": "Size & spacing", "type": "length", "units": ["rem", "px"], "hint": "extra air above the actions footer" }
+  ]
+  </script>
+</main>
+</body>
+</html>

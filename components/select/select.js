@@ -245,6 +245,7 @@
       :host(:not(:defined)[label]) .label:empty::before { content: "\\a0"; }
 
       /* ---- Trigger: the text input's field ---- */
+      .field-wrap { position: relative; }
       .trigger {
         display: flex;
         align-items: center;
@@ -271,9 +272,11 @@
       .trigger[aria-expanded="true"] { border-color: var(--_focus); }
       .trigger:focus-visible { outline: var(--_focus-width) solid transparent; box-shadow: 0 0 0 var(--_focus-width) color-mix(in srgb, var(--_focus) var(--_focus-halo), transparent); outline-offset: var(--_focus-offset); }
       :host([error]) .trigger, :host([invalid]) .trigger { border-color: var(--_danger); }
+      :host([size="sm"]:is([error], [invalid])) .trigger { min-height: calc(var(--_height) + 4px); }
       :host([error]) .trigger:focus-visible, :host([invalid]) .trigger:focus-visible { box-shadow: 0 0 0 var(--_focus-width) color-mix(in srgb, var(--_danger) var(--_focus-halo), transparent); }
 
       .text { display: flex; flex: 1; min-width: 0; align-items: baseline; gap: 0.4em; }
+      :host([error]) .text, :host([invalid]) .text { padding-bottom: 15px; }
       .current { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .trigger[data-empty] .current { color: var(--_muted); }
       .more { flex: none; color: var(--_muted); font-variant-numeric: tabular-nums; }
@@ -292,15 +295,41 @@
       }
       .trigger[aria-expanded="true"] .chevron { transform: rotate(180deg); }
 
-      .hint, .error { margin: var(--_message-gap) 0 0; font-family: var(--kakao-font-secondary, inherit); font-size: 0.78rem; color: var(--_muted); }
-      .hint:empty, .error:empty { display: none; }
-      /* First frame: a hint or error from the attributes keeps its row too. */
-      :host(:not(:defined)[hint]:not([error])) .hint:empty,
-      :host(:not(:defined)[error]) .error:empty { display: block; }
-      :host(:not(:defined)[hint]:not([error])) .hint:empty::before,
-      :host(:not(:defined)[error]) .error:empty::before { content: "\\a0"; }
-      .error { color: var(--_danger); }
+      .hint { margin: var(--_message-gap) 0 0; font-family: var(--kakao-font-secondary, inherit); font-size: 0.78rem; color: var(--_muted); }
+      .hint:empty { display: none; }
+      /* First frame: a hint from the attributes keeps its row too. */
+      :host(:not(:defined)[hint]:not([error])) .hint:empty { display: block; }
+      :host(:not(:defined)[hint]:not([error])) .hint:empty::before { content: "\\a0"; }
       :host([error]) .hint, :host([invalid]) .hint { display: none; }
+
+      @keyframes kakao-error-pop {
+        from { opacity: 0; transform: translateY(4px) scale(0.92); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      .error {
+        position: absolute;
+        inset-inline-start: 1px;
+        bottom: 1px;
+        z-index: 1;
+        margin: 0;
+        max-width: calc(100% - var(--_padding-x) * 2 - 1.2rem);
+        padding: 1px 8px 2px;
+        border-start-end-radius: var(--kakao-radius-sm, 6px);
+        border-end-start-radius: calc(var(--_radius) - 1px);
+        background: var(--_danger);
+        color: var(--kakao-color-on-danger, #ffffff);
+        font-family: var(--kakao-font-secondary, inherit);
+        font-size: 0.6875rem;
+        font-weight: 600;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        pointer-events: none;
+        transform-origin: left bottom;
+        animation: kakao-error-pop 180ms var(--kakao-ease-release, cubic-bezier(.34, 1.3, .64, 1)) both;
+      }
+      .error:empty { display: none; }
 
       .sr {
         position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
@@ -450,8 +479,11 @@
       .empty[hidden] { display: none; }
 
       @media (prefers-reduced-motion: reduce) {
-        .panel.is-open { animation: none; }
+        .panel.is-open, .error { animation: none; }
         .trigger, .chevron, .row, .box { transition: none; }
+      }
+      @media (forced-colors: active) {
+        .error { background: Canvas; color: Highlight; border-top: 1px solid Highlight; border-inline-end: 1px solid Highlight; }
       }
       .required {
         margin-inline-start: 0.2em;
@@ -460,12 +492,14 @@
       }
     </style>
     <label class="label" part="label" id="label"></label>
-    <button class="trigger" part="field trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="panel">
-      <span class="text"><span class="current" part="value"></span><span class="more" aria-hidden="true"></span></span>
-      ${CHEVRON}
-    </button>
+    <div class="field-wrap">
+      <button class="trigger" part="field trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="panel">
+        <span class="text"><span class="current" part="value"></span><span class="more" aria-hidden="true"></span></span>
+        ${CHEVRON}
+      </button>
+      <p class="error" part="error" id="error"></p>
+    </div>
     <p class="hint" part="hint" id="hint"></p>
-    <p class="error" part="error" id="error"></p>
     <div class="panel" part="panel" id="panel">
       <div class="search" part="search">
         ${SEARCH}

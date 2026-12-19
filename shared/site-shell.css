@@ -6,6 +6,21 @@
  * brings. Not part of any component.
  */
 
+/* Split the site nav: primary pages at the start, reference pages (Style guide,
+   Main variables, Changelog) right-aligned beside the end tools. When space is
+   tight the auto margin collapses to 0 and <nav> scrolls horizontally as one row. */
+kakao-header-bar[data-site-bar]::part(nav) {
+  flex: 1 1 auto;
+}
+kakao-header-bar[data-site-bar] > a[slot="nav"],
+kakao-header-bar[data-site-bar] > .site-nav-menu {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+kakao-header-bar[data-site-bar] > a[slot="nav"][href$="styleguide.html"] {
+  margin-inline-start: auto;
+}
+
 /* The site's pages in the bar's nav: the current one in weight, not colour.
    Scoped to the site's own bar, so header-bar examples on a page keep their
    look. Each link carries its text in data-text: a hidden bold copy reserves

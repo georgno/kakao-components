@@ -2,7 +2,7 @@
   "schemaVersion": "2.1.0",
   "readme": "CATALOG.md",
   "kakao": {
-    "version": "0.17.0"
+    "version": "0.18.0"
   },
   "modules": [
     {
@@ -1111,9 +1111,9 @@
           "events": [
             {
               "name": "sheet-open",
-              "description": "{ side }                 it opened.",
+              "description": "{ side, edge, width, contained }  it opened.",
               "type": {
-                "text": "CustomEvent<{ side }>"
+                "text": "CustomEvent<{ side, edge, width, contained }>"
               }
             },
             {
@@ -2541,9 +2541,9 @@
             },
             {
               "name": "variant",
-              "description": "primary (default) · secondary · ghost · danger",
+              "description": "primary (default) · secondary · ghost · success · danger",
               "type": {
-                "text": "'primary' | 'secondary' | 'ghost' | 'danger'"
+                "text": "'primary' | 'secondary' | 'ghost' | 'success' | 'danger'"
               },
               "default": "'primary'"
             },
@@ -2833,6 +2833,22 @@
               "default": "0 2px 24px rgba(189, 75, 67, 0.06)"
             },
             {
+              "name": "--kakao-button-success-bg",
+              "default": "var(--kakao-color-success, #15803d)"
+            },
+            {
+              "name": "--kakao-button-success-text",
+              "default": "var(--kakao-color-on-success, #ffffff)"
+            },
+            {
+              "name": "--kakao-button-success-hover-bg",
+              "default": "var(--kakao-color-success-hover, #166534)"
+            },
+            {
+              "name": "--kakao-button-success-shadow",
+              "default": "0 2px 24px rgba(21, 128, 61, 0.06)"
+            },
+            {
               "name": "--kakao-button-sm-height",
               "default": "36px"
             },
@@ -3086,6 +3102,52 @@
             {
               "name": "no-animate",
               "description": "Don't animate height changes."
+            },
+            {
+              "name": "form",
+              "description": "Boolean. Auto-wraps the card in a light-DOM <kakao-form> (when form.js is loaded) or a plain <form> so fields in the body and submit buttons in the footer belong to one native form. No-op when the card is already inside a <form>.",
+              "type": {
+                "text": "boolean"
+              }
+            },
+            {
+              "name": "action",
+              "description": "Forwarded onto the generated form wrapper when `form` is set."
+            },
+            {
+              "name": "method",
+              "description": "Forwarded onto the generated form wrapper when `form` is set."
+            },
+            {
+              "name": "enctype",
+              "description": "Forwarded onto the generated form wrapper when `form` is set."
+            },
+            {
+              "name": "target",
+              "description": "Forwarded onto the generated form wrapper when `form` is set."
+            },
+            {
+              "name": "name",
+              "description": "Forwarded onto the generated form wrapper when `form` is set."
+            },
+            {
+              "name": "novalidate",
+              "description": "Forwarded onto the generated form wrapper when `form` is set."
+            },
+            {
+              "name": "autocomplete",
+              "description": "Forwarded onto the generated form wrapper when `form` is set."
+            },
+            {
+              "name": "no-summary",
+              "description": "Forwarded onto the generated form wrapper when `form` is set."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "form",
+              "description": "The enclosing native <form> element, or null (read only)."
             }
           ],
           "slots": [
@@ -3197,7 +3259,9 @@
             ],
             "lightDom": false,
             "requires": [],
-            "enhancedBy": [],
+            "enhancedBy": [
+              "kakao-form"
+            ],
             "notFor": "Content that collapses: kakao-accordion; a message: kakao-alert."
           }
         }
@@ -6025,6 +6089,377 @@
     },
     {
       "kind": "javascript-module",
+      "path": "components/daylight-switch/daylight-switch.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "KakaoDaylightSwitch",
+          "tagName": "kakao-daylight-switch",
+          "summary": "A theme switch whose colours follow the sun through the day.",
+          "description": "A theme switch that follows the daylight. In auto mode the page's colours change with the sun, minute by minute: light by day, through the beige of the golden hour and the umber of twilight to dark at night, from the sun's position at the visitor's place, computed in the browser (no network). A split button: the main button cycles \"follow daylight\" and the themes, like sunrise and sunset, the mode, the themes and the location. Vanilla JS, Shadow DOM.",
+          "attributes": [
+            {
+              "name": "label",
+              "description": "Accessible name of the button group and the menu. Default \"Theme\".",
+              "default": "'Theme'"
+            },
+            {
+              "name": "list-data",
+              "description": "JSON array of the manual themes, in cycling order (never \"data\"): { value, label?, icon?: day · golden · twilight · night } Default: the themes of the four phases (light, beige, umber, dark)."
+            },
+            {
+              "name": "phases",
+              "description": "JSON object mapping phases to themes, merged over the default: {\"day\":\"light\",\"golden\":\"beige\",\"twilight\":\"umber\",\"night\":\"dark\"}"
+            },
+            {
+              "name": "latitude",
+              "description": "The page's location in degrees (north and east positive), used until the visitor shares their own."
+            },
+            {
+              "name": "longitude",
+              "description": "The page's location in degrees (north and east positive), used until the visitor shares their own."
+            },
+            {
+              "name": "auto",
+              "description": "Follow the daylight. Default ON; \"false\" / \"off\" / \"0\" / \"no\" starts in manual mode. Only for a visitor without a stored choice: the mode they pick is remembered."
+            },
+            {
+              "name": "blend",
+              "description": "Daylight colours in auto mode. Default ON; \"false\" / \"off\" / \"0\" / \"no\" snaps between the four phase themes instead."
+            },
+            {
+              "name": "storage-key",
+              "description": "localStorage key of the theme (shared with kakao-theme-switch). Default \"kakao-theme\". The mode is stored under \"<key>-daylight\", the shared location under \"<key>-location\". Empty (\"\") = remember nothing.",
+              "default": "'kakao-theme'"
+            },
+            {
+              "name": "show-label",
+              "description": "Also show the phase (auto) or the theme name next to the icon."
+            },
+            {
+              "name": "disabled",
+              "description": "Blocks both buttons."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "auto",
+              "description": "Get / set the mode (true: follow daylight). Setting it applies at once."
+            },
+            {
+              "kind": "field",
+              "name": "phase",
+              "description": "The current phase: day · golden · twilight · night (read only)."
+            },
+            {
+              "kind": "field",
+              "name": "theme",
+              "description": "The theme on <html> (read only; use setTheme())."
+            },
+            {
+              "kind": "field",
+              "name": "themes",
+              "description": "The normalized manual theme list (read only)."
+            },
+            {
+              "kind": "field",
+              "name": "phases",
+              "description": "The phase → theme map in use (read only)."
+            },
+            {
+              "kind": "field",
+              "name": "location",
+              "description": "{ latitude, longitude, source: \"geolocation\" | \"attribute\" | \"timezone\" } (read only)."
+            },
+            {
+              "kind": "field",
+              "name": "sunTimes",
+              "description": "Today's sun times at the location, as KakaoDaylightSwitch.sunTimes() (read only)."
+            },
+            {
+              "kind": "method",
+              "name": "setAuto",
+              "description": "Turn following the daylight on or off. options: { animate?: boolean, x?, y?, source? }.",
+              "parameters": [
+                {
+                  "name": "on"
+                },
+                {
+                  "name": "options?"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "setTheme",
+              "description": "Show a theme by hand (turns auto mode off). Same options.",
+              "parameters": [
+                {
+                  "name": "value"
+                },
+                {
+                  "name": "options?"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "next",
+              "description": "The main button's click: the next step of the ring auto → theme 1 → … → last theme → auto.",
+              "parameters": [
+                {
+                  "name": "options?"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "locate",
+              "description": "Ask the browser for the location (Promise of true when it was shared). The outcome shows in the menu and is announced."
+            },
+            {
+              "kind": "method",
+              "name": "forgetLocation",
+              "description": "Drop the shared location."
+            },
+            {
+              "kind": "method",
+              "name": "refresh",
+              "description": "Re-check the phase now (it is also re-checked at the next phase boundary and when the page is shown again)."
+            },
+            {
+              "kind": "method",
+              "name": "open",
+              "description": "The menu."
+            },
+            {
+              "kind": "method",
+              "name": "close",
+              "description": "The menu."
+            },
+            {
+              "kind": "method",
+              "name": "toggle",
+              "description": "The menu."
+            },
+            {
+              "kind": "method",
+              "static": true,
+              "name": "sunTimes",
+              "description": "Sun times of the local day of date at lat / lon (degrees, north and east positive): { dawn, sunrise, goldenEnd, goldenStart, sunset, dusk, noon, polar } (Dates or null; polar \"day\" / \"night\" when the sun neither rises nor sets). dayStart (a Date) overrides the start of that day, for another time zone than the browser's.",
+              "parameters": [
+                {
+                  "name": "date"
+                },
+                {
+                  "name": "lat"
+                },
+                {
+                  "name": "lon"
+                },
+                {
+                  "name": "dayStart?"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "static": true,
+              "name": "phaseAt",
+              "description": "{ phase, elevation, next }: next is the next phase boundary within 48 hours, or null.",
+              "parameters": [
+                {
+                  "name": "date"
+                },
+                {
+                  "name": "lat"
+                },
+                {
+                  "name": "lon"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "static": true,
+              "name": "colorsAt",
+              "description": "The daylight colours of a sun elevation: anchors { day, golden, twilight, night }, each { colors: { role: \"#rrggbb\" } }. Returns { colors, side, anchor, mix: { from, to, t } } (anchor: the nearest anchor phase on that side).",
+              "parameters": [
+                {
+                  "name": "elevation"
+                },
+                {
+                  "name": "anchors"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "static": true,
+              "name": "estimateLocation",
+              "description": "{ latitude, longitude } from the time zone. options: { timeZone?, offset? } (offset: standard UTC offset in minutes, east positive).",
+              "parameters": [
+                {
+                  "name": "options?"
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "static": true,
+              "name": "texts",
+              "description": "The words it shows and announces, for translation."
+            }
+          ],
+          "events": [
+            {
+              "name": "phase-change",
+              "description": "{ phase, previous, theme, source }  the daylight phase changed (source: \"timer\" | \"visibility\" | \"location\" | \"api\"). The phase is the name of the moment; the colours in between change continuously.",
+              "type": {
+                "text": "CustomEvent<{ phase, previous, theme, source }>"
+              }
+            },
+            {
+              "name": "auto-change",
+              "description": "{ auto, previous, source }  the mode changed (source: \"user\" | \"api\" | \"theme\" (a theme picked elsewhere) | \"storage\").",
+              "type": {
+                "text": "CustomEvent<{ auto, previous, source }>"
+              }
+            },
+            {
+              "name": "location-change",
+              "description": "{ latitude, longitude, source, previous }  the location in use changed; previous is the source used before.",
+              "type": {
+                "text": "CustomEvent<{ latitude, longitude, source, previous }>"
+              }
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--kakao-daylight-switch-size",
+              "default": "40px"
+            },
+            {
+              "name": "--kakao-daylight-switch-radius",
+              "default": "var(--kakao-radius-pill, 999px)"
+            },
+            {
+              "name": "--kakao-daylight-switch-padding-x",
+              "default": "14px"
+            },
+            {
+              "name": "--kakao-daylight-switch-gap",
+              "default": "8px"
+            },
+            {
+              "name": "--kakao-daylight-switch-icon-size",
+              "default": "20px"
+            },
+            {
+              "name": "--kakao-daylight-switch-chevron-width",
+              "default": "30px"
+            },
+            {
+              "name": "--kakao-daylight-switch-chevron-size",
+              "default": "14px"
+            },
+            {
+              "name": "--kakao-daylight-switch-bg",
+              "default": "var(--kakao-color-subtle, #f0f0f1)"
+            },
+            {
+              "name": "--kakao-daylight-switch-hover-bg",
+              "default": "var(--kakao-color-subtle-strong, #e6e6e8)"
+            },
+            {
+              "name": "--kakao-daylight-switch-color",
+              "default": "var(--kakao-color-text, #18181b)"
+            },
+            {
+              "name": "--kakao-daylight-switch-divider-color",
+              "default": "var(--kakao-color-border, #d4d4d8)"
+            },
+            {
+              "name": "--kakao-daylight-switch-badge-bg",
+              "default": "var(--kakao-color-ink, #18181b)"
+            },
+            {
+              "name": "--kakao-daylight-switch-badge-color",
+              "default": "var(--kakao-color-on-ink, #ffffff)"
+            },
+            {
+              "name": "--kakao-daylight-switch-font",
+              "default": "550 0.875rem/1 var(--kakao-font-family, system-ui, -apple-system, sans-serif)"
+            },
+            {
+              "name": "--kakao-daylight-switch-focus-color",
+              "default": "var(--kakao-color-focus, #2563eb)"
+            },
+            {
+              "name": "--kakao-daylight-switch-focus-width",
+              "default": "2px"
+            },
+            {
+              "name": "--kakao-daylight-switch-focus-offset",
+              "default": "2px"
+            },
+            {
+              "name": "--kakao-daylight-switch-disabled-opacity",
+              "default": "0.45"
+            },
+            {
+              "name": "--kakao-daylight-switch-icon-duration",
+              "default": "250ms"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "group"
+            },
+            {
+              "name": "button"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "divider"
+            },
+            {
+              "name": "chevron"
+            }
+          ],
+          "kakao": {
+            "script": "components/daylight-switch/daylight-switch.js",
+            "css": [],
+            "frames": [
+              "components/daylight-switch/daylight-switch.frame.html"
+            ],
+            "lightDom": false,
+            "requires": [
+              "kakao-theme-switch",
+              "kakao-menu"
+            ],
+            "enhancedBy": [],
+            "notFor": "A plain theme toggle: kakao-theme-switch; other settings: kakao-switch-group."
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "kakao-daylight-switch",
+          "declaration": {
+            "name": "KakaoDaylightSwitch",
+            "module": "components/daylight-switch/daylight-switch.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "components/description-list/description-list.js",
       "declarations": [
         {
@@ -6892,6 +7327,12 @@
               "kind": "method",
               "name": "clear",
               "description": "Empties and hides the summary."
+            },
+            {
+              "kind": "field",
+              "static": true,
+              "name": "texts",
+              "description": "{ heading, requiredPlural }: default words for every summary."
             }
           ],
           "events": [
@@ -7734,6 +8175,200 @@
     },
     {
       "kind": "javascript-module",
+      "path": "components/form/form.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "KakaoForm",
+          "tagName": "kakao-form",
+          "summary": "A form with field spacing, an actions footer, dirty tracking and server errors.",
+          "description": "A light-DOM form wrapper: consistent vertical field spacing, a trailing <footer> actions row, optional automatic <kakao-error-summary>, dirty-state tracking, FormData / values helpers, server error mapping (setErrors) and a cancelable validated form-submit event. Enhances an existing server-rendered <form> child (such as Yii2 ActiveForm) or wraps its children in a real <form> so native form ownership always works. Vanilla JS, Light DOM, no deps.",
+          "attributes": [
+            {
+              "name": "action",
+              "description": "Mirrored onto the inner <form>."
+            },
+            {
+              "name": "method",
+              "description": "Mirrored onto the inner <form>."
+            },
+            {
+              "name": "enctype",
+              "description": "Mirrored onto the inner <form>."
+            },
+            {
+              "name": "target",
+              "description": "Mirrored onto the inner <form>."
+            },
+            {
+              "name": "name",
+              "description": "Mirrored onto the inner <form>."
+            },
+            {
+              "name": "novalidate",
+              "description": "Boolean. Mirrored onto the inner <form>.",
+              "type": {
+                "text": "boolean"
+              }
+            },
+            {
+              "name": "autocomplete",
+              "description": "Mirrored onto the inner <form>."
+            },
+            {
+              "name": "no-summary",
+              "description": "Boolean. Disable the built-in <kakao-error-summary live> (normally placed in the footer beside the submit button; any <kakao-error-summary> you place yourself also overrides it).",
+              "type": {
+                "text": "boolean"
+              }
+            },
+            {
+              "name": "data-dirty",
+              "description": "Set by the component while any field differs from its initial value."
+            },
+            {
+              "name": "hidden",
+              "description": "Not shown."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "form",
+              "description": "The inner native <form> element (read only)."
+            },
+            {
+              "kind": "field",
+              "name": "formData",
+              "description": "A fresh FormData snapshot of the form (read only)."
+            },
+            {
+              "kind": "field",
+              "name": "values",
+              "description": "Plain object of the form's values; repeated names become arrays (read only)."
+            },
+            {
+              "kind": "field",
+              "name": "dirty",
+              "description": "Boolean: true while any field differs from its initial value (read only)."
+            },
+            {
+              "kind": "method",
+              "name": "submit",
+              "description": "Submits the inner form directly (native submit)."
+            },
+            {
+              "kind": "method",
+              "name": "requestSubmit",
+              "description": "Requests submission with validation, as a submit click does.",
+              "parameters": [
+                {
+                  "name": "submitter"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "reset",
+              "description": "Resets the inner form, clears errors and dirty state."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "description": "Checks constraint validity on the inner form."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "description": "Reports constraint validity on the inner form."
+            },
+            {
+              "kind": "method",
+              "name": "setErrors",
+              "description": "Maps { fieldName: message } onto fields' error attributes and the summary.",
+              "parameters": [
+                {
+                  "name": "map"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "clearErrors",
+              "description": "Clears errors set by setErrors() and clears the summary."
+            },
+            {
+              "kind": "method",
+              "name": "markClean",
+              "description": "Snapshots the current values as the clean baseline (dirty = false)."
+            }
+          ],
+          "events": [
+            {
+              "name": "form-submit",
+              "description": "{ formData, values, submitter }  cancelable; fires on valid submit",
+              "type": {
+                "text": "CustomEvent<{ formData, values, submitter }>"
+              }
+            },
+            {
+              "name": "form-dirty-change",
+              "description": "{ dirty }                        dirty state changed",
+              "type": {
+                "text": "CustomEvent<{ dirty }>"
+              }
+            },
+            {
+              "name": "form-reset",
+              "description": "{}                               the form was reset",
+              "type": {
+                "text": "CustomEvent<{}>"
+              }
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--kakao-form-gap",
+              "default": "var(--kakao-space-gap, 1rem)"
+            },
+            {
+              "name": "--kakao-form-actions-gap",
+              "default": "var(--kakao-space-y, 0.5rem)"
+            },
+            {
+              "name": "--kakao-form-actions-padding-top",
+              "default": "var(--kakao-space-y, 0.5rem)"
+            }
+          ],
+          "kakao": {
+            "script": "components/form/form.js",
+            "css": [
+              "components/form/form.css"
+            ],
+            "frames": [],
+            "lightDom": true,
+            "requires": [
+              "kakao-error-summary"
+            ],
+            "enhancedBy": [],
+            "notFor": "Generic vertical spacing without a form: kakao-flow; a content box: kakao-card."
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "kakao-form",
+          "declaration": {
+            "name": "KakaoForm",
+            "module": "components/form/form.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "components/grid/grid.js",
       "declarations": [
         {
@@ -8196,8 +8831,24 @@
           "name": "KakaoHeaderBar",
           "tagName": "kakao-header-bar",
           "summary": "The page's sticky top bar: title, navigation, actions.",
-          "description": "The page's top bar: a sticky <header> (the banner landmark) with a start, a centre (title) and an end region, plus an optional navigation region. Transparent at the top of the page; once the page is scrolled, a translucent page-coloured background with a backdrop blur and a hairline below it. Vanilla JS, Shadow DOM, no deps.",
+          "description": "The page's top bar: a sticky <header> (the banner landmark) with start, centre and end regions, plus an optional navigation region. The default slot (title) sits left-bounded right beside `slot=\"start\"` (e.g. the logo) by default, and both the title and `nav` slots can be positioned in `start`, `center` or `end`. Transparent at the top of the page; once the page is scrolled, a translucent page-coloured background with a backdrop blur and a hairline below it. Vanilla JS, Shadow DOM, no deps.",
           "attributes": [
+            {
+              "name": "title-position",
+              "description": "start (default) · center · end. Which region holds the default (title) slot.",
+              "type": {
+                "text": "'start' | 'center' | 'end'"
+              },
+              "default": "'start'"
+            },
+            {
+              "name": "nav-position",
+              "description": "center (default) · start · end. Which region holds the `nav` slot.",
+              "type": {
+                "text": "'center' | 'start' | 'end'"
+              },
+              "default": "'center'"
+            },
             {
               "name": "nav-label",
               "description": "Accessible name of the navigation region. Default \"Main\".",
@@ -8219,11 +8870,11 @@
             },
             {
               "name": "",
-              "description": "The title, centred in the bar while there is room."
+              "description": "The title; sits in `title-position` (default `start`, right beside the logo)."
             },
             {
               "name": "nav",
-              "description": "Links, wrapped in a <nav> after the title. Without children no <nav> landmark is exposed."
+              "description": "Links, wrapped in a <nav> in `nav-position` (default `center`). Without children no <nav> landmark is exposed."
             },
             {
               "name": "end",
@@ -12347,6 +12998,308 @@
           "declaration": {
             "name": "KakaoSectionHeader",
             "module": "components/section-header/section-header.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "components/segmented-control/segmented-control.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "KakaoSegmentedControl",
+          "tagName": "kakao-segmented-control",
+          "summary": "A compact segmented picker for 2-5 choices (or toggles with multiple), with optional icons.",
+          "description": "A compact segmented picker for two to five choices on one track: filters, priority or status pickers, view switchers, and (with `multiple`) formatting toggles. Accepts options via `list-data` JSON or direct `<button>` children (with inline `<svg>` icons and no-JS fallback). Form-associated: submits under `name`. Vanilla JS, Shadow DOM, no deps.",
+          "attributes": [
+            {
+              "name": "list-data",
+              "description": "JSON array of options (never \"data\"): strings or { value, label?, tone?, ariaLabel?, disabled? }. When omitted, direct child <button> elements supply the options (value, disabled, data-tone, aria-label, text, and any inline <svg> / <img> icon)."
+            },
+            {
+              "name": "label",
+              "description": "Visible label above the track. With required, a red asterisk follows it (aria-hidden, part \"required\", colour --kakao-required-color)."
+            },
+            {
+              "name": "hint",
+              "description": "Helper text under the track (hidden while there is an error)."
+            },
+            {
+              "name": "error",
+              "description": "Error text: danger border and message, and validation message."
+            },
+            {
+              "name": "invalid",
+              "description": "Set by the component (read only) while it shows the browser's message after a failed check (form submit, checkValidity(), error summary). Gone once valid or reset; error wins."
+            },
+            {
+              "name": "value",
+              "description": "Selected value (or comma-separated values with `multiple`). Reflected when the user picks."
+            },
+            {
+              "name": "name",
+              "description": "Form field name (form-associated)."
+            },
+            {
+              "name": "size",
+              "description": "sm · md (default) · lg. Track heights match sibling fields (36px, 44px, 52px).",
+              "type": {
+                "text": "'sm' | 'md' | 'lg'"
+              },
+              "default": "'md'"
+            },
+            {
+              "name": "multiple",
+              "description": "Allow toggling several segments independently (role=\"group\" with aria-pressed instead of a single-choice radiogroup)."
+            },
+            {
+              "name": "full-width",
+              "description": "Stretch the track to 100% width with equal-width segments."
+            },
+            {
+              "name": "disabled",
+              "description": "Disables every segment."
+            },
+            {
+              "name": "required",
+              "description": "With a form: blocks submitting when nothing is selected."
+            },
+            {
+              "name": "aria-label",
+              "description": "Accessible name when there is no visible label."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "value",
+              "description": "Current selection (string; array of strings) and disabled state."
+            },
+            {
+              "kind": "field",
+              "name": "values",
+              "description": "Current selection (string; array of strings) and disabled state."
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "description": "Current selection (string; array of strings) and disabled state."
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "getData",
+              "description": "Deep copy of the current option records."
+            },
+            {
+              "kind": "method",
+              "name": "setData",
+              "description": "Replace the options (same shape as list-data).",
+              "parameters": [
+                {
+                  "name": "options"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "description": "Focus the selected segment (or the first enabled one)."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "description": "Constraint validation, as on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "description": "Constraint validation, as on native fields."
+            }
+          ],
+          "events": [
+            {
+              "name": "input",
+              "description": "Native events when the user picks or toggles."
+            },
+            {
+              "name": "change",
+              "description": "Native events when the user picks or toggles."
+            },
+            {
+              "name": "segment-change",
+              "description": "{ value, label, values, previous }",
+              "type": {
+                "text": "CustomEvent<{ value, label, values, previous }>"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Optional <button value=\"…\"> elements that define the options (including inline <svg> icons) when `list-data` is not used."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--kakao-segmented-control-track-bg",
+              "default": "var(--kakao-color-subtle, #f0f0f1)"
+            },
+            {
+              "name": "--kakao-segmented-control-active-bg",
+              "default": "var(--kakao-color-raised, #ffffff)"
+            },
+            {
+              "name": "--kakao-segmented-control-active-shadow",
+              "default": "0 1px 4px rgb(0 0 0 / .08)"
+            },
+            {
+              "name": "--kakao-segmented-control-hover-bg",
+              "default": "color-mix(in srgb, var(--kakao-color-ink, #18181b) 5%, transparent)"
+            },
+            {
+              "name": "--kakao-segmented-control-text",
+              "default": "var(--kakao-color-text, #18181b)"
+            },
+            {
+              "name": "--kakao-segmented-control-inactive-text",
+              "default": "var(--kakao-color-text-soft, #3f3f46)"
+            },
+            {
+              "name": "--kakao-segmented-control-muted",
+              "default": "var(--kakao-color-muted, #62626c)"
+            },
+            {
+              "name": "--kakao-segmented-control-focus",
+              "default": "var(--kakao-color-focus, #2563eb)"
+            },
+            {
+              "name": "--kakao-segmented-control-danger",
+              "default": "var(--kakao-color-danger, #dc2626)"
+            },
+            {
+              "name": "--kakao-segmented-control-font",
+              "default": "0.9rem/1.4 var(--kakao-font-family, system-ui, -apple-system, sans-serif)"
+            },
+            {
+              "name": "--kakao-segmented-control-label-weight",
+              "default": "600"
+            },
+            {
+              "name": "--kakao-segmented-control-label-gap",
+              "default": "6px"
+            },
+            {
+              "name": "--kakao-segmented-control-height",
+              "default": "44px"
+            },
+            {
+              "name": "--kakao-segmented-control-sm-height",
+              "default": "36px"
+            },
+            {
+              "name": "--kakao-segmented-control-lg-height",
+              "default": "52px"
+            },
+            {
+              "name": "--kakao-segmented-control-padding",
+              "default": "4px"
+            },
+            {
+              "name": "--kakao-segmented-control-gap",
+              "default": "2px"
+            },
+            {
+              "name": "--kakao-segmented-control-item-padding-x",
+              "default": "0.75rem"
+            },
+            {
+              "name": "--kakao-segmented-control-sm-item-padding-x",
+              "default": "0.6rem"
+            },
+            {
+              "name": "--kakao-segmented-control-lg-item-padding-x",
+              "default": "1rem"
+            },
+            {
+              "name": "--kakao-segmented-control-radius",
+              "default": "var(--kakao-radius-lg, 14px)"
+            },
+            {
+              "name": "--kakao-segmented-control-item-radius",
+              "default": "var(--kakao-radius-md, 10px)"
+            },
+            {
+              "name": "--kakao-segmented-control-sm-radius",
+              "default": "var(--kakao-radius-md, 10px)"
+            },
+            {
+              "name": "--kakao-segmented-control-sm-item-radius",
+              "default": "var(--kakao-radius-sm, 6px)"
+            },
+            {
+              "name": "--kakao-segmented-control-focus-width",
+              "default": "2px"
+            },
+            {
+              "name": "--kakao-segmented-control-focus-offset",
+              "default": "2px"
+            },
+            {
+              "name": "--kakao-segmented-control-disabled-opacity",
+              "default": "0.5"
+            },
+            {
+              "name": "--kakao-segmented-control-duration",
+              "default": "220ms"
+            },
+            {
+              "name": "--kakao-segmented-control-ease",
+              "default": "var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1))"
+            }
+          ],
+          "kakao": {
+            "script": "components/segmented-control/segmented-control.js",
+            "css": [],
+            "frames": [
+              "components/segmented-control/segmented-control.frame.html"
+            ],
+            "lightDom": false,
+            "requires": [],
+            "enhancedBy": [],
+            "notFor": "Many options: kakao-select; switching content panels: kakao-tabs; long labels with hints: kakao-radio-group.",
+            "triggers": [
+              {
+                "name": "segment-change",
+                "description": "The same detail as the event."
+              }
+            ]
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "kakao-segmented-control",
+          "declaration": {
+            "name": "KakaoSegmentedControl",
+            "module": "components/segmented-control/segmented-control.js"
           }
         }
       ]
@@ -17366,6 +18319,15 @@
             {
               "name": "expanded",
               "description": "Set while the stack is fanned out (the region toggles it)."
+            },
+            {
+              "name": "clear-all-label",
+              "description": "Label of the \"Clear all\" ghost button shown when two or more toasts are fanned out. Default \"Clear all\".",
+              "default": "'Clear all'"
+            },
+            {
+              "name": "no-clear-all",
+              "description": "Hide the built-in \"Clear all\" button."
             }
           ],
           "members": [
@@ -17377,6 +18339,17 @@
               "parameters": [
                 {
                   "name": "options"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "static": true,
+              "name": "clear",
+              "description": "Dismisses every active toast in region (element or selector, else the first <kakao-toast> in the page).",
+              "parameters": [
+                {
+                  "name": "region?"
                 }
               ]
             },
@@ -17398,6 +18371,16 @@
                 {
                   "name": "el"
                 },
+                {
+                  "name": "reason"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "clear",
+              "description": "Closes every active toast in this region (including ones queued behind max); reason defaults to \"close\".",
+              "parameters": [
                 {
                   "name": "reason"
                 }
@@ -17552,7 +18535,7 @@
             },
             {
               "name": "offset",
-              "description": "Pixels from the top of the viewport where a section starts counting as current (and where a jump puts its heading). Default: the page bar's height (--kakao-header-bar-rendered-height) plus 16px, plus the toc's own bar when it is sticky and folded."
+              "description": "Pixels from the top of the viewport where a section starts counting as current (and where a jump puts its heading). Default: the page bar's height (--kakao-header-bar-rendered-height) plus the toc's own bar when sticky and folded, plus the heading's CSS scroll-margin-top (or 16px when it is 0)."
             },
             {
               "name": "sticky",
@@ -18304,6 +19287,521 @@
           "declaration": {
             "name": "KakaoTreeView",
             "module": "components/tree-view/tree-view.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "components/wysiwyg/wysiwyg.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "KakaoWysiwyg",
+          "tagName": "kakao-wysiwyg",
+          "summary": "A split-view text field with toolbar, Markdown, UI shorthand and dynamic JS widgets.",
+          "description": "A split-view dynamic editor with a built-in toolbar: the left pane is a native text field (starting at a single-line height and auto-growing with lines, keeping full native selection, undo/redo and keyboard shortcuts); the right pane is a 12-column responsive grid rendering every line as a light-DOM <span> with optional live Markdown conversion (`markdown`), live UI prototyping shorthand (`ui-syntax`, e.g. `Breed: Pug (Optionen: Pug, Husky) | Stray?: [x]` with `|` columns and `[+ New entry]` repeatable blocks), and programmatic <kakao-*> widgets. Changes on either side live-sync to the other. Form-associated. Vanilla JS, Shadow DOM shell with light-DOM blocks, no deps.",
+          "attributes": [
+            {
+              "name": "label",
+              "description": "Visible label above the field."
+            },
+            {
+              "name": "aria-label",
+              "description": "Used when there is no visible label (e.g. the label sits beside the field)."
+            },
+            {
+              "name": "hint",
+              "description": "Helper text below the field (hidden while there is an error)."
+            },
+            {
+              "name": "error",
+              "description": "Error text: red field and message; sets aria-invalid and aria-describedby."
+            },
+            {
+              "name": "placeholder",
+              "description": "Placeholder text shown in the source text field while empty."
+            },
+            {
+              "name": "value",
+              "description": "The current plain-text value (lines joined with \"\\n\"; reflected on input)."
+            },
+            {
+              "name": "name",
+              "description": "Form participation. `required` fails validity when empty or whitespace-only; `error` takes precedence."
+            },
+            {
+              "name": "required",
+              "description": "Form participation. `required` fails validity when empty or whitespace-only; `error` takes precedence."
+            },
+            {
+              "name": "disabled",
+              "description": "Form participation. `required` fails validity when empty or whitespace-only; `error` takes precedence."
+            },
+            {
+              "name": "readonly",
+              "description": "Form participation. `required` fails validity when empty or whitespace-only; `error` takes precedence."
+            },
+            {
+              "name": "size",
+              "description": "\"sm\" | \"md\" (default) | \"lg\".",
+              "type": {
+                "text": "'sm' | 'md' | 'lg'"
+              },
+              "default": "'md'"
+            },
+            {
+              "name": "layout",
+              "description": "\"auto\" (default) | \"stacked\". Auto splits source and rendered side by side when wide and stacks them below 34rem; stacked always stacks them vertically.",
+              "type": {
+                "text": "'auto' | 'stacked'"
+              },
+              "default": "'auto'"
+            },
+            {
+              "name": "markdown",
+              "description": "Enable live Markdown rendering on plain-text lines in the rendered pane (headings, bold, italic, code, links, lists, interactive task checkboxes, quotes and dividers). Toggled by the toolbar's Markdown button."
+            },
+            {
+              "name": "ui-syntax",
+              "description": "Enable live UI prototyping shorthand in the rendered pane: pipe-separated columns (`a | b`), dropdowns (`Label: Val (Optionen: A, B)`), comboboxes (`(Vorschläge: …)`), checkboxes (`Label: [x]`), multi-line checkbox/radio groups (`Label:\\n- [ ] A` and `Label:\\n- ( ) A`, joined side by side via a standalone `|` line between them), inline radios (`(Radio: …)`), dates (`YYYY-MM-DD`), times (`HH:MM`), numbers (`#24 (0..100)`), sliders (`60% (0..100)`), ratings (`4/5`), colors (`#2563eb`), tags (`[a, b]`), text inputs (`\"val\"` / `___`), textareas (`...text`), buttons (`[Button: Save]`), and repeatable entries (`[+ New entry]`). Toggled by the toolbar's UI syntax button."
+            },
+            {
+              "name": "no-toolbar",
+              "description": "Hide the top toolbar row."
+            },
+            {
+              "name": "icon",
+              "description": "Optional shortcut for an icon-font icon in front of the field, e.g. \"fas fa-file-lines\": adds an <i slot=\"icon\" data-kakao-icon> child in light DOM. Ignored while the page provides its own slot=\"icon\" child."
+            },
+            {
+              "name": "clearable",
+              "description": "Show a clear (×) button while the editor has content."
+            },
+            {
+              "name": "max-height",
+              "description": "Height cap for scrolling (any CSS length, e.g. \"18rem\")."
+            },
+            {
+              "name": "spellcheck",
+              "description": "Passed through to the source text field (\"true\" or \"false\")."
+            },
+            {
+              "name": "idle-delay",
+              "description": "Debounce in milliseconds after user edits before firing `wysiwyg-idle`. Default 0 (disabled)."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "value",
+              "description": "Get / set plain-text value (lines separated by \"\\n\")."
+            },
+            {
+              "kind": "field",
+              "name": "markdown",
+              "description": "Get / set whether Markdown conversion is active."
+            },
+            {
+              "kind": "field",
+              "name": "uiSyntax",
+              "description": "Get / set whether UI prototyping shorthand is active."
+            },
+            {
+              "kind": "field",
+              "name": "blocks",
+              "description": "Read-only array of block descriptors: [{ id, index, type, text, html, value, layout, meta, element }]."
+            },
+            {
+              "kind": "field",
+              "name": "activeBlock",
+              "description": "Currently active block element, or null."
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "description": "As on native fields."
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "description": "Property mirrors."
+            },
+            {
+              "kind": "field",
+              "name": "readOnly",
+              "description": "Property mirrors."
+            },
+            {
+              "kind": "method",
+              "name": "getBlock",
+              "description": "Return a block descriptor by data-id or index, or null.",
+              "parameters": [
+                {
+                  "name": "idOrIndex"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "insertBlock",
+              "description": "Insert a text, element or action block; returns its descriptor.",
+              "parameters": [
+                {
+                  "name": "spec"
+                },
+                {
+                  "name": "position"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "replaceBlock",
+              "description": "Replace a block with one or more text/element blocks.",
+              "parameters": [
+                {
+                  "name": "idOrIndex"
+                },
+                {
+                  "name": "spec"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "replaceText",
+              "description": "Replace a text match inside a text span with a dynamic element, preserving surrounding text when syncing back to the source field.",
+              "parameters": [
+                {
+                  "name": "match"
+                },
+                {
+                  "name": "spec"
+                },
+                {
+                  "name": "blockId"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "updateBlock",
+              "description": "Update a block's text, html, layout, meta or attributes in place.",
+              "parameters": [
+                {
+                  "name": "idOrIndex"
+                },
+                {
+                  "name": "patch"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "removeBlock",
+              "description": "Remove a block and its matching line in the source field.",
+              "parameters": [
+                {
+                  "name": "idOrIndex"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "revertBlock",
+              "description": "Revert a dynamic element block back to a plain rendered text span.",
+              "parameters": [
+                {
+                  "name": "idOrIndex"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "applyOperations",
+              "description": "Batch-apply declarative operations ({ op: 'replace' | 'replace-text' | 'insert' | 'update' | 'remove' | 'revert' | 'add-action', target, match, position, html, text, label, layout, row, col, span, meta, display, revertible }).",
+              "parameters": [
+                {
+                  "name": "ops"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "clear",
+              "description": "Reset content to empty."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "description": "Forwarded to the source text field."
+            },
+            {
+              "kind": "method",
+              "name": "blur",
+              "description": "Forwarded to the source text field."
+            },
+            {
+              "kind": "method",
+              "name": "select",
+              "description": "Forwarded to the source text field."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "description": "Constraint validation, as on native fields."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "description": "Constraint validation, as on native fields."
+            }
+          ],
+          "events": [
+            {
+              "name": "input",
+              "description": "every edit in the source field or embedded control input"
+            },
+            {
+              "name": "change",
+              "description": "when the source field blurs after edits, or an embedded control changes"
+            },
+            {
+              "name": "wysiwyg-line-add",
+              "description": "{ id, index, text }  a new line span was spawned",
+              "type": {
+                "text": "CustomEvent<{ id, index, text }>"
+              }
+            },
+            {
+              "name": "wysiwyg-block-change",
+              "description": "{ action, id, index, blocks }  a block was inserted, replaced, updated, removed or reverted",
+              "type": {
+                "text": "CustomEvent<{ action, id, index, blocks }>"
+              }
+            },
+            {
+              "name": "wysiwyg-element-change",
+              "description": "{ id, value, element, meta }  an embedded dynamic element changed",
+              "type": {
+                "text": "CustomEvent<{ id, value, element, meta }>"
+              }
+            },
+            {
+              "name": "wysiwyg-entry-add",
+              "description": "{ id, label, insertedIds, blocks }  a \"new entry\" action added lines or cloned a logical block",
+              "type": {
+                "text": "CustomEvent<{ id, label, insertedIds, blocks }>"
+              }
+            },
+            {
+              "name": "wysiwyg-markdown-change",
+              "description": "{ markdown }  the toolbar Markdown toggle was pressed",
+              "type": {
+                "text": "CustomEvent<{ markdown }>"
+              }
+            },
+            {
+              "name": "wysiwyg-ui-syntax-change",
+              "description": "{ uiSyntax }  the toolbar UI syntax toggle was pressed",
+              "type": {
+                "text": "CustomEvent<{ uiSyntax }>"
+              }
+            },
+            {
+              "name": "wysiwyg-idle",
+              "description": "{ value, blocks }  user editing paused for idle-delay ms",
+              "type": {
+                "text": "CustomEvent<{ value, blocks }>"
+              }
+            },
+            {
+              "name": "wysiwyg-apply",
+              "description": "{ applied, skipped, blocks }  applyOperations() completed",
+              "type": {
+                "text": "CustomEvent<{ applied, skipped, blocks }>"
+              }
+            },
+            {
+              "name": "wysiwyg-clear",
+              "description": "{ value, previous }  the clear button was pressed",
+              "type": {
+                "text": "CustomEvent<{ value, previous }>"
+              }
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "The rendered light-DOM blocks: line spans (<span data-block=\"text\">), dynamic element blocks (<span data-block=\"element\">) and action blocks (<span data-block=\"action\">). Blocks may carry row, col and span grid placement (12-column grid, collapsing to 1 column below 24rem)."
+            },
+            {
+              "name": "toolbar",
+              "description": "Additional tools appended to the editor toolbar after the built-in Markdown and UI syntax toggles."
+            },
+            {
+              "name": "icon",
+              "description": "An icon in front of the field: an inline <svg>, <img>, or icon-font element such as <i slot=\"icon\" class=\"fas fa-file-lines\">. No icon, no space reserved."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--kakao-wysiwyg-bg",
+              "default": "var(--kakao-color-bg, #ffffff)"
+            },
+            {
+              "name": "--kakao-wysiwyg-text",
+              "default": "var(--kakao-color-text, #18181b)"
+            },
+            {
+              "name": "--kakao-wysiwyg-muted",
+              "default": "var(--kakao-color-muted, #62626c)"
+            },
+            {
+              "name": "--kakao-wysiwyg-border",
+              "default": "var(--kakao-color-field-border, #ececef)"
+            },
+            {
+              "name": "--kakao-wysiwyg-action-border",
+              "default": "var(--kakao-color-border, #82828b)"
+            },
+            {
+              "name": "--kakao-wysiwyg-line",
+              "default": "var(--kakao-color-line, #e5e7eb)"
+            },
+            {
+              "name": "--kakao-wysiwyg-subtle",
+              "default": "var(--kakao-color-subtle, #f0f0f1)"
+            },
+            {
+              "name": "--kakao-wysiwyg-hover-bg",
+              "default": "var(--kakao-color-subtle-strong, #e6e6e8)"
+            },
+            {
+              "name": "--kakao-wysiwyg-focus",
+              "default": "var(--kakao-color-focus, #2563eb)"
+            },
+            {
+              "name": "--kakao-wysiwyg-danger",
+              "default": "var(--kakao-color-danger, #dc2626)"
+            },
+            {
+              "name": "--kakao-wysiwyg-font",
+              "default": "0.95rem/1.4 var(--kakao-font-family, system-ui, -apple-system, sans-serif)"
+            },
+            {
+              "name": "--kakao-wysiwyg-height",
+              "default": "44px"
+            },
+            {
+              "name": "--kakao-wysiwyg-padding-x",
+              "default": "12px"
+            },
+            {
+              "name": "--kakao-wysiwyg-padding-y",
+              "default": "10px"
+            },
+            {
+              "name": "--kakao-wysiwyg-line-gap",
+              "default": "8px"
+            },
+            {
+              "name": "--kakao-wysiwyg-col-gap",
+              "default": "8px"
+            },
+            {
+              "name": "--kakao-wysiwyg-radius",
+              "default": "var(--kakao-radius-md, 10px)"
+            },
+            {
+              "name": "--kakao-wysiwyg-icon-size",
+              "default": "15px"
+            },
+            {
+              "name": "--kakao-wysiwyg-clear-size",
+              "default": "22px"
+            },
+            {
+              "name": "--kakao-wysiwyg-label-gap",
+              "default": "6px"
+            },
+            {
+              "name": "--kakao-wysiwyg-message-gap",
+              "default": "5px"
+            },
+            {
+              "name": "--kakao-wysiwyg-label-weight",
+              "default": "600"
+            },
+            {
+              "name": "--kakao-wysiwyg-focus-width",
+              "default": "2px"
+            },
+            {
+              "name": "--kakao-wysiwyg-focus-offset",
+              "default": "2px"
+            },
+            {
+              "name": "--kakao-wysiwyg-disabled-opacity",
+              "default": "0.55"
+            },
+            {
+              "name": "--kakao-wysiwyg-sm-height",
+              "default": "36px"
+            },
+            {
+              "name": "--kakao-wysiwyg-sm-padding-x",
+              "default": "10px"
+            },
+            {
+              "name": "--kakao-wysiwyg-sm-padding-y",
+              "default": "7px"
+            },
+            {
+              "name": "--kakao-wysiwyg-lg-height",
+              "default": "52px"
+            },
+            {
+              "name": "--kakao-wysiwyg-lg-padding-x",
+              "default": "14px"
+            },
+            {
+              "name": "--kakao-wysiwyg-lg-padding-y",
+              "default": "13px"
+            }
+          ],
+          "kakao": {
+            "script": "components/wysiwyg/wysiwyg.js",
+            "css": [],
+            "frames": [
+              "components/wysiwyg/wysiwyg.frame.html"
+            ],
+            "lightDom": false,
+            "requires": [],
+            "enhancedBy": [],
+            "notFor": "Plain single-line text: kakao-text-input; plain multi-line text: kakao-textarea."
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "kakao-wysiwyg",
+          "declaration": {
+            "name": "KakaoWysiwyg",
+            "module": "components/wysiwyg/wysiwyg.js"
           }
         }
       ]

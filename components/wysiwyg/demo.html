@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>kakao-wysiwyg - Demo</title>
+<link rel="stylesheet" href="../../shared/tokens.css" />
+<link rel="stylesheet" href="../../shared/font.css" />
+<link rel="stylesheet" href="../../shared/themes.css" />
+<script src="../../shared/component-api.js"></script>
+<script src="../../shared/page-cloak.js"></script>
+<script src="../../components/theme-switch/theme-switch.js"></script>
+<link rel="stylesheet" href="../../shared/demo.css" />
+<link rel="stylesheet" href="../../shared/vendor/fontawesome/css/subset.css" />
+<link rel="stylesheet" href="../button/button.css" />
+<script src="../../shared/demo.js"></script>
+<script src="../button/button.js" defer></script>
+<script src="../select/select.js" defer></script>
+<script src="../checkbox/checkbox.js" defer></script>
+<script src="../date-input/date-input.js" defer></script>
+<script src="../textarea/textarea.js" defer></script>
+<script src="../badge/badge.js" defer></script>
+<script src="wysiwyg.js" defer></script>
+<script src="../card/card.js" defer></script>
+<script src="../accordion/accordion.js" defer></script>
+<script src="../breadcrumb/breadcrumb.js" defer></script>
+<script src="../header-bar/header-bar.js" defer></script>
+</head>
+<body class="demo-page">
+<kakao-header-bar>
+  <kakao-theme-switch slot="end"></kakao-theme-switch>
+</kakao-header-bar>
+<main>
+  <header>
+    <div class="demo-nav">
+      <kakao-breadcrumb start-text="Home" start-url="../../index.html" list-data='[["Components", "../../components.html"], ["Wysiwyg"]]'></kakao-breadcrumb>
+      <a class="back" href="construction.html">Construction page →</a>
+    </div>
+    <h1>Wysiwyg</h1>
+    <p><code>&lt;kakao-wysiwyg&gt;</code> - A split-view editor: a native text field on the left (full native selection, undo and shortcuts) paired with live rendered <code>&lt;span&gt;</code> lines and dynamic <code>&lt;kakao-*&gt;</code> controls on the right. Editing a widget on the right live-reflects back into the text field.</p>
+  </header>
+
+  <h2>Basic</h2>
+  <div class="grid">
+    <kakao-card>
+      <h3 slot="header">Split view · Markdown &amp; UI prototyping syntax</h3>
+      <kakao-wysiwyg id="w1" label="Requirements prototype" name="notes" clearable markdown ui-syntax
+        value="# Dog registration&#10;Dog breed: Shepherd (Options: Shepherd, Pug, Dachshund, Other) | Stray dog?: [x]&#10;Birth date: 2023-05-12 | Notes: ...Good with kids and other dogs.&#10;[+ Add dog]"
+        hint="Use | for side-by-side columns, (Options: …) / (Optionen: …) for dropdowns, [x] for checkboxes, and [+ …] for repeatable blocks."></kakao-wysiwyg>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">Leading icon</h3>
+      <kakao-wysiwyg label="Prompt" placeholder="Describe what you need…">
+        <svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      </kakao-wysiwyg>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">Sizes · <code>no-toolbar</code></h3>
+      <div data-demo-wrap style="display:grid;gap:.6rem">
+        <kakao-wysiwyg size="sm" no-toolbar label="Small" value="36px single line"></kakao-wysiwyg>
+        <kakao-wysiwyg no-toolbar label="Medium" value="44px single line"></kakao-wysiwyg>
+        <kakao-wysiwyg size="lg" no-toolbar label="Large" value="52px single line"></kakao-wysiwyg>
+      </div>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">Error · disabled · readonly</h3>
+      <div data-demo-wrap style="display:grid;gap:.6rem">
+        <kakao-wysiwyg label="Summary" value="Draft" error="Add at least one action item."></kakao-wysiwyg>
+        <kakao-wysiwyg disabled label="Disabled" value="Locked line"></kakao-wysiwyg>
+        <kakao-wysiwyg readonly label="Read only" value="Line one&#10;Line two"></kakao-wysiwyg>
+      </div>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">In a form · <code>required</code></h3>
+      <form id="form" style="display:grid;gap:.6rem">
+        <kakao-wysiwyg name="brief" label="Brief" required hint="Submitted as plain text, lines separated by newlines."></kakao-wysiwyg>
+        <div class="row"><kakao-button label="Submit" type="submit"></kakao-button></div>
+      </form>
+      <p class="small" style="margin:.75rem 0 0;color:var(--muted);font-size:.85rem" id="formOut">Submit to see the submitted value.</p>
+    </kakao-card>
+  </div>
+
+  <h2>Dynamic blocks · JS API</h2>
+  <kakao-card>
+    <h3 slot="header">Insert, replace and sync live components</h3>
+    <p class="small" style="margin:0 0 .75rem;color:var(--muted);font-size:.85rem">Turn lines on the right into live <code>&lt;kakao-*&gt;</code> controls. Change a control on the right and watch the matching line in the left text field update live (and vice versa).</p>
+    <kakao-wysiwyg id="wDyn" label="Smart draft" clearable
+      value="Priority: High&#10;Due date: 2026-12-15&#10;Follow up with design team"></kakao-wysiwyg>
+    <div class="toolbar">
+      <kakao-button id="apiReplace" label="Turn line 1 into select" variant="secondary" size="sm"></kakao-button>
+      <kakao-button id="apiDate" label="Turn line 2 into date" variant="secondary" size="sm"></kakao-button>
+      <kakao-button id="apiAction" label="Add &quot;New entry&quot; action" variant="secondary" size="sm"></kakao-button>
+      <kakao-button id="apiInsert" label="Insert badge" variant="secondary" size="sm"></kakao-button>
+      <kakao-button id="apiReset" label="Reset lines" variant="ghost" size="sm"></kakao-button>
+    </div>
+    <template data-code>
+      <script>
+        const editor = document.getElementById('wDyn');
+        editor.applyOperations([
+          {
+            op: 'replace',
+            target: editor.blocks[0].id,
+            html: '<kakao-select label="Priority" size="sm" value="high" list-data=\'[{"value":"low","label":"Low"},{"value":"medium","label":"Medium"},{"value":"high","label":"High"}]\'></kakao-select>',
+            meta: { label: 'Priority', originalText: 'Priority: High' },
+          },
+        ]);
+      </script>
+    </template>
+    <div class="log" id="log" role="log" aria-label="Event log"></div>
+  </kakao-card>
+
+  <footer>Full reference in the header of <code>wysiwyg.js</code>.</footer>
+</main>
+<script>
+  const wDyn = document.getElementById('wDyn');
+  const log = document.getElementById('log');
+  logEvents(log, ['input', 'change', 'wysiwyg-line-add', 'wysiwyg-block-change', 'wysiwyg-element-change', 'wysiwyg-entry-add', 'wysiwyg-markdown-change', 'wysiwyg-ui-syntax-change', 'wysiwyg-apply', 'wysiwyg-clear'], wDyn);
+
+  const on = (id, fn) => document.getElementById(id).addEventListener('kakao-button-action', fn);
+  on('apiReplace', () => {
+    const first = wDyn.blocks[0];
+    if (!first) return;
+    wDyn.applyOperations([{
+      op: 'replace',
+      target: first.id,
+      span: 6,
+      html: '<kakao-select label="Priority" size="sm" value="high" list-data=\'[{"value":"low","label":"Low"},{"value":"medium","label":"Medium"},{"value":"high","label":"High"}]\'></kakao-select>',
+      meta: { label: 'Priority', originalText: first.text },
+    }]);
+  });
+  on('apiDate', () => {
+    const second = wDyn.blocks[1];
+    if (!second) return;
+    wDyn.applyOperations([{
+      op: 'replace',
+      target: second.id,
+      span: 6,
+      html: '<kakao-date-input label="Due date" size="sm" value="2026-12-15"></kakao-date-input>',
+      meta: { label: 'Due date', originalText: second.text },
+    }]);
+  });
+  on('apiAction', () => {
+    const content = wDyn.blocks.filter((b) => b.type !== 'action');
+    if (!content.length) return;
+    wDyn.applyOperations([{
+      op: 'add-action',
+      target: content[content.length - 1].id,
+      label: 'New task entry',
+      span: 12,
+      meta: {
+        label: 'New task entry',
+        cloneFrom: content.map((b) => b.id),
+        template: 'Priority: Medium\nDue date: 2026-12-20\n',
+      },
+    }]);
+  });
+  on('apiInsert', () => {
+    wDyn.insertBlock({
+      type: 'element',
+      display: 'inline',
+      revertible: true,
+      html: '<kakao-badge tone="primary">Reviewed</kakao-badge>',
+      meta: { label: 'Status' },
+    });
+  });
+  on('apiReset', () => {
+    wDyn.value = 'Priority: High\nDue date: 2026-12-15\nFollow up with design team';
+  });
+
+  document.getElementById('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const data = new FormData(e.target);
+    document.getElementById('formOut').textContent = `Submitted: brief=${JSON.stringify(data.get('brief') || '')}`;
+  });
+</script>
+</body>
+</html>
