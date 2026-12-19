@@ -72,7 +72,7 @@ When the file cannot be loaded or played the component SHALL disable the seek ba
 - **THEN** the button shows the error glyph and a screen reader hears "Can't play"
 
 ### Requirement: Touch, focus and motion
-On touch screens (`pointer: coarse`) the button SHALL be the touch size (44px by default) and the seek thumb larger. Every control SHALL show the library's focus ring. While playing, the bar, thumb, heatmap tint and compact ring SHALL advance every frame, never backwards; the play and pause glyphs SHALL morph into each other where the browser can transition `d`; every play and pause (click or script) SHALL pulse the icon (scale down, bounce back). Nothing SHALL animate under `prefers-reduced-motion: reduce`. The component SHALL honour `hidden`.
+On touch screens (`pointer: coarse`) the button SHALL be the touch size (44px by default) and the seek thumb larger. Every control SHALL show the library's focus ring. While playing, the bar, thumb, heatmap tint and compact ring SHALL advance every frame, never backwards; the play and pause glyphs SHALL morph into each other where the browser can transition `d`; every play and pause (click or script) SHALL pulse the icon (scale down, bounce back); the button SHALL squash while pressed and bounce back on release like kakao-button; the compact ring's played arc SHALL end in a round cap. Nothing SHALL animate under `prefers-reduced-motion: reduce`. The component SHALL honour `hidden`.
 
 #### Scenario: Phone
 - **WHEN** the player is shown on a touch screen

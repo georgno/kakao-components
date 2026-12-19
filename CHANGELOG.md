@@ -20,6 +20,9 @@ upgrade is safe; the entries below them give the detail.
   pause glyphs morph into each other (an instant swap in browsers without CSS `d` transitions), and
   the icon gets the kakao buttons' press pulse on every play and pause, from a click or a script.
   Under reduced motion none of it animates and the bar keeps to the media element's updates.
+  The play button squashes while pressed and bounces back on release, as kakao-button does. The
+  compact widget's ring is a stroked circle with a round end cap, and the progress no longer runs
+  ahead and holds at the start of playback.
 
 ## [0.17.0] - 2026-12-19
 

@@ -207,16 +207,28 @@ const AUDIO_PLAYER_FRAME = `
       display: inline-flex;
       border-radius: var(--kakao-radius-pill, 999px);
     }
+    /* The ring: a stroked circle, so the played arc ends in a round cap. Its
+       radius is set from the knob's size; pathLength 100 makes --_pos the dash. */
     .ring {
       display: none;
       position: absolute;
       inset: 0;
-      border-radius: inherit;
-      background: conic-gradient(var(--_accent) calc(var(--_pos, 0) * 1turn), var(--_track-bg) 0);
-      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--_ring-width)), #000 calc(100% - var(--_ring-width)));
-      mask: radial-gradient(farthest-side, transparent calc(100% - var(--_ring-width)), #000 calc(100% - var(--_ring-width)));
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      transform: rotate(-90deg);
       pointer-events: none;
     }
+    .ring circle { fill: none; stroke-width: var(--_ring-width); }
+    .ring .ring-track { stroke: var(--_track-bg); }
+    .ring .ring-arc {
+      stroke: var(--_accent);
+      stroke-linecap: round;
+      stroke-dasharray: calc(var(--_pos, 0) * 100) 200;
+    }
+    /* A round cap draws a dot even at length 0: no arc before anything played. */
+    .ring:not(.on) .ring-arc { visibility: hidden; }
+    :host(:dir(rtl)) .ring { transform: rotate(-90deg) scaleY(-1); }
     .play {
       position: relative;
       flex: 0 0 auto;
@@ -437,7 +449,7 @@ const AUDIO_PLAYER_FRAME = `
   </style>
   <div class="root" part="root">
     <span class="knob">
-      <span class="ring" aria-hidden="true"></span>
+      <svg class="ring" aria-hidden="true" focusable="false"><circle class="ring-track" cx="50%" cy="50%" r="20" pathLength="100"/><circle class="ring-arc" cx="50%" cy="50%" r="20" pathLength="100"/></svg>
       <button class="play" part="button" type="button" aria-label="Play">
         <svg class="i-toggle" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="a" d="M7.5 5L13.75 8.6L13.75 15.4L7.5 19Z"/><path class="b" d="M13.75 8.6L19.5 12L19.5 12L13.75 15.4Z"/></svg>
         <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5.5" y="4.5" width="4" height="15"/><rect x="14.5" y="4.5" width="4" height="15"/></svg>
@@ -594,6 +606,14 @@ class KakaoAudioPlayer extends HTMLElement {
     this._loads = {}; // the latest URL fetch per data attribute, so an older answer can't win
 
     this._onClick = () => this.toggle();
+    this._onPress = (e) => {
+      if (this._btn.disabled) return;
+      if (e.button === 0) {
+        try { this._btn.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
+      }
+      this._press(0.94);
+    };
+    this._onRelease = () => this._press(1);
     this._onInput = this._onInput.bind(this);
     this._onChange = this._onChange.bind(this);
     this._onKeyDown = this._onKeyDown.bind(this);
@@ -626,10 +646,13 @@ class KakaoAudioPlayer extends HTMLElement {
     this._caption = s.querySelector('.caption');
     this._knob = s.querySelector('.knob');
     this._root = s.querySelector('.root');
+    this._ring = s.querySelector('.ring');
     if (!this._compactTime.id) this._compactTime.id = 'time';
     this._btn.setAttribute('aria-describedby', this._compactTime.id);
 
     this._btn.addEventListener('click', this._onClick);
+    this._btn.addEventListener('pointerdown', this._onPress);
+    for (const t of ['pointerup', 'pointercancel', 'pointerleave']) this._btn.addEventListener(t, this._onRelease);
     this._btn.addEventListener('keydown', this._onKeyDown);
     this._range.addEventListener('input', this._onInput);
     this._range.addEventListener('change', this._onChange);
@@ -658,6 +681,8 @@ class KakaoAudioPlayer extends HTMLElement {
     this._resizeObserver?.disconnect();
     this._childObserver?.disconnect();
     this._btn?.removeEventListener('click', this._onClick);
+    this._btn?.removeEventListener('pointerdown', this._onPress);
+    for (const t of ['pointerup', 'pointercancel', 'pointerleave']) this._btn?.removeEventListener(t, this._onRelease);
     this._btn?.removeEventListener('keydown', this._onKeyDown);
     this._range?.removeEventListener('input', this._onInput);
     this._range?.removeEventListener('change', this._onChange);
@@ -909,6 +934,16 @@ class KakaoAudioPlayer extends HTMLElement {
   /** The played fraction: one custom property on .root feeds the fill, the ring and the heatmap. */
   _setPos(p) {
     this._root.style.setProperty('--_pos', String(p));
+    this._ring.classList.toggle('on', p > 0);
+  }
+
+  /** The ring's radius: half the knob, less half the stroke, so it sits in the knob's padding. */
+  _sizeRing() {
+    const size = this._knob.offsetWidth;
+    if (!size) return;
+    const width = parseFloat(getComputedStyle(this).getPropertyValue('--_ring-width')) || 3;
+    const r = String(Math.max(0, size / 2 - width / 2));
+    for (const c of this._ring.querySelectorAll('circle')) if (c.getAttribute('r') !== r) c.setAttribute('r', r);
   }
 
   /**
@@ -930,6 +965,8 @@ class KakaoAudioPlayer extends HTMLElement {
     if (this._raf) cancelAnimationFrame(this._raf);
     this._raf = 0;
     this._shown = -1;
+    this._clock = NaN;
+    this._clockMoved = false;
   }
 
   _tick(now) {
@@ -938,13 +975,18 @@ class KakaoAudioPlayer extends HTMLElement {
     if (this._seeking || a.paused || !Number.isFinite(dur) || dur <= 0) return;
     const ct = a.currentTime;
     if (ct !== this._clock) {
+      // The first reading after a start or seek only anchors; a change after
+      // that proves the audio is really running.
+      if (Number.isFinite(this._clock)) this._clockMoved = true;
       this._clock = ct;
       this._clockAt = now;
     }
-    // Carry the clock forward only while the audio really plays (loaded, not
-    // seeking), and at most a quarter second past its last reading: while the
-    // file loads or stalls the bar waits instead of running ahead.
-    const flowing = a.readyState >= 3 && !a.seeking;
+    // Carry the clock forward only once it has moved since the start or seek
+    // (output starts a moment after play), while the audio really plays (loaded,
+    // not seeking), and at most a quarter second past its last reading: while
+    // the file loads or stalls the bar waits instead of running ahead and
+    // then holding for the audio to catch up.
+    const flowing = this._clockMoved && a.readyState >= 3 && !a.seeking;
     const ahead = flowing ? Math.min(0.25, ((now - this._clockAt) / 1000) * (a.playbackRate || 1)) : 0;
     let t = Math.min(dur, ct + ahead);
     // A fresh clock reading a hair behind the carried-forward time: hold, don't step back.
@@ -953,6 +995,38 @@ class KakaoAudioPlayer extends HTMLElement {
     this._setPos(t / dur);
     this._range.value = String(t);
     if (kakaoAudioTime(t) !== this._elapsed.textContent) this._update(t);
+  }
+
+  /**
+   * The kakao buttons' press: the button (with the compact ring) squashes while
+   * held and bounces back on release, from wherever it is (interruption-safe).
+   */
+  _press(target) {
+    const knob = this._knob;
+    if (!knob) return;
+    if (reduceAudioMotion()) {
+      knob.style.transform = target === 1 ? '' : `scale(${target})`;
+      return;
+    }
+    const m = getComputedStyle(knob).transform.match(/matrix\(([^,]+)/);
+    const from = m ? parseFloat(m[1]) || 1 : 1;
+    if (from === target && !this._pressAnim) return;
+    if (this._pressAnim) this._pressAnim.cancel();
+    this._pressAnim = knob.animate(
+      [{ transform: `scale(${from})` }, { transform: `scale(${target})` }],
+      target < 1
+        ? { duration: 110, easing: 'cubic-bezier(0.25, 1, 0.5, 1)', fill: 'forwards' }
+        : { duration: 220, easing: 'cubic-bezier(0.34, 1.3, 0.64, 1)', fill: 'forwards' }
+    );
+    if (target === 1) {
+      const anim = this._pressAnim;
+      anim.onfinish = () => {
+        if (this._pressAnim === anim) {
+          anim.cancel();
+          this._pressAnim = null;
+        }
+      };
+    }
   }
 
   /** The press pulse of the kakao buttons, on the icon: squash, then bounce back. Click and script alike. */
@@ -989,6 +1063,7 @@ class KakaoAudioPlayer extends HTMLElement {
     else layout = 'compact';
     const changed = this.dataset.layout !== layout;
     this.dataset.layout = layout;
+    if (layout === 'compact') this._sizeRing();
     // Narrower than the widget itself: only the button and its ring.
     const knob = button + 2 * (px('--_ring-width') + 2);
     this.toggleAttribute('data-bare', layout === 'compact' && mode !== 'compact' && w < knob + gap + time);
@@ -1127,6 +1202,7 @@ class KakaoAudioPlayer extends HTMLElement {
     this._audio.currentTime = t;
     this._shown = -1; // the frame loop starts again from the new position
     this._clock = NaN;
+    this._clockMoved = false;
     this._update();
     this._emit('audio-seek', { time: t, previous: from });
   }
