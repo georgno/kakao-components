@@ -74,30 +74,30 @@
         {"value": "review", "label": "Review", "description": "Check and create"}
       ]'></kakao-stepper>
 
-      <!-- Step 1. One form per step: the error summary checks only the step on screen. -->
+      <!-- Step 1. One form per step: the error summary checks only the step on screen. It wraps
+           the buttons, so it opens next to the one that was pressed. -->
       <kakao-card data-step="account">
         <h2 slot="header" tabindex="-1">Your account</h2>
-        <kakao-error-summary live>
         <form id="form-account" novalidate>
           <kakao-flow>
             <p class="step-intro">You sign in with this email. We never show it to anyone outside your workspace.</p>
             <kakao-text-input label="Full name" name="name" autocomplete="name" required></kakao-text-input>
             <kakao-text-input label="Work email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></kakao-text-input>
             <kakao-password-input label="Password" name="password" requirements required-strength required></kakao-password-input>
-            <div class="wizard-actions">
-              <span class="wizard-forward">
-                <kakao-button type="submit" label="Continue"></kakao-button>
-              </span>
-            </div>
+            <kakao-error-summary live>
+              <div class="wizard-actions">
+                <span class="wizard-forward">
+                  <kakao-button type="submit" label="Continue"></kakao-button>
+                </span>
+              </div>
+            </kakao-error-summary>
           </kakao-flow>
         </form>
-        </kakao-error-summary>
       </kakao-card>
 
       <!-- Step 2 -->
       <kakao-card data-step="workspace" hidden>
         <h2 slot="header" tabindex="-1">Your workspace</h2>
-        <kakao-error-summary live>
         <form id="form-workspace" novalidate>
           <kakao-flow>
             <kakao-text-input id="workspace-name" label="Workspace name" name="workspace" placeholder="Acme design team" required></kakao-text-input>
@@ -117,21 +117,21 @@
               {"value": "marketing", "label": "Marketing campaigns"},
               {"value": "other", "label": "Something else"}
             ]'></kakao-select>
-            <div class="wizard-actions">
-              <kakao-button label="Back" variant="secondary" data-wizard-back></kakao-button>
-              <span class="wizard-forward">
-                <kakao-button type="submit" label="Continue"></kakao-button>
-              </span>
-            </div>
+            <kakao-error-summary live>
+              <div class="wizard-actions">
+                <kakao-button label="Back" variant="secondary" data-wizard-back></kakao-button>
+                <span class="wizard-forward">
+                  <kakao-button type="submit" label="Continue"></kakao-button>
+                </span>
+              </div>
+            </kakao-error-summary>
           </kakao-flow>
         </form>
-        </kakao-error-summary>
       </kakao-card>
 
       <!-- Step 3 -->
       <kakao-card data-step="preferences" hidden>
         <h2 slot="header" tabindex="-1">Preferences</h2>
-        <kakao-error-summary live>
         <form id="form-preferences" novalidate>
           <kakao-flow>
             <kakao-grid min="sm">
@@ -170,21 +170,21 @@
               <kakao-checkbox label="Email me when someone mentions me" name="notify" value="mentions" checked></kakao-checkbox>
               <kakao-checkbox label="Email me about product news" name="notify" value="news" hint="About once a month"></kakao-checkbox>
             </kakao-flow>
-            <div class="wizard-actions">
-              <kakao-button label="Back" variant="secondary" data-wizard-back></kakao-button>
-              <span class="wizard-forward">
-                <kakao-button type="submit" label="Continue"></kakao-button>
-              </span>
-            </div>
+            <kakao-error-summary live>
+              <div class="wizard-actions">
+                <kakao-button label="Back" variant="secondary" data-wizard-back></kakao-button>
+                <span class="wizard-forward">
+                  <kakao-button type="submit" label="Continue"></kakao-button>
+                </span>
+              </div>
+            </kakao-error-summary>
           </kakao-flow>
         </form>
-        </kakao-error-summary>
       </kakao-card>
 
       <!-- Step 4: optional, so it has a way past it. -->
       <kakao-card data-step="invite" hidden>
         <h2 slot="header" tabindex="-1">Invite your team</h2>
-        <kakao-error-summary live>
         <form id="form-invite" novalidate>
           <kakao-flow>
             <p class="step-intro">Each person gets an email with a link. You can invite more people later from the workspace settings.</p>
@@ -195,22 +195,22 @@
               {"value": "guest", "label": "Guests", "hint": "See and comment on projects shared with them"},
               {"value": "admin", "label": "Admins", "hint": "Everything, including billing and members"}
             ]'></kakao-radio-group>
-            <div class="wizard-actions">
-              <kakao-button label="Back" variant="secondary" data-wizard-back></kakao-button>
-              <span class="wizard-forward">
-                <kakao-button id="invite-skip" label="Skip for now" variant="ghost"></kakao-button>
-                <kakao-button type="submit" label="Continue"></kakao-button>
-              </span>
-            </div>
+            <kakao-error-summary live>
+              <div class="wizard-actions">
+                <kakao-button label="Back" variant="secondary" data-wizard-back></kakao-button>
+                <span class="wizard-forward">
+                  <kakao-button id="invite-skip" label="Skip for now" variant="ghost"></kakao-button>
+                  <kakao-button type="submit" label="Continue"></kakao-button>
+                </span>
+              </div>
+            </kakao-error-summary>
           </kakao-flow>
         </form>
-        </kakao-error-summary>
       </kakao-card>
 
       <!-- Step 5: every answer, with a way back to its step. -->
       <kakao-card data-step="review" hidden>
         <h2 slot="header" tabindex="-1">Review and create</h2>
-        <kakao-error-summary live>
         <form id="form-review" novalidate>
           <kakao-flow>
             <section>
@@ -246,15 +246,16 @@
               </kakao-flow>
             </section>
             <kakao-checkbox label="I accept the terms of service and the privacy policy" name="terms" value="yes" required></kakao-checkbox>
-            <div class="wizard-actions">
-              <kakao-button label="Back" variant="secondary" data-wizard-back></kakao-button>
-              <span class="wizard-forward">
-                <kakao-button id="create" type="submit" label="Create workspace"></kakao-button>
-              </span>
-            </div>
+            <kakao-error-summary live>
+              <div class="wizard-actions">
+                <kakao-button label="Back" variant="secondary" data-wizard-back></kakao-button>
+                <span class="wizard-forward">
+                  <kakao-button id="create" type="submit" label="Create workspace"></kakao-button>
+                </span>
+              </div>
+            </kakao-error-summary>
           </kakao-flow>
         </form>
-        </kakao-error-summary>
       </kakao-card>
 
       <!-- Finished -->
@@ -312,7 +313,8 @@
       return data;
     }
 
-    // The error summary checks the form first and cancels an invalid submit,
+    // The error summary (around each step's buttons, so it opens right above
+    // the one pressed) checks the form first and cancels an invalid submit,
     // so a submit that gets here is a valid step.
     for (const name of ORDER) {
       forms[name].addEventListener('submit', (event) => {
@@ -360,7 +362,7 @@
       if (slug.value !== 'taken') return true;
       const message = 'This address is in use. Try another one.';
       slug.setAttribute('error', message);
-      slug.closest('kakao-error-summary').show([{ field: slug, message }]);
+      forms.workspace.querySelector('kakao-error-summary').show([{ field: slug, message }]);
       return false;
     }
 

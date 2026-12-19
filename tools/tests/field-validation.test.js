@@ -198,3 +198,58 @@ test('an error summary groups fields with the same message into one row, one lin
     await browser.close();
   }
 });
+
+test('an error summary marks the submit button blocked, shakes on a repeated submit and folds away when fixed', { skip }, async () => {
+  const browser = await playwright.chromium.launch();
+  try {
+    const { page, errors } = await open(browser, `<form novalidate>
+      <kakao-text-input id="a" label="Name" name="name" required></kakao-text-input>
+      <kakao-error-summary live><div><kakao-button id="go" type="submit" label="Send"></kakao-button></div></kakao-error-summary>
+      </form>`);
+    const submit = () => page.click('#go button');
+    const look = () => page.evaluate(() => {
+      const s = document.querySelector('kakao-error-summary');
+      const box = s.shadowRoot.querySelector('.box');
+      return { blocked: document.getElementById('go').hasAttribute('blocked'), hidden: box.hidden, wobble: box.classList.contains('wobble'),
+        anims: box.getAnimations().map((a) => a.animationName || 'fold') };
+    });
+    await submit(); await page.waitForTimeout(50);
+    let l = await look();
+    assert.equal(l.blocked, true, 'blocked while errors are open');
+    assert.equal(l.wobble, false, 'no shake the first time');
+
+    await submit(); await page.waitForTimeout(30);
+    l = await look();
+    assert.equal(l.wobble, true, 'a repeated submit shakes');
+    const duration = await page.evaluate(() => document.querySelector('kakao-error-summary').shadowRoot.querySelector('.box').getAnimations()[0].effect.getTiming().duration);
+    assert.equal(duration, 320, 'the shake takes the summary\'s motion duration');
+
+    await page.locator('#a input').fill('Ada'); await page.waitForTimeout(60);
+    l = await look();
+    assert.equal(l.blocked, false, 'the button is back as the box folds');
+    assert.ok(l.anims.includes('fold') && !l.hidden, 'the box folds away');
+    await page.waitForTimeout(500);
+    l = await look();
+    assert.equal(l.hidden, true, 'and is gone after the fold');
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('under reduced motion the summary neither shakes nor folds', { skip }, async () => {
+  const browser = await playwright.chromium.launch();
+  try {
+    const { page } = await open(browser, `<form novalidate>
+      <kakao-text-input id="a" label="Name" name="name" required></kakao-text-input>
+      <kakao-error-summary live><kakao-button id="go" type="submit" label="Send"></kakao-button></kakao-error-summary></form>`);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.click('#go button'); await page.click('#go button'); await page.waitForTimeout(30);
+    const shaking = await page.evaluate(() => document.querySelector('kakao-error-summary').shadowRoot.querySelector('.box').getAnimations().length);
+    assert.equal(shaking, 0);
+    await page.locator('#a input').fill('Ada'); await page.waitForTimeout(60);
+    assert.equal(await page.evaluate(() => document.querySelector('kakao-error-summary').shadowRoot.querySelector('.box').hidden), true, 'gone at once');
+  } finally {
+    await browser.close();
+  }
+});

@@ -47,6 +47,7 @@ kakao-button,
   --_focus-width: var(--kakao-button-focus-width, 2px);
   --_focus-offset: var(--kakao-button-focus-offset, 2px);
   --_disabled-opacity: var(--kakao-button-disabled-opacity, 0.2);
+  --_blocked-opacity: var(--kakao-button-blocked-opacity, 0.45);
   --_toggle-off-opacity: var(--kakao-button-toggle-off-opacity, 0.45);
   --_spinner-size: var(--kakao-button-spinner-size, 18px);
   --_transition: var(--kakao-button-transition, 0.2s);
@@ -101,7 +102,7 @@ kakao-button {
   white-space: nowrap;
   letter-spacing: -0.01em;
   isolation: isolate;
-  transition: background-color var(--_transition) ease, box-shadow var(--_transition) ease, color var(--_transition) ease;
+  transition: background-color var(--_transition) ease, box-shadow var(--_transition) ease, color var(--_transition) ease, opacity var(--_transition) ease;
 }
 
 /* A plain link renders an <a>: drawn exactly like the <button>. */
@@ -216,6 +217,12 @@ kakao-button[disabled] .kakao-button-inner {
   pointer-events: none;
   cursor: not-allowed;
   transition: opacity var(--_transition) ease;
+}
+
+/* blocked: dimmed like disabled, but still focusable and clickable (an error
+   summary marks a form's submit buttons this way while errors are open) */
+kakao-button[blocked] .kakao-button-inner {
+  opacity: var(--_blocked-opacity);
 }
 
 /* toggle: selected / unselected */

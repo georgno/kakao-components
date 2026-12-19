@@ -76,3 +76,14 @@ The summary SHALL fire `error-summary-show { errors }` and `error-summary-clear`
 #### Scenario: Theme switch
 - **WHEN** the dark theme is selected while the summary is shown
 - **THEN** the box, text and links follow the theme and the list text keeps at least 4.5:1 on the box
+
+### Requirement: Button, shake and fold
+While errors from the form's own checks are shown (not lines from `show()`), the form's `kakao-button` submit buttons, and those outside it with `form` naming it, SHALL carry `blocked` (dimmed, still focusable and clickable); it SHALL be removed when the list clears or starts to fold. A submit while the list is shown SHALL shake the box by `--kakao-error-summary-wobble` over `--kakao-error-summary-duration`. With `live`, when the last listed field is fixed the box SHALL fold to no height and no opacity over the same duration, the wrapped content moving up with it, and then clear. Under reduced motion there SHALL be no shake and no fold.
+
+#### Scenario: Submitting again
+- **WHEN** the summary lists errors and the person presses the blocked submit button
+- **THEN** the box shakes slightly, takes focus again and the button stays blocked
+
+#### Scenario: Last fix
+- **WHEN** the last listed field becomes valid in a `live` summary
+- **THEN** the button is no longer blocked and the box folds away smoothly

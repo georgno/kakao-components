@@ -11,6 +11,8 @@
         --_line: var(--kakao-error-summary-line, color-mix(in srgb, var(--kakao-color-danger, #dc2626) 22%, transparent));
         --_column-gap: var(--kakao-error-summary-column-gap, 1rem);
         --_field-max: var(--kakao-error-summary-field-max, 40%);
+        --_summary-shake: var(--kakao-error-summary-wobble, 4px);
+        --_summary-motion: var(--kakao-error-summary-duration, var(--kakao-motion-duration, 320ms));
         /* @kakao-settings:end */
         display: block;
       }
@@ -81,6 +83,19 @@
       .list a:focus-visible { outline: 2px solid var(--_focus); outline-offset: 2px; }
 
       .probe { position: absolute; display: none; margin-top: var(--_scroll-gap); }
+
+      /* Submitted again with errors open: a small shake says "still these". */
+      .box.wobble { animation: wobble var(--_summary-motion) var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)); }
+      @keyframes wobble {
+        0%, 100% { transform: translateX(0); }
+        18% { transform: translateX(calc(var(--_summary-shake) * -1)); }
+        40% { transform: translateX(calc(var(--_summary-shake) * 0.75)); }
+        62% { transform: translateX(calc(var(--_summary-shake) * -0.4)); }
+        82% { transform: translateX(calc(var(--_summary-shake) * 0.15)); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .box.wobble { animation: none; }
+      }
 
       @media (forced-colors: active) {
         .list a { color: LinkText; }

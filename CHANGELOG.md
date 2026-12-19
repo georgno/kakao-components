@@ -31,6 +31,14 @@ upgrade is safe; the entries below them give the detail.
 - `<kakao-error-summary>`: fields with the same message share one row ("Full name, Work email:
   Please fill out this field."), each name still a link to its own field. `errors` stays one entry
   per field; with `live`, a fixed field leaves its row.
+- `<kakao-error-summary>`: while errors from the form's checks are open, the form's kakao-button
+  submit buttons get `blocked` (dimmed, still clickable). A submit while the list is open shakes
+  the box slightly (`--kakao-error-summary-wobble`, 4px), and with `live` the box folds away
+  smoothly once the last field is fixed (`--kakao-error-summary-duration`, the motion duration).
+  Neither moves under reduced motion. Wrapped around a form's buttons, the summary opens right
+  above the button that was pressed.
+- `<kakao-button>`: `blocked`, dimmed (`--kakao-button-blocked-opacity`, 0.45) but still focusable
+  and clickable, for a button whose click explains what stands in the way.
 - Press and ring tokens: `--kakao-press-scale`, `--kakao-press-icon-scale`, `--kakao-press-duration`,
   `--kakao-release-duration`, `--kakao-ease-press`, `--kakao-ease-release` and `--kakao-ring-width`.
   kakao-button, the copy button and the audio player read them, so one change restyles every press.
@@ -59,6 +67,7 @@ upgrade is safe; the entries below them give the detail.
   ahead and holds at the start of playback.
 
 ### Site only
+- Onboarding wizard: each step's error summary wraps its buttons, so it opens above Continue.
 - Examples: a new Onboarding wizard page (`onboarding.html`): a clickable stepper drives five
   steps, each its own form with an error summary (password requirements, an address suggested
   from the workspace name and checked against a stand-in server, invitations as tags that must

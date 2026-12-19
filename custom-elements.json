@@ -2571,6 +2571,10 @@
               "description": "Not clickable, dimmed."
             },
             {
+              "name": "blocked",
+              "description": "Dimmed (--kakao-button-blocked-opacity, lighter than disabled), but still focusable and clickable: something stands in its way that a click explains (a kakao-error-summary sets it on its form's submit buttons while errors are open). No change for assistive tech."
+            },
+            {
               "name": "toggle",
               "description": "A toggle button: off dimmed at weight 400, pressed full at 600."
             },
@@ -2907,6 +2911,10 @@
             {
               "name": "--kakao-button-disabled-opacity",
               "default": "0.2"
+            },
+            {
+              "name": "--kakao-button-blocked-opacity",
+              "default": "0.45"
             },
             {
               "name": "--kakao-button-toggle-off-opacity",
@@ -6940,6 +6948,14 @@
             {
               "name": "--kakao-error-summary-field-max",
               "default": "40%"
+            },
+            {
+              "name": "--kakao-error-summary-wobble",
+              "default": "4px"
+            },
+            {
+              "name": "--kakao-error-summary-duration",
+              "default": "var(--kakao-motion-duration, 320ms)"
             }
           ],
           "cssParts": [

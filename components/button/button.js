@@ -46,6 +46,11 @@
  *                  without one (give it an aria-label or a label, which then
  *                  names the button and is shown as its hover tooltip).
  *  disabled        Not clickable, dimmed.
+ *  blocked         Dimmed (--kakao-button-blocked-opacity, lighter than
+ *                  disabled), but still focusable and clickable:
+ *                  something stands in its way that a click explains (a
+ *                  kakao-error-summary sets it on its form's submit buttons
+ *                  while errors are open). No change for assistive tech.
  *  toggle          A toggle button: off dimmed at weight 400, pressed full at 600.
  *  pressed         The toggle's state.
  *  type            button (default) · submit · reset

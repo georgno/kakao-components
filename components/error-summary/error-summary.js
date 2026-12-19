@@ -94,6 +94,19 @@
  *    With `live`, a field that becomes valid drops out of the list while the
  *    person types, and the box goes away once the last one is fixed. New
  *    errors are only added on submit.
+ *  - Again: a submit while the list is open shakes the box slightly
+ *    (--kakao-error-summary-wobble; none under reduced motion) as it takes
+ *    focus again.
+ *  - Submit buttons: while errors from the form's checks are open, the
+ *    form's kakao-button submit buttons (also those outside it with
+ *    form="id") get `blocked`: dimmed, still focusable and clickable, so a
+ *    click explains itself. Lines from show() leave them as they are.
+ *  - Closing: with `live`, once the last field is fixed the box folds away
+ *    smoothly (--kakao-error-summary-duration; at once under reduced motion)
+ *    and the buttons are back to normal.
+ *  - Where: at the top of the form (an overview on a long form), or wrapped
+ *    around the form's buttons so it opens right above the button that was
+ *    pressed (a short form, a wizard step).
  *  - Reset: a form reset clears the summary.
  *
  * ----------------------------------------------------------------------------
@@ -159,6 +172,8 @@
  *  --kakao-error-summary-column-gap / -field-max between the columns, widest field column
  *  --kakao-error-summary-space                   below the box, before slotted content
  *  --kakao-error-summary-scroll-gap              space kept above a field scrolled to
+ *  --kakao-error-summary-wobble                  how far the box shakes on a repeated submit
+ *  --kakao-error-summary-duration                the shake and the closing fold
  *  The box itself is a danger alert: --kakao-alert-* applies (set them on
  *  kakao-error-summary to change summaries only).
  *
@@ -201,6 +216,8 @@
         --_line: var(--kakao-error-summary-line, color-mix(in srgb, var(--kakao-color-danger, #dc2626) 22%, transparent));
         --_column-gap: var(--kakao-error-summary-column-gap, 1rem);
         --_field-max: var(--kakao-error-summary-field-max, 40%);
+        --_summary-shake: var(--kakao-error-summary-wobble, 4px);
+        --_summary-motion: var(--kakao-error-summary-duration, var(--kakao-motion-duration, 320ms));
         /* @kakao-settings:end */
         display: block;
       }
@@ -272,6 +289,19 @@
 
       .probe { position: absolute; display: none; margin-top: var(--_scroll-gap); }
 
+      /* Submitted again with errors open: a small shake says "still these". */
+      .box.wobble { animation: wobble var(--_summary-motion) var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1)); }
+      @keyframes wobble {
+        0%, 100% { transform: translateX(0); }
+        18% { transform: translateX(calc(var(--_summary-shake) * -1)); }
+        40% { transform: translateX(calc(var(--_summary-shake) * 0.75)); }
+        62% { transform: translateX(calc(var(--_summary-shake) * -0.4)); }
+        82% { transform: translateX(calc(var(--_summary-shake) * 0.15)); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .box.wobble { animation: none; }
+      }
+
       @media (forced-colors: active) {
         .list a { color: LinkText; }
         .title, .list { color: CanvasText; }
@@ -299,6 +329,11 @@
   }
 
   const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /** "320ms" or "0.3s" as milliseconds. */
+  const parseDuration = (v) => {
+    const m = /^\s*([\d.]+)\s*(ms|s)\s*$/.exec(v || '');
+    return m ? parseFloat(m[1]) * (m[2] === 's' ? 1000 : 1) : 0;
+  };
   const isCustom = (el) => el.localName.includes('-');
   const clean = (text) => String(text || '').replace(/\s+/g, ' ').trim();
 
@@ -431,8 +466,10 @@
       const errors = this._form ? this._collect(this._form) : [];
       if (!errors.length) { this.clear(); return true; }
       this._markFields(errors);
+      const again = !this._box.hidden && !this._collapsing;
       this._auto = true;
       this._render(errors, !this.hasAttribute('no-focus'));
+      if (again) this._wobble();
       return false;
     }
 
@@ -452,10 +489,12 @@
 
     clear() {
       const had = this._errors.length > 0;
+      this._stopCollapse();
       this._errors = [];
       this._list.replaceChildren();
       this._box.hidden = true;
       this.removeAttribute('has-errors');
+      this._syncBlocked();
       if (had) this._dispatch('error-summary-clear', {});
     }
 
@@ -491,6 +530,8 @@
       form.removeEventListener('reset', this._onReset);
       form.removeEventListener('input', this._onEdit, true);
       form.removeEventListener('change', this._onEdit, true);
+      if (this._blocked) this._blocked.forEach((b) => b.removeAttribute('blocked'));
+      this._blocked = new Set();
       this._form = null;
     }
 
@@ -535,7 +576,7 @@
     _prune() {
       const left = this._errors.filter((e) => e.field && e.field.isConnected && isInvalid(e.field))
         .map((e) => ({ ...e, message: messageOf(e.field) }));
-      if (!left.length) { this.clear(); return; }
+      if (!left.length) { this._collapse(); return; }
       const changed = left.length !== this._errors.length
         || left.some((e, i) => e.message !== this._errors[i].message);
       if (changed) this._render(left, false);
@@ -558,6 +599,7 @@
     }
 
     _render(errors, focus) {
+      this._stopCollapse();
       this._errors = errors;
       // Fields with the same message share a row: "Name, Email: Please fill
       // out this field." Each name stays its own link. A line about the form
@@ -619,8 +661,75 @@
       this._list.replaceChildren(...items);
       this._box.hidden = false;
       this.setAttribute('has-errors', '');
+      this._syncBlocked();
       if (focus) this._focusBox();
       this._dispatch('error-summary-show', { errors: this.errors });
+    }
+
+    /* ------------------------ Motion and the button ------------------------ */
+
+    /** The shake on a repeated submit (none under reduced motion, by CSS). */
+    _wobble() {
+      const box = this._box;
+      if (!this._onWobbleEnd) {
+        // One listener, for the box's own shake only (not animations inside it).
+        this._onWobbleEnd = (e) => { if (e.target === box && e.animationName === 'wobble') box.classList.remove('wobble'); };
+        box.addEventListener('animationend', this._onWobbleEnd);
+      }
+      box.classList.remove('wobble');
+      void box.offsetWidth; // restart it when it is still running
+      box.classList.add('wobble');
+    }
+
+    /**
+     * The last error is fixed (live): the box folds away, and what it wraps
+     * (the buttons) moves up with it. At once under reduced motion.
+     */
+    _collapse() {
+      const box = this._box;
+      const ms = parseDuration(getComputedStyle(this).getPropertyValue('--_summary-motion'));
+      if (box.hidden || reducedMotion() || !ms || typeof box.animate !== 'function') { this.clear(); return; }
+      if (this._collapsing) return;
+      const from = getComputedStyle(box);
+      box.style.overflow = 'hidden';
+      this._collapsing = box.animate([
+        { height: `${box.getBoundingClientRect().height}px`, marginBottom: from.marginBottom, opacity: 1 },
+        { height: '0px', marginBottom: '0px', opacity: 0 },
+      ], { duration: ms, easing: 'cubic-bezier(.2, 0, 0, 1)', fill: 'forwards' });
+      this._syncBlocked();
+      this._collapsing.onfinish = () => this.clear();
+    }
+
+    _stopCollapse() {
+      if (!this._collapsing) return;
+      const anim = this._collapsing;
+      this._collapsing = null;
+      anim.onfinish = null;
+      anim.cancel();
+      this._box.style.overflow = '';
+    }
+
+    /**
+     * While errors from the form's own checks are open (not lines from
+     * show()), its kakao-button submit buttons are `blocked`: dimmed, still
+     * usable. A click submits, the summary shakes and takes focus again.
+     */
+    _syncBlocked() {
+      const on = this._auto && this._errors.length > 0 && !this._collapsing;
+      const now = new Set(on ? this._submitButtons() : []);
+      (this._blocked || new Set()).forEach((b) => { if (!now.has(b)) b.removeAttribute('blocked'); });
+      now.forEach((b) => b.setAttribute('blocked', ''));
+      this._blocked = now;
+    }
+
+    _submitButtons() {
+      const form = this._form;
+      if (!form) return [];
+      const own = Array.from(form.querySelectorAll('kakao-button[type="submit"]'));
+      const outside = form.id
+        ? Array.from(document.querySelectorAll(`kakao-button[type="submit"][form="${CSS.escape(form.id)}"]`))
+        : [];
+      return own.concat(outside.filter((b) => !own.includes(b)));
     }
 
     _syncWraps() {
