@@ -163,3 +163,38 @@ test('an error summary marks the fields it lists', { skip }, async () => {
     await browser.close();
   }
 });
+
+test('an error summary groups fields with the same message into one row, one link each', { skip }, async () => {
+  const browser = await playwright.chromium.launch();
+  try {
+    const { page, errors } = await open(browser, `<kakao-error-summary live><form novalidate>
+      <kakao-text-input id="a" label="Name" name="name" required></kakao-text-input>
+      <kakao-text-input id="b" label="Email" name="email" type="email" required></kakao-text-input>
+      <kakao-checkbox id="c" label="Terms" name="terms" required></kakao-checkbox>
+      <kakao-text-input id="d" label="City" name="city" required></kakao-text-input>
+      <button type="submit">Send</button></form></kakao-error-summary>`);
+    await page.click('button');
+    await page.waitForTimeout(50);
+    const rows = () => page.evaluate(() => [...document.querySelector('kakao-error-summary').shadowRoot.querySelectorAll('.item')]
+      .map((li) => ({ links: [...li.querySelectorAll('a')].map((a) => a.textContent), text: li.textContent })));
+    let r = await rows();
+    assert.equal(r.length, 2, 'two messages, two rows');
+    assert.deepEqual(r[0].links, ['Name', 'Email', 'City']);
+    assert.match(r[0].text, /^Name, Email, City: /);
+    assert.deepEqual(r[1].links, ['Terms']);
+    assert.equal(await page.evaluate(() => document.querySelector('kakao-error-summary').errors.length), 4, 'errors stay one per field');
+
+    // Each link still goes to its own field.
+    await page.evaluate(() => document.querySelector('kakao-error-summary').shadowRoot.querySelectorAll('a')[1].click());
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'b');
+
+    // live: a fixed field leaves its row; the row stays for the rest.
+    await page.locator('#b input').fill('x');
+    await page.waitForTimeout(100);
+    r = await rows();
+    assert.deepEqual(r.map((row) => row.links), [['Name', 'City'], ['Email'], ['Terms']], 'a new message gets its own row');
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});

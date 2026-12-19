@@ -64,9 +64,10 @@
  * Each listed field is also checked on its own, so the kakao fields mark
  * themselves (red, the message under them, the `invalid` attribute) until
  * they are valid again.
- * The errors are a two-column table, field | issue, one row per field; the
- * field name links to the field. On a narrow box (under 22rem) the issue
- * drops below its field. Semantically it stays a list, not a <table>: a
+ * The errors are a two-column table, field | issue, one row per message:
+ * fields with the same message share a row ("Name, Email | Please fill
+ * out this field."), and each field name links to its own field. On a
+ * narrow box (under 22rem) the issue drops below its field. Semantically it stays a list, not a <table>: a
  * screen reader hears "list, 3 items" and each item as one line, "Email:
  * That address is taken" (a hidden colon joins the cells), and every field
  * link is named by the field alone. A table would add column headers that
@@ -119,7 +120,8 @@
  * PROPERTIES
  * ----------------------------------------------------------------------------
  *  form                  The form it watches (or null).
- *  errors                The listed errors: [{ field, label, message }].
+ *  errors                The listed errors: [{ field, label, message }], one
+ *                        per field (also when their row is shared).
  *
  * ----------------------------------------------------------------------------
  * METHODS
@@ -557,7 +559,22 @@
 
     _render(errors, focus) {
       this._errors = errors;
-      const items = errors.map((error, index) => {
+      // Fields with the same message share a row: "Name, Email: Please fill
+      // out this field." Each name stays its own link. A line about the form
+      // (no field, no label) is a row of its own.
+      const rows = [];
+      const byMessage = new Map();
+      errors.forEach((error, index) => {
+        const entry = { error, index };
+        if ((!error.label && !error.field) || !error.message) { rows.push([entry]); return; }
+        const row = byMessage.get(error.message);
+        if (row) { row.push(entry); return; }
+        const fresh = [entry];
+        byMessage.set(error.message, fresh);
+        rows.push(fresh);
+      });
+      const items = rows.map((row) => {
+        const { error } = row[0];
         const li = document.createElement('li');
         li.className = 'item';
         li.setAttribute('part', 'item');
@@ -574,17 +591,21 @@
         const field = document.createElement('span');
         field.className = 'field';
         field.setAttribute('part', 'field');
-        const name = error.label || DEFAULT_LABEL;
-        if (error.field) {
-          const a = document.createElement('a');
-          a.setAttribute('part', 'link');
-          a.href = error.field.id ? `#${error.field.id}` : '#';
-          a.dataset.index = String(index);
-          a.textContent = name;
-          field.append(a);
-        } else {
-          field.textContent = name;
-        }
+        let name = '';
+        row.forEach(({ error: e, index }, i) => {
+          if (i) field.append(', ');
+          name = e.label || DEFAULT_LABEL;
+          if (e.field) {
+            const a = document.createElement('a');
+            a.setAttribute('part', 'link');
+            a.href = e.field.id ? `#${e.field.id}` : '#';
+            a.dataset.index = String(index);
+            a.textContent = name;
+            field.append(a);
+          } else {
+            field.append(name);
+          }
+        });
         li.append(field);
         if (error.message) {
           // "Plan: Choose a plan", but "Where from? Choose one" after a question.

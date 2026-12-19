@@ -28,6 +28,9 @@ upgrade is safe; the entries below them give the detail.
   The fields above, plus colour picker and multi-dropdown.
 - `<kakao-error-summary>`: `validate()` (and so every submit it checks) also checks each listed
   field on its own, so the fields mark themselves beside the summary.
+- `<kakao-error-summary>`: fields with the same message share one row ("Full name, Work email:
+  Please fill out this field."), each name still a link to its own field. `errors` stays one entry
+  per field; with `live`, a fixed field leaves its row.
 - Press and ring tokens: `--kakao-press-scale`, `--kakao-press-icon-scale`, `--kakao-press-duration`,
   `--kakao-release-duration`, `--kakao-ease-press`, `--kakao-ease-release` and `--kakao-ring-width`.
   kakao-button, the copy button and the audio player read them, so one change restyles every press.

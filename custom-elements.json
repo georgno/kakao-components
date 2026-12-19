@@ -6848,7 +6848,7 @@
             {
               "kind": "field",
               "name": "errors",
-              "description": "The listed errors: [{ field, label, message }]."
+              "description": "The listed errors: [{ field, label, message }], one per field (also when their row is shared)."
             },
             {
               "kind": "method",

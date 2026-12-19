@@ -25,14 +25,18 @@ On submit the summary SHALL cancel the browser's `invalid` events (no bubbles), 
 
 #### Scenario: Mixed form
 - **WHEN** a form with empty required kakao text input, select, date input and checkbox and native email, number and radio fields is submitted
-- **THEN** seven lines are listed in form order and no browser bubble appears
+- **THEN** all seven fields are listed in form order, fields with the same message sharing a row, and no browser bubble appears
 
 ### Requirement: Lines
-The errors SHALL be shown as a list laid out in two columns, field | issue, with the columns aligned across rows and a hairline between rows; under 22rem of box width the issue SHALL drop below its field. The field name SHALL be a link to its field and the issue plain text; a visually hidden ": " (a space after a label that ends in punctuation) SHALL join them so each item reads as one line. A line with a label but no field SHALL show the label unlinked; a line with neither SHALL span both columns. The label SHALL be the kakao field's `label` or aria-label, or the native field's aria-labelledby, aria-label, `<label>`, or the legend of the fieldset around a radio group. The message SHALL be the field's `error`, else its `validationMessage`.
+The errors SHALL be shown as a list laid out in two columns, field | issue, with the columns aligned across rows and a hairline between rows; under 22rem of box width the issue SHALL drop below its field. Fields with the same message SHALL share one row, in the order of the first one, their names comma-separated in the field column, each a link to its own field; `errors` SHALL still hold one entry per field. A field name SHALL be a link to its field and the issue plain text; a visually hidden ": " (a space after a label that ends in punctuation) SHALL join them so each item reads as one line. A line with a label but no field SHALL show the label unlinked; a line with neither SHALL span both columns. The label SHALL be the kakao field's `label` or aria-label, or the native field's aria-labelledby, aria-label, `<label>`, or the legend of the fieldset around a radio group. The message SHALL be the field's `error`, else its `validationMessage`.
 
 #### Scenario: Server error on a kakao field
 - **WHEN** a kakao text input labelled "Workspace name" has `error="That name is taken"` and the form is submitted
 - **THEN** a row shows the link "Workspace name" and beside it "That name is taken", read as "Workspace name: That name is taken"
+
+#### Scenario: Same message, one row
+- **WHEN** empty required fields "Full name" and "Work email" and an unticked required checkbox are submitted
+- **THEN** one row reads "Full name, Work email: Please fill out this field." with two links, and the checkbox has a row of its own
 
 #### Scenario: Narrow screen
 - **WHEN** the summary is shown at 390px viewport width

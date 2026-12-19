@@ -69,7 +69,7 @@
   <div class="grid">
     <kakao-card>
       <h3 slot="header">A form · inside it</h3>
-      <p>Submit the empty form. The summary lists the kakao text inputs, select, date input and checkbox (through their <code>ElementInternals</code> validity) and the native email field, number input and radio group (through the browser's). With <code>live</code>, a line goes away as soon as its field is fixed.</p>
+      <p>Submit the empty form. The summary lists the kakao text inputs, select, date input and checkbox (through their <code>ElementInternals</code> validity) and the native email field, number input and radio group (through the browser's). Fields with the same message share a row. With <code>live</code>, a fixed field leaves its row, and the row goes away with its last field.</p>
       <form id="signup" class="form">
         <kakao-error-summary live></kakao-error-summary>
         <div class="fields">
