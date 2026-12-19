@@ -14,6 +14,13 @@ upgrade is safe; the entries below them give the detail.
 
 **Upgrade:** none.
 
+### Changed
+- `<kakao-audio-player>`: the progress (bar, thumb, heatmap and the compact widget's ring) moves
+  every frame while playing instead of in the media element's quarter-second steps. The play and
+  pause glyphs morph into each other (an instant swap in browsers without CSS `d` transitions), and
+  the icon gets the kakao buttons' press pulse on every play and pause, from a click or a script.
+  Under reduced motion none of it animates and the bar keeps to the media element's updates.
+
 ## [0.17.0] - 2026-12-19
 
 **Upgrade:** none.

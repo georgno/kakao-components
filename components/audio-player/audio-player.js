@@ -240,10 +240,24 @@ const AUDIO_PLAYER_FRAME = `
     }
     .play:disabled { cursor: default; background: var(--_button-bg); }
     .play svg { width: 45%; height: 45%; fill: currentColor; }
+    /* Play and pause are one glyph of two halves: the triangle's halves turn
+       into the two bars (a d transition where the browser has one; elsewhere
+       the pause glyph swaps in). */
+    .i-toggle path, .i-pause rect { stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
     .play .i-pause, .play .i-error { display: none; }
-    :host([data-state="playing"]) .play .i-play { display: none; }
+    :host([data-state="playing"]) .play .i-toggle { display: none; }
     :host([data-state="playing"]) .play .i-pause { display: block; }
-    :host([data-state="error"]) .play .i-play { display: none; }
+    @supports (d: path("M0 0")) {
+      .i-toggle path { transition: d 200ms cubic-bezier(0.25, 1, 0.5, 1); }
+      :host([data-state="playing"]) .play .i-toggle { display: block; }
+      :host([data-state="playing"]) .play .i-pause { display: none; }
+      :host([data-state="playing"]) .i-toggle .a { d: path("M5.5 4.5L9.5 4.5L9.5 19.5L5.5 19.5Z"); }
+      :host([data-state="playing"]) .i-toggle .b { d: path("M14.5 4.5L18.5 4.5L18.5 19.5L14.5 19.5Z"); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .i-toggle path { transition: none; }
+    }
+    :host([data-state="error"]) .play .i-toggle { display: none; }
     :host([data-state="error"]) .play .i-error { display: block; }
     :host([data-state="error"]) .play { background: transparent; color: var(--_error-color); box-shadow: inset 0 0 0 2px currentColor; }
 
@@ -425,8 +439,8 @@ const AUDIO_PLAYER_FRAME = `
     <span class="knob">
       <span class="ring" aria-hidden="true"></span>
       <button class="play" part="button" type="button" aria-label="Play">
-        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>
-        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4" width="5" height="16" rx="1.2"/><rect x="14" y="4" width="5" height="16" rx="1.2"/></svg>
+        <svg class="i-toggle" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="a" d="M7.5 5L13.75 8.6L13.75 15.4L7.5 19Z"/><path class="b" d="M13.75 8.6L19.5 12L19.5 12L13.75 15.4Z"/></svg>
+        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5.5" y="4.5" width="4" height="15"/><rect x="14.5" y="4.5" width="4" height="15"/></svg>
         <svg class="i-error" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="10.5" y="5" width="3" height="10" rx="1.5"/><circle cx="12" cy="18.5" r="1.8"/></svg>
       </button>
     </span>
@@ -449,6 +463,11 @@ const AUDIO_PLAYER_FRAME = `
 `;
 const AUDIO_PLAYER_TEMPLATE = document.createElement('template');
 AUDIO_PLAYER_TEMPLATE.innerHTML = AUDIO_PLAYER_FRAME;
+
+/** True when the user asked for less motion: no icon pulse or morph, the bar keeps to timeupdate. */
+function reduceAudioMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
 
 /* Every connected player, so starting one can pause the others and a playlist
    can find its neighbours. */
@@ -568,6 +587,10 @@ class KakaoAudioPlayer extends HTMLElement {
     this._markers = [];
     this._heat = [];
     this._chapterIndex = -1;
+    this._raf = 0; // the per-frame progress loop while playing
+    this._shown = -1; // the time last drawn by it
+    this._clock = NaN;
+    this._clockAt = 0;
     this._loads = {}; // the latest URL fetch per data attribute, so an older answer can't win
 
     this._onClick = () => this.toggle();
@@ -602,6 +625,7 @@ class KakaoAudioPlayer extends HTMLElement {
     this._preview = s.querySelector('.preview');
     this._caption = s.querySelector('.caption');
     this._knob = s.querySelector('.knob');
+    this._root = s.querySelector('.root');
     if (!this._compactTime.id) this._compactTime.id = 'time';
     this._btn.setAttribute('aria-describedby', this._compactTime.id);
 
@@ -629,6 +653,7 @@ class KakaoAudioPlayer extends HTMLElement {
 
   disconnectedCallback() {
     AUDIO_PLAYERS.delete(this);
+    this._stopTick();
     this._audio.pause();
     this._resizeObserver?.disconnect();
     this._childObserver?.disconnect();
@@ -847,11 +872,12 @@ class KakaoAudioPlayer extends HTMLElement {
     else delete this.dataset.state;
   }
 
-  _update() {
+  _update(at) {
     const a = this._audio;
     const dur = a.duration;
     const known = Number.isFinite(dur) && dur > 0;
-    const t = this._seeking ? Number(this._range.value) : a.currentTime || 0;
+    const ticking = !this._seeking && this._raf && !a.paused && this._shown >= 0;
+    const t = at !== undefined ? at : this._seeking ? Number(this._range.value) : ticking ? this._shown : a.currentTime || 0;
     const chapter = this._chapters.length ? this._chapterAt(t) : null;
     const compact = this.dataset.layout === 'compact';
     this._btn.setAttribute('aria-label', this._named(this.dataset.state === 'error' ? "Can't play" : a.paused ? 'Play' : 'Pause'));
@@ -869,10 +895,7 @@ class KakaoAudioPlayer extends HTMLElement {
     this._compactTime.textContent = compact ? spoken : '';
     if (compact) this._btn.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight Home End PageUp PageDown');
     else this._btn.removeAttribute('aria-keyshortcuts');
-    const pos = known ? String(Math.min(1, t / dur)) : '0';
-    this._seekEl.style.setProperty('--_pos', pos);
-    this._knob.style.setProperty('--_pos', pos);
-    this._shadow.querySelector('.heat').style.setProperty('--_pos', pos);
+    this._setPos(known ? Math.min(1, t / dur) : 0);
     this._caption.textContent = chapter ? chapter.title : '';
 
     const index = chapter ? chapter.index : -1;
@@ -880,6 +903,70 @@ class KakaoAudioPlayer extends HTMLElement {
       const first = this._chapterIndex === -1 && !a.played?.length;
       this._chapterIndex = index;
       if (chapter && !first) this._emit('audio-chapter', { index, start: chapter.start, end: chapter.end, title: chapter.title });
+    }
+  }
+
+  /** The played fraction: one custom property on .root feeds the fill, the ring and the heatmap. */
+  _setPos(p) {
+    this._root.style.setProperty('--_pos', String(p));
+  }
+
+  /**
+   * While playing, the bar, the ring and the thumb follow the audio every frame
+   * (timeupdate alone comes about four times a second, which steps). The media
+   * clock is read each frame and carried forward between its own updates, never
+   * backwards. Under reduced motion the bar keeps to timeupdate.
+   */
+  _startTick() {
+    if (this._raf || reduceAudioMotion()) return;
+    const step = (now) => {
+      this._raf = requestAnimationFrame(step);
+      this._tick(now);
+    };
+    this._raf = requestAnimationFrame(step);
+  }
+
+  _stopTick() {
+    if (this._raf) cancelAnimationFrame(this._raf);
+    this._raf = 0;
+    this._shown = -1;
+  }
+
+  _tick(now) {
+    const a = this._audio;
+    const dur = a.duration;
+    if (this._seeking || a.paused || !Number.isFinite(dur) || dur <= 0) return;
+    const ct = a.currentTime;
+    if (ct !== this._clock) {
+      this._clock = ct;
+      this._clockAt = now;
+    }
+    // Carry the clock forward only while the audio really plays (loaded, not
+    // seeking), and at most a quarter second past its last reading: while the
+    // file loads or stalls the bar waits instead of running ahead.
+    const flowing = a.readyState >= 3 && !a.seeking;
+    const ahead = flowing ? Math.min(0.25, ((now - this._clockAt) / 1000) * (a.playbackRate || 1)) : 0;
+    let t = Math.min(dur, ct + ahead);
+    // A fresh clock reading a hair behind the carried-forward time: hold, don't step back.
+    if (t < this._shown && this._shown - t < 0.3) t = this._shown;
+    this._shown = t;
+    this._setPos(t / dur);
+    this._range.value = String(t);
+    if (kakaoAudioTime(t) !== this._elapsed.textContent) this._update(t);
+  }
+
+  /** The press pulse of the kakao buttons, on the icon: squash, then bounce back. Click and script alike. */
+  _pulseIcon() {
+    if (reduceAudioMotion() || !this._btn) return;
+    for (const svg of this._btn.querySelectorAll('svg')) {
+      svg.animate(
+        [
+          { transform: 'scale(1)', easing: 'cubic-bezier(0.25, 1, 0.5, 1)' },
+          { transform: 'scale(0.78)', offset: 0.33, easing: 'cubic-bezier(0.34, 1.3, 0.64, 1)' },
+          { transform: 'scale(1)' },
+        ],
+        { duration: 330 }
+      );
     }
   }
 
@@ -922,12 +1009,21 @@ class KakaoAudioPlayer extends HTMLElement {
     const a = this._audio;
     switch (e.type) {
       case 'play':
-        for (const p of AUDIO_PLAYERS) if (p !== this && !p.paused) p.pause();
+        for (const p of AUDIO_PLAYERS) {
+          if (p === this || p.paused) continue;
+          p._quietPause = true; // paused by this one starting: no pulse there
+          p.pause();
+        }
         this._setState('playing');
+        this._pulseIcon();
+        this._startTick();
         this._emit('audio-play', { time: a.currentTime });
         break;
       case 'pause':
+        this._stopTick();
         if (this.dataset.state !== 'error') this._setState('');
+        if (!a.ended && !this._quietPause) this._pulseIcon();
+        this._quietPause = false;
         this._emit('audio-pause', { time: a.currentTime });
         break;
       case 'ended':
@@ -1029,6 +1125,8 @@ class KakaoAudioPlayer extends HTMLElement {
     if (!Number.isFinite(dur)) return;
     const t = Math.max(0, Math.min(dur, to));
     this._audio.currentTime = t;
+    this._shown = -1; // the frame loop starts again from the new position
+    this._clock = NaN;
     this._update();
     this._emit('audio-seek', { time: t, previous: from });
   }
