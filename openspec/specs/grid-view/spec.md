@@ -57,7 +57,7 @@ Every applied filter change SHALL fire a bubbling, cancelable `filter-change` wi
 - **THEN** the page does not navigate
 
 ### Requirement: Action column
-A column with `actions` SHALL draw one control per action and row: a built-in name (`view`, `update`, `delete`) or `{ name, label, icon, url, tone, confirm, method, visible }`. An action with a `url` template (or the grid's `action-url`), filled from the row and URL-encoded, SHALL be a link; others SHALL be an icon-only small ghost `kakao-button` when defined, else a native button. Each control SHALL be named "{label} {row}"; `tone: "danger"` SHALL use the danger colour.
+A column with `actions` SHALL draw one control per action and row: a built-in name (`view`, `update`, `delete`) or `{ name, label, icon, url, tone, confirm, method, visible }`. An action with a `url` template (or the grid's `action-url`), filled from the row and URL-encoded, and neither `confirm` nor a `method` other than GET SHALL be a link; others SHALL be an icon-only small ghost `kakao-button` when defined, else a native button. Each control SHALL be named "{label} {row}"; `tone: "danger"` SHALL use the danger colour.
 
 #### Scenario: Built-ins
 - **WHEN** a column has `"actions": ["view", "update", "delete"]`
@@ -68,7 +68,7 @@ A column with `actions` SHALL draw one control per action and row: a built-in na
 - **THEN** it is a link to "/user/view?id=7"
 
 ### Requirement: Row action event and confirmation
-Activating an action SHALL fire a bubbling, cancelable `row-action` `{ action, id, row, href }`; cancelling it SHALL stop a link from being followed. An action with `confirm` (the built-in `delete` by default) SHALL ask first and do nothing when declined. The question SHALL be asked in a `kakao-dialog` (title, the question, Cancel and the action's own label as the main button, in the danger variant for a danger or delete action) whenever `kakao-dialog` and `kakao-button` are defined, and only otherwise with the browser's `confirm()`; after a confirmed plain link the grid SHALL follow it itself. With yii.js on the page the grid SHALL write `data-confirm` and `data-method` and leave both to Yii; without it, a link with a `method` other than GET SHALL be submitted as a POST form carrying Yii's CSRF parameter when the page has one.
+Activating an action SHALL fire a bubbling, cancelable `row-action` `{ action, id, row, href }`; cancelling it SHALL stop a link from being followed. An action with `confirm` (the built-in `delete` by default) SHALL ask first and do nothing when declined. The question SHALL be asked in a `kakao-dialog` (title, the question, Cancel and the action's own label as the main button, in the danger variant for a danger or delete action) whenever `kakao-dialog` and `kakao-button` are defined, and only otherwise with the browser's `confirm()`; after a confirmed plain link the grid SHALL follow it itself. An action with a `method` other than GET SHALL be sent by the grid as a hidden POST form carrying the CSRF token of the page's `csrf-param` / `csrf-token` meta tags when present.
 
 #### Scenario: Event action
 - **WHEN** the user activates "Delete" on row 7 and confirms
@@ -79,7 +79,7 @@ Activating an action SHALL fire a bubbling, cancelable `row-action` `{ action, i
 - **THEN** no `row-action` fires
 
 ### Requirement: Server action cells
-In server markup, links and buttons in a column whose heading has `data-type="actions"` or `data-actions` SHALL get the action look and fire `row-action` on activation, with the action from `data-action`, else the control's title.
+In server markup, links and buttons in a column whose heading has `data-type="actions"` or `data-actions` SHALL get the action look and fire `row-action` on activation, with the action from `data-action`, else the control's title. Their `data-confirm` / `data-method` SHALL be left to yii.js when it is on the page and done by the grid otherwise. A middle-click on such a link with `data-method` other than get or with `data-confirm` SHALL be blocked.
 
 #### Scenario: Yii2 ActionColumn
 - **WHEN** a server row has `<a href="/user/update?id=3" title="Update">` in the action column

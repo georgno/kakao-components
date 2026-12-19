@@ -14,6 +14,10 @@ upgrade is safe; the entries below them give the detail.
 
 **Upgrade:** none.
 
+## [0.17.0] - 2026-12-19
+
+**Upgrade:** none.
+
 ### Added
 - `<kakao-audio-player>`: a compact audio player (play/pause, elapsed time, seek bar, total time)
   that shrinks with its container instead of the browser's fixed-width `<audio controls>`. As it
@@ -1649,7 +1653,8 @@ demo page and a construction page.
   `index.html` (the hero page).
 - Specs and change history in `openspec/`.
 
-[Unreleased]: https://github.com/georgno/kakao-components/compare/v0.16.0...HEAD
+[Unreleased]: https://github.com/georgno/kakao-components/compare/v0.17.0...HEAD
+[0.17.0]: https://github.com/georgno/kakao-components/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/georgno/kakao-components/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/georgno/kakao-components/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/georgno/kakao-components/compare/v0.13.1...v0.14.0

@@ -6,7 +6,7 @@
 ## Requirements
 
 ### Requirement: Variants, sizes and icons
-The button SHALL render an inner native `<button>` (or link when `href` is set) styled by `button.css`, with `variant` primary (default), secondary, ghost or danger, `size` sm, md (default) or lg, and an optional icon placed by `icon-position` left, right or only. The icon SHALL come from a child element with `slot="icon"` (an inline SVG, an image or an icon-font element), or from the `icon` attribute, an optional shortcut whose classes are put on an `<i>` and which needs an icon font loaded on the page. A slotted icon SHALL take precedence over the `icon` attribute.
+The button SHALL render an inner native `<button>` (or an `<a>` for a plain link, see Links and actions) styled by `button.css`, with `variant` primary (default), secondary, ghost or danger, `size` sm, md (default) or lg, and an optional icon placed by `icon-position` left, right or only. The icon SHALL come from a child element with `slot="icon"` (an inline SVG, an image or an icon-font element), or from the `icon` attribute, an optional shortcut whose classes are put on an `<i>` and which needs an icon font loaded on the page. A slotted icon SHALL take precedence over the `icon` attribute.
 
 #### Scenario: Icon-only button
 - **WHEN** `icon-position="only"` is set with an `aria-label`
@@ -21,7 +21,7 @@ The button SHALL render an inner native `<button>` (or link when `href` is set) 
 - **THEN** the same icon element is still shown once, in the new position
 
 ### Requirement: Native form and data attributes
-The button SHALL pass `type` (button, submit or reset), `name`, `value`, `form` and `disabled` to the inner button and SHALL mirror `data-*` attributes from the host onto it, so form submission and framework hooks such as Yii's `data-confirm` and `data-method` keep working.
+The button SHALL pass `type` (button, submit or reset), `name`, `value`, `form` and `disabled` to the inner button and SHALL mirror `data-*` attributes from the host onto it, so form submission and page-script conventions such as `data-confirm` and `data-method` (read by yii.js or rails-ujs) keep working. The button SHALL NOT act on `data-confirm` / `data-method` itself.
 
 #### Scenario: Submit button
 - **WHEN** a `<kakao-button type="submit" form="f">` is clicked
@@ -36,7 +36,7 @@ The button SHALL pass `type` (button, submit or reset), `name`, `value`, `form` 
 - **THEN** the inner button carries `data-method="post"`
 
 ### Requirement: Action event
-The button SHALL dispatch a bubbling `kakao-button-action` event on click, except while disabled or loading.
+The button SHALL dispatch a bubbling, cancelable `kakao-button-action` event on click, except while disabled or loading, before a confirm was answered yes, or for a link opened in a new tab or window. Cancelling it SHALL stop the navigation, the send or the submit.
 
 #### Scenario: Click while loading
 - **WHEN** the button is clicked during `run()`
@@ -110,3 +110,14 @@ An icon-only button SHALL show its name (its `aria-label`, else its `label`) as 
 #### Scenario: Turned off
 - **WHEN** the button has `title=""`
 - **THEN** the inner button has neither `title` nor `data-tooltip`
+
+### Requirement: Links and actions
+With `href`, the inner element SHALL be an `<a href>` (with `target`, `rel` and `download` passed on) when the button only navigates: no `method` other than get, no `confirm`, no `data-method` other than get, no `data-confirm`, `type` not submit or reset, and no menu. Otherwise it SHALL be a `<button>`, so an action cannot be opened in a new tab. It SHALL switch when these attributes change. A disabled link SHALL have no `href` and SHALL carry `aria-disabled="true"`. `confirm` SHALL ask its question (in a `kakao-dialog` when defined, else with the browser's `confirm()`) before the click does anything. `method` other than get SHALL send a hidden form to `href` (POST; put, patch and delete with a `_method` field), with the CSRF token of `<meta name="csrf-param">` / `<meta name="csrf-token">` when present. With `data-method` or `data-confirm` and neither `method` nor `confirm`, the click SHALL be left to the page's script.
+
+#### Scenario: Middle-click on a link
+- **WHEN** `<kakao-button href="/docs" label="Docs">` is middle-clicked
+- **THEN** the browser opens `/docs` in a new tab
+
+#### Scenario: Delete action
+- **WHEN** `<kakao-button href="/items/4" method="delete" confirm="Delete it?">` is clicked and the question is answered yes
+- **THEN** a POST to `/items/4` with `_method=delete` is sent, and a middle-click on it opens nothing
