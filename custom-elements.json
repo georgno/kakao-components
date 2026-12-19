@@ -2185,7 +2185,7 @@
           "customElement": true,
           "name": "KakaoButton",
           "tagName": "kakao-button",
-          "summary": "Every action: buttons, toggles, dropdown buttons, async .run(promise).",
+          "summary": "Every action: buttons, toggles, dropdown buttons, links that look like buttons (href: a real link), POST / DELETE actions (method, confirm), async .run(promise).",
           "description": "Light-DOM button web component with variants, sizes, icons, toggle, a dropdown menu form and async loading states (via .run(promise)). Load button.css in the page.",
           "attributes": [
             {
@@ -2253,7 +2253,31 @@
             },
             {
               "name": "href",
-              "description": "Renders a link that looks like the button."
+              "description": "Where the button goes. A plain link (GET, no confirm) renders a real <a href> that looks like the button, so middle-click, Ctrl/Cmd-click and \"open in new tab\" work as on any link. With method (not get), confirm, data-method (not get) or data-confirm it stays a <button>: an action is never opened in a new tab by accident."
+            },
+            {
+              "name": "target",
+              "description": "Passed on to the link (target also to the form a method sends)."
+            },
+            {
+              "name": "rel",
+              "description": "Passed on to the link (target also to the form a method sends)."
+            },
+            {
+              "name": "download",
+              "description": "Passed on to the link (target also to the form a method sends)."
+            },
+            {
+              "name": "method",
+              "description": "get (default) · post · put · patch · delete: with href, a click sends a hidden form to href. put / patch / delete go as POST with a _method field. The CSRF token comes from <meta name=\"csrf-param\"> / <meta name=\"csrf-token\"> when the page has them (the field is _token without csrf-param).",
+              "type": {
+                "text": "'get' | 'post' | 'put' | 'patch' | 'delete'"
+              },
+              "default": "'get'"
+            },
+            {
+              "name": "confirm",
+              "description": "A question asked before the click does anything (follow, send, submit, toggle, kakao-button-action): in a kakao-dialog when one is loaded (the button's label as its confirm button), else the browser's confirm()."
             },
             {
               "name": "aria-label",
@@ -2303,12 +2327,18 @@
               "kind": "method",
               "name": "closeMenu",
               "description": "menu buttons only"
+            },
+            {
+              "kind": "field",
+              "static": true,
+              "name": "texts",
+              "description": "The words of the confirm dialog: { confirmTitle, cancel }."
             }
           ],
           "events": [
             {
               "name": "kakao-button-action",
-              "description": "on click (not while loading; not for menu buttons)"
+              "description": "on click (not while loading; not for menu buttons; after a confirm was answered yes; not for a link opened in a new tab or window). Cancelable: preventDefault() stops the link, the form send or the submit, e.g. for a router or fetch."
             },
             {
               "name": "kakao-button-select",
@@ -7355,7 +7385,7 @@
           "attributes": [
             {
               "name": "list-data",
-              "description": "JSON { \"columns\": […], \"rows\": […] }: the grid owns the rows. A column takes the table's keys (key, label, type, align, sortable, width, hideLabel) plus: filter   true | \"search\": a search field; [\"a\", \"b\"] | [{ \"value\", \"label\" }] | { \"type\": \"select\", \"options\": […] }: a dropdown (first option \"All\", value \"\"). Optional \"placeholder\". From script also match(value, query, row) → boolean. actions  [\"view\", \"update\", \"delete\"] and / or objects { name, label, icon, url, tone, confirm, method, visible }: icon is a built-in glyph (view, update, delete, filter) or icon-font classes; url a template ({id}, {action}, any {key} of the row, URL-encoded) that makes it a link; tone \"danger\"; confirm a question ({key} filled); method \"post\" (a link sent as a form, Yii's data-method); visible a row key that must be truthy. delete brings confirm and tone. The column's heading is read out only. A row: an object by column key (or an array in column order). Its id is row[row-key], else its position in all rows. \"selected\": true preselects it."
+              "description": "JSON { \"columns\": […], \"rows\": […] }: the grid owns the rows. A column takes the table's keys (key, label, type, align, sortable, width, hideLabel) plus: filter   true | \"search\": a search field; [\"a\", \"b\"] | [{ \"value\", \"label\" }] | { \"type\": \"select\", \"options\": […] }: a dropdown (first option \"All\", value \"\"). Optional \"placeholder\". From script also match(value, query, row) → boolean. actions  [\"view\", \"update\", \"delete\"] and / or objects { name, label, icon, url, tone, confirm, method, visible }: icon is a built-in glyph (view, update, delete, filter) or icon-font classes; url a template ({id}, {action}, any {key} of the row, URL-encoded) that makes it a link (an <a> only without confirm and method, so an action can't be opened in a new tab); tone \"danger\"; confirm a question ({key} filled); method \"post\" (sent as a hidden form, with the CSRF token of <meta name=\"csrf-param\"> / \"csrf-token\"); visible a row key that must be truthy. delete brings confirm and tone. The column's heading is read out only. A row: an object by column key (or an array in column order). Its id is row[row-key], else its position in all rows. \"selected\": true preselects it."
             },
             {
               "name": "mode",

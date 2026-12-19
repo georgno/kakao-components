@@ -81,10 +81,13 @@
  *                            visible }: icon is a built-in glyph (view,
  *                            update, delete, filter) or icon-font classes;
  *                            url a template ({id}, {action}, any {key} of the
- *                            row, URL-encoded) that makes it a link; tone
+ *                            row, URL-encoded) that makes it a link (an
+ *                            <a> only without confirm and method, so an
+ *                            action can't be opened in a new tab); tone
  *                            "danger"; confirm a question ({key} filled);
- *                            method "post" (a link sent as a form, Yii's
- *                            data-method); visible a row key that must be
+ *                            method "post" (sent as a hidden form, with the
+ *                            CSRF token of <meta name="csrf-param"> /
+ *                            "csrf-token"); visible a row key that must be
  *                            truthy. delete brings confirm and tone. The
  *                            column's heading is read out only.
  *                 A row: an object by column key (or an array in column
@@ -330,6 +333,7 @@
       this._onInput = (event) => this._handleInput(event);
       this._onChange = (event) => this._handleChange(event);
       this._onClick = (event) => this._handleClick(event);
+      this._onAuxClick = (event) => this._blockNewTab(event);
       this._onTableRender = () => this._decorate();
       this._onSortChange = () => queueMicrotask(() => this._sorted());
       this._onSelection = (event) => this._selectionChanged(event);
@@ -342,6 +346,7 @@
       this.addEventListener('input', this._onInput);
       this.addEventListener('change', this._onChange);
       this.addEventListener('click', this._onClick);
+      this.addEventListener('auxclick', this._onAuxClick);
       if (this.hasAttribute('list-data') && !this._data) this._readData();
       if (!this._started) {
         this._started = true;
@@ -356,6 +361,7 @@
       this.removeEventListener('input', this._onInput);
       this.removeEventListener('change', this._onChange);
       this.removeEventListener('click', this._onClick);
+      this.removeEventListener('auxclick', this._onAuxClick);
       this._stackObserver.disconnect();
       clearTimeout(this._timer);
       if (this._confirmDialog) { this._confirmDialog.remove(); this._confirmDialog = null; }
@@ -1070,8 +1076,13 @@
         const href = template ? fill(template, values, true) : null;
         const label = String(action.label);
         const name = rowLabel ? fill(texts.actionLabel, { action: label, row: rowLabel }) : label;
+        const confirm = action.confirm ? fill(action.confirm, values) : '';
+        const method = href && action.method && String(action.method).toLowerCase() !== 'get' ? String(action.method).toLowerCase() : '';
+        // Only a plain link is an <a> (middle-click, "open in new tab"). An
+        // action that sends or asks first is a button: there is no link to
+        // open in a new tab by accident. The grid confirms and sends it.
         let control;
-        if (href) {
+        if (href && !method && !confirm) {
           control = el('a', `${PREFIX}action`);
           control.href = href;
         } else if (useKakao) {
@@ -1096,10 +1107,6 @@
         control.setAttribute('title', label);
         control.dataset.action = action.name;
         if (action.tone) control.dataset.tone = action.tone;
-        const confirm = action.confirm ? fill(action.confirm, values) : '';
-        const method = href && action.method && String(action.method).toLowerCase() !== 'get' ? String(action.method).toLowerCase() : '';
-        // Yii's own script sends data-method links; the grid asks first.
-        if (method && window.yii) control.dataset.method = method;
         this._actionInfo.set(control, { action: action.name, id, row: given && row, confirm, method, href, label, tone: action.tone || '' });
         box.append(control);
       });
@@ -1161,7 +1168,8 @@
       const tr = control.closest('tr');
       let info = this._actionInfo.get(control);
       if (!info) {
-        // Server markup: Yii writes data-confirm and data-method itself.
+        // Server markup: data-confirm / data-method are a page-script convention
+        // (yii.js, rails-ujs). When yii.js is on the page it does them; else the grid does.
         const href = control.localName === 'a' ? control.href : control.getAttribute('href');
         info = {
           action: control.dataset.action || '',
@@ -1178,7 +1186,7 @@
       }
       const stop = () => {
         event.preventDefault();
-        event.stopPropagation(); // Yii's document handler must not send it either
+        event.stopPropagation(); // a page script's document handler must not send it either
       };
       if (info.confirm) {
         // Ask first; the click itself never proceeds, the answer continues it.
@@ -1187,6 +1195,18 @@
         return;
       }
       if (!this._run(info, control, true)) stop();
+    }
+
+    /**
+     * A server-written action link that sends (data-method other than get) or
+     * asks first (data-confirm): a middle-click would open its URL as a GET in
+     * a new tab, past the confirmation. Blocked; a plain link opens as usual.
+     */
+    _blockNewTab(event) {
+      const link = event.target.closest && event.target.closest(`a.${PREFIX}action`);
+      if (!link || !this.contains(link)) return;
+      const method = (link.getAttribute('data-method') || '').toLowerCase();
+      if ((method && method !== 'get') || link.hasAttribute('data-confirm')) event.preventDefault();
     }
 
     /**
@@ -1253,7 +1273,7 @@
       });
     }
 
-    /** A link with a method other than GET, without yii.js: a POST form with Yii's CSRF field. */
+    /** An action with a method other than GET: a hidden POST form with the page's CSRF field (csrf-param / csrf-token meta tags). */
     _send(href, method) {
       const form = el('form');
       form.method = 'post';
@@ -1268,7 +1288,7 @@
       };
       const param = document.querySelector('meta[name="csrf-param"]');
       const token = document.querySelector('meta[name="csrf-token"]');
-      if (param && token) add(param.content, token.content);
+      if (token) add(param ? param.content : '_token', token.content);
       if (method !== 'post') add('_method', method);
       document.body.append(form);
       form.submit();

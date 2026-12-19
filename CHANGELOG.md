@@ -29,7 +29,32 @@ upgrade is safe; the entries below them give the detail.
   umber, dark and catppuccin are a touch lighter to meet them. In dark themes a secondary button inside one
   of these is filled a step lighter than the overlay, so it keeps its shape.
 
+- `<kakao-button>`: `method` (get · post · put · patch · delete) and `confirm`, so a button sends
+  an action by itself in any framework: with `href`, a click asks first (a kakao-dialog when one
+  is loaded, else the browser's confirm), then sends a hidden form (put / patch / delete as POST
+  with `_method`; the CSRF token from `<meta name="csrf-param">` / `<meta name="csrf-token">`).
+  `confirm` also works without `href`: before a submit, a toggle or `kakao-button-action`.
+  `target`, `rel` and `download` are passed on to the link. `kakao-button-action` is now
+  cancelable: `preventDefault()` stops the navigation, the send or the submit (for a router or
+  `fetch`). `KakaoButton.texts` holds the confirm dialog's words.
+
+### Changed
+- `<kakao-button href>`: a plain link (GET, no confirm) now renders a real `<a href>` that looks
+  like the button, so middle-click, Ctrl/Cmd-click, "Open in new tab" and the link preview work.
+  An action (`method` other than get, `confirm`, or the page-script markers `data-method` /
+  `data-confirm`) stays a `<button>`: it can't be opened in a new tab by accident. `data-method`
+  and `data-confirm` are still mirrored and left to the page's script (yii.js, rails-ujs); the
+  button no longer depends on one. A disabled link has no `href` and says `aria-disabled`.
+  A server-rendered link writes `<a class="kakao-button-inner">` in place of the `<button>`.
+- `<kakao-grid-view>`: a row action with `confirm` or `method` (the built-in delete included) is
+  a button, not a link, so it can't be opened in a new tab past its confirmation; view and update
+  stay links. Middle-click on a server-written action link with `data-method` (not get) or
+  `data-confirm` is blocked. The CSRF field is `_token` when the page has a csrf-token meta tag
+  but no csrf-param.
+
 ### Fixed
+- `<kakao-button href data-method="post">` did nothing on a page without yii.js; use `method="post"`
+  for the button to send it itself.
 - `<kakao-dialog>`, `<kakao-floating-window>`: the bottom corner that holds a footer button follows the button's radius as
   drawn. A pill button (radius 999px) gave the panel a corner of
   about 1000px, which cut a large curve into the panel; the radius is now capped at half the

@@ -100,6 +100,12 @@ kakao-button {
   transition: background-color var(--_transition) ease, box-shadow var(--_transition) ease, color var(--_transition) ease;
 }
 
+/* A plain link renders an <a>: drawn exactly like the <button>. */
+a.kakao-button-inner {
+  text-decoration: none;
+  line-height: normal;
+}
+
 /* The styleguide's focus rule: a solid outline, never a soft halo (a halo
    fails 3:1, and forced-colors mode drops box-shadow). An outline is not
    touched by the variant shadows or the segment's settle animation. */

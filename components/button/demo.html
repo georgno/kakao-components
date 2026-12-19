@@ -17,6 +17,7 @@
 <script src="../../shared/demo.js"></script>
 <script src="button.js" defer></script>
 <script src="../card/card.js" defer></script>
+<script src="../dialog/dialog.js" defer></script>
 <script src="../accordion/accordion.js" defer></script>
 <script src="../breadcrumb/breadcrumb.js" defer></script>
 <script src="../header-bar/header-bar.js" defer></script>
@@ -122,6 +123,16 @@
   </div>
 
   <kakao-card>
+    <h3 slot="header">Links and actions · <code>href</code>, <code>method</code>, <code>confirm</code></h3>
+    <p>A plain link renders a real <code>&lt;a href&gt;</code>: middle-click, Ctrl/Cmd-click and "Open in new tab" work. With <code>method</code> (not get) or <code>confirm</code> it stays a <code>&lt;button&gt;</code>, so an action can't be opened in a new tab. Try a middle-click on each.</p>
+    <div class="row" data-demo-wrap>
+      <kakao-button label="Components" variant="secondary" href="../../components.html"></kakao-button>
+      <kakao-button label="Archive" variant="secondary" href="/items/42/archive" method="post"></kakao-button>
+      <kakao-button label="Delete" variant="danger" href="/items/42" method="delete" confirm="Delete this item? This can't be undone."></kakao-button>
+    </div>
+  </kakao-card>
+
+  <kakao-card>
     <h3 slot="header">Playground</h3>
     <p><code>run()</code> wires a promise to the loading animation; it resolves to a check, rejects back to the label.</p>
     <div class="row" data-demo-wrap>
@@ -144,7 +155,7 @@
     <div class="log" id="log" role="log" aria-label="Event log"></div>
   </kakao-card>
 
-  <footer>Attributes: <code>label</code>, <code>icon</code>, <code>icon-position</code>, <code>variant</code>, <code>size</code>, <code>disabled</code>, <code>toggle</code>, <code>pressed</code>, <code>type</code>, <code>name</code>, <code>value</code>, <code>form</code>, <code>href</code>, <code>aria-label</code>. <code>data-*</code> is mirrored onto the inner button. Menu form: <code>list-data</code>, <code>selected</code>, <code>show-selected</code>, <code>no-chevron</code>. Events <code>kakao-button-action</code>, <code>kakao-button-select</code>, <code>kakao-button-menu</code>.</footer>
+  <footer>Attributes: <code>label</code>, <code>icon</code>, <code>icon-position</code>, <code>variant</code>, <code>size</code>, <code>disabled</code>, <code>toggle</code>, <code>pressed</code>, <code>type</code>, <code>name</code>, <code>value</code>, <code>form</code>, <code>href</code>, <code>target</code>, <code>rel</code>, <code>download</code>, <code>method</code>, <code>confirm</code>, <code>aria-label</code>. <code>data-*</code> is mirrored onto the inner element. Menu form: <code>list-data</code>, <code>selected</code>, <code>show-selected</code>, <code>no-chevron</code>. Events <code>kakao-button-action</code>, <code>kakao-button-select</code>, <code>kakao-button-menu</code>.</footer>
 </main>
 
 <script>
@@ -157,6 +168,14 @@
       label: el.getAttribute('label') || el.getAttribute('aria-label'),
       pressed: el.hasAttribute('toggle') ? el.hasAttribute('pressed') : undefined,
     });
+  });
+
+  // This demo has no server: log the request a method button would send instead of sending it.
+  document.addEventListener('kakao-button-action', (e) => {
+    const el = e.target;
+    if (!el.hasAttribute('method')) return;
+    e.preventDefault();
+    logLine(log, 'would send', { method: el.getAttribute('method').toUpperCase(), href: el.getAttribute('href') });
   });
 
   // Make the segment exclusive: pressing one releases the others

@@ -61,6 +61,7 @@ const VALUES = {
     size: SIZES,
     'icon-position': ['left', 'right', 'only'],
     type: ['button', 'submit', 'reset'],
+    method: ['get', 'post', 'put', 'patch', 'delete'],
   },
   'kakao-checkbox': { size: SIZES },
   'kakao-chip': { tone: STATUS_TONES },

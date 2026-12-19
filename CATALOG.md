@@ -65,7 +65,7 @@ Each component line names what to use instead; these look-alikes need more:
 - `kakao-badge`: A short read-only status label: "New", "Missing", "Draft". Not for clickable, removable or filter labels: kakao-chip.
 - `kakao-breadcrumb`: Where the page sits in a hierarchy, as a trail of links. Not for the steps of a flow: kakao-stepper.
 - `kakao-breakdown-bar`: Parts of a whole in one bar (storage by type, issues by status), with hover and click. Not for one value in a range: kakao-meter; task progress: kakao-progress.
-- `kakao-button`: Every action: buttons, toggles, dropdown buttons, async .run(promise). Not for links in text: `<a>`; copying: kakao-copy-button. (light DOM)
+- `kakao-button`: Every action: buttons, toggles, dropdown buttons, links that look like buttons (href: a real link), POST / DELETE actions (method, confirm), async .run(promise). Not for links in text: `<a>`; copying: kakao-copy-button. (light DOM)
 - `kakao-card`: A box that groups content, with an optional header and footer. Not for content that collapses: kakao-accordion; a message: kakao-alert.
 - `kakao-checkbox`: A yes/no choice submitted with a form. Not for settings that apply at once: kakao-switch-group; one of several: kakao-radio-group.
 - `kakao-chip`: A compact tag, token or filter; can link, act or be removed. Not for a read-only status: kakao-badge.

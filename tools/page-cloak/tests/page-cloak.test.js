@@ -15,7 +15,7 @@ function el(localName, { shadow = false, defined = false, inner = false, hidden 
     localName,
     shadowRoot: shadow ? {} : null,
     matches: (sel) => sel === ':defined' && defined,
-    querySelector: (sel) => (sel === ':scope > button.kakao-button-inner' && inner ? {} : null),
+    querySelector: (sel) => (sel === ':scope > :is(button, a).kakao-button-inner' && inner ? {} : null),
     closest: (sel) => (sel === '[hidden]' && hidden ? {} : null),
     getBoundingClientRect: () => {
       if (onRect) onRect();

@@ -17,7 +17,8 @@
  *
  * - Every kakao-* element in the page came drawn: it has a shadow root (the
  *   parser attached the declarative one), is already defined, or is a
- *   kakao-button holding its server-written button.kakao-button-inner. Then
+ *   kakao-button holding its server-written .kakao-button-inner (a <button>, or
+ *   an <a> for a plain link). Then
  *   the page is shown at once, without waiting for scripts. A page with no
  *   kakao-* element at all is not early: it waits as below.
  * - Any other kakao-* element (no frame pasted, a light DOM component other
@@ -80,7 +81,7 @@
   /** True when this kakao-* element shows its final markup without its script. */
   function drawn(el) {
     if (el.shadowRoot || el.matches(':defined')) return true;
-    return el.localName === 'kakao-button' && !!el.querySelector(':scope > button.kakao-button-inner');
+    return el.localName === 'kakao-button' && !!el.querySelector(':scope > :is(button, a).kakao-button-inner');
   }
 
   /** True when there is a kakao-* element among these and every one came drawn. */

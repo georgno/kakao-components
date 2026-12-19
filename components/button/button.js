@@ -8,8 +8,9 @@
  * ----------------------------------------------------------------------------
  * CATALOG
  * ----------------------------------------------------------------------------
- *  for        Every action: buttons, toggles, dropdown buttons, async
- *             .run(promise).
+ *  for        Every action: buttons, toggles, dropdown buttons, links that
+ *             look like buttons (href: a real link), POST / DELETE actions
+ *             (method, confirm), async .run(promise).
  *  not for    Links in text: <a>; copying: kakao-copy-button.
  *
  * ----------------------------------------------------------------------------
@@ -49,7 +50,23 @@
  *  pressed         The toggle's state.
  *  type            button (default) · submit · reset
  *  name · value · form   Form participation, as on a native button.
- *  href            Renders a link that looks like the button.
+ *  href            Where the button goes. A plain link (GET, no confirm) renders
+ *                  a real <a href> that looks like the button, so middle-click,
+ *                  Ctrl/Cmd-click and "open in new tab" work as on any link.
+ *                  With method (not get), confirm, data-method (not get) or
+ *                  data-confirm it stays a <button>: an action is never opened
+ *                  in a new tab by accident.
+ *  target · rel · download   Passed on to the link (target also to the form
+ *                  a method sends).
+ *  method          get (default) · post · put · patch · delete: with href, a
+ *                  click sends a hidden form to href. put / patch / delete go
+ *                  as POST with a _method field. The CSRF token comes from
+ *                  <meta name="csrf-param"> / <meta name="csrf-token"> when the
+ *                  page has them (the field is _token without csrf-param).
+ *  confirm         A question asked before the click does anything (follow,
+ *                  send, submit, toggle, kakao-button-action): in a kakao-dialog
+ *                  when one is loaded (the button's label as its confirm
+ *                  button), else the browser's confirm().
  *  aria-label      The name when there is no visible label.
  *  title           Hover tooltip. An icon-only button defaults it to its name;
  *                  title="" turns that off. With kakao-tooltip loaded (before
@@ -72,8 +89,13 @@
  *  no-chevron      Hide the chevron (e.g. a "⋯" actions button). An icon-only
  *                  dropdown then stays a circle; with the chevron it is a pill.
  *
- * data-* attributes on the host are mirrored onto the inner <button> so Yii
- * (data-confirm / data-method) and any custom data-* hooks keep working.
+ * data-* attributes on the host are mirrored onto the inner element, so page
+ * scripts that read them (custom hooks, and conventions such as data-method /
+ * data-confirm read by yii.js or rails-ujs) keep working. The button itself
+ * only reads data-method / data-confirm to stay a <button> (no link to open in
+ * a new tab) and leaves the confirm and the request to that script; href is
+ * then set on the inner <button> for it to read. Use method / confirm instead
+ * to have the button do it, whatever the framework.
  *
  * ----------------------------------------------------------------------------
  * SLOTS
@@ -94,7 +116,11 @@
  * ----------------------------------------------------------------------------
  * EVENTS (bubble)
  * ----------------------------------------------------------------------------
- *  kakao-button-action       on click (not while loading; not for menu buttons)
+ *  kakao-button-action       on click (not while loading; not for menu buttons;
+ *                            after a confirm was answered yes; not for a link
+ *                            opened in a new tab or window). Cancelable:
+ *                            preventDefault() stops the link, the form send
+ *                            or the submit, e.g. for a router or fetch.
  *  kakao-button-select       { value, label, previous, x, y }  a menu item was
  *                            picked (x / y: viewport point of the pick, for
  *                            effects that start there)
@@ -111,6 +137,11 @@
  * ----------------------------------------------------------------------------
  *  run(promiseOrFactory, { successHold? })   loading → success / fail animation
  *  openMenu() · closeMenu()                  menu buttons only
+ *
+ * ----------------------------------------------------------------------------
+ * STATIC
+ * ----------------------------------------------------------------------------
+ *  KakaoButton.texts  The words of the confirm dialog: { confirmTitle, cancel }.
  *
  * ----------------------------------------------------------------------------
  * CSS CUSTOM PROPERTIES (defaults in the settings block of button.css)
@@ -132,7 +163,9 @@
  * aria-label on the inner <button>); a menu button needs data-menu on the host,
  * the selected label (with show-selected) and, after the content,
  * <span class="kakao-button-chevron">(the chevron svg)</span>. Everything else
- * (data-* mirroring, title, aria) is set on upgrade.
+ * (data-* mirroring, title, aria) is set on upgrade. A plain link writes
+ * <a class="kakao-button-inner" href="…"> in place of the <button>, so it is a
+ * link before the script runs too.
  *
  * force: a boolean attribute read only by the style checker
  * (tools/style-check.js). It marks this placement as a deliberate exception
@@ -156,8 +189,23 @@
 
   /** Host attributes mirrored onto the native button for forms / a11y. */
   const MIRROR_ATTRS = ['type', 'name', 'value', 'form', 'disabled', 'title'];
+  /** Host attributes passed on to the inner <a> of a plain link. */
+  const LINK_ATTRS = ['target', 'rel', 'download'];
+  /** Attributes that decide whether the inner element is an <a> or a <button>. */
+  const TAG_ATTRS = ['href', 'type', 'method', 'confirm', 'data-method', 'data-confirm', 'list-data'];
+
+  const TEXTS = { confirmTitle: 'Are you sure?', cancel: 'Cancel' };
+  let texts = { ...TEXTS };
+
+  const notGet = (method) => !!method && method.trim().toLowerCase() !== 'get';
 
   class KakaoButton extends HTMLElement {
+    static get TEXTS() { return { ...TEXTS }; }
+    static get texts() { return { ...texts }; }
+    static set texts(value) {
+      texts = { ...TEXTS, ...(value && typeof value === 'object' ? value : {}) };
+    }
+
     static get observedAttributes() {
       return [
         'label',
@@ -171,6 +219,11 @@
         'value',
         'form',
         'href',
+        'target',
+        'rel',
+        'download',
+        'method',
+        'confirm',
         'title',
         'list-data',
         'selected',
@@ -253,24 +306,26 @@
       }
       if (name === 'disabled' || name === 'pressed') {
         this._btn.setAttribute('aria-pressed', this.hasAttribute('pressed') ? 'true' : 'false');
-        this._btn.disabled = this.hasAttribute('disabled');
+        this._setOff(this.hasAttribute('disabled'));
         this._mirrorButtonAttrs();
       } else if (name === 'list-data' || name === 'selected' || name === 'show-selected') {
         if (name === 'list-data') this._readItems();
         this._syncMenu();
         this._syncFromAttributes();
-      } else if (MIRROR_ATTRS.indexOf(name) !== -1 || name === 'href') {
+      } else if (MIRROR_ATTRS.indexOf(name) !== -1 || LINK_ATTRS.indexOf(name) !== -1
+        || name === 'href' || name === 'method' || name === 'confirm') {
         this._mirrorButtonAttrs();
       } else {
         this._syncFromAttributes();
       }
+      if (TAG_ATTRS.indexOf(name) !== -1) this._syncTag();
     }
 
     // ---- internal DOM (light DOM only) ----
     _buildDom() {
       // Server-written markup (see SERVER-RENDERED above): adopt its inner
       // <button> and the parts it has, add the ones it left out.
-      const own = this.querySelector(':scope > button.kakao-button-inner');
+      const own = this.querySelector(':scope > :is(button, a).kakao-button-inner');
       const part = (cls) => (own ? own.querySelector(`.${cls}`) : null);
       const make = (cls, tag = 'span') => {
         const el = document.createElement(tag);
@@ -278,8 +333,8 @@
         return el;
       };
 
-      const btn = own || document.createElement('button');
-      if (!own) btn.type = 'button';
+      const btn = own || document.createElement(this._wantsLink() && !this.hasAttribute('list-data') ? 'a' : 'button');
+      if (!own && btn.localName === 'button') btn.type = 'button';
       btn.className = 'kakao-button-inner';
 
       const content = part('kakao-button-content') || make('kakao-button-content');
@@ -345,6 +400,90 @@
       // After the refs above: _readItems → _syncMenu marks the host as a menu
       // button (chevron, aria-haspopup) right away.
       this._readItems();
+      // A server-written element of the other kind (a <button> for a plain link,
+      // or the other way round) is swapped for the right one.
+      this._syncTag();
+    }
+
+    // ---- link or button ----
+
+    /**
+     * Whether the inner element is an <a>: a plain link that only navigates, so
+     * it may be opened in a new tab. Anything that sends, submits, asks first
+     * or opens a menu stays a <button>, which has no link to open.
+     */
+    _wantsLink() {
+      if (!this.hasAttribute('href')) return false;
+      const type = (this.getAttribute('type') || 'button').toLowerCase();
+      if (type === 'submit' || type === 'reset') return false;
+      if (this._items.length > 0) return false;
+      if (this.hasAttribute('confirm') || this.hasAttribute('data-confirm')) return false;
+      return !notGet(this.getAttribute('method')) && !notGet(this.getAttribute('data-method'));
+    }
+
+    _isLink() {
+      return !!this._btn && this._btn.localName === 'a';
+    }
+
+    /** Swaps the inner element when it is of the wrong kind; children, listeners and attributes move along. */
+    _syncTag() {
+      const old = this._btn;
+      if (!old) return;
+      const want = this._wantsLink() ? 'a' : 'button';
+      if (old.localName === want) return;
+      const next = document.createElement(want);
+      Array.from(old.attributes).forEach((attr) => {
+        if (attr.name !== 'type' && attr.name !== 'disabled' && attr.name !== 'href') next.setAttribute(attr.name, attr.value);
+      });
+      next.removeAttribute('aria-disabled');
+      if (want === 'button') next.type = 'button';
+      while (old.firstChild) next.appendChild(old.firstChild);
+      const hadFocus = document.activeElement === old;
+      old.replaceWith(next);
+      const handlers = this._listeners.get(old);
+      if (handlers) {
+        this._listeners.delete(old);
+        for (const [type, fn, opts] of handlers) {
+          old.removeEventListener(type, fn, opts);
+          this._on(next, type, fn, opts);
+        }
+      }
+      if (this._pressAnim) {
+        this._pressAnim.cancel();
+        this._pressAnim = null;
+      }
+      this._btn = next;
+      this._mirrorButtonAttrs();
+      this._mirrorDataAttrs();
+      this._syncFromAttributes();
+      this._syncMenu();
+      if (hadFocus) next.focus({ preventScroll: true });
+    }
+
+    /** Whether the inner element is out of use (disabled, or busy loading). */
+    _isOff() {
+      const btn = this._btn;
+      return btn.localName === 'a' ? btn.getAttribute('aria-disabled') === 'true' : btn.disabled;
+    }
+
+    /**
+     * Turns the inner element off or on. A <button> uses disabled; a link has
+     * no such attribute, so it loses its href (an <a> without href is neither
+     * focusable nor followed) and says aria-disabled.
+     */
+    _setOff(off) {
+      const btn = this._btn;
+      if (btn.localName !== 'a') {
+        btn.disabled = off;
+        return;
+      }
+      if (off) {
+        btn.removeAttribute('href');
+        btn.setAttribute('aria-disabled', 'true');
+      } else {
+        btn.setAttribute('href', this.getAttribute('href') || '');
+        btn.removeAttribute('aria-disabled');
+      }
     }
 
     /**
@@ -397,19 +536,23 @@
       }
       this._eventsWired = true;
 
+      // Handlers read this._btn, never a captured one: _syncTag() may swap the
+      // inner element (<a> ↔ <button>) and moves these listeners along.
       const btn = this._btn;
 
       this._on(btn, 'pointerdown', (e) => {
-        if (btn.disabled || this._loading) {
+        if (this._isOff() || this._loading) {
           return;
         }
-        try {
-          btn.setPointerCapture(e.pointerId);
-        } catch (_) { /* ignore */ }
+        if (e.button === 0) {
+          try {
+            this._btn.setPointerCapture(e.pointerId);
+          } catch (_) { /* ignore */ }
+        }
         this._animatePress(0.94);
       });
       const release = () => {
-        if (!btn.disabled) {
+        if (!this._isOff()) {
           this._animatePress(1);
         }
       };
@@ -417,33 +560,11 @@
       this._on(btn, 'pointercancel', release);
       this._on(btn, 'pointerleave', release);
 
-      this._on(btn, 'click', (e) => {
-        if (this._loading) {
-          e.preventDefault();
-          return;
-        }
-        if (this._isMenu()) {
-          if (this._menuOpen) this.closeMenu();
-          else this.openMenu();
-          return;
-        }
-        if (this.hasAttribute('toggle')) {
-          this.toggleAttribute('pressed');
-        }
-        this.dispatchEvent(new CustomEvent('kakao-button-action', { bubbles: true }));
-
-        // Link-style navigation when not a submit control and Yii won't handle it
-        const href = this.getAttribute('href');
-        const type = (this.getAttribute('type') || 'button').toLowerCase();
-        if (href && type !== 'submit' && !btn.hasAttribute('data-method') && !btn.hasAttribute('data-confirm')) {
-          e.preventDefault();
-          window.location.assign(href);
-        }
-      });
+      this._on(btn, 'click', (e) => this._onClick(e));
 
       // ---- menu wiring ----
       this._on(btn, 'keydown', (e) => {
-        if (!this._isMenu() || btn.disabled) return;
+        if (!this._isMenu() || this._isOff()) return;
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
           e.preventDefault();
           this.openMenu(e.key === 'ArrowUp' ? 'last' : 'selected');
@@ -471,6 +592,120 @@
     }
 
     // ---- menu ----
+    /**
+     * A click: confirm first (when asked), then toggle, kakao-button-action and
+     * what the button means: a plain link is left to the browser, a link with a
+     * method sends its form, a submit / reset button does its native job.
+     */
+    _onClick(e) {
+      if (this._loading) {
+        e.preventDefault();
+        return;
+      }
+      if (this._isMenu()) {
+        if (this._menuOpen) this.closeMenu();
+        else this.openMenu();
+        return;
+      }
+      // A link opened in a new tab or window: the browser's job, not an action.
+      if (this._isLink() && (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button > 0)) return;
+
+      const question = this.getAttribute('confirm');
+      if (question && !this._confirmed) {
+        // Nothing happens until the answer; then the click is replayed, so a
+        // submit button submits and listeners see one confirmed click.
+        e.preventDefault();
+        e.stopPropagation();
+        this._ask(question).then((yes) => {
+          if (!yes || !this.isConnected) return;
+          this._confirmed = true;
+          try {
+            this._btn.click();
+          } finally {
+            this._confirmed = false;
+          }
+        });
+        return;
+      }
+
+      if (this.hasAttribute('toggle')) {
+        this.toggleAttribute('pressed');
+      }
+      const go = this.dispatchEvent(new CustomEvent('kakao-button-action', { bubbles: true, cancelable: true }));
+      if (!go) {
+        e.preventDefault();
+        return;
+      }
+
+      const href = this.getAttribute('href');
+      const type = (this.getAttribute('type') || 'button').toLowerCase();
+      if (!href || type === 'submit' || type === 'reset' || this._isLink()) return; // native behaviour
+      const method = (this.getAttribute('method') || '').trim().toLowerCase();
+      // data-method / data-confirm without method / confirm: a page script
+      // (yii.js, rails-ujs, …) owns this click and reads href from the button.
+      if (!method && !question && (this.hasAttribute('data-method') || this.hasAttribute('data-confirm'))) return;
+      e.preventDefault();
+      this._follow(href, method || 'get');
+    }
+
+    /** Goes to href: a GET in this window (or target), any other method as a hidden form. */
+    _follow(href, method) {
+      const target = this.getAttribute('target');
+      if (method === 'get') {
+        if (target && target !== '_self') window.open(href, target, 'noopener');
+        else window.location.assign(href);
+        return;
+      }
+      const form = document.createElement('form');
+      form.method = 'post';
+      form.action = href;
+      form.hidden = true;
+      if (target) form.target = target;
+      const add = (name, value) => {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = name;
+        input.value = value;
+        form.appendChild(input);
+      };
+      const param = document.querySelector('meta[name="csrf-param"]');
+      const token = document.querySelector('meta[name="csrf-token"]');
+      if (token) add(param ? param.content : '_token', token.content);
+      if (method !== 'post') add('_method', method);
+      document.body.appendChild(form);
+      form.submit();
+      form.remove();
+    }
+
+    /** The confirmation: a kakao-dialog when one is loaded, else the browser's. */
+    _ask(question) {
+      if (!customElements.get('kakao-dialog')) {
+        return Promise.resolve(window.confirm(question));
+      }
+      let dialog = KakaoButton._dialog;
+      if (!dialog || !dialog.isConnected) {
+        dialog = document.createElement('kakao-dialog');
+        dialog.setAttribute('size', 'sm');
+        dialog.setAttribute('data-button-confirm', '');
+        dialog.innerHTML = '<h2 slot="header"></h2><p></p><div slot="footer">'
+          + '<kakao-button variant="secondary" data-close="cancel"></kakao-button>'
+          + '<kakao-button data-close="confirm"></kakao-button></div>';
+        document.body.appendChild(dialog);
+        KakaoButton._dialog = dialog;
+      }
+      const [heading, message, footer] = dialog.children;
+      const [cancel, ok] = footer.children;
+      heading.textContent = texts.confirmTitle;
+      message.textContent = question;
+      cancel.setAttribute('label', texts.cancel);
+      ok.setAttribute('label', this.getAttribute('label') || this.getAttribute('aria-label') || 'OK');
+      ok.setAttribute('variant', this.getAttribute('variant') === 'danger' ? 'danger' : 'primary');
+      return new Promise((resolve) => {
+        dialog.addEventListener('dialog-close', (ev) => resolve(!!ev.detail && ev.detail.returnValue === 'confirm'), { once: true });
+        dialog.open();
+      });
+    }
+
     _isMenu() {
       return this._items.length > 0;
     }
@@ -563,7 +798,7 @@
     }
 
     openMenu(focus = 'selected') {
-      if (!this._isMenu() || this._menuOpen || this._btn.disabled) return;
+      if (!this._isMenu() || this._menuOpen || this._isOff()) return;
       this._menuOpen = true;
       this._hovered = -1;
       this._menu.hidden = false;
@@ -677,34 +912,28 @@
       if (!this._btn) {
         return;
       }
-      const type = (this.getAttribute('type') || 'button').toLowerCase();
-      this._btn.type = type === 'submit' || type === 'reset' ? type : 'button';
-
-      if (this.hasAttribute('name')) {
-        this._btn.setAttribute('name', this.getAttribute('name'));
+      const btn = this._btn;
+      const link = btn.localName === 'a';
+      const copy = (name, wanted) => {
+        if (wanted && this.hasAttribute(name)) btn.setAttribute(name, this.getAttribute(name));
+        else btn.removeAttribute(name);
+      };
+      if (link) {
+        LINK_ATTRS.forEach((name) => copy(name, true));
       } else {
-        this._btn.removeAttribute('name');
+        const type = (this.getAttribute('type') || 'button').toLowerCase();
+        btn.type = type === 'submit' || type === 'reset' ? type : 'button';
+        ['name', 'value', 'form'].forEach((name) => copy(name, true));
+        LINK_ATTRS.forEach((name) => copy(name, false));
+        // href stays readable on the <button> for page scripts that send it
+        // (data-method conventions); the button never navigates by it itself
+        // unless clicked.
+        copy('href', true);
       }
-      if (this.hasAttribute('value')) {
-        this._btn.setAttribute('value', this.getAttribute('value'));
-      } else {
-        this._btn.removeAttribute('value');
-      }
-      if (this.hasAttribute('form')) {
-        this._btn.setAttribute('form', this.getAttribute('form'));
-      } else {
-        this._btn.removeAttribute('form');
-      }
-      this._btn.disabled = this.hasAttribute('disabled');
+      this._setOff(this.hasAttribute('disabled') || this._loading);
+      if (link && !this._isOff()) btn.setAttribute('href', this.getAttribute('href') || '');
 
       this._syncTitle();
-
-      // Expose href on the native button so Yii handleAction can read it
-      if (this.hasAttribute('href')) {
-        this._btn.setAttribute('href', this.getAttribute('href'));
-      } else {
-        this._btn.removeAttribute('href');
-      }
     }
 
     _mirrorDataAttrs() {
@@ -731,6 +960,8 @@
       }
       this._dataObserver = new MutationObserver((records) => {
         this._mirrorDataAttrs();
+        // data-method / data-confirm are not observed attributes but decide the tag.
+        if (records.some((r) => r.attributeName === 'data-method' || r.attributeName === 'data-confirm')) this._syncTag();
         // A slot="icon" child added (or one removed) after the upgrade: re-place it.
         const iconChange = records.some((r) => r.type === 'childList'
           && [...r.addedNodes, ...r.removedNodes].some((n) => n === this._slottedIcon
@@ -802,7 +1033,7 @@
       }
       this._syncTitle();
 
-      this._btn.disabled = this.hasAttribute('disabled');
+      this._setOff(this.hasAttribute('disabled') || this._loading);
       if (this.hasAttribute('toggle')) {
         this._btn.setAttribute('aria-pressed', this.hasAttribute('pressed') ? 'true' : 'false');
       }
@@ -865,7 +1096,7 @@
       // button and shift its neighbours.
       btn.style.width = getComputedStyle(btn).width;
 
-      btn.disabled = true;
+      this._setOff(true);
       btn.setAttribute('data-loading', '');
 
       if (this._contentAnim) {
@@ -917,9 +1148,9 @@
           { duration: 220, easing: BOUNCE, fill: 'forwards' }
         );
         btn.removeAttribute('data-loading');
-        btn.disabled = this.hasAttribute('disabled');
-        btn.style.width = '';
         this._loading = false;
+        this._setOff(this.hasAttribute('disabled'));
+        btn.style.width = '';
       };
 
       if (success) {
@@ -940,9 +1171,9 @@
           { duration: 220, delay: dur, easing: BOUNCE, fill: 'forwards' }
         );
         btn.removeAttribute('data-loading');
-        btn.disabled = this.hasAttribute('disabled');
-        btn.style.width = '';
         this._loading = false;
+        this._setOff(this.hasAttribute('disabled'));
+        btn.style.width = '';
       }
     }
   }
