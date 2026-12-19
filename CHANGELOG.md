@@ -43,6 +43,11 @@ upgrade is safe; the entries below them give the detail.
   ahead and holds at the start of playback.
 
 ### Site only
+- Examples: a new Onboarding wizard page (`onboarding.html`): a clickable stepper drives five
+  steps, each its own form with an error summary (password requirements, an address suggested
+  from the workspace name and checked against a stand-in server, invitations as tags that must
+  be email addresses), a review with an Edit link per section, and a create button that shows
+  its progress before the finished screen.
 - Demo pages: example cards stacked straight in the page (outside a grid) touched; they now have
   a grid's gap between them (button, pagination, tabs, menu, table and others).
 

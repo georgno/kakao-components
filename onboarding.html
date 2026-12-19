@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Onboarding wizard · Kakao Components</title>
+<link rel="stylesheet" href="shared/kakao.css" />
+<script src="shared/kakao.js" data-first-screen></script>
+<script src="shared/page-cloak.js"></script>
+<link rel="stylesheet" href="shared/demo.css" />
+<link rel="stylesheet" href="shared/vendor/fontawesome/css/subset.css" />
+<link rel="stylesheet" href="shared/site-shell.css" />
+<script src="shared/settings-dialog.js" defer></script>
+<script src="shared/site-nav.js"></script>
+<style>
+  /* The content column is a kakao-page: drop demo.css's own main column. */
+  main { max-width: none; padding: 0; }
+  header { margin-bottom: 0; }
+  kakao-card > h2[slot="header"] { margin: 0; font-size: 1.05rem; }
+  kakao-card > h2[slot="header"]:focus { outline: none; }
+  /* Room for the sticky header bar when the page scrolls back to the stepper. */
+  #wizard-steps { scroll-margin-top: 5rem; }
+  .step-intro { margin: 0; color: var(--kakao-color-text-soft); }
+  .fine-print { margin: 0; font-size: 0.82rem; color: var(--kakao-color-muted); }
+
+  /* The wizard's own buttons: Back at the start, the way forward at the end. */
+  .wizard-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--kakao-space-y);
+    padding-top: var(--kakao-space-y);
+  }
+  .wizard-actions .wizard-forward { margin-inline-start: auto; display: flex; flex-wrap: wrap; gap: var(--kakao-space-y); }
+
+  /* The finished screen: no library block for "it worked" (empty-state is for missing content). */
+  .wizard-done { text-align: center; padding-block: var(--kakao-space-gap); }
+  .wizard-done h2 { margin: 0; font-size: 1.35rem; }
+  .wizard-done p { margin: 0 auto; max-width: 42ch; color: var(--kakao-color-text-soft); }
+  .wizard-done .wizard-actions { justify-content: center; }
+</style>
+</head>
+<body>
+<kakao-header-bar nav-label="Pages" data-site-bar>
+  <!-- The site's bar, the same on every top-level page (shared/site-shell.css). -->
+  <a slot="nav" href="index.html" data-text="Home">Home</a>
+  <a slot="nav" href="components.html" data-text="Components">Components</a>
+  <button slot="nav" type="button" id="site-examples" class="site-nav-menu" aria-current="true"><span data-text="Examples">Examples</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <kakao-menu slot="nav" for="site-examples" label="Examples" data-site-examples></kakao-menu>
+  <a slot="nav" href="styleguide.html" data-text="Style guide">Style guide</a>
+  <a slot="nav" href="tokens.html" data-text="Main variables">Main variables</a>
+  <a slot="nav" href="changelog.html" data-text="Changelog">Changelog</a>
+  <kakao-button slot="end" class="page-theme-menu" theme-picker label="Theme" variant="secondary" size="sm" show-selected
+    list-data='[{"value":"light","label":"Light"},{"value":"beige","label":"Beige"},{"value":"umber","label":"Umber"},{"value":"dark","label":"Dark"},{"value":"amoled","label":"AMOLED"},{"value":"catppuccin","label":"Catppuccin"},{"value":"forest","label":"Forest"}]'></kakao-button>
+  <button slot="end" type="button" class="page-icon-link" data-settings-open aria-haspopup="dialog" title="Settings" aria-label="Settings"><i class="fas fa-gear" aria-hidden="true"></i></button>
+</kakao-header-bar>
+<main>
+  <kakao-page width="narrow">
+    <kakao-flow gap="lg">
+      <header>
+        <div class="demo-nav">
+          <kakao-breadcrumb start-text="Home" start-url="index.html" list-data='[["Examples", "examples.html"], ["Onboarding wizard"]]'></kakao-breadcrumb>
+        </div>
+        <h1>Set up your workspace</h1>
+        <p>A five-step onboarding wizard built from the library alone: a stepper, one form per step with an error summary, a password field with requirements, a tag input for invitations, a review of every answer and a button that shows the work it does.</p>
+      </header>
+
+      <!-- clickable: the steps already done are buttons, so people can go back. -->
+      <kakao-stepper id="wizard-steps" label="Setup steps" clickable list-data='[
+        {"value": "account", "label": "Account", "description": "You"},
+        {"value": "workspace", "label": "Workspace", "description": "Name and address"},
+        {"value": "preferences", "label": "Preferences", "description": "Language and email"},
+        {"value": "invite", "label": "Invite", "description": "Optional"},
+        {"value": "review", "label": "Review", "description": "Check and create"}
+      ]'></kakao-stepper>
+
+      <!-- Step 1. One form per step: the error summary checks only the step on screen. -->
+      <kakao-card data-step="account">
+        <h2 slot="header" tabindex="-1">Your account</h2>
+        <kakao-error-summary live>
+        <form id="form-account" novalidate>
+          <kakao-flow>
+            <p class="step-intro">You sign in with this email. We never show it to anyone outside your workspace.</p>
+            <kakao-text-input label="Full name" name="name" autocomplete="name" required></kakao-text-input>
+            <kakao-text-input label="Work email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></kakao-text-input>
+            <kakao-password-input label="Password" name="password" requirements required-strength required></kakao-password-input>
+            <div class="wizard-actions">
+              <span class="wizard-forward">
+                <kakao-button type="submit" label="Continue"></kakao-button>
+              </span>
+            </div>
+          </kakao-flow>
+        </form>
+        </kakao-error-summary>
+      </kakao-card>
+
+      <!-- Step 2 -->
+      <kakao-card data-step="workspace" hidden>
+        <h2 slot="header" tabindex="-1">Your workspace</h2>
+        <kakao-error-summary live>
+        <form id="form-workspace" novalidate>
+          <kakao-flow>
+            <kakao-text-input id="workspace-name" label="Workspace name" name="workspace" placeholder="Acme design team" required></kakao-text-input>
+            <kakao-text-input id="workspace-slug" label="Address" name="slug" required minlength="3" maxlength="30"
+              pattern="[a-z0-9]+(-[a-z0-9]+)*" autocomplete="off" spellcheck="false"
+              hint="Lower-case letters, digits and dashes. Your address: https://….example.app"></kakao-text-input>
+            <kakao-radio-group label="Team size" name="size" value="small" list-data='[
+              {"value": "solo", "label": "Just me"},
+              {"value": "small", "label": "2 to 10"},
+              {"value": "medium", "label": "11 to 50"},
+              {"value": "large", "label": "More than 50"}
+            ]'></kakao-radio-group>
+            <kakao-select label="What will you use it for?" name="use" required list-data='[
+              {"value": "design", "label": "Design reviews"},
+              {"value": "engineering", "label": "Engineering planning"},
+              {"value": "support", "label": "Customer support"},
+              {"value": "marketing", "label": "Marketing campaigns"},
+              {"value": "other", "label": "Something else"}
+            ]'></kakao-select>
+            <div class="wizard-actions">
+              <kakao-button label="Back" variant="secondary" data-wizard-back></kakao-button>
+              <span class="wizard-forward">
+                <kakao-button type="submit" label="Continue"></kakao-button>
+              </span>
+            </div>
+          </kakao-flow>
+        </form>
+        </kakao-error-summary>
+      </kakao-card>
+
+      <!-- Step 3 -->
+      <kakao-card data-step="preferences" hidden>
+        <h2 slot="header" tabindex="-1">Preferences</h2>
+        <kakao-error-summary live>
+        <form id="form-preferences" novalidate>
+          <kakao-flow>
+            <kakao-grid min="sm">
+              <kakao-select label="Language" name="language" value="en" list-data='[
+                {"value": "en", "label": "English"},
+                {"value": "de", "label": "Deutsch"},
+                {"value": "fr", "label": "Français"},
+                {"value": "es", "label": "Español"},
+                {"value": "ja", "label": "日本語"},
+                {"value": "ko", "label": "한국어"}
+              ]'></kakao-select>
+              <kakao-select id="timezone" label="Time zone" name="timezone" required list-data='[
+                {"label": "Europe", "options": [
+                  {"value": "Europe/London", "label": "London"},
+                  {"value": "Europe/Berlin", "label": "Berlin"},
+                  {"value": "Europe/Paris", "label": "Paris"}
+                ]},
+                {"label": "Americas", "options": [
+                  {"value": "America/New_York", "label": "New York"},
+                  {"value": "America/Chicago", "label": "Chicago"},
+                  {"value": "America/Los_Angeles", "label": "Los Angeles"}
+                ]},
+                {"label": "Asia and Pacific", "options": [
+                  {"value": "Asia/Seoul", "label": "Seoul"},
+                  {"value": "Asia/Tokyo", "label": "Tokyo"},
+                  {"value": "Australia/Sydney", "label": "Sydney"}
+                ]}
+              ]'></kakao-select>
+            </kakao-grid>
+            <kakao-radio-group label="Summary email" name="digest" value="weekly" list-data='[
+              {"value": "daily", "label": "Daily", "hint": "Every morning at 8:00"},
+              {"value": "weekly", "label": "Weekly", "hint": "Monday mornings"},
+              {"value": "never", "label": "Never"}
+            ]'></kakao-radio-group>
+            <kakao-flow gap="sm">
+              <kakao-checkbox label="Email me when someone mentions me" name="notify" value="mentions" checked></kakao-checkbox>
+              <kakao-checkbox label="Email me about product news" name="notify" value="news" hint="About once a month"></kakao-checkbox>
+            </kakao-flow>
+            <div class="wizard-actions">
+              <kakao-button label="Back" variant="secondary" data-wizard-back></kakao-button>
+              <span class="wizard-forward">
+                <kakao-button type="submit" label="Continue"></kakao-button>
+              </span>
+            </div>
+          </kakao-flow>
+        </form>
+        </kakao-error-summary>
+      </kakao-card>
+
+      <!-- Step 4: optional, so it has a way past it. -->
+      <kakao-card data-step="invite" hidden>
+        <h2 slot="header" tabindex="-1">Invite your team</h2>
+        <kakao-error-summary live>
+        <form id="form-invite" novalidate>
+          <kakao-flow>
+            <p class="step-intro">Each person gets an email with a link. You can invite more people later from the workspace settings.</p>
+            <kakao-tag-input id="invitees" label="Email addresses" name="invite" max-tags="20" delimiters=", ;"
+              placeholder="name@example.com" hint="Press Enter, a comma or a space after each address. Up to 20."></kakao-tag-input>
+            <kakao-radio-group label="They join as" name="role" value="member" list-data='[
+              {"value": "member", "label": "Members", "hint": "Create and edit projects"},
+              {"value": "guest", "label": "Guests", "hint": "See and comment on projects shared with them"},
+              {"value": "admin", "label": "Admins", "hint": "Everything, including billing and members"}
+            ]'></kakao-radio-group>
+            <div class="wizard-actions">
+              <kakao-button label="Back" variant="secondary" data-wizard-back></kakao-button>
+              <span class="wizard-forward">
+                <kakao-button id="invite-skip" label="Skip for now" variant="ghost"></kakao-button>
+                <kakao-button type="submit" label="Continue"></kakao-button>
+              </span>
+            </div>
+          </kakao-flow>
+        </form>
+        </kakao-error-summary>
+      </kakao-card>
+
+      <!-- Step 5: every answer, with a way back to its step. -->
+      <kakao-card data-step="review" hidden>
+        <h2 slot="header" tabindex="-1">Review and create</h2>
+        <kakao-error-summary live>
+        <form id="form-review" novalidate>
+          <kakao-flow>
+            <section>
+              <kakao-flow gap="sm">
+                <kakao-section-header heading="Account" level="3">
+                  <kakao-button slot="actions" label="Edit" variant="ghost" size="sm" data-wizard-edit="account" aria-label="Edit account"></kakao-button>
+                </kakao-section-header>
+                <kakao-description-list id="review-account" dividers></kakao-description-list>
+              </kakao-flow>
+            </section>
+            <section>
+              <kakao-flow gap="sm">
+                <kakao-section-header heading="Workspace" level="3">
+                  <kakao-button slot="actions" label="Edit" variant="ghost" size="sm" data-wizard-edit="workspace" aria-label="Edit workspace"></kakao-button>
+                </kakao-section-header>
+                <kakao-description-list id="review-workspace" dividers></kakao-description-list>
+              </kakao-flow>
+            </section>
+            <section>
+              <kakao-flow gap="sm">
+                <kakao-section-header heading="Preferences" level="3">
+                  <kakao-button slot="actions" label="Edit" variant="ghost" size="sm" data-wizard-edit="preferences" aria-label="Edit preferences"></kakao-button>
+                </kakao-section-header>
+                <kakao-description-list id="review-preferences" dividers></kakao-description-list>
+              </kakao-flow>
+            </section>
+            <section>
+              <kakao-flow gap="sm">
+                <kakao-section-header id="review-invite-header" heading="Invitations" level="3">
+                  <kakao-button slot="actions" label="Edit" variant="ghost" size="sm" data-wizard-edit="invite" aria-label="Edit invitations"></kakao-button>
+                </kakao-section-header>
+                <kakao-description-list id="review-invite" dividers empty-text="Nobody yet" empty-label="Nobody yet"></kakao-description-list>
+              </kakao-flow>
+            </section>
+            <kakao-checkbox label="I accept the terms of service and the privacy policy" name="terms" value="yes" required></kakao-checkbox>
+            <div class="wizard-actions">
+              <kakao-button label="Back" variant="secondary" data-wizard-back></kakao-button>
+              <span class="wizard-forward">
+                <kakao-button id="create" type="submit" label="Create workspace"></kakao-button>
+              </span>
+            </div>
+          </kakao-flow>
+        </form>
+        </kakao-error-summary>
+      </kakao-card>
+
+      <!-- Finished -->
+      <kakao-card data-step="done" hidden>
+        <div class="wizard-done">
+          <kakao-flow>
+            <div><kakao-avatar id="done-avatar" size="xl" shape="square" name="Workspace"></kakao-avatar></div>
+            <h2 tabindex="-1" id="done-heading">Your workspace is ready</h2>
+            <p id="done-text">We sent a confirmation link to your email.</p>
+            <div class="wizard-actions">
+              <kakao-button id="open-workspace" label="Open the workspace"></kakao-button>
+              <kakao-button id="restart" label="Start again" variant="secondary"></kakao-button>
+            </div>
+          </kakao-flow>
+        </div>
+      </kakao-card>
+
+      <p class="fine-print">This page sends nothing: the answers stay in the browser, and the address "taken" shows what an answer from the server looks like.</p>
+    </kakao-flow>
+  </kakao-page>
+</main>
+<kakao-toast></kakao-toast>
+
+<script>
+  kakaoLoader.ready.then(() => {
+    const ORDER = ['account', 'workspace', 'preferences', 'invite', 'review'];
+    const stepper = document.getElementById('wizard-steps');
+    const panels = Object.fromEntries([...document.querySelectorAll('[data-step]')].map((el) => [el.dataset.step, el]));
+    const forms = Object.fromEntries(ORDER.map((name) => [name, document.getElementById(`form-${name}`)]));
+    const answers = {};
+    const baseTitle = document.title;
+
+    // Show one step, move focus to its heading so keyboard and screen reader
+    // users land at its start, and keep the tab title in step.
+    function show(name, { focus = true } = {}) {
+      for (const [key, panel] of Object.entries(panels)) panel.hidden = key !== name;
+      const index = ORDER.indexOf(name);
+      document.title = index >= 0 ? `Step ${index + 1} of ${ORDER.length}: ${stepper.steps[index].label} · ${baseTitle}` : baseTitle;
+      if (name === 'review') fillReview();
+      if (focus) {
+        const heading = panels[name].querySelector('h2');
+        heading.focus({ preventScroll: true });
+        // Scrolled past the stepper (a long step): bring it back, so the new step starts in view.
+        if (stepper.getBoundingClientRect().top < 0) stepper.scrollIntoView({ block: 'start' });
+      }
+    }
+
+    // Everything a step's form holds, by field name (checkboxes and tags as lists).
+    function collect(name) {
+      const data = {};
+      for (const [key, value] of new FormData(forms[name])) {
+        if (key in data) data[key] = [].concat(data[key], value);
+        else data[key] = value;
+      }
+      return data;
+    }
+
+    // The error summary checks the form first and cancels an invalid submit,
+    // so a submit that gets here is a valid step.
+    for (const name of ORDER) {
+      forms[name].addEventListener('submit', (event) => {
+        if (event.defaultPrevented) return;
+        event.preventDefault();
+        if (name === 'workspace' && !checkSlug()) return;
+        answers[name] = collect(name);
+        if (name === 'review') return create();
+        stepper.next();
+      });
+    }
+
+    // The stepper is the one source of the current step: Continue, Back, Edit
+    // and a click on a done step all move it, and its change event shows the panel.
+    stepper.addEventListener('stepper-change', (event) => show(ORDER[event.detail.index] || 'done'));
+    document.addEventListener('kakao-button-action', (event) => {
+      const button = event.target.closest('kakao-button');
+      if (!button) return;
+      if (button.hasAttribute('data-wizard-back')) stepper.previous();
+      if (button.dataset.wizardEdit) stepper.goTo(button.dataset.wizardEdit);
+    });
+
+    // Step 2: suggest an address from the name until the person types one.
+    const workspaceName = document.getElementById('workspace-name');
+    const slug = document.getElementById('workspace-slug');
+    let slugTouched = false;
+    const slugify = (s) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30);
+    function slugHint() {
+      slug.setAttribute('hint', `Lower-case letters, digits and dashes. Your address: https://${slug.value || '…'}.example.app`);
+    }
+    workspaceName.addEventListener('input', () => {
+      if (slugTouched) return;
+      slug.value = slugify(workspaceName.value);
+      slug.removeAttribute('error');
+      slugHint();
+    });
+    slug.addEventListener('input', () => {
+      slugTouched = slug.value !== '';
+      slug.removeAttribute('error');
+      slugHint();
+    });
+    // Stand-in for the server: "taken" is in use. A real page asks with fetch().
+    function checkSlug() {
+      if (slug.value !== 'taken') return true;
+      const message = 'This address is in use. Try another one.';
+      slug.setAttribute('error', message);
+      slug.closest('kakao-error-summary').show([{ field: slug, message }]);
+      return false;
+    }
+
+    // Step 4: only addresses become tags.
+    const invitees = document.getElementById('invitees');
+    const looksLikeEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+    invitees.addEventListener('tag-add', (event) => {
+      if (looksLikeEmail(event.detail.value)) {
+        invitees.removeAttribute('error');
+        return;
+      }
+      event.preventDefault();
+      invitees.setAttribute('error', `"${event.detail.value}" is not an email address.`);
+    });
+    invitees.addEventListener('input', () => { if (!invitees.text) invitees.removeAttribute('error'); });
+    document.getElementById('invite-skip').addEventListener('kakao-button-action', () => {
+      invitees.clear();
+      invitees.removeAttribute('error');
+      answers.invite = collect('invite');
+      stepper.next();
+    });
+
+    // Step 5: the answers, as people chose them (labels, not values).
+    const labelOf = (form, name) => {
+      const field = form.querySelector(`[name="${name}"]`);
+      if (!field) return null;
+      if (field.selectedOptions) return field.selectedOptions.map((o) => o.label).join(', ') || null;
+      if (typeof field.getData === 'function') {
+        const option = field.getData().find((o) => o.value === field.value);
+        return option ? option.label : null;
+      }
+      return field.value || null;
+    };
+    function fillReview() {
+      const a = answers;
+      const f = forms;
+      document.getElementById('review-account').setAttribute('list-data', JSON.stringify([
+        ['Name', a.account?.name || null],
+        ['Email', a.account?.email || null],
+        ['Password', a.account?.password ? '•'.repeat(10) : null],
+      ]));
+      document.getElementById('review-workspace').setAttribute('list-data', JSON.stringify([
+        ['Name', a.workspace?.workspace || null],
+        ['Address', a.workspace?.slug ? `https://${a.workspace.slug}.example.app` : null],
+        ['Team size', labelOf(f.workspace, 'size')],
+        ['Used for', labelOf(f.workspace, 'use')],
+      ]));
+      const notify = [...f.preferences.querySelectorAll('kakao-checkbox[name="notify"]')]
+        .filter((c) => c.checked).map((c) => c.getAttribute('label'));
+      document.getElementById('review-preferences').setAttribute('list-data', JSON.stringify([
+        ['Language', labelOf(f.preferences, 'language')],
+        ['Time zone', labelOf(f.preferences, 'timezone')],
+        ['Summary email', labelOf(f.preferences, 'digest')],
+        ['Other email', notify],
+      ]));
+      const people = invitees.values;
+      document.getElementById('review-invite-header').setAttribute('count', people.length);
+      document.getElementById('review-invite').setAttribute('list-data', JSON.stringify([
+        ['People', people],
+        ['They join as', people.length ? labelOf(f.invite, 'role') : null],
+      ]));
+    }
+
+    // Creating takes a moment: the button shows it, then the finished screen.
+    const createButton = document.getElementById('create');
+    function create() {
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      createButton.run((report) => (async () => {
+        for (let i = 1; i <= 4; i += 1) { await wait(300); report(i / 4); }
+      })()).then(() => {
+        const name = answers.workspace.workspace;
+        const count = invitees.values.length;
+        document.getElementById('done-avatar').setAttribute('name', name);
+        document.getElementById('done-heading').textContent = `${name} is ready`;
+        document.getElementById('done-text').textContent = count
+          ? `We sent a confirmation link to ${answers.account.email} and invited ${count} ${count === 1 ? 'person' : 'people'}.`
+          : `We sent a confirmation link to ${answers.account.email}.`;
+        stepper.removeAttribute('clickable'); // finished: no way back into the forms
+        stepper.next(); // past the last step: the flow is finished
+        KakaoToast.show({ tone: 'success', message: 'Workspace created.' });
+      }, () => {});
+    }
+
+    document.getElementById('open-workspace').addEventListener('kakao-button-action', () => {
+      KakaoToast.show({ message: 'This example ends here.' });
+    });
+
+    // Start again: every form back to its first values, step 1.
+    document.getElementById('restart').addEventListener('kakao-button-action', () => {
+      for (const name of ORDER) forms[name].reset();
+      for (const key of Object.keys(answers)) delete answers[key];
+      slugTouched = false;
+      slugHint();
+      stepper.setAttribute('clickable', '');
+      stepper.goTo(0);
+    });
+
+    show('account', { focus: false });
+  });
+</script>
+</body>
+</html>

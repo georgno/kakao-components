@@ -41,6 +41,11 @@
       label: 'Issue triage',
       text: 'Selectable table, bulk action bar, filter chips, detail sheet with speech-bubble comments, dialogs and a command palette.',
     },
+    {
+      href: 'onboarding.html',
+      label: 'Onboarding wizard',
+      text: 'Five steps with a stepper, one validated form per step, invitations as tags, a review of every answer and a finished screen.',
+    },
   ];
   const MENU_MAX = 5;
   const ALL = { href: 'examples.html', label: 'All examples' };
