@@ -1298,8 +1298,8 @@
           "customElement": true,
           "name": "KakaoAudioPlayer",
           "tagName": "kakao-audio-player",
-          "summary": "Playing one audio clip.",
-          "description": "A compact player for one audio file: play/pause, elapsed time, seek bar and total time in one row that shrinks with its container (it never needs more width than it gets, unlike the native <audio controls>). Starting one player pauses the others on the page. Vanilla JS, Shadow DOM, no deps.",
+          "summary": "Playing audio: one clip, or several chained into a playlist; chapters, markers and a heatmap on the seek bar.",
+          "description": "A compact audio player: play/pause, elapsed time, seek bar and total time in one row that shrinks with its container (it never needs more width than it gets, unlike the native <audio controls>). On a tiny width it folds into a small widget: the play button with a progress ring and the time. With room to spare the bar shows chapters, markers and a heatmap. Players can start one another (a playlist); starting one pauses the others on the page. Vanilla JS, Shadow DOM, no deps.",
           "attributes": [
             {
               "name": "src",
@@ -1326,6 +1326,34 @@
               "description": "Disables the button and the seek bar."
             },
             {
+              "name": "layout",
+              "description": "auto (default) · full · compact: auto picks by the player's own width (full row, then without the total time, then the compact widget); full never folds into the widget; compact always shows the widget.",
+              "type": {
+                "text": "'auto' | 'full' | 'compact'"
+              },
+              "default": "'auto'"
+            },
+            {
+              "name": "chapters",
+              "description": "The clip's chapters: a JSON array of { start, title } (start in seconds or \"m:ss\"; startTime is read too), a Podcasting 2.0 chapters object ({ chapters: [{ startTime, title }] }), or the URL of such a JSON or of a WebVTT chapters file. A <track kind=\"chapters\" src=\"…vtt\"> child works as well. The bar is split at each chapter; the current one is shown under the row when there is room and read out with the position."
+            },
+            {
+              "name": "markers",
+              "description": "Points to mark on the bar: a JSON array of { time, label } (time in seconds or \"m:ss\"), or its URL."
+            },
+            {
+              "name": "heatmap",
+              "description": "How much each part is played (or how loud it is), drawn as a soft area above the bar when there is room: a JSON array of numbers spread evenly over the clip (any scale, the largest is the top), an audiowaveform / peaks.js object ({ data: […], channels }), or its URL."
+            },
+            {
+              "name": "playlist",
+              "description": "A name: players with the same name form a playlist in page order, and when one ends the next one starts."
+            },
+            {
+              "name": "next",
+              "description": "The id of the player to start when this one ends (wins over the playlist order)."
+            },
+            {
               "name": "force",
               "description": "Style-checker only: marks a deliberate exception (no effect in the browser)."
             }
@@ -1345,6 +1373,36 @@
               "kind": "field",
               "name": "duration",
               "description": "The length in seconds, NaN until known (read-only)."
+            },
+            {
+              "kind": "field",
+              "name": "chapters",
+              "description": "The chapters as [{ start, end, title }] (read and write; writing takes the same forms as the attribute, as data)."
+            },
+            {
+              "kind": "field",
+              "name": "markers",
+              "description": "The markers as [{ time, label }] (read and write)."
+            },
+            {
+              "kind": "field",
+              "name": "heatmap",
+              "description": "The heatmap as numbers from 0 to 1 (read and write)."
+            },
+            {
+              "kind": "field",
+              "name": "currentChapter",
+              "description": "{ index, start, end, title } of the position, or null."
+            },
+            {
+              "kind": "field",
+              "name": "nextPlayer",
+              "description": "The player that starts when this one ends, or null."
+            },
+            {
+              "kind": "field",
+              "name": "previousPlayer",
+              "description": "The one before it in the playlist, or null."
             },
             {
               "kind": "method",
@@ -1370,6 +1428,26 @@
                   "name": "s"
                 }
               ]
+            },
+            {
+              "kind": "method",
+              "name": "nextChapter",
+              "description": "Move to the next chapter's start."
+            },
+            {
+              "kind": "method",
+              "name": "previousChapter",
+              "description": "Move to the current chapter's start, or the one before when within its first 3 seconds."
+            },
+            {
+              "kind": "method",
+              "name": "playNext",
+              "description": "Pause and start the next player (see nextPlayer)."
+            },
+            {
+              "kind": "method",
+              "name": "playPrevious",
+              "description": "Pause and start the previous one in the playlist."
             }
           ],
           "events": [
@@ -1389,9 +1467,9 @@
             },
             {
               "name": "audio-ended",
-              "description": "{ }   the clip reached its end (not with loop)",
+              "description": "{ next }   the clip reached its end (not with loop). Cancelable: preventDefault() keeps the next player (next) from starting.",
               "type": {
-                "text": "CustomEvent<{ }>"
+                "text": "CustomEvent<{ next }>"
               }
             },
             {
@@ -1399,6 +1477,13 @@
               "description": "{ time, previous }   the user or seek() moved the position",
               "type": {
                 "text": "CustomEvent<{ time, previous }>"
+              }
+            },
+            {
+              "name": "audio-chapter",
+              "description": "{ index, start, end, title }   the position entered another chapter",
+              "type": {
+                "text": "CustomEvent<{ index, start, end, title }>"
               }
             },
             {
@@ -1481,6 +1566,50 @@
             {
               "name": "--kakao-audio-player-error-color",
               "default": "var(--kakao-color-danger, #c62828)"
+            },
+            {
+              "name": "--kakao-audio-player-ring-width",
+              "default": "3px"
+            },
+            {
+              "name": "--kakao-audio-player-chapter-gap",
+              "default": "3px"
+            },
+            {
+              "name": "--kakao-audio-player-marker-size",
+              "default": "6px"
+            },
+            {
+              "name": "--kakao-audio-player-marker-color",
+              "default": "var(--kakao-color-primary, #4f46e5)"
+            },
+            {
+              "name": "--kakao-audio-player-heat-height",
+              "default": "14px"
+            },
+            {
+              "name": "--kakao-audio-player-heat-bg",
+              "default": "var(--kakao-color-subtle-strong, #e0e0e0)"
+            },
+            {
+              "name": "--kakao-audio-player-heat-played-bg",
+              "default": "color-mix(in srgb, var(--_accent) 30%, transparent)"
+            },
+            {
+              "name": "--kakao-audio-player-rich-min-width",
+              "default": "320px"
+            },
+            {
+              "name": "--kakao-audio-player-caption-font-size",
+              "default": "12px"
+            },
+            {
+              "name": "--kakao-audio-player-preview-bg",
+              "default": "var(--kakao-color-ink, #111)"
+            },
+            {
+              "name": "--kakao-audio-player-preview-color",
+              "default": "var(--kakao-color-on-ink, #fff)"
             }
           ],
           "kakao": {
@@ -1492,7 +1621,7 @@
             "lightDom": false,
             "requires": [],
             "enhancedBy": [],
-            "notFor": "Video or playlists."
+            "notFor": "Video: <video>; background sound effects: the Audio API."
           }
         }
       ],

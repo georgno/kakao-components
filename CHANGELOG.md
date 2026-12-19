@@ -15,12 +15,18 @@ upgrade is safe; the entries below them give the detail.
 **Upgrade:** none.
 
 ### Added
-- `<kakao-audio-player>`: a compact player for one audio file (play/pause, elapsed time, seek
-  bar, total time) that shrinks with its container instead of the browser's fixed-width
-  `<audio controls>`; when the row gets too short, the total time steps aside. `preload="none"` by default,
-  starting one player pauses the others, keyboard seeking (arrows ±5 s, Page Up/Down ±10 %),
-  an error state, a 44px button on touch screens, and the usual settings block, first frame,
-  demo and construction page.
+- `<kakao-audio-player>`: a compact audio player (play/pause, elapsed time, seek bar, total time)
+  that shrinks with its container instead of the browser's fixed-width `<audio controls>`. As it
+  narrows the total time steps aside, then it folds into a small widget: the play button in a
+  progress ring and the time (arrow keys on the button seek); `layout="compact"` asks for it at
+  any width. With room to spare the bar shows `chapters` (JSON `{ start, title }`, a Podcasting 2.0
+  chapters file, WebVTT, or a `<track kind="chapters">`; split bar, caption, Page Up/Down jumps,
+  `audio-chapter`), `markers` (dots, labelled in the hover preview) and a `heatmap` (numbers spread
+  over the clip, or audiowaveform peaks). Players with the same `playlist` name, or a `next` id,
+  start one another; `audio-ended` is cancelable and `playNext()` / `playPrevious()` skip.
+  `preload="none"` by default, starting one player pauses the others, keyboard seeking, an error
+  state, a 44px button on touch screens, and the usual settings block, first frame, demo and
+  construction page.
 - `<kakao-alert>`: `--kakao-alert-sheen` (an image over the tinted fill, such as a gradient) and
   `--kakao-alert-shadow`; both are off by default.
 - `<kakao-card>`: `--kakao-card-corner-fit: 1` rounds a corner that holds a filled button (header,

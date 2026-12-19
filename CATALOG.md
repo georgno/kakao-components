@@ -61,7 +61,7 @@ Each component line names what to use instead; these look-alikes need more:
 - `kakao-animated-number`: A number that rolls its digits when it changes: counters, totals. Not for numbers that never change: plain text.
 - `kakao-aside-menu`: Site navigation in a panel from a hamburger button. Not for content beside the page: kakao-aside-sheet; actions: kakao-menu. (light DOM; after kakao-button)
 - `kakao-aside-sheet`: A panel from a screen edge: details, filters or a form. Not for a short confirmation: kakao-dialog; site navigation: kakao-aside-menu.
-- `kakao-audio-player`: Playing one audio clip. Not for video or playlists.
+- `kakao-audio-player`: Playing audio: one clip, or several chained into a playlist; chapters, markers and a heatmap on the seek bar. Not for video: `<video>`; background sound effects: the Audio API.
 - `kakao-avatar` + `kakao-avatar-group`: A person, team or bot as a picture or initials; kakao-avatar-group for several. Not for logos and pictures: kakao-image.
 - `kakao-badge`: A short read-only status label: "New", "Missing", "Draft". Not for clickable, removable or filter labels: kakao-chip.
 - `kakao-breadcrumb`: Where the page sits in a hierarchy, as a trail of links. Not for the steps of a flow: kakao-stepper.

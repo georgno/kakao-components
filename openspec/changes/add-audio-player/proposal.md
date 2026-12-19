@@ -14,9 +14,12 @@ Pages that use the library play short audio clips (a project's findings page lis
   - Loading and error state: while the file can't be played the button shows that, the seek bar is disabled and an error is announced.
   - Touch screens: the button grows to the touch size (44px), the seek bar's thumb gets bigger.
   - Methods `play()`, `pause()`, `toggle()`, `seek(seconds)`; properties `currentTime`, `duration`, `paused`; events `audio-play`, `audio-pause`, `audio-ended`, `audio-seek` `{ time, previous }`, `audio-error`.
+  - Tiny widths: below the button + one time + the shortest seek bar the player folds into a compact widget (the button in a progress ring, plus the time; arrow keys on the button seek); `layout`: `auto` (default) · `full` · `compact`.
+  - Wide players: `chapters` (JSON `{ start, title }`, Podcasting 2.0 chapters, WebVTT, by URL or a `<track kind="chapters">`) split the bar, show a caption and are read out; `markers` `{ time, label }` are dots; `heatmap` (numbers spread over the clip, or audiowaveform peaks) is a soft area above the bar. A hover preview shows the time, chapter or marker under the pointer. Page Up/Down jumps chapters; `nextChapter()`, `previousChapter()`, `currentChapter`, `audio-chapter`.
+  - Players start one another: same `playlist` name (page order) or `next="id"`; `audio-ended` `{ next }` is cancelable; `playNext()`, `playPrevious()`, `nextPlayer`, `previousPlayer`.
 - Settings block, `construction.html`, `demo.html`, first frame, and the usual registrations: components list, styleguide component audit, CATALOG (generated line), style-checker values for `preload`, CHANGELOG (Unreleased, Added; `**Upgrade:** none.`).
 
-Out of scope: a volume slider (devices have their own volume; a mute button may come later), playlists, waveform display, playback speed, video.
+Out of scope: a volume slider (devices have their own volume; a mute button may come later), playback speed, video, a built-in playlist list view (the page lays players out; they chain by attribute).
 
 ## Capabilities
 

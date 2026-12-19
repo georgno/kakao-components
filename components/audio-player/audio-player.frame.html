@@ -22,6 +22,17 @@
       --_gap: var(--kakao-audio-player-gap, 10px);
       --_disabled-opacity: var(--kakao-audio-player-disabled-opacity, 0.45);
       --_error-color: var(--kakao-audio-player-error-color, var(--kakao-color-danger, #c62828));
+      --_ring-width: var(--kakao-audio-player-ring-width, 3px);
+      --_chapter-gap: var(--kakao-audio-player-chapter-gap, 3px);
+      --_marker-size: var(--kakao-audio-player-marker-size, 6px);
+      --_marker-color: var(--kakao-audio-player-marker-color, var(--kakao-color-primary, #4f46e5));
+      --_heat-height: var(--kakao-audio-player-heat-height, 14px);
+      --_heat-bg: var(--kakao-audio-player-heat-bg, var(--kakao-color-subtle-strong, #e0e0e0));
+      --_heat-played-bg: var(--kakao-audio-player-heat-played-bg, color-mix(in srgb, var(--_accent) 30%, transparent));
+      --_rich-min-width: var(--kakao-audio-player-rich-min-width, 320px);
+      --_caption-font-size: var(--kakao-audio-player-caption-font-size, 12px);
+      --_preview-bg: var(--kakao-audio-player-preview-bg, var(--kakao-color-ink, #111));
+      --_preview-color: var(--kakao-audio-player-preview-color, var(--kakao-color-on-ink, #fff));
       /* @kakao-settings:end */
       display: block;
       min-width: 0;
@@ -39,8 +50,25 @@
       min-width: 0;
     }
 
-    /* ── Play / pause ── */
+    /* ── Play / pause, inside the knob that draws the compact widget's ring ── */
+    .knob {
+      position: relative;
+      flex: 0 0 auto;
+      display: inline-flex;
+      border-radius: var(--kakao-radius-pill, 999px);
+    }
+    .ring {
+      display: none;
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: conic-gradient(var(--_accent) calc(var(--_pos, 0) * 1turn), var(--_track-bg) 0);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--_ring-width)), #000 calc(100% - var(--_ring-width)));
+      mask: radial-gradient(farthest-side, transparent calc(100% - var(--_ring-width)), #000 calc(100% - var(--_ring-width)));
+      pointer-events: none;
+    }
     .play {
+      position: relative;
       flex: 0 0 auto;
       display: inline-flex;
       align-items: center;
@@ -78,7 +106,16 @@
       white-space: nowrap;
       color: var(--_time-color);
     }
-    :host([data-narrow]) .total { display: none; }
+    :host([data-layout="narrow"]) .total,
+    :host([data-layout="compact"]) .total { display: none; }
+
+    /* ── Compact widget: the button in a progress ring, then the time ── */
+    :host([data-layout="compact"]) .seek { display: none; }
+    :host([data-layout="compact"]) .knob { padding: calc(var(--_ring-width) + 2px); }
+    :host([data-layout="compact"]) .ring { display: block; }
+    :host([data-layout="compact"]) .root { display: inline-flex; max-width: 100%; }
+    :host([data-bare]) .elapsed { display: none; }
+    :host([data-layout="compact"]) .play:focus-visible { outline-offset: calc(var(--_ring-width) + 4px); }
 
     /* ── Seek bar: a native range over a drawn track ── */
     .seek {
@@ -98,12 +135,47 @@
       background: var(--_track-bg);
       overflow: hidden;
       pointer-events: none;
+      /* chapters: gaps cut by a mask the script writes (--_chapters) */
+      -webkit-mask: var(--_chapters, none);
+      mask: var(--_chapters, none);
     }
     .fill {
       height: 100%;
       width: calc(var(--_pos, 0) * 100%);
       background: var(--_accent);
     }
+
+    /* Markers: dots on the track. */
+    .marks { position: absolute; inset: 0; pointer-events: none; }
+    .mark {
+      position: absolute;
+      top: 50%;
+      width: var(--_marker-size);
+      height: var(--_marker-size);
+      margin: calc(var(--_marker-size) / -2) 0 0 calc(var(--_marker-size) / -2);
+      border-radius: 50%;
+      background: var(--_marker-color);
+      box-shadow: 0 0 0 1.5px var(--kakao-color-surface, #fff);
+    }
+    :host(:dir(rtl)) .mark { margin: calc(var(--_marker-size) / -2) calc(var(--_marker-size) / -2) 0 0; }
+
+    /* Heatmap: a soft area above the track, the played part tinted. */
+    .heat {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(50% + var(--_track-height) / 2);
+      height: var(--_heat-height);
+      pointer-events: none;
+    }
+    .heat svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .heat .base { fill: var(--_heat-bg); }
+    .heat .played { fill: var(--_heat-played-bg); }
+    .heat-played { clip-path: inset(0 calc((1 - var(--_pos, 0)) * 100%) 0 0); }
+    :host(:dir(rtl)) .heat svg { transform: scaleX(-1); }
+    :host([data-rich][data-heat]) .heat { display: block; }
+
     .range {
       position: relative;
       width: 100%;
@@ -144,6 +216,40 @@
     :host([data-state="error"]) .range::-webkit-slider-thumb { visibility: hidden; }
     :host([data-state="error"]) .range::-moz-range-thumb { visibility: hidden; }
 
+    /* Hover preview: the time (and chapter or marker) under the pointer. */
+    .preview {
+      position: absolute;
+      bottom: calc(100% + 4px);
+      left: 0;
+      transform: translateX(-50%);
+      padding: 4px 8px;
+      border-radius: var(--kakao-radius-sm, 6px);
+      background: var(--_preview-bg);
+      color: var(--_preview-color);
+      font-size: var(--_caption-font-size);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.3;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .preview[hidden] { display: none; }
+    :host([data-rich][data-heat]) .preview { bottom: calc(50% + var(--_track-height) / 2 + var(--_heat-height) + 4px); }
+
+    /* The chapter caption under the row (wide players with chapters). */
+    .caption {
+      display: none;
+      margin-top: 2px;
+      padding-inline-start: calc(var(--_button-size) + 2 * var(--_gap) + var(--_elapsed-width, 0px));
+      font-size: var(--_caption-font-size);
+      line-height: 1.3;
+      color: var(--_time-color);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    :host([data-rich][data-chapters]) .caption { display: block; }
+
     @media (pointer: coarse) {
       .play { width: var(--_touch-button-size); height: var(--_touch-button-size); }
       .seek { height: max(var(--_touch-thumb-size), 44px); }
@@ -153,6 +259,7 @@
         margin-top: calc((max(var(--_touch-thumb-size), 44px) - var(--_touch-thumb-size)) / 2);
       }
       .range::-moz-range-thumb { width: var(--_touch-thumb-size); height: var(--_touch-thumb-size); }
+      .caption { padding-inline-start: calc(var(--_touch-button-size) + 2 * var(--_gap) + var(--_elapsed-width, 0px)); }
     }
 
     .sr {
@@ -165,16 +272,27 @@
     }
   </style>
   <div class="root" part="root">
-    <button class="play" part="button" type="button" aria-label="Play">
-      <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>
-      <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4" width="5" height="16" rx="1.2"/><rect x="14" y="4" width="5" height="16" rx="1.2"/></svg>
-      <svg class="i-error" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="10.5" y="5" width="3" height="10" rx="1.5"/><circle cx="12" cy="18.5" r="1.8"/></svg>
-    </button>
+    <span class="knob">
+      <span class="ring" aria-hidden="true"></span>
+      <button class="play" part="button" type="button" aria-label="Play">
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>
+        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4" width="5" height="16" rx="1.2"/><rect x="14" y="4" width="5" height="16" rx="1.2"/></svg>
+        <svg class="i-error" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="10.5" y="5" width="3" height="10" rx="1.5"/><circle cx="12" cy="18.5" r="1.8"/></svg>
+      </button>
+    </span>
     <span class="time elapsed" part="time" aria-hidden="true">0:00</span>
     <div class="seek" part="seek">
+      <div class="heat" aria-hidden="true">
+        <svg class="heat-base" viewBox="0 0 100 1" preserveAspectRatio="none" focusable="false"><path class="base" d=""/></svg>
+        <svg class="heat-played" viewBox="0 0 100 1" preserveAspectRatio="none" focusable="false"><path class="played" d=""/></svg>
+      </div>
       <div class="track"><div class="fill"></div></div>
+      <div class="marks" aria-hidden="true"></div>
       <input class="range" type="range" min="0" max="1" step="any" value="0" aria-label="Position" aria-valuetext="0:00">
+      <span class="preview" aria-hidden="true" hidden></span>
     </div>
     <span class="time total" part="time" aria-hidden="true">-:--</span>
   </div>
+  <div class="caption" part="caption" aria-hidden="true"></div>
+  <span class="sr compact-time"></span>
   <span class="sr" role="status" aria-live="polite"></span></template>

@@ -16,3 +16,10 @@
 - [x] 3.1 `node tools/style-check.js` 0 errors, `node --test` passes, `node tools/check-themes.js` passes.
 - [x] 3.2 `node tools/visual-check.js components/audio-player/demo.html`: light, dark, 390px phone, no sideways scroll, focus rings, reduced motion; open the screenshots.
 - [x] 3.3 Designer review (ux-ui-designer brief, run through a general agent): disabled opacity set to the proposed 0.45; ink seek fill kept (styleguide: slider fill follows ink, a later decision).
+
+## 4. Compact widget, chapters, markers, heatmap, playlist
+
+- [x] 4.1 Layout steps by width (full → narrow → compact → bare) and `layout`; progress ring; keyboard seeking on the compact button.
+- [x] 4.2 `chapters` (JSON, Podcasting 2.0, WebVTT, URL, `<track>`), `markers`, `heatmap` (array, audiowaveform); split bar, caption, hover preview, chapter keys and `audio-chapter`.
+- [x] 4.3 `playlist` / `next`, cancelable `audio-ended`, `playNext()` / `playPrevious()`.
+- [x] 4.4 Demo cards (tiny, chapters, WebVTT, heatmap, playlist), a 48 s `episode.mp3` and its `.vtt`; construction page properties; `VALUES` for `layout`; CHANGELOG.

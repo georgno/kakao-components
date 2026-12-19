@@ -33,7 +33,7 @@
       <a class="back" href="construction.html">Construction page →</a>
     </div>
     <h1>Audio player</h1>
-    <p><code>&lt;kakao-audio-player&gt;</code> - a compact player for one clip: play/pause, elapsed time, seek bar and total time in one row that shrinks with its container. Starting one player pauses the others.</p>
+    <p><code>&lt;kakao-audio-player&gt;</code> - a compact audio player: play/pause, elapsed time, seek bar and total time in one row that shrinks with its container, and folds into a small widget when it gets tiny. With room to spare the bar shows chapters, markers and a heatmap. Players can start one another as a playlist; starting one pauses the others.</p>
   </header>
 
   <h2>Variants</h2>
@@ -69,6 +69,16 @@
       </div>
     </kakao-card>
     <kakao-card>
+      <h3 slot="header">Tiny · the compact widget</h3>
+      <p>When even the button, one time and the shortest seek bar don't fit, the player becomes the play button in a progress ring, plus the time. With the button focused, the arrow keys seek. <code>layout="compact"</code> asks for the widget at any width.</p>
+      <div class="row" data-demo-wrap>
+        <div data-demo-wrap style="width: 110px">
+          <kakao-audio-player src="sample.mp3" label="Sample chord, tiny" preload="metadata"></kakao-audio-player>
+        </div>
+        <kakao-audio-player src="sample.mp3" label="Sample chord, compact" preload="metadata" layout="compact"></kakao-audio-player>
+      </div>
+    </kakao-card>
+    <kakao-card>
       <h3 slot="header">Loop</h3>
       <kakao-audio-player src="sample.mp3" label="Sample chord, looping" loop></kakao-audio-player>
     </kakao-card>
@@ -99,13 +109,71 @@
       </template>
     </kakao-card>
   </div>
+
+  <h2>Chapters, markers and a heatmap</h2>
+  <p>They need a wide player: the chapters split the bar and their titles show under it, markers are dots, the heatmap is a soft area above the bar. Hover the bar for the time, chapter or marker under the pointer. Chapters come as JSON (<code>{ start, title }</code>, or a Podcasting 2.0 chapters file) or WebVTT, inline or by URL, or from a <code>&lt;track kind="chapters"&gt;</code>; the heatmap is an array of numbers spread over the clip, or audiowaveform peaks. Page Up / Down on the bar jumps between chapters.</p>
+  <div class="grid">
+    <kakao-card>
+      <h3 slot="header">Chapters and markers · <code>chapters</code> <code>markers</code></h3>
+      <kakao-audio-player src="episode.mp3" label="Demo episode" preload="metadata"
+        chapters='[{ "start": 0, "title": "Intro" }, { "start": 12, "title": "Theme" }, { "start": "0:24", "title": "Bridge" }, { "start": "0:36", "title": "Outro" }]'
+        markers='[{ "time": 18, "label": "Key change" }, { "time": 40, "label": "Last chord" }]'></kakao-audio-player>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">Chapters from WebVTT · <code>&lt;track kind="chapters"&gt;</code></h3>
+      <kakao-audio-player src="episode.mp3" label="Demo episode, WebVTT chapters" preload="metadata">
+        <track kind="chapters" src="episode.chapters.vtt">
+      </kakao-audio-player>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">Most played · <code>heatmap</code></h3>
+      <p>Made-up listening data: how often each part was played, as 24 numbers.</p>
+      <kakao-audio-player src="episode.mp3" label="Demo episode, heatmap" preload="metadata"
+        chapters='[{ "start": 0, "title": "Intro" }, { "start": 12, "title": "Theme" }, { "start": 24, "title": "Bridge" }, { "start": 36, "title": "Outro" }]'
+        heatmap="[12, 10, 9, 8, 8, 9, 30, 44, 52, 48, 40, 33, 20, 18, 17, 17, 16, 15, 14, 14, 13, 11, 9, 6]"></kakao-audio-player>
+    </kakao-card>
+  </div>
+
+  <h2>Playlist</h2>
+  <p>Players with the same <code>playlist</code> name play one after the other in page order; <code>next="id"</code> names the next one directly. <code>audio-ended</code> can be cancelled to stop the chain, and <code>playNext()</code> / <code>playPrevious()</code> skip from a script. The one playing has <code>data-state="playing"</code> for the page's own styling.</p>
+  <div class="grid">
+    <kakao-card>
+      <h3 slot="header">Three clips · <code>playlist="takes"</code></h3>
+      <ol class="demo-playlist" data-demo-wrap>
+        <li><span>Take 1</span><kakao-audio-player src="sample.mp3" label="Take 1" playlist="takes"></kakao-audio-player></li>
+        <li><span>Take 2</span><kakao-audio-player src="sample.mp3" label="Take 2" playlist="takes"></kakao-audio-player></li>
+        <li><span>Take 3</span><kakao-audio-player src="sample.mp3" label="Take 3" playlist="takes"></kakao-audio-player></li>
+      </ol>
+      <div class="toolbar" data-demo-only>
+        <kakao-button id="btn-prev" label="Previous" variant="secondary" size="sm"></kakao-button>
+        <kakao-button id="btn-next" label="Next" variant="secondary" size="sm"></kakao-button>
+      </div>
+      <template data-code>
+        <script>
+          // Skip from your own controls: the player that is playing knows its neighbours.
+          const playing = document.querySelector('kakao-audio-player[playlist="takes"][data-state="playing"]');
+          playing?.playNext();
+        </script>
+      </template>
+    </kakao-card>
+  </div>
 </main>
+<style>
+  .demo-playlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .demo-playlist li { display: grid; grid-template-columns: 4.5rem 1fr; align-items: center; gap: 12px; padding: 6px 10px; border-radius: var(--kakao-radius-md, 10px); }
+  .demo-playlist li:has(kakao-audio-player[data-state="playing"]) { background: var(--kakao-color-subtle, #f0f0f1); }
+  .demo-playlist span { font-size: 14px; color: var(--kakao-color-text, #18181b); }
+</style>
 <script>
   window.addEventListener('DOMContentLoaded', () => {
     const p = document.getElementById('scripted');
     const log = document.getElementById('log');
     document.getElementById('btn-toggle').addEventListener('kakao-button-action', () => p.toggle());
     document.getElementById('btn-seek').addEventListener('kakao-button-action', () => p.seek(4));
+    const current = () => document.querySelector('kakao-audio-player[playlist="takes"][data-state="playing"]')
+      || document.querySelector('kakao-audio-player[playlist="takes"]');
+    document.getElementById('btn-next').addEventListener('kakao-button-action', () => current().playNext());
+    document.getElementById('btn-prev').addEventListener('kakao-button-action', () => current().playPrevious());
     for (const t of ['audio-play', 'audio-pause', 'audio-ended', 'audio-seek', 'audio-error'])
       p.addEventListener(t, (e) => { log.textContent = `${t} ${JSON.stringify(e.detail)}`; });
   });

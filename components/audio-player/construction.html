@@ -28,6 +28,14 @@
       <kakao-audio-player src="sample.mp3" label="Sample chord" preload="metadata"></kakao-audio-player>
     </figure>
     <figure>
+      <figcaption>Chapters, markers, heatmap</figcaption>
+      <kakao-audio-player src="episode.mp3" label="Demo episode" preload="metadata" chapters='[{ "start": 0, "title": "Intro" }, { "start": 12, "title": "Theme" }, { "start": 24, "title": "Bridge" }, { "start": 36, "title": "Outro" }]' markers='[{ "time": 18, "label": "Key change" }]' heatmap="[12, 10, 9, 8, 8, 9, 30, 44, 52, 48, 40, 33, 20, 18, 17, 17, 16, 15, 14, 14, 13, 11, 9, 6]"></kakao-audio-player>
+    </figure>
+    <figure>
+      <figcaption>Compact widget</figcaption>
+      <kakao-audio-player src="sample.mp3" label="Sample chord, compact" preload="metadata" layout="compact"></kakao-audio-player>
+    </figure>
+    <figure>
       <figcaption>Narrow (200px)</figcaption>
       <div style="max-width: 200px"><kakao-audio-player src="sample.mp3" label="Sample chord, narrow" preload="metadata"></kakao-audio-player></div>
     </figure>
@@ -47,6 +55,11 @@
     { "property": "--kakao-audio-player-thumb-bg", "label": "Thumb", "group": "Colour", "type": "color" },
     { "property": "--kakao-audio-player-time-color", "label": "Times", "group": "Colour", "type": "color" },
     { "property": "--kakao-audio-player-error-color", "label": "Error", "group": "Colour", "type": "color" },
+    { "property": "--kakao-audio-player-marker-color", "label": "Markers", "group": "Colour", "type": "color" },
+    { "property": "--kakao-audio-player-heat-bg", "label": "Heatmap", "group": "Colour", "type": "color" },
+    { "property": "--kakao-audio-player-heat-played-bg", "label": "Heatmap, played", "group": "Colour", "type": "color" },
+    { "property": "--kakao-audio-player-preview-bg", "label": "Hover preview", "group": "Colour", "type": "color" },
+    { "property": "--kakao-audio-player-preview-color", "label": "Hover preview text", "group": "Colour", "type": "color" },
 
     { "property": "--kakao-audio-player-button-size", "label": "Button", "group": "Size & spacing", "type": "length" },
     { "property": "--kakao-audio-player-touch-button-size", "label": "Button on touch screens", "group": "Size & spacing", "type": "length" },
@@ -55,9 +68,15 @@
     { "property": "--kakao-audio-player-touch-thumb-size", "label": "Thumb on touch screens", "group": "Size & spacing", "type": "length" },
     { "property": "--kakao-audio-player-seek-min-width", "label": "Shortest seek bar", "group": "Size & spacing", "type": "length", "hint": "the player's narrowest width is this plus the button and one time" },
     { "property": "--kakao-audio-player-gap", "label": "Gap", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-audio-player-ring-width", "label": "Compact ring", "group": "Size & spacing", "type": "length", "hint": "the progress ring of the compact widget" },
+    { "property": "--kakao-audio-player-chapter-gap", "label": "Chapter gap", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-audio-player-marker-size", "label": "Marker", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-audio-player-heat-height", "label": "Heatmap height", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-audio-player-rich-min-width", "label": "Heatmap and caption from", "group": "Size & spacing", "type": "length", "hint": "the player's width from which the heatmap and chapter caption show" },
 
     { "property": "--kakao-audio-player-font-family", "label": "Font family", "group": "Typography", "type": "font-family" },
     { "property": "--kakao-audio-player-time-font-size", "label": "Times", "group": "Typography", "type": "length" },
+    { "property": "--kakao-audio-player-caption-font-size", "label": "Caption and preview", "group": "Typography", "type": "length" },
 
     { "property": "--kakao-audio-player-disabled-opacity", "label": "Disabled opacity", "group": "Effects", "type": "number", "min": 0, "max": 1 }
   ]

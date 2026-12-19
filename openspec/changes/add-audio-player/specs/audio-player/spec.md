@@ -8,8 +8,29 @@ The component SHALL render one row: a play/pause button, the elapsed time, a see
 - **THEN** the page does not scroll sideways and the player fits its cell
 
 #### Scenario: Very narrow
-- **WHEN** the player is 150px wide
+- **WHEN** the player is 160px wide
 - **THEN** it shows the button, the elapsed time and the seek bar, but not the total time
+
+### Requirement: Compact widget
+With `layout="auto"` (default), when the player is narrower than the button, one time, the shortest seek bar and their gaps, it SHALL become a compact widget: the play button inside a progress ring, followed by the elapsed time (and, narrower still, the button and ring alone). The seek bar SHALL then be hidden; the play button SHALL be described by the position ("0:42 of 3:10") and SHALL seek with the seek bar's keys. `layout="compact"` SHALL show the widget at any width; `layout="full"` SHALL never show it.
+
+#### Scenario: Tiny cell
+- **WHEN** the player is 110px wide
+- **THEN** it shows the play button in a ring that fills as the clip plays, and the elapsed time, without sideways scroll
+
+### Requirement: Chapters, markers and heatmap
+`chapters` SHALL accept a JSON array of `{ start, title }` (start in seconds or "m:ss", `startTime` read too), a Podcasting 2.0 chapters object, or the URL of such JSON or of a WebVTT file; a `<track kind="chapters" src>` child SHALL work when the attribute is absent. The bar SHALL show a gap at each chapter start; on players at least `--kakao-audio-player-rich-min-width` wide the current chapter's title SHALL show under the row; `aria-valuetext` SHALL add the chapter title. Page Up / Page Down on the bar SHALL move to the next / previous chapter. `audio-chapter` SHALL fire when the position enters another chapter. `markers` (`{ time, label }`) SHALL draw dots on the bar. `heatmap` (an array of numbers spread evenly over the clip, or an audiowaveform `{ data, channels }` object, or a URL) SHALL draw a filled area above the bar on wide players, the played part tinted. A mouse over the bar SHALL show a preview of the time with the chapter title or a nearby marker's label. The compact widget SHALL show none of them.
+
+#### Scenario: Podcast chapters
+- **WHEN** `chapters` names a Podcasting 2.0 chapters JSON file with four chapters
+- **THEN** the bar is split in four and Page Up from the first chapter moves to the second chapter's start
+
+### Requirement: Playlist
+Players with the same `playlist` value SHALL form a playlist in document order; `next` SHALL name the id of the player that follows instead. When a player ends (without `loop`) it SHALL fire a cancelable `audio-ended` with `{ next }` and, unless cancelled, start the next player from the start. `playNext()` and `playPrevious()` SHALL pause this player and start its neighbour.
+
+#### Scenario: Album
+- **WHEN** three players share `playlist="album"` and the first one ends
+- **THEN** the second one starts playing
 
 ### Requirement: Source and loading
 `src` SHALL name the audio file. `preload` SHALL be `none` (default), `metadata` or `auto`, passed to the internal audio element. Until the duration is known the total time SHALL show "-:--". Changing `src` SHALL stop playback and reset the position to 0.

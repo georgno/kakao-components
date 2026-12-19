@@ -280,15 +280,22 @@
         <a href="components/audio-player/construction.html">Construction</a>
         <a href="components/audio-player/demo.html">Open demo →</a>
       </div>
-      <p class="component-desc">A compact player for one clip: play/pause, elapsed time, seek bar and total time in one row that shrinks with its container, unlike the browser's own control. <code>preload="none"</code> by default; starting one player pauses the others.</p>
+      <p class="component-desc">A compact audio player: play/pause, elapsed time, seek bar and total time in one row that shrinks with its container, unlike the browser's own control, and folds into a small widget when tiny. Wide players show chapters, markers and a heatmap; players chain into a playlist. <code>preload="none"</code> by default; starting one player pauses the others.</p>
       <div class="examples wide">
         <div class="example">
           <h3>One clip · <code>label</code></h3>
           <kakao-audio-player src="components/audio-player/sample.mp3" label="Sample chord"></kakao-audio-player>
         </div>
         <div class="example">
-          <h3>Narrow · the total time steps aside</h3>
-          <div style="max-width: 200px"><kakao-audio-player src="components/audio-player/sample.mp3" label="Sample chord, narrow"></kakao-audio-player></div>
+          <h3>Chapters, markers, heatmap</h3>
+          <kakao-audio-player src="components/audio-player/episode.mp3" label="Demo episode" chapters='[{ "start": 0, "title": "Intro" }, { "start": 12, "title": "Theme" }, { "start": 24, "title": "Bridge" }, { "start": 36, "title": "Outro" }]' markers='[{ "time": 18, "label": "Key change" }]' heatmap="[12, 10, 9, 8, 8, 9, 30, 44, 52, 48, 40, 33, 20, 18, 17, 17, 16, 15, 14, 14, 13, 11, 9, 6]"></kakao-audio-player>
+        </div>
+        <div class="example">
+          <h3>Narrow · then the compact widget</h3>
+          <div style="display: flex; gap: 24px; align-items: center">
+            <div style="width: 200px"><kakao-audio-player src="components/audio-player/sample.mp3" label="Sample chord, narrow"></kakao-audio-player></div>
+            <div style="width: 110px"><kakao-audio-player src="components/audio-player/sample.mp3" label="Sample chord, tiny"></kakao-audio-player></div>
+          </div>
         </div>
       </div>
     </article>
