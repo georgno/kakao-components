@@ -172,7 +172,7 @@ const AUDIO_PLAYER_FRAME = `
       --_gap: var(--kakao-audio-player-gap, 10px);
       --_disabled-opacity: var(--kakao-audio-player-disabled-opacity, 0.45);
       --_error-color: var(--kakao-audio-player-error-color, var(--kakao-color-danger, #c62828));
-      --_ring-width: var(--kakao-audio-player-ring-width, 3px);
+      --_ring-width: var(--kakao-audio-player-ring-width, var(--kakao-ring-width, 3px));
       --_chapter-gap: var(--kakao-audio-player-chapter-gap, 3px);
       --_marker-size: var(--kakao-audio-player-marker-size, 6px);
       --_marker-color: var(--kakao-audio-player-marker-color, var(--kakao-color-primary, #4f46e5));
@@ -481,6 +481,31 @@ function reduceAudioMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+/**
+ * The press, from the shared tokens (tokens.css), as kakao-button reads them:
+ * the play button squashes and bounces back, and the icon pulses, with the same
+ * numbers as every other button.
+ */
+function kakaoAudioPress(el) {
+  const cs = getComputedStyle(el);
+  const raw = (name) => cs.getPropertyValue(name).trim();
+  const num = (name, d) => { const v = parseFloat(raw(name)); return Number.isFinite(v) ? v : d; };
+  const ms = (name, d) => {
+    const v = raw(name);
+    const f = parseFloat(v);
+    if (!Number.isFinite(f)) return d;
+    return /ms$/.test(v) ? f : /s$/.test(v) ? f * 1000 : d;
+  };
+  return {
+    scale: num('--kakao-press-scale', 0.94),
+    icon: num('--kakao-press-icon-scale', 0.78),
+    down: ms('--kakao-press-duration', 110),
+    up: ms('--kakao-release-duration', 220),
+    easeDown: raw('--kakao-ease-press') || 'cubic-bezier(0.25, 1, 0.5, 1)',
+    easeUp: raw('--kakao-ease-release') || 'cubic-bezier(0.34, 1.3, 0.64, 1)',
+  };
+}
+
 /* Every connected player, so starting one can pause the others and a playlist
    can find its neighbours. */
 const AUDIO_PLAYERS = new Set();
@@ -611,9 +636,9 @@ class KakaoAudioPlayer extends HTMLElement {
       if (e.button === 0) {
         try { this._btn.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
       }
-      this._press(0.94);
+      this._press(true);
     };
-    this._onRelease = () => this._press(1);
+    this._onRelease = () => this._press(false);
     this._onInput = this._onInput.bind(this);
     this._onChange = this._onChange.bind(this);
     this._onKeyDown = this._onKeyDown.bind(this);
@@ -1001,24 +1026,26 @@ class KakaoAudioPlayer extends HTMLElement {
    * The kakao buttons' press: the button (with the compact ring) squashes while
    * held and bounces back on release, from wherever it is (interruption-safe).
    */
-  _press(target) {
+  _press(pressed) {
     const knob = this._knob;
     if (!knob) return;
+    const m = kakaoAudioPress(this);
+    const target = pressed ? m.scale : 1;
     if (reduceAudioMotion()) {
-      knob.style.transform = target === 1 ? '' : `scale(${target})`;
+      knob.style.transform = pressed ? `scale(${target})` : '';
       return;
     }
-    const m = getComputedStyle(knob).transform.match(/matrix\(([^,]+)/);
-    const from = m ? parseFloat(m[1]) || 1 : 1;
+    const cur = getComputedStyle(knob).transform.match(/matrix\(([^,]+)/);
+    const from = cur ? parseFloat(cur[1]) || 1 : 1;
     if (from === target && !this._pressAnim) return;
     if (this._pressAnim) this._pressAnim.cancel();
     this._pressAnim = knob.animate(
       [{ transform: `scale(${from})` }, { transform: `scale(${target})` }],
-      target < 1
-        ? { duration: 110, easing: 'cubic-bezier(0.25, 1, 0.5, 1)', fill: 'forwards' }
-        : { duration: 220, easing: 'cubic-bezier(0.34, 1.3, 0.64, 1)', fill: 'forwards' }
+      pressed
+        ? { duration: m.down, easing: m.easeDown, fill: 'forwards' }
+        : { duration: m.up, easing: m.easeUp, fill: 'forwards' }
     );
-    if (target === 1) {
+    if (!pressed) {
       const anim = this._pressAnim;
       anim.onfinish = () => {
         if (this._pressAnim === anim) {
@@ -1032,14 +1059,16 @@ class KakaoAudioPlayer extends HTMLElement {
   /** The press pulse of the kakao buttons, on the icon: squash, then bounce back. Click and script alike. */
   _pulseIcon() {
     if (reduceAudioMotion() || !this._btn) return;
+    const m = kakaoAudioPress(this);
+    const total = m.down + m.up;
     for (const svg of this._btn.querySelectorAll('svg')) {
       svg.animate(
         [
-          { transform: 'scale(1)', easing: 'cubic-bezier(0.25, 1, 0.5, 1)' },
-          { transform: 'scale(0.78)', offset: 0.33, easing: 'cubic-bezier(0.34, 1.3, 0.64, 1)' },
+          { transform: 'scale(1)', easing: m.easeDown },
+          { transform: `scale(${m.icon})`, offset: m.down / total, easing: m.easeUp },
           { transform: 'scale(1)' },
         ],
-        { duration: 330 }
+        { duration: total }
       );
     }
   }

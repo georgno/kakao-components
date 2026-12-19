@@ -14,6 +14,16 @@ upgrade is safe; the entries below them give the detail.
 
 **Upgrade:** none.
 
+### Added
+- Press and ring tokens: `--kakao-press-scale`, `--kakao-press-icon-scale`, `--kakao-press-duration`,
+  `--kakao-release-duration`, `--kakao-ease-press`, `--kakao-ease-release` and `--kakao-ring-width`.
+  kakao-button, the copy button and the audio player read them, so one change restyles every press.
+- `<kakao-button>`: `progress` (a fill behind the label, a round-capped ring on icon-only buttons),
+  `run((report) => …)` reports progress while loading, `countdown(seconds)` / `cancelCountdown()`
+  and the `countdown` and `countdown-label` attributes (off until the time runs out, then
+  `countdown-end`), and `hold` (hold to confirm, by pointer, Space or Enter).
+- `<kakao-copy-button>`: squashes while pressed and bounces back, like kakao-button.
+
 ### Changed
 - `<kakao-audio-player>`: the progress (bar, thumb, heatmap and the compact widget's ring) moves
   every frame while playing instead of in the media element's quarter-second steps. The play and

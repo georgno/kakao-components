@@ -114,3 +114,10 @@ Every visual value SHALL be a `--kakao-copy-button-*` custom property with its d
 #### Scenario: Reduced motion
 - **WHEN** the user prefers reduced motion and a copy succeeds
 - **THEN** the check replaces the icon without a transition
+
+### Requirement: Press
+The button SHALL squash while pressed and bounce back on release with the shared press tokens (`--kakao-press-*`), as kakao-button does; under reduced motion it SHALL not move.
+
+#### Scenario: Pressed
+- **WHEN** the copy button is pressed
+- **THEN** it scales to `--kakao-press-scale` and springs back when let go

@@ -364,6 +364,52 @@
       this._timer = 0;
       this._frame = 0;
       this._button.addEventListener('click', () => this.copy());
+      // The press of kakao-button, from the same shared tokens.
+      this._button.addEventListener('pointerdown', (e) => {
+        if (this._button.disabled) return;
+        if (e.button === 0) {
+          try { this._button.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
+        }
+        this._press(true);
+      });
+      for (const t of ['pointerup', 'pointercancel', 'pointerleave']) this._button.addEventListener(t, () => this._press(false));
+    }
+
+    /** Squash while pressed, bounce back on release (--kakao-press-* tokens). */
+    _press(pressed) {
+      const cs = getComputedStyle(this);
+      const raw = (name) => cs.getPropertyValue(name).trim();
+      const ms = (name, d) => {
+        const v = raw(name);
+        const f = parseFloat(v);
+        if (!Number.isFinite(f)) return d;
+        return /ms$/.test(v) ? f : /s$/.test(v) ? f * 1000 : d;
+      };
+      const scale = parseFloat(raw('--kakao-press-scale')) || 0.94;
+      const target = pressed ? scale : 1;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        this._button.style.transform = pressed ? `scale(${target})` : '';
+        return;
+      }
+      const cur = getComputedStyle(this._button).transform.match(/matrix\(([^,]+)/);
+      const from = cur ? parseFloat(cur[1]) || 1 : 1;
+      if (from === target && !this._pressAnim) return;
+      if (this._pressAnim) this._pressAnim.cancel();
+      const anim = this._button.animate(
+        [{ transform: `scale(${from})` }, { transform: `scale(${target})` }],
+        pressed
+          ? { duration: ms('--kakao-press-duration', 110), easing: raw('--kakao-ease-press') || 'cubic-bezier(0.25, 1, 0.5, 1)', fill: 'forwards' }
+          : { duration: ms('--kakao-release-duration', 220), easing: raw('--kakao-ease-release') || 'cubic-bezier(0.34, 1.3, 0.64, 1)', fill: 'forwards' }
+      );
+      this._pressAnim = anim;
+      if (!pressed) {
+        anim.onfinish = () => {
+          if (this._pressAnim === anim) {
+            anim.cancel();
+            this._pressAnim = null;
+          }
+        };
+      }
     }
 
     connectedCallback() {

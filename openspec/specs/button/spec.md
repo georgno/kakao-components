@@ -121,3 +121,31 @@ With `href`, the inner element SHALL be an `<a href>` (with `target`, `rel` and 
 #### Scenario: Delete action
 - **WHEN** `<kakao-button href="/items/4" method="delete" confirm="Delete it?">` is clicked and the question is answered yes
 - **THEN** a POST to `/items/4` with `_method=delete` is sent, and a middle-click on it opens nothing
+
+### Requirement: Progress on the button
+`progress` (0 to 1) SHALL draw a fill behind the label, from the start edge (the right edge in right-to-left text); an icon-only button SHALL draw a ring at its edge instead, `--kakao-ring-width` wide, starting at the top, with a round end cap and nothing drawn at 0. The value SHALL be announced as a percentage through `aria-describedby`. `run(factory)` SHALL call a function factory with `report(fraction)`, which sets the progress while loading; the progress SHALL clear when the work settles.
+
+#### Scenario: Upload at 40%
+- **WHEN** `<kakao-button label="Uploading" progress="0.4">` renders
+- **THEN** the fill covers 40% of the button and the description reads "40%"
+
+### Requirement: Countdown
+`countdown(seconds, { label })` SHALL turn the button off and show the label with the remaining time (default `{label} ({time})`, or the `countdown-label` attribute) until the time runs out, then turn it back on and fire `countdown-end`; it SHALL resolve true then, or false when `cancelCountdown()` stops it. The `countdown` attribute SHALL start one when set and SHALL be removed when it ends or is cancelled. Under reduced motion the fill SHALL move once a second.
+
+#### Scenario: Resend code
+- **WHEN** `<kakao-button label="Resend code" countdown="30">` renders
+- **THEN** it reads "Resend code (0:30)", cannot be clicked, and after 30 seconds reads "Resend code" and can be clicked again
+
+### Requirement: Hold to confirm
+With `hold` (seconds, default 1), a click SHALL do nothing until the button has been held down (pointer, Space or Enter) for that long; the fill SHALL grow while it is held and drain when it is let go early. The action SHALL then run once. The button SHALL be described as "Press and hold to confirm" (`KakaoButton.texts.hold`), and `hold` SHALL keep the inner element a `<button>`.
+
+#### Scenario: Let go early
+- **WHEN** a `hold="1.5"` button is pressed for half a second
+- **THEN** nothing happens and the fill drains
+
+### Requirement: Shared press
+The squash and bounce SHALL read `--kakao-press-scale`, `--kakao-press-duration`, `--kakao-release-duration`, `--kakao-ease-press` and `--kakao-ease-release`, the same tokens every pressable component reads.
+
+#### Scenario: Softer press in a theme
+- **WHEN** a page sets `--kakao-press-scale: .97`
+- **THEN** kakao-button, the copy button and the audio player's play button all squash to 0.97

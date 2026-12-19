@@ -10,7 +10,7 @@
  * ----------------------------------------------------------------------------
  *  for        Every action: buttons, toggles, dropdown buttons, links that
  *             look like buttons (href: a real link), POST / DELETE actions
- *             (method, confirm), async .run(promise).
+ *             (method, confirm, hold), .run(), progress, countdowns.
  *  not for    Links in text: <a>; copying: kakao-copy-button.
  *
  * ----------------------------------------------------------------------------
@@ -76,6 +76,19 @@
  *                  tooltip shows it (also on focus and touch long-press) and no
  *                  native one; a data-tooltip of your own on the host wins. The
  *                  button reacts to the tooltip's "tooltip-ready" trigger.
+ *  progress        A number from 0 to 1: how far something is, drawn as a fill
+ *                  behind the label (an icon-only button: a ring at its edge,
+ *                  round-capped). A screen reader hears "40%" after the name.
+ *                  Remove it to hide the progress.
+ *  countdown       Seconds: the button is off and counts down ("Resend (0:30)"),
+ *                  the progress filling up; then it is usable again and the
+ *                  attribute is removed (also on cancelCountdown()). Also countdown() from a script.
+ *  countdown-label  The countdown's label: {label} and {time} are filled in.
+ *                  Default "{label} ({time})".
+ *  hold            Press and hold to confirm: seconds to hold (empty: 1). The
+ *                  fill grows while held (pointer, or Space / Enter); letting go
+ *                  early drains it and nothing happens; held to the end, the
+ *                  click goes through. Stays a <button>, like confirm.
  *  list-data       JSON array of items (never "data"):
  *                  [{ "value": "light", "label": "Light", "disabled"?: true }, …]
  *                  Turns the button into a menu button: a trailing chevron, and a
@@ -125,6 +138,7 @@
  *                            picked (x / y: viewport point of the pick, for
  *                            effects that start there)
  *  kakao-button-menu         { open }  the menu opened or closed
+ *  countdown-end   the countdown ran out (not when cancelled)
  *  kakao-button-menu-hover   { value, label, index }  the pointer moved onto a
  *                            different menu item. Mouse only (keys and taps
  *                            don't fire it), so a listener can follow the
@@ -135,13 +149,28 @@
  * ----------------------------------------------------------------------------
  * METHODS
  * ----------------------------------------------------------------------------
- *  run(promiseOrFactory, { successHold? })   loading → success / fail animation
+ *  run(promiseOrFactory, { successHold? })   loading → success / fail animation;
+ *                                            a factory gets report(fraction) to
+ *                                            show progress: run((report) => upload(report))
+ *  countdown(seconds, { label? })            the countdown from a script; resolves
+ *                                            true when it ran out, false when cancelled
+ *  cancelCountdown()                         ends it at once
  *  openMenu() · closeMenu()                  menu buttons only
+ *
+ * ----------------------------------------------------------------------------
+ * PROPERTIES
+ * ----------------------------------------------------------------------------
+ *  progress   The progress attribute as a number from 0 to 1, or null.
  *
  * ----------------------------------------------------------------------------
  * STATIC
  * ----------------------------------------------------------------------------
- *  KakaoButton.texts  The words of the confirm dialog: { confirmTitle, cancel }.
+ *  KakaoButton.texts  The words: { confirmTitle, cancel } of the confirm dialog,
+ *                     hold (what a screen reader hears on a hold button).
+ *
+ * Press: the squash and bounce come from the shared tokens --kakao-press-scale,
+ * --kakao-press-duration, --kakao-release-duration, --kakao-ease-press and
+ * --kakao-ease-release (tokens.css), as for every button-like component.
  *
  * ----------------------------------------------------------------------------
  * CSS CUSTOM PROPERTIES (defaults in the settings block of button.css)
@@ -183,7 +212,37 @@
   const SOFT = 'cubic-bezier(0.25, 1.0, 0.5, 1)';
   const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /**
+   * The press, from the shared tokens (tokens.css): every button-like control
+   * (this one, kakao-copy-button, the audio player's play button) squashes and
+   * bounces back with the same numbers. Read per press, so a theme or page
+   * that changes a token is followed at once.
+   */
+  const pressMotion = (el) => {
+    const cs = getComputedStyle(el);
+    const raw = (name) => cs.getPropertyValue(name).trim();
+    const num = (name, d) => { const v = parseFloat(raw(name)); return Number.isFinite(v) ? v : d; };
+    const ms = (name, d) => {
+      const v = raw(name);
+      const f = parseFloat(v);
+      if (!Number.isFinite(f)) return d;
+      return /ms$/.test(v) ? f : /s$/.test(v) ? f * 1000 : d;
+    };
+    return {
+      scale: num('--kakao-press-scale', 0.94),
+      down: ms('--kakao-press-duration', 110),
+      up: ms('--kakao-release-duration', 220),
+      easeDown: raw('--kakao-ease-press') || SOFT,
+      easeUp: raw('--kakao-ease-release') || BOUNCE,
+    };
+  };
+
   const CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>';
+  // The icon-only progress ring: sized in pixels by _sizeRing() (radius = half the
+  // button less half the stroke); pathLength 100 makes the progress the dash.
+  const RING = '<svg class="kakao-button-ring" aria-hidden="true" focusable="false">'
+    + '<circle class="kakao-button-ring-track" cx="50%" cy="50%" r="16" pathLength="100"/>'
+    + '<circle class="kakao-button-ring-arc" cx="50%" cy="50%" r="16" pathLength="100"/></svg>';
   const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   let menuSeq = 0;
 
@@ -192,9 +251,9 @@
   /** Host attributes passed on to the inner <a> of a plain link. */
   const LINK_ATTRS = ['target', 'rel', 'download'];
   /** Attributes that decide whether the inner element is an <a> or a <button>. */
-  const TAG_ATTRS = ['href', 'type', 'method', 'confirm', 'data-method', 'data-confirm', 'list-data'];
+  const TAG_ATTRS = ['href', 'type', 'method', 'confirm', 'hold', 'data-method', 'data-confirm', 'list-data'];
 
-  const TEXTS = { confirmTitle: 'Are you sure?', cancel: 'Cancel' };
+  const TEXTS = { confirmTitle: 'Are you sure?', cancel: 'Cancel', hold: 'Press and hold to confirm' };
   let texts = { ...TEXTS };
 
   const notGet = (method) => !!method && method.trim().toLowerCase() !== 'get';
@@ -224,6 +283,10 @@
         'download',
         'method',
         'confirm',
+        'hold',
+        'progress',
+        'countdown',
+        'countdown-label',
         'title',
         'list-data',
         'selected',
@@ -261,6 +324,8 @@
         this._syncFromAttributes();
         this._mirrorButtonAttrs();
         this._mirrorDataAttrs();
+        this._syncProgress();
+        if (this.hasAttribute('countdown') && !this._countdown) this.countdown(parseFloat(this.getAttribute('countdown')));
       });
     }
 
@@ -289,6 +354,10 @@
         this._offTooltip = null;
       }
       this._eventsWired = false;
+      this._stopHold(true);
+      if (this._countdown) cancelAnimationFrame(this._countdown.raf);
+      this._countdown = null;
+      this.classList.remove('kakao-button-counting');
       this._menuOpen = false;
       if (this._menu) this._menu.hidden = true;
     }
@@ -297,6 +366,16 @@
       if (!this._initialized) {
         return;
       }
+      if (name === 'progress' || name === 'hold') this._syncProgress();
+      if (name === 'countdown') {
+        if (newValue === null) {
+          if (this._countdown && !this._countdown.ending) this.cancelCountdown();
+        } else if (this.isConnected) {
+          this.countdown(parseFloat(newValue));
+        }
+        return;
+      }
+      if (name === 'progress' || name === 'countdown-label') return;
       // Newly pressed: play the brief settle shadow (segmented toggles).
       if (name === 'pressed' && oldValue === null && newValue !== null && this.isConnected) {
         this.classList.add('kakao-button-settling'); // a class, so it isn't mirrored like data-*
@@ -306,7 +385,7 @@
       }
       if (name === 'disabled' || name === 'pressed') {
         this._btn.setAttribute('aria-pressed', this.hasAttribute('pressed') ? 'true' : 'false');
-        this._setOff(this.hasAttribute('disabled'));
+        this._setOff(this._wantOff());
         this._mirrorButtonAttrs();
       } else if (name === 'list-data' || name === 'selected' || name === 'show-selected') {
         if (name === 'list-data') this._readItems();
@@ -366,10 +445,25 @@
       const chevron = part('kakao-button-chevron') || make('kakao-button-chevron');
       if (!chevron.firstElementChild) chevron.innerHTML = CHEVRON;
 
+      const progress = part('kakao-button-progress') || make('kakao-button-progress');
+      progress.setAttribute('aria-hidden', 'true');
+      if (!progress.firstElementChild) progress.innerHTML = '<span class="kakao-button-progress-bar"></span>';
+      let ring = own ? own.querySelector(':scope > svg.kakao-button-ring') : null;
+      if (!ring) {
+        const holder = document.createElement('span');
+        holder.innerHTML = RING;
+        ring = holder.firstElementChild;
+      }
+      const desc = part('kakao-button-desc') || make('kakao-button-desc');
+      if (!desc.id) desc.id = `kakao-button-desc-${++menuSeq}`;
+
       btn.prepend(content);
       content.after(chevron);
       chevron.after(spinner);
       spinner.after(check);
+      btn.prepend(ring);
+      btn.prepend(progress);
+      btn.append(desc);
       if (!own) this.appendChild(btn);
 
       // Menu (only shown with list-data)
@@ -390,6 +484,9 @@
       this._iconRightGlyph = iconRightGlyph;
       this._spinner = spinner;
       this._check = check;
+      this._progress = progress;
+      this._ring = ring;
+      this._desc = desc;
 
       // A child given as slot="icon" (there before the upgrade). It is placed by
       // _placeIcon(); later additions are picked up by _observeDataAttrs().
@@ -417,7 +514,7 @@
       const type = (this.getAttribute('type') || 'button').toLowerCase();
       if (type === 'submit' || type === 'reset') return false;
       if (this._items.length > 0) return false;
-      if (this.hasAttribute('confirm') || this.hasAttribute('data-confirm')) return false;
+      if (this.hasAttribute('confirm') || this.hasAttribute('hold') || this.hasAttribute('data-confirm')) return false;
       return !notGet(this.getAttribute('method')) && !notGet(this.getAttribute('data-method'));
     }
 
@@ -549,11 +646,11 @@
             this._btn.setPointerCapture(e.pointerId);
           } catch (_) { /* ignore */ }
         }
-        this._animatePress(0.94);
+        this._animatePress(true);
       });
       const release = () => {
         if (!this._isOff()) {
-          this._animatePress(1);
+          this._animatePress(false);
         }
       };
       this._on(btn, 'pointerup', release);
@@ -561,6 +658,15 @@
       this._on(btn, 'pointerleave', release);
 
       this._on(btn, 'click', (e) => this._onClick(e));
+
+      // hold: press and hold (pointer, or Space / Enter) fills the button; letting
+      // go early drains it, holding to the end clicks.
+      this._on(btn, 'pointerdown', (e) => { if (e.button === 0) this._startHold(); });
+      for (const t of ['pointerup', 'pointercancel', 'pointerleave']) this._on(btn, t, () => this._stopHold());
+      this._on(btn, 'keydown', (e) => {
+        if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) this._startHold();
+      });
+      this._on(btn, 'keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') this._stopHold(); });
 
       // ---- menu wiring ----
       this._on(btn, 'keydown', (e) => {
@@ -605,6 +711,12 @@
       if (this._isMenu()) {
         if (this._menuOpen) this.closeMenu();
         else this.openMenu();
+        return;
+      }
+      // hold: nothing happens until the press has been held to the end.
+      if (this.hasAttribute('hold') && !this._holdDone) {
+        e.preventDefault();
+        e.stopPropagation();
         return;
       }
       // A link opened in a new tab or window: the browser's job, not an action.
@@ -704,6 +816,174 @@
         dialog.addEventListener('dialog-close', (ev) => resolve(!!ev.detail && ev.detail.returnValue === 'confirm'), { once: true });
         dialog.open();
       });
+    }
+
+    // ---- progress, countdown, hold ----
+
+    _wantOff() {
+      return this.hasAttribute('disabled') || this._loading || !!this._countdown;
+    }
+
+    /** The progress shown: the countdown's, the hold's or run()'s, else the attribute's. Null for none. */
+    _progressValue() {
+      if (this._progressOwn !== undefined && this._progressOwn !== null) return this._progressOwn;
+      const raw = this.getAttribute('progress');
+      if (raw === null || raw.trim() === '') return null;
+      const v = parseFloat(raw);
+      return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : null;
+    }
+
+    /** Draws the progress (fill, or the icon-only ring) and its description. */
+    _syncProgress() {
+      if (!this._btn || !this._progress) return;
+      const p = this._progressValue();
+      const on = p !== null;
+      this.classList.toggle('kakao-button-has-progress', on);
+      if (on) this._btn.style.setProperty('--_p', String(p));
+      else this._btn.style.removeProperty('--_p');
+      this._ring.classList.toggle('on', on && p > 0);
+      if (on && this._iconPosition() === 'only') this._sizeRing();
+      let text = '';
+      if (this.hasAttribute('hold') && !this._countdown) text = texts.hold;
+      else if (on && !this._countdown) text = `${Math.round(p * 100)}%`;
+      if (this._desc.textContent !== text) this._desc.textContent = text;
+      if (text) this._btn.setAttribute('aria-describedby', this._desc.id);
+      else if (this._btn.getAttribute('aria-describedby') === this._desc.id) this._btn.removeAttribute('aria-describedby');
+    }
+
+    _sizeRing() {
+      const size = this._btn.offsetWidth;
+      if (!size || size === this._ringSize) return;
+      this._ringSize = size;
+      const width = parseFloat(getComputedStyle(this).getPropertyValue('--_ring-width')) || 3;
+      const r = String(Math.max(0, size / 2 - width / 2));
+      this._ring.querySelectorAll('circle').forEach((c) => c.setAttribute('r', r));
+    }
+
+    _setOwnProgress(p, live) {
+      this._progressOwn = p;
+      this.classList.toggle('kakao-button-progress-live', !!live);
+      this._syncProgress();
+    }
+
+    /** The progress as a number from 0 to 1, or null for none (reflects the attribute). */
+    get progress() {
+      return this._progressValue();
+    }
+
+    set progress(v) {
+      if (v === null || v === undefined || v === '') this.removeAttribute('progress');
+      else this.setAttribute('progress', String(Math.max(0, Math.min(1, Number(v) || 0))));
+    }
+
+    /**
+     * Disables the button for `seconds`, its label counting down ("{label} ({time})",
+     * or opts.label / the countdown-label attribute with {label} and {time}) and
+     * the progress filling up. Resolves true when it ran out, false when cancelled.
+     */
+    countdown(seconds, opts) {
+      this.cancelCountdown();
+      const total = Number(seconds);
+      if (!(total > 0) || !this._btn) return Promise.resolve(true);
+      opts = opts || {};
+      return new Promise((resolve) => {
+        const start = performance.now();
+        const state = {
+          total, end: start + total * 1000, resolve, text: '', raf: 0, shownSecond: -1,
+          template: opts.label || this.getAttribute('countdown-label') || '{label} ({time})',
+        };
+        this._countdown = state;
+        this.classList.add('kakao-button-counting');
+        this._setOff(true);
+        const step = (now) => {
+          if (this._countdown !== state) return;
+          const left = Math.max(0, (state.end - now) / 1000);
+          const second = Math.ceil(left);
+          if (second !== state.shownSecond) {
+            state.shownSecond = second;
+            state.text = state.template
+              .replace(/\{label\}/g, this.getAttribute('label') || '')
+              .replace(/\{time\}/g, `${Math.floor(second / 60)}:${String(second % 60).padStart(2, '0')}`)
+              .trim();
+            this._syncFromAttributes();
+            if (reduceMotion()) this._setOwnProgress(1 - second / total, false);
+          }
+          if (!reduceMotion()) this._setOwnProgress(1 - left / total, true);
+          if (left <= 0) {
+            this._endCountdown(true);
+            return;
+          }
+          state.raf = requestAnimationFrame(step);
+        };
+        state.raf = requestAnimationFrame(step);
+      });
+    }
+
+    /** Stops a running countdown at once; its promise resolves false. */
+    cancelCountdown() {
+      if (this._countdown) this._endCountdown(false);
+    }
+
+    _endCountdown(done) {
+      const state = this._countdown;
+      if (!state) return;
+      cancelAnimationFrame(state.raf);
+      state.ending = true;
+      this._countdown = null;
+      this.classList.remove('kakao-button-counting');
+      this._setOwnProgress(null, false);
+      this._syncFromAttributes();
+      this._mirrorButtonAttrs();
+      if (this.hasAttribute('countdown')) this.removeAttribute('countdown'); // it ran its course
+      state.resolve(done);
+      if (done) this.dispatchEvent(new CustomEvent('countdown-end', { bubbles: true }));
+    }
+
+    /** hold: seconds to hold (the attribute's number, 1 when empty). */
+    _holdSeconds() {
+      const v = parseFloat(this.getAttribute('hold'));
+      return Number.isFinite(v) && v > 0 ? v : 1;
+    }
+
+    _startHold() {
+      if (!this.hasAttribute('hold') || this._holding || this._isOff() || this._loading || this._isMenu()) return;
+      clearTimeout(this._holdDrain);
+      const total = this._holdSeconds() * 1000;
+      const from = this._progressOwn || 0; // pressed again while draining: go on from there
+      const start = performance.now() - from * total;
+      this._holding = true;
+      const step = (now) => {
+        if (!this._holding) return;
+        const p = Math.min(1, (now - start) / total);
+        this._setOwnProgress(p, true);
+        if (p >= 1) {
+          this._holding = false;
+          this._holdDone = true;
+          try {
+            this._btn.click();
+          } finally {
+            this._holdDone = false;
+          }
+          this._setOwnProgress(null, false);
+          return;
+        }
+        this._holdRaf = requestAnimationFrame(step);
+      };
+      this._holdRaf = requestAnimationFrame(step);
+    }
+
+    /** Let go early: the fill drains back (its transition), then the progress goes. */
+    _stopHold(now) {
+      if (!this._holding) return;
+      this._holding = false;
+      cancelAnimationFrame(this._holdRaf);
+      if (now) {
+        this._setOwnProgress(null, false);
+        return;
+      }
+      this._setOwnProgress(0, false);
+      clearTimeout(this._holdDrain);
+      this._holdDrain = setTimeout(() => { if (!this._holding) this._setOwnProgress(null, false); }, 220);
     }
 
     _isMenu() {
@@ -930,7 +1210,7 @@
         // unless clicked.
         copy('href', true);
       }
-      this._setOff(this.hasAttribute('disabled') || this._loading);
+      this._setOff(this._wantOff());
       if (link && !this._isOff()) btn.setAttribute('href', this.getAttribute('href') || '');
 
       this._syncTitle();
@@ -1015,7 +1295,7 @@
       // again, recursing hundreds of times per button (a visible stutter on load).
       if (this.getAttribute('icon-position') !== iconPos) this.setAttribute('icon-position', iconPos);
 
-      const label = shownItem ? shownItem.label : labelText;
+      const label = this._countdown ? this._countdown.text : shownItem ? shownItem.label : labelText;
       if (this._label.textContent !== label) this._label.textContent = label;
       this._label.style.display = iconPos === 'only' ? 'none' : '';
 
@@ -1033,7 +1313,7 @@
       }
       this._syncTitle();
 
-      this._setOff(this.hasAttribute('disabled') || this._loading);
+      this._setOff(this._wantOff());
       if (this.hasAttribute('toggle')) {
         this._btn.setAttribute('aria-pressed', this.hasAttribute('pressed') ? 'true' : 'false');
       }
@@ -1053,7 +1333,10 @@
       return parts[0] || 1;
     }
 
-    _animatePress(target) {
+    /** Squash while pressed, bounce back on release (the shared press tokens). */
+    _animatePress(pressed) {
+      const m = pressMotion(this);
+      const target = pressed ? m.scale : 1;
       if (reduceMotion()) {
         this._btn.style.transform = `scale(${target})`;
         return;
@@ -1064,7 +1347,7 @@
       }
       this._pressAnim = this._btn.animate(
         [{ transform: `scale(${from})` }, { transform: `scale(${target})` }],
-        { duration: target < 1 ? 110 : 220, easing: target < 1 ? SOFT : BOUNCE, fill: 'forwards' }
+        { duration: pressed ? m.down : m.up, easing: pressed ? m.easeDown : m.easeUp, fill: 'forwards' }
       );
     }
 
@@ -1072,12 +1355,25 @@
     run(promiseOrFactory, opts) {
       opts = opts || {};
       const successHold = opts.successHold ?? 900;
-      const p = typeof promiseOrFactory === 'function' ? promiseOrFactory() : promiseOrFactory;
+      // A factory gets report(fraction): the button shows how far it is.
+      const report = (v) => {
+        if (!this._loading) return;
+        const n = Number(v);
+        this._setOwnProgress(Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : null, false);
+      };
 
       this._startLoading();
+      let p;
+      try {
+        p = typeof promiseOrFactory === 'function' ? promiseOrFactory(report) : promiseOrFactory;
+      } catch (err) {
+        p = Promise.reject(err);
+      }
+      const settle = () => this._setOwnProgress(null, false);
       return Promise.resolve(p)
-        .then(() => this._finishLoading(true, successHold))
+        .then(() => { settle(); return this._finishLoading(true, successHold); })
         .catch((err) => {
+          settle();
           this._finishLoading(false, successHold);
           throw err;
         });
@@ -1149,7 +1445,7 @@
         );
         btn.removeAttribute('data-loading');
         this._loading = false;
-        this._setOff(this.hasAttribute('disabled'));
+        this._setOff(this._wantOff());
         btn.style.width = '';
       };
 
@@ -1172,7 +1468,7 @@
         );
         btn.removeAttribute('data-loading');
         this._loading = false;
-        this._setOff(this.hasAttribute('disabled'));
+        this._setOff(this._wantOff());
         btn.style.width = '';
       }
     }

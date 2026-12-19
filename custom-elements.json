@@ -1569,7 +1569,7 @@
             },
             {
               "name": "--kakao-audio-player-ring-width",
-              "default": "3px"
+              "default": "var(--kakao-ring-width, 3px)"
             },
             {
               "name": "--kakao-audio-player-chapter-gap",
@@ -2532,7 +2532,7 @@
           "customElement": true,
           "name": "KakaoButton",
           "tagName": "kakao-button",
-          "summary": "Every action: buttons, toggles, dropdown buttons, links that look like buttons (href: a real link), POST / DELETE actions (method, confirm), async .run(promise).",
+          "summary": "Every action: buttons, toggles, dropdown buttons, links that look like buttons (href: a real link), POST / DELETE actions (method, confirm, hold), .run(), progress, countdowns.",
           "description": "Light-DOM button web component with variants, sizes, icons, toggle, a dropdown menu form and async loading states (via .run(promise)). Load button.css in the page.",
           "attributes": [
             {
@@ -2635,6 +2635,23 @@
               "description": "Hover tooltip. An icon-only button defaults it to its name; title=\"\" turns that off. With kakao-tooltip loaded (before or after this script), every button with a title (its own, on any button, or the icon-only default) puts that text in data-tooltip on the inner <button> instead, so the themed tooltip shows it (also on focus and touch long-press) and no native one; a data-tooltip of your own on the host wins. The button reacts to the tooltip's \"tooltip-ready\" trigger."
             },
             {
+              "name": "progress",
+              "description": "A number from 0 to 1: how far something is, drawn as a fill behind the label (an icon-only button: a ring at its edge, round-capped). A screen reader hears \"40%\" after the name. Remove it to hide the progress."
+            },
+            {
+              "name": "countdown",
+              "description": "Seconds: the button is off and counts down (\"Resend (0:30)\"), the progress filling up; then it is usable again and the attribute is removed (also on cancelCountdown()). Also countdown() from a script."
+            },
+            {
+              "name": "countdown-label",
+              "description": "The countdown's label: {label} and {time} are filled in. Default \"{label} ({time})\".",
+              "default": "'{label} ({time})'"
+            },
+            {
+              "name": "hold",
+              "description": "Press and hold to confirm: seconds to hold (empty: 1). The fill grows while held (pointer, or Space / Enter); letting go early drains it and nothing happens; held to the end, the click goes through. Stays a <button>, like confirm."
+            },
+            {
               "name": "list-data",
               "description": "JSON array of items (never \"data\"): [{ \"value\": \"light\", \"label\": \"Light\", \"disabled\"?: true }, …] Turns the button into a menu button: a trailing chevron, and a click (or ↓ / ↑ / Enter / Space) opens the list below it. The list stays on screen: it opens upwards when there is no room below, and from the button's right edge when it would run off the right side (shifted in if neither edge fits)."
             },
@@ -2655,7 +2672,7 @@
             {
               "kind": "method",
               "name": "run",
-              "description": "loading → success / fail animation",
+              "description": "loading → success / fail animation; a factory gets report(fraction) to show progress: run((report) => upload(report))",
               "parameters": [
                 {
                   "name": "promiseOrFactory"
@@ -2664,6 +2681,24 @@
                   "name": "{ successHold? }"
                 }
               ]
+            },
+            {
+              "kind": "method",
+              "name": "countdown",
+              "description": "the countdown from a script; resolves true when it ran out, false when cancelled",
+              "parameters": [
+                {
+                  "name": "seconds"
+                },
+                {
+                  "name": "{ label? }"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "cancelCountdown",
+              "description": "ends it at once"
             },
             {
               "kind": "method",
@@ -2677,9 +2712,14 @@
             },
             {
               "kind": "field",
+              "name": "progress",
+              "description": "The progress attribute as a number from 0 to 1, or null."
+            },
+            {
+              "kind": "field",
               "static": true,
               "name": "texts",
-              "description": "The words of the confirm dialog: { confirmTitle, cancel }."
+              "description": "The words: { confirmTitle, cancel } of the confirm dialog, hold (what a screen reader hears on a hold button)."
             }
           ],
           "events": [
@@ -2700,6 +2740,10 @@
               "type": {
                 "text": "CustomEvent<{ open }>"
               }
+            },
+            {
+              "name": "countdown-end",
+              "description": "the countdown ran out (not when cancelled)"
             },
             {
               "name": "kakao-button-menu-hover",
@@ -2967,6 +3011,14 @@
             {
               "name": "--kakao-button-menu-shadow",
               "default": "0 8px 24px rgba(0, 0, 0, 0.12)"
+            },
+            {
+              "name": "--kakao-button-progress-bg",
+              "default": "color-mix(in srgb, currentColor 22%, transparent)"
+            },
+            {
+              "name": "--kakao-button-ring-width",
+              "default": "var(--kakao-ring-width, 3px)"
             }
           ],
           "kakao": {

@@ -133,6 +133,28 @@
   </kakao-card>
 
   <kakao-card>
+    <h3 slot="header">Progress · <code>progress</code>, <code>countdown</code>, <code>hold</code></h3>
+    <p>A fill behind the label shows how far something is; an icon-only button gets a ring at its edge. <code>countdown</code> keeps the button off while it counts down, <code>hold</code> wants a press held to the end (let go early and nothing happens), and <code>run()</code> hands its task a <code>report</code> function.</p>
+    <div class="row" data-demo-wrap>
+      <kakao-button label="Uploading" progress="0.4"></kakao-button>
+      <kakao-button aria-label="Syncing" variant="secondary" progress="0.65"><svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9M18.5 3v4.2h-4.2M5.5 21v-4.2h4.2"/></svg></kakao-button>
+      <kakao-button id="resend" label="Resend code" variant="secondary" countdown="30"></kakao-button>
+      <kakao-button label="Delete account" variant="danger" hold="1.5"></kakao-button>
+      <kakao-button id="exportRun" label="Export" variant="secondary"></kakao-button>
+    </div>
+    <template data-code>
+      <script>
+        // countdown again after each resend
+        resend.addEventListener('kakao-button-action', () => resend.countdown(30));
+        // run() with progress: report a fraction from 0 to 1
+        exportRun.addEventListener('kakao-button-action', () => {
+          exportRun.run((report) => exportRows({ onProgress: report }));
+        });
+      </script>
+    </template>
+  </kakao-card>
+
+  <kakao-card>
     <h3 slot="header">Playground</h3>
     <p><code>run()</code> wires a promise to the loading animation; it resolves to a check, rejects back to the label.</p>
     <div class="row" data-demo-wrap>
@@ -155,7 +177,7 @@
     <div class="log" id="log" role="log" aria-label="Event log"></div>
   </kakao-card>
 
-  <footer>Attributes: <code>label</code>, <code>icon</code>, <code>icon-position</code>, <code>variant</code>, <code>size</code>, <code>disabled</code>, <code>toggle</code>, <code>pressed</code>, <code>type</code>, <code>name</code>, <code>value</code>, <code>form</code>, <code>href</code>, <code>target</code>, <code>rel</code>, <code>download</code>, <code>method</code>, <code>confirm</code>, <code>aria-label</code>. <code>data-*</code> is mirrored onto the inner element. Menu form: <code>list-data</code>, <code>selected</code>, <code>show-selected</code>, <code>no-chevron</code>. Events <code>kakao-button-action</code>, <code>kakao-button-select</code>, <code>kakao-button-menu</code>.</footer>
+  <footer>Attributes: <code>label</code>, <code>icon</code>, <code>icon-position</code>, <code>variant</code>, <code>size</code>, <code>disabled</code>, <code>toggle</code>, <code>pressed</code>, <code>type</code>, <code>name</code>, <code>value</code>, <code>form</code>, <code>href</code>, <code>target</code>, <code>rel</code>, <code>download</code>, <code>method</code>, <code>confirm</code>, <code>progress</code>, <code>countdown</code>, <code>countdown-label</code>, <code>hold</code>, <code>aria-label</code>. <code>data-*</code> is mirrored onto the inner element. Menu form: <code>list-data</code>, <code>selected</code>, <code>show-selected</code>, <code>no-chevron</code>. Events <code>kakao-button-action</code>, <code>kakao-button-select</code>, <code>kakao-button-menu</code>.</footer>
 </main>
 
 <script>
@@ -176,6 +198,19 @@
     if (!el.hasAttribute('method')) return;
     e.preventDefault();
     logLine(log, 'would send', { method: el.getAttribute('method').toUpperCase(), href: el.getAttribute('href') });
+  });
+
+  const resend = document.getElementById('resend');
+  resend.addEventListener('kakao-button-action', () => resend.countdown(30));
+  resend.addEventListener('countdown-end', () => logLine(log, 'countdown-end'));
+  const exportRun = document.getElementById('exportRun');
+  exportRun.addEventListener('kakao-button-action', () => {
+    exportRun.run(async (report) => {
+      for (let i = 1; i <= 20; i++) {
+        await wait(90);
+        report(i / 20);
+      }
+    }).then(() => logLine(log, 'export done'));
   });
 
   // Make the segment exclusive: pressing one releases the others

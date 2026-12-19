@@ -94,3 +94,10 @@ The shared tokens file SHALL define the radius scale as main variables, editable
 #### Scenario: Old variable
 - **WHEN** a page still sets `--kakao-radius: 8px`
 - **THEN** nothing breaks; the aside menu and number input keep the md radius (10px)
+
+### Requirement: Press and ring tokens
+`shared/tokens.css` SHALL define `--kakao-press-scale` (0.94), `--kakao-press-icon-scale` (0.78), `--kakao-press-duration` (110ms), `--kakao-release-duration` (220ms), `--kakao-ease-press`, `--kakao-ease-release` and `--kakao-ring-width` (3px). Every pressable component SHALL read them rather than its own numbers (checked by `tools/tests/press-tokens.test.js`).
+
+#### Scenario: One press everywhere
+- **WHEN** a theme changes `--kakao-press-duration`
+- **THEN** kakao-button, the copy button and the audio player all press at the new speed
