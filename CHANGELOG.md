@@ -75,6 +75,12 @@ upgrade is safe; the entries below them give the detail.
   compact widget's ring is a stroked circle with a round end cap, and the progress no longer runs
   ahead and holds at the start of playback.
 
+### Fixed
+- `<kakao-color-picker>`, `<kakao-multi-dropdown>`, `<kakao-popover>`: an open picker, list or
+  popover inside a `<kakao-card>` was cut off at the card's edge, or covered by the next card.
+  They now open in the top layer (popover API), as the select, combobox and menu already did,
+  open upwards when there is no room below, and follow their field while the page scrolls.
+
 ### Site only
 - Text input demo: a focus ring card that sets the soft halo beside the old outline ring and five
   other variants (inset, ink, tint, lift, underline), each page CSS on the fields' `field` part,

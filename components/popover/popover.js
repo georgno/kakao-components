@@ -106,6 +106,13 @@
  *  header      An optional title row with the close button. Empty: no row.
  *
  * ---------------------------------------------------------------------
+ * PLACEMENT
+ * ---------------------------------------------------------------------
+ *  While open, the surface sits in the top layer (popover API), so a card
+ *  with hidden overflow or its own stacking context can't clip or cover it.
+ *  --kakao-popover-z-index only matters where the popover API is missing.
+ *
+ * ---------------------------------------------------------------------
  * CSS CUSTOM PROPERTIES
  * ---------------------------------------------------------------------
  *  Set them on the element or any ancestor. Their defaults live in the
@@ -263,9 +270,15 @@
            scroll/resize/reposition tick) is NEVER transitioned - only
            opacity is. This keeps tracking instant during scroll while
            still allowing a fade-in on open. */
+        /* While open it sits in the top layer (popover API), so a card with
+           hidden overflow or its own stacking context can't clip or cover it;
+           the z-index covers browsers without the popover API. */
         position: fixed;
+        inset: auto;
         top: 0;
         left: 0;
+        padding: 0;
+        overflow: visible;
         z-index: var(--_z-index);
         background: var(--_bg);
         color: var(--_text-color);
@@ -505,6 +518,16 @@
       this._scrollOrResizeBound = () => this.reposition();
 
       this._surfaceEl = shadow.querySelector('.surface');
+      if (typeof this._surfaceEl.showPopover === 'function') this._surfaceEl.setAttribute('popover', 'manual');
+      // Leaves the top layer once the fade-out has finished (or at once
+      // when there is no transition).
+      this._onSurfaceFaded = (e) => {
+        if (e && e.target !== this._surfaceEl) return;
+        clearTimeout(this._fadeTimer);
+        if (this._surfaceEl.dataset.state === 'closed') this._leaveTopLayer();
+      };
+      this._surfaceEl.addEventListener('transitionend', this._onSurfaceFaded);
+      this._surfaceEl.addEventListener('transitioncancel', this._onSurfaceFaded);
       this._headerEl = shadow.querySelector('.header');
       this._bodyEl = shadow.querySelector('.body');
       this._generatedEl = shadow.querySelector('.generated');
@@ -552,6 +575,8 @@
 
     disconnectedCallback() {
       this._connected = false;
+      clearTimeout(this._fadeTimer);
+      this._leaveTopLayer();
 
       this._detachAnchorListeners();
       if (this._anchorObserver) {
@@ -824,6 +849,12 @@
 
     // ----- open / close state machine -------------------------------------
 
+    _leaveTopLayer() {
+      if (this._surfaceEl.hasAttribute('popover') && this._surfaceEl.matches(':popover-open')) {
+        this._surfaceEl.hidePopover();
+      }
+    }
+
     _isOpen() {
       return this._surfaceEl.dataset.state === 'open' || this._surfaceEl.dataset.state === 'measuring';
     }
@@ -854,6 +885,10 @@
       // is animated, and position is plain left/top (never transitioned),
       // so by the time it fades in it is already sitting in its final
       // spot - no fly-in from (0,0) or from a stale position.
+      clearTimeout(this._fadeTimer);
+      if (this._surfaceEl.hasAttribute('popover') && !this._surfaceEl.matches(':popover-open')) {
+        try { this._surfaceEl.showPopover(); } catch (err) { /* already open */ }
+      }
       this._surfaceEl.dataset.state = 'measuring';
       this._surfaceEl.style.visibility = 'hidden';
       this.reposition();
@@ -885,6 +920,10 @@
 
       this._surfaceEl.dataset.state = 'closed';
       this._surfaceEl.setAttribute('aria-hidden', 'true');
+      // Backstop for the transitionend that a missing transition never sends.
+      clearTimeout(this._fadeTimer);
+      const fade = parseFloat(getComputedStyle(this._surfaceEl).transitionDuration) || 0;
+      this._fadeTimer = setTimeout(() => this._onSurfaceFaded(), fade * 1000 + 50);
 
       if (this.hasAttribute('open')) this.removeAttribute('open');
       if (this._anchorEl && this._triggerMode() === 'click') {

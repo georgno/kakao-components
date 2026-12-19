@@ -115,6 +115,13 @@
  *           Escape or Tab close · type-ahead jumps.
  *
  * ----------------------------------------------------------------------------
+ * PLACEMENT
+ * ----------------------------------------------------------------------------
+ *  The open list sits in the top layer (popover API), so a card with hidden
+ *  overflow can't clip it. It opens below its box, or above when there is no
+ *  room below and more above; its height is capped by the room on that side.
+ *
+ * ----------------------------------------------------------------------------
  * CSS CUSTOM PROPERTIES
  * ----------------------------------------------------------------------------
  *  Set them on the element or any ancestor. Their defaults live in the
@@ -326,13 +333,18 @@
       .trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
 
       /* ---- Popup list ---- */
+      /* In the top layer (popover API) and placed by _place(), so a card with
+         hidden overflow can't clip it; fixed with a z-index where the popover
+         API is missing. */
       .popup {
-        position: absolute;
+        position: fixed;
         z-index: 20;
-        top: calc(100% + var(--_popup-offset));
-        left: 0;
-        min-width: max(100%, 8rem);
-        max-height: var(--_popup-height);
+        inset: auto;
+        margin: 0;
+        box-sizing: border-box;
+        min-width: 8rem;
+        max-height: min(var(--_popup-height), var(--_room, 100vh));
+        color: inherit;
         overflow-y: auto;
         overscroll-behavior: contain;
         padding: var(--_popup-padding);
@@ -345,6 +357,7 @@
         animation: kakao-md-pop 140ms ease-out;
       }
       .popup[hidden] { display: none; }
+      .popup[data-up] { transform-origin: bottom left; }
 
       @keyframes kakao-md-pop {
         from { opacity: 0; transform: translateY(-4px) scale(0.98); }
@@ -428,6 +441,7 @@
       this._onFocusOut = this._onFocusOut.bind(this);
       this._onMouseDown = this._onMouseDown.bind(this);
       this._onPointerMove = this._onPointerMove.bind(this);
+      this._onViewport = this._onViewport.bind(this);
       this._resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(() => this._checkCramped()) : null;
     }
 
@@ -463,6 +477,7 @@
       this._fieldEl.removeEventListener('focusout', this._onFocusOut);
       this._fieldEl.removeEventListener('mousedown', this._onMouseDown);
       this._fieldEl.removeEventListener('pointermove', this._onPointerMove);
+      if (this._open) this._close();
       document.removeEventListener('pointerdown', this._onDocPointerDown, true);
       if (this._resizeObserver) this._resizeObserver.disconnect();
       this._open = null;
@@ -876,6 +891,7 @@
         popup.setAttribute('role', 'listbox');
         popup.setAttribute('aria-label', seg.label);
         popup.hidden = true;
+        if (typeof popup.showPopover === 'function') popup.setAttribute('popover', 'manual');
 
         wrap.append(trigger, popup);
         this._fieldEl.append(wrap);
@@ -952,9 +968,66 @@
         }
         popup.append(li);
       });
+      const opening = popup.hidden;
       popup.hidden = false;
+      if (popup.hasAttribute('popover') && !popup.matches(':popover-open')) {
+        try { popup.showPopover(); } catch (err) { /* already open */ }
+      }
       trigger.setAttribute('aria-expanded', 'true');
+      this._place(opening);
       this._syncActive(popup, trigger);
+    }
+
+    /**
+     * Places the open list against its box (fixed, in the top layer): below,
+     * or above when there's no room below and more above; left-aligned, else
+     * right-aligned, else kept inside the viewport. Its height is capped by
+     * the room on that side. The side is chosen on open and on resize.
+     */
+    _place(chooseSide) {
+      const trigger = this._open && this._trigger(this._open);
+      if (!trigger) return;
+      const MARGIN = 8;
+      const popup = trigger.nextElementSibling;
+      const r = trigger.getBoundingClientRect();
+      const vw = document.documentElement.clientWidth;
+      const vh = window.innerHeight;
+      // --_popup-offset may be any length: let the browser resolve it to px.
+      popup.style.paddingBlockStart = 'var(--_popup-offset)';
+      const offset = parseFloat(getComputedStyle(popup).paddingBlockStart) || 0;
+      popup.style.removeProperty('padding-block-start');
+      const below = vh - r.bottom - offset - MARGIN;
+      const above = r.top - offset - MARGIN;
+      popup.style.minWidth = `max(${Math.round(r.width)}px, 8rem)`;
+      if (chooseSide || this._up === undefined) {
+        popup.style.removeProperty('--_room');
+        popup.style.top = '0px';
+        popup.style.bottom = 'auto';
+        this._up = below < popup.offsetHeight && above > below;
+        popup.toggleAttribute('data-up', this._up);
+      }
+      popup.style.setProperty('--_room', `${Math.max(120, Math.floor(this._up ? above : below))}px`);
+      if (this._up) {
+        popup.style.top = 'auto';
+        popup.style.bottom = `${Math.round(vh - r.top + offset)}px`;
+      } else {
+        popup.style.bottom = 'auto';
+        popup.style.top = `${Math.round(r.bottom + offset)}px`;
+      }
+      const width = popup.offsetWidth;
+      let left = r.left;
+      if (left + width > vw - MARGIN) {
+        left = r.right - width >= MARGIN ? r.right - width : Math.max(MARGIN, vw - MARGIN - width);
+      }
+      popup.style.left = `${Math.round(left)}px`;
+      popup.style.right = 'auto';
+    }
+
+    _onViewport(e) {
+      if (e && e.type === 'scroll' && this._open && e.composedPath()[0] === this._trigger(this._open)?.nextElementSibling) return;
+      cancelAnimationFrame(this._raf);
+      const resize = e && e.type === 'resize';
+      this._raf = requestAnimationFrame(() => this._place(resize));
     }
 
     /** Marks the highlighted option, keeps it in view, and points aria-activedescendant at it. */
@@ -992,6 +1065,8 @@
       const active = popup.querySelector(`.option[data-index="${this._active}"]`);
       if (active) popup.scrollTop = active.offsetTop - popup.clientHeight / 2 + active.offsetHeight / 2;
       document.addEventListener('pointerdown', this._onDocPointerDown, true);
+      window.addEventListener('scroll', this._onViewport, true);
+      window.addEventListener('resize', this._onViewport);
       this._dispatch('dropdown-open', { segment: name });
     }
 
@@ -1004,9 +1079,15 @@
       if (trigger) {
         trigger.setAttribute('aria-expanded', 'false');
         trigger.removeAttribute('aria-activedescendant');
-        trigger.nextElementSibling.hidden = true;
+        const popup = trigger.nextElementSibling;
+        popup.hidden = true;
+        if (popup.hasAttribute('popover') && popup.matches(':popover-open')) popup.hidePopover();
       }
+      this._up = undefined;
+      cancelAnimationFrame(this._raf);
       document.removeEventListener('pointerdown', this._onDocPointerDown, true);
+      window.removeEventListener('scroll', this._onViewport, true);
+      window.removeEventListener('resize', this._onViewport);
       this._dispatch('dropdown-close', { segment: name });
     }
 
