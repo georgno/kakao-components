@@ -75,8 +75,8 @@
         outline: var(--_focus-width) solid var(--_focus);
         outline-offset: var(--_focus-offset);
       }
-      :host([error]) .field { border-color: var(--_danger); }
-      :host([error]) .field:has(input:focus-visible, input:focus-within) { outline-color: var(--_danger); }
+      :host([error]) .field, :host([invalid]) .field { border-color: var(--_danger); }
+      :host([error]) .field:has(input:focus-visible, input:focus-within), :host([invalid]) .field:has(input:focus-visible, input:focus-within) { outline-color: var(--_danger); }
       /* Font size on the field, so the icon (em) matches the select's chevron at every size. */
       :host([size="sm"]) .field { font-size: 0.875rem; }
       :host([size="lg"]) .field { font-size: 1rem; }
@@ -151,7 +151,7 @@
       :host(:not(:defined)[hint]:not([error])) .hint:empty::before,
       :host(:not(:defined)[error]) .error:empty::before { content: "\a0"; }
       .error { color: var(--_danger); }
-      :host([error]) .hint { display: none; }
+      :host([error]) .hint, :host([invalid]) .hint { display: none; }
 
       /* The now tag: the chip's neutral tag, as a real button. */
       .now {
@@ -210,6 +210,11 @@
 
       @media (prefers-reduced-motion: reduce) {
         .field, .now { transition: none; }
+      }
+      .required {
+        margin-inline-start: 0.2em;
+        color: var(--kakao-required-color, var(--kakao-color-danger, #dc2626));
+        font-weight: inherit;
       }
     </style>
     <label class="label" part="label" id="label" for="input"></label>

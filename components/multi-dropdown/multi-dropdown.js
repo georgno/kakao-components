@@ -40,6 +40,8 @@
  * ATTRIBUTES (all observed)
  * ----------------------------------------------------------------------------
  *  label          Visible label. Default "Value".
+ *                 With required, a red asterisk follows it (aria-hidden, part
+ *                 "required", colour --kakao-required-color).
  *  type           "date" builds day / month / year segments (dd.mm.yyyy).
  *                 Without it, segments come from list-data.
  *  list-data      JSON array of segments (never "data"):
@@ -366,6 +368,11 @@
         .popup { animation: none; }
         .option, .trigger svg { transition: none; }
       }
+      .required {
+        margin-inline-start: 0.2em;
+        color: var(--kakao-required-color, var(--kakao-color-danger, #dc2626));
+        font-weight: inherit;
+      }
     </style>
     <div class="root">
       <span class="label" id="label" part="label"></span>
@@ -474,6 +481,9 @@
           this._render();
           break;
         case 'required':
+          this._syncLabel();
+          this._syncForm();
+          break;
         case 'name':
           this._syncForm();
           break;
@@ -797,6 +807,7 @@
 
     _syncLabel() {
       this._labelEl.textContent = this.getAttribute('label') || 'Value';
+      this._markRequired();
     }
 
     _render() {
@@ -1186,6 +1197,21 @@
 
     _dispatch(name, detail) {
       this.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));
+    }
+
+    /**
+     * Required fields: a red asterisk after the label. It is aria-hidden; the
+     * control itself says "required" (required / aria-required).
+     */
+    _markRequired() {
+      const labelEl = this._labelEl;
+      if (!labelEl.textContent || !this.hasAttribute('required')) return;
+      const mark = document.createElement('span');
+      mark.className = 'required';
+      mark.setAttribute('part', 'required');
+      mark.setAttribute('aria-hidden', 'true');
+      mark.textContent = '*';
+      labelEl.append(mark);
     }
   }
 

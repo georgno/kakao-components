@@ -46,6 +46,8 @@
  *                  via number-input.css).
  *  label           Visible label above the field: a <label for> tied to the
  *                  child input (which gets an id if it has none).
+ *                  When the input is required, a red asterisk follows it
+ *                  (aria-hidden, .kakao-number-input-required, --kakao-required-color).
  *  hint            Helper text below the field (hidden while there is an error).
  *  error           Error text: red border and message; the input gets
  *                  aria-invalid, the message its aria-describedby, and the
@@ -53,6 +55,10 @@
  *                  Without label, hint and error the markup is the bare
  *                  input and steppers, as before; name the input yourself
  *                  (aria-label or a <label for>).
+ *  invalid         Set by the component (read only) while it shows the browser's
+ *                  message after a failed check (a form submit, checkValidity(),
+ *                  an error summary): red, like error. Gone once the value is
+ *                  valid or the form resets; an error attribute wins.
  *  touch-steppers  Always use the touch layout (it is used on touch screens
  *                  anyway): 44px − and + buttons instead of the stacked ▲▼.
  *  plus            left · right · false: where the + button sits in the touch
@@ -164,6 +170,25 @@ class KakaoNumberInput extends HTMLElement {
       if (this._coarse.addEventListener) this._coarse.addEventListener('change', this._onPointerMode);
       else if (this._coarse.addListener) this._coarse.addListener(this._onPointerMode);
     }
+    // Shown validation: after a check found the input invalid (a form submit,
+    // checkValidity(), an error summary) its message shows like `error` and the
+    // host gets `invalid`, until the value is valid again (or the form resets).
+    if (!this._onReset) {
+      this._showInvalid = false;
+      this.addEventListener('invalid', (e) => {
+        if (e.target !== this._input) return;
+        this._showInvalid = true;
+        this._syncField();
+      }, true);
+      const recheck = () => { if (this._showInvalid) this._syncField(); };
+      this.addEventListener('input', recheck);
+      this.addEventListener('change', recheck);
+      // The form resets its inputs after the event: look once they have.
+      this._onReset = () => setTimeout(() => { this._showInvalid = false; this._syncField(); });
+    }
+    this._form = input.form;
+    if (this._form) this._form.addEventListener('reset', this._onReset);
+
     this._applyLayout();
     this._syncField();
     this._initialized = true;
@@ -171,6 +196,7 @@ class KakaoNumberInput extends HTMLElement {
 
   disconnectedCallback() {
     const arrows = this._arrows;
+    if (this._form) this._form.removeEventListener('reset', this._onReset);
     if (this._coarse) {
       if (this._coarse.removeEventListener) this._coarse.removeEventListener('change', this._onPointerMode);
       else if (this._coarse.removeListener) this._coarse.removeListener(this._onPointerMode);
@@ -204,7 +230,9 @@ class KakaoNumberInput extends HTMLElement {
     if (!input) return;
     const label = this.getAttribute('label') || '';
     const hint = this.getAttribute('hint') || '';
-    const error = this.getAttribute('error') || '';
+    const ownError = this.getAttribute('error') || '';
+    const error = ownError || this._invalidMessage(); // shown: the attribute, else the browser's message
+    if (this.hasAttribute('invalid') !== (!ownError && !!error)) this.toggleAttribute('invalid', !ownError && !!error);
     if (!this._field && !label && !hint && !error) return;
 
     if (!this._field) {
@@ -231,6 +259,14 @@ class KakaoNumberInput extends HTMLElement {
     hintEl.id = `${input.id}-hint`;
     errorEl.id = `${input.id}-error`;
     labelEl.textContent = label;
+    if (label && input.required) {
+      // Required: a red asterisk after the label (aria-hidden; the input says "required").
+      const mark = document.createElement('span');
+      mark.className = 'kakao-number-input-required';
+      mark.setAttribute('aria-hidden', 'true');
+      mark.textContent = '*';
+      labelEl.append(mark);
+    }
     hintEl.textContent = hint;
     errorEl.textContent = error;
     labelEl.hidden = !label;
@@ -249,8 +285,19 @@ class KakaoNumberInput extends HTMLElement {
     if (error) input.setAttribute('aria-invalid', 'true');
     else if (this._field.invalid) input.removeAttribute('aria-invalid');
     this._field.invalid = !!error;
-    if (error || this._field.validity) input.setCustomValidity(error);
-    this._field.validity = !!error;
+    if (ownError || this._field.validity) input.setCustomValidity(ownError);
+    this._field.validity = !!ownError;
+  }
+
+  /** The browser's message while a failed check is shown (see connectedCallback). */
+  _invalidMessage() {
+    const input = this._input;
+    if (!this._showInvalid || !input) return '';
+    if (input.validity.valid) {
+      this._showInvalid = false;
+      return '';
+    }
+    return input.validationMessage;
   }
 
   _applySize() {

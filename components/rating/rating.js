@@ -42,8 +42,14 @@
  *  step          1 (default) · 0.5: 0.5 for half symbols.
  *  name          Form field name (form-associated).
  *  label         Visible label above the symbols.
+ *                With required, a red asterisk follows it (aria-hidden, part
+ *                "required", colour --kakao-required-color).
  *  hint          Helper text under the symbols.
  *  error         Error text: red, and the validation message.
+ *  invalid       Set by the component (read only) while it shows the browser's
+ *                message after a failed check (a form submit, checkValidity(),
+ *                an error summary): red, like error. Gone once the value is
+ *                valid or the form resets; an error attribute wins.
  *  size          "sm" | "md" (default) | "lg".
  *  readonly      Display only: one image named "4 of 5", no tab stop.
  *                The value is still submitted.
@@ -223,7 +229,7 @@
       .glyph > svg { display: block; width: 100%; height: 100%; }
       .glyph > svg.outline { fill: var(--_empty-fill); }
       .layer.empty .glyph.is-copy { opacity: var(--_symbol-empty-opacity); filter: grayscale(1); }
-      :host([error]) .layer.empty { color: var(--_danger); }
+      :host([error]) .layer.empty, :host([invalid]) .layer.empty { color: var(--_danger); }
 
       input {
         position: absolute;
@@ -260,7 +266,7 @@
       :host(:not(:defined)[hint]:not([error])) .hint:empty::before,
       :host(:not(:defined)[error]) .error:empty::before { content: "\\a0"; }
       .error { color: var(--_danger); }
-      :host([error]) .hint { display: none; }
+      :host([error]) .hint, :host([invalid]) .hint { display: none; }
 
       slot { display: none; }
 
@@ -275,6 +281,11 @@
         .star:has(input:focus-visible) { outline-color: CanvasText; }
         :host([disabled]) .stars, .stars.is-disabled { opacity: 1; }
         :host([disabled]) .layer, .stars.is-disabled .layer { color: GrayText; }
+      }
+      .required {
+        margin-inline-start: 0.2em;
+        color: var(--kakao-required-color, var(--kakao-color-danger, #dc2626));
+        font-weight: inherit;
       }
     </style>
     <span class="label" part="label"></span>
@@ -333,6 +344,8 @@
       this._symbolSlot = shadow.querySelector('slot[name="symbol"]');
       this._emptySlot = shadow.querySelector('slot[name="symbol-empty"]');
       this._internals = typeof this.attachInternals === 'function' ? this.attachInternals() : null;
+      this._showInvalid = false;
+      this.addEventListener('invalid', () => { this._showInvalid = true; this._syncShown(); });
       this._base = `${TAG_NAME}-${++seq}`;
       this._labelEl.id = `${this._base}-label`;
       this._hintEl.id = `${this._base}-hint`;
@@ -382,7 +395,9 @@
     }
 
     formResetCallback() {
+      this._showInvalid = false;
       this._setValue(this._round(Number(this._default) || 0));
+      this._syncShown();
     }
 
     formDisabledCallback(disabled) {
@@ -523,6 +538,8 @@
       }
 
       this._labelEl.textContent = this.getAttribute('label') || '';
+
+      this._markRequired();
       this._hintEl.textContent = this.getAttribute('hint') || '';
       this._errorEl.textContent = this.getAttribute('error') || '';
       this._paint();
@@ -591,7 +608,7 @@
       this._syncForm();
     }
 
-    _syncForm() {
+    _syncValidity() {
       if (!this._internals) return;
       const value = this.value;
       const text = value > 0 ? formatNumber(value) : null;
@@ -691,6 +708,60 @@
       const target = this._inputFor(next);
       if (target) target.focus();
       this._commit(next);
+    }
+
+    /**
+     * Required fields: a red asterisk after the label. It is aria-hidden; the
+     * control itself says "required" (required / aria-required).
+     */
+    _markRequired() {
+      const labelEl = this._labelEl;
+      if (!labelEl.textContent || !this.hasAttribute('required')) return;
+      const mark = document.createElement('span');
+      mark.className = 'required';
+      mark.setAttribute('part', 'required');
+      mark.setAttribute('aria-hidden', 'true');
+      mark.textContent = '*';
+      labelEl.append(mark);
+    }
+
+    /* ----------------------- Shown validation ----------------------- */
+
+    /**
+     * After a check found the field invalid (a form submit, checkValidity(),
+     * an error summary), it shows the browser's message as its error and the
+     * host gets the `invalid` attribute, until the value is valid again.
+     * An `error` attribute wins; form reset clears it.
+     */
+    _syncForm() {
+      this._syncValidity();
+      this._syncShown();
+    }
+
+    _syncShown() {
+      if (!this._internals) return;
+      const error = this.getAttribute('error') || '';
+      if (this._internals.validity.valid) this._showInvalid = false;
+      const message = !error && this._showInvalid ? this._internals.validationMessage : '';
+      if (this.hasAttribute('invalid') !== !!message) this.toggleAttribute('invalid', !!message);
+      if (error) return; // the error attribute is drawn by _sync
+      this._errorEl.textContent = message;
+      const errorId = this._errorEl.id;
+      const hintId = this._hintEl && this._hintEl.textContent ? this._hintEl.id : '';
+      [this._starsEl].forEach((control) => {
+        let ids = (control.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+        if (message) {
+          ids = ids.filter((id) => id !== hintId && id !== errorId).concat(errorId);
+          control.setAttribute('aria-invalid', 'true');
+        } else {
+          if (!ids.includes(errorId)) return;
+          ids = ids.filter((id) => id !== errorId);
+          if (hintId && !ids.includes(hintId)) ids.unshift(hintId);
+          control.removeAttribute('aria-invalid');
+        }
+        if (ids.length) control.setAttribute('aria-describedby', ids.join(' '));
+        else control.removeAttribute('aria-describedby');
+      });
     }
   }
 

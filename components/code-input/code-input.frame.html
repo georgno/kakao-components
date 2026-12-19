@@ -98,13 +98,13 @@
         transition: border-color var(--_duration) var(--_ease), background-color var(--_duration) var(--_ease);
       }
       .box.selected { background: var(--_selected-bg); }
-      :host([error]) .box { border-color: var(--_danger); }
+      :host([error]) .box, :host([invalid]) .box { border-color: var(--_danger); }
       .box.active {
         border-color: var(--_focus);
         outline: var(--_focus-width) solid var(--_focus);
         outline-offset: var(--_focus-offset);
       }
-      :host([error]) .box.active { border-color: var(--_danger); outline-color: var(--_danger); }
+      :host([error]) .box.active, :host([invalid]) .box.active { border-color: var(--_danger); outline-color: var(--_danger); }
       /* The mask dot. */
       .box.dot::after {
         content: "";
@@ -174,7 +174,7 @@
       :host(:not(:defined)[hint]:not([error])) .hint:empty::before,
       :host(:not(:defined)[error]) .error:empty::before { content: "\a0"; }
       .error { color: var(--_danger); }
-      :host([error]) .hint { display: none; }
+      :host([error]) .hint, :host([invalid]) .hint { display: none; }
       .sr {
         position: absolute;
         width: 1px;
@@ -197,6 +197,11 @@
       @media (prefers-reduced-motion: reduce) {
         .box { transition: none; }
         .box.active.empty::after { animation: none; }
+      }
+      .required {
+        margin-inline-start: 0.2em;
+        color: var(--kakao-required-color, var(--kakao-color-danger, #dc2626));
+        font-weight: inherit;
       }
     </style>
     <label class="label" part="label" id="label" for="input"></label>

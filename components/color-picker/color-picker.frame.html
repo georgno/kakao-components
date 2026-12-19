@@ -262,6 +262,11 @@
       @media (prefers-reduced-motion: reduce) {
         .popup { animation: none; }
       }
+      .required {
+        margin-inline-start: 0.2em;
+        color: var(--kakao-required-color, var(--kakao-color-danger, #dc2626));
+        font-weight: inherit;
+      }
     </style>
     <span class="label" id="label" part="label"></span>
     <div class="field" part="field">

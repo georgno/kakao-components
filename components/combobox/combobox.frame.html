@@ -79,8 +79,8 @@
         outline: var(--_focus-width) solid var(--_focus);
         outline-offset: var(--_focus-offset);
       }
-      :host([error]) .field { border-color: var(--_danger); }
-      :host([error]) .field:has(input:focus-visible) { outline-color: var(--_danger); }
+      :host([error]) .field, :host([invalid]) .field { border-color: var(--_danger); }
+      :host([error]) .field:has(input:focus-visible), :host([invalid]) .field:has(input:focus-visible) { outline-color: var(--_danger); }
 
       input {
         flex: 1;
@@ -137,7 +137,7 @@
       :host(:not(:defined)[hint]:not([error])) .hint:empty::before,
       :host(:not(:defined)[error]) .error:empty::before { content: "\a0"; }
       .error { color: var(--_danger); }
-      :host([error]) .hint { display: none; }
+      :host([error]) .hint, :host([invalid]) .hint { display: none; }
 
       .sr {
         position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
@@ -232,6 +232,11 @@
       @media (prefers-reduced-motion: reduce) {
         .panel.is-open { animation: none; }
         .field, .toggle svg, .row { transition: none; }
+      }
+      .required {
+        margin-inline-start: 0.2em;
+        color: var(--kakao-required-color, var(--kakao-color-danger, #dc2626));
+        font-weight: inherit;
       }
     </style>
     <label class="label" part="label" id="label" for="input"></label>

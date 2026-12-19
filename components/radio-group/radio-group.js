@@ -36,8 +36,14 @@
  *  list-data     JSON array of options (never "data"): strings or
  *                { value, label?, hint?, disabled? }.
  *  label         Group label (fieldset legend).
+ *                With required, a red asterisk follows it (aria-hidden, part
+ *                "required", colour --kakao-required-color).
  *  hint          Helper text under the options.
  *  error         Error text: red, and the validation message.
+ *  invalid       Set by the component (read only) while it shows the browser's
+ *                message after a failed check (a form submit, checkValidity(),
+ *                an error summary): red, like error. Gone once the value is
+ *                valid or the form resets; an error attribute wins.
  *  value         The checked value; reflected when the user picks.
  *  name          Form field name (form-associated).
  *  orientation   "vertical" (default) | "horizontal".
@@ -212,7 +218,7 @@
       input:checked + .dot { background: var(--_dot-checked-bg); border-color: var(--_dot-checked-border); }
       input:checked + .dot::after { transform: scale(1); }
       input:focus-visible + .dot { outline: var(--_focus-width) solid var(--_focus); outline-offset: var(--_focus-offset); }
-      :host([error]) .dot { border-color: var(--_danger); }
+      :host([error]) .dot, :host([invalid]) .dot { border-color: var(--_danger); }
 
       .text { display: grid; gap: 2px; min-width: 0; }
       .option-label { font-weight: 450; }
@@ -227,10 +233,15 @@
       :host(:not(:defined)[hint]:not([error])) .hint:empty::before,
       :host(:not(:defined)[error]) .error:empty::before { content: "\\a0"; }
       .error { color: var(--_danger); }
-      :host([error]) .hint { display: none; }
+      :host([error]) .hint, :host([invalid]) .hint { display: none; }
 
       @media (prefers-reduced-motion: reduce) {
         .dot, .dot::after { transition: none; }
+      }
+      .required {
+        margin-inline-start: 0.2em;
+        color: var(--kakao-required-color, var(--kakao-color-danger, #dc2626));
+        font-weight: inherit;
       }
     </style>
     <fieldset>
@@ -270,6 +281,8 @@
       this._hintEl = shadow.querySelector('.hint');
       this._errorEl = shadow.querySelector('.error');
       this._internals = typeof this.attachInternals === 'function' ? this.attachInternals() : null;
+      this._showInvalid = false;
+      this.addEventListener('invalid', () => { this._showInvalid = true; this._syncShown(); });
       this._items = [];
       this._base = `${TAG_NAME}-${++seq}`;
       this._hintEl.id = `${this._base}-hint`;
@@ -313,10 +326,12 @@
 
     /** form.reset(): back to the choice the element was created with. */
     formResetCallback() {
+      this._showInvalid = false;
       if (this._defaultValue == null) this.removeAttribute('value');
       else this.setAttribute('value', this._defaultValue);
       this._syncChecked();
       this._syncForm();
+      this._syncShown();
     }
 
     /* -------------------------- Public API -------------------------- */
@@ -449,6 +464,7 @@
     _sync() {
       const label = this.getAttribute('label') || '';
       this._legendEl.textContent = label;
+      this._markRequired();
       const hint = this.getAttribute('hint') || '';
       const error = this.getAttribute('error') || '';
       this._hintEl.textContent = hint;
@@ -473,7 +489,7 @@
       });
     }
 
-    _syncForm() {
+    _syncValidity() {
       if (!this._internals) return;
       const checked = this._optionsEl.querySelector('input:checked');
       this._internals.setFormValue(checked ? checked.value : null);
@@ -500,6 +516,60 @@
         detail: { value: input.value, label: item ? item.label : input.value, previous },
       }));
       this._syncForm();
+    }
+
+    /**
+     * Required fields: a red asterisk after the label. It is aria-hidden; the
+     * control itself says "required" (required / aria-required).
+     */
+    _markRequired() {
+      const labelEl = this._legendEl;
+      if (!labelEl.textContent || !this.hasAttribute('required')) return;
+      const mark = document.createElement('span');
+      mark.className = 'required';
+      mark.setAttribute('part', 'required');
+      mark.setAttribute('aria-hidden', 'true');
+      mark.textContent = '*';
+      labelEl.append(mark);
+    }
+
+    /* ----------------------- Shown validation ----------------------- */
+
+    /**
+     * After a check found the field invalid (a form submit, checkValidity(),
+     * an error summary), it shows the browser's message as its error and the
+     * host gets the `invalid` attribute, until the value is valid again.
+     * An `error` attribute wins; form reset clears it.
+     */
+    _syncForm() {
+      this._syncValidity();
+      this._syncShown();
+    }
+
+    _syncShown() {
+      if (!this._internals) return;
+      const error = this.getAttribute('error') || '';
+      if (this._internals.validity.valid) this._showInvalid = false;
+      const message = !error && this._showInvalid ? this._internals.validationMessage : '';
+      if (this.hasAttribute('invalid') !== !!message) this.toggleAttribute('invalid', !!message);
+      if (error) return; // the error attribute is drawn by _sync
+      this._errorEl.textContent = message;
+      const errorId = this._errorEl.id;
+      const hintId = this._hintEl && this._hintEl.textContent ? this._hintEl.id : '';
+      Array.from(this._optionsEl.querySelectorAll('input')).forEach((control) => {
+        let ids = (control.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+        if (message) {
+          ids = ids.filter((id) => id !== hintId && id !== errorId).concat(errorId);
+          control.setAttribute('aria-invalid', 'true');
+        } else {
+          if (!ids.includes(errorId)) return;
+          ids = ids.filter((id) => id !== errorId);
+          if (hintId && !ids.includes(hintId)) ids.unshift(hintId);
+          control.removeAttribute('aria-invalid');
+        }
+        if (ids.length) control.setAttribute('aria-describedby', ids.join(' '));
+        else control.removeAttribute('aria-describedby');
+      });
     }
   }
 

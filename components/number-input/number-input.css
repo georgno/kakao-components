@@ -265,10 +265,18 @@ kakao-number-input .kakao-number-input-error { color: var(--_danger); }
 kakao-number-input .kakao-number-input-label[hidden],
 kakao-number-input .kakao-number-input-hint[hidden],
 kakao-number-input .kakao-number-input-error[hidden] { display: none; }
-kakao-number-input[error] input[type="number"] { border-color: var(--_danger); }
-kakao-number-input[error] input[type="number"]:focus-visible {
+kakao-number-input[error] input[type="number"],
+kakao-number-input[invalid] input[type="number"] { border-color: var(--_danger); }
+kakao-number-input[error] input[type="number"]:focus-visible,
+kakao-number-input[invalid] input[type="number"]:focus-visible {
   border-color: var(--_danger);
   outline-color: var(--_danger);
+}
+
+kakao-number-input .kakao-number-input-required {
+  margin-inline-start: 0.2em;
+  color: var(--kakao-required-color, var(--kakao-color-danger, #dc2626));
+  font-weight: inherit;
 }
 
 /* The hidden attribute wins over the display set above. */

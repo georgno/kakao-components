@@ -12,9 +12,22 @@ upgrade is safe; the entries below them give the detail.
 
 ## [Unreleased]
 
-**Upgrade:** none.
+**Upgrade:**
+- Required fields now draw a red asterisk after their label by themselves: drop an asterisk
+  your labels already carry (`label="Name *"`), or it shows twice.
 
 ### Added
+- Form fields mark themselves after a failed check. When a submit, `checkValidity()` or an
+  error summary finds a field invalid, the field turns red, shows the browser's message under
+  it and gets the read-only `invalid` attribute (with `aria-invalid` and the message in its
+  description), until the value is valid or the form resets; an `error` attribute still wins.
+  Text input, textarea, password input, select, combobox, radio group, checkbox, tag input,
+  date input, time input, code input, rating and number input.
+- Required fields show a red asterisk after their label (aria-hidden: the control already says
+  "required"; `part="required"`, colour `--kakao-required-color`, default the danger colour).
+  The fields above, plus colour picker and multi-dropdown.
+- `<kakao-error-summary>`: `validate()` (and so every submit it checks) also checks each listed
+  field on its own, so the fields mark themselves beside the summary.
 - Press and ring tokens: `--kakao-press-scale`, `--kakao-press-icon-scale`, `--kakao-press-duration`,
   `--kakao-release-duration`, `--kakao-ease-press`, `--kakao-ease-release` and `--kakao-ring-width`.
   kakao-button, the copy button and the audio player read them, so one change restyles every press.

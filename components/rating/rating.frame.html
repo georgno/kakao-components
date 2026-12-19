@@ -95,7 +95,7 @@
       .glyph > svg { display: block; width: 100%; height: 100%; }
       .glyph > svg.outline { fill: var(--_empty-fill); }
       .layer.empty .glyph.is-copy { opacity: var(--_symbol-empty-opacity); filter: grayscale(1); }
-      :host([error]) .layer.empty { color: var(--_danger); }
+      :host([error]) .layer.empty, :host([invalid]) .layer.empty { color: var(--_danger); }
 
       input {
         position: absolute;
@@ -132,7 +132,7 @@
       :host(:not(:defined)[hint]:not([error])) .hint:empty::before,
       :host(:not(:defined)[error]) .error:empty::before { content: "\a0"; }
       .error { color: var(--_danger); }
-      :host([error]) .hint { display: none; }
+      :host([error]) .hint, :host([invalid]) .hint { display: none; }
 
       slot { display: none; }
 
@@ -147,6 +147,11 @@
         .star:has(input:focus-visible) { outline-color: CanvasText; }
         :host([disabled]) .stars, .stars.is-disabled { opacity: 1; }
         :host([disabled]) .layer, .stars.is-disabled .layer { color: GrayText; }
+      }
+      .required {
+        margin-inline-start: 0.2em;
+        color: var(--kakao-required-color, var(--kakao-color-danger, #dc2626));
+        font-weight: inherit;
       }
     </style>
     <span class="label" part="label"></span>

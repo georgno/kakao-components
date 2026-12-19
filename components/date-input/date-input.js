@@ -38,10 +38,16 @@
  *                Firefox and desktop Safari) becomes a text field for the ISO
  *                form, with a placeholder (YYYY-MM, YYYY-Www) and a pattern.
  *  label         Visible label above the field.
+ *                With required, a red asterisk follows it (aria-hidden, part
+ *                "required", colour --kakao-required-color).
  *  aria-label    Accessible name when there is no visible label.
  *  hint          Helper text below the field (hidden while there is an error).
  *  error         Error text: danger border and message, aria-invalid, and the
  *                validation message.
+ *  invalid       Set by the component (read only) while it shows the browser's
+ *                message after a failed check (a form submit, checkValidity(),
+ *                an error summary): red, like error. Gone once the value is
+ *                valid or the form resets; an error attribute wins.
  *  value         The default value, ISO: 2026-03-04 · 14:30 · 2026-03-04T14:30 ·
  *                2026-03 · 2026-W10. Form reset goes back to it.
  *  min · max · step   As on the native input (step in seconds for times,
@@ -245,8 +251,8 @@
         outline: var(--_focus-width) solid var(--_focus);
         outline-offset: var(--_focus-offset);
       }
-      :host([error]) .field { border-color: var(--_danger); }
-      :host([error]) .field:has(input:focus-visible, input:focus-within) { outline-color: var(--_danger); }
+      :host([error]) .field, :host([invalid]) .field { border-color: var(--_danger); }
+      :host([error]) .field:has(input:focus-visible, input:focus-within), :host([invalid]) .field:has(input:focus-visible, input:focus-within) { outline-color: var(--_danger); }
       /* Font size on the field, so the icon (em) matches the select's chevron at every size. */
       :host([size="sm"]) .field { font-size: 0.875rem; }
       :host([size="lg"]) .field { font-size: 1rem; }
@@ -321,7 +327,7 @@
       :host(:not(:defined)[hint]:not([error])) .hint:empty::before,
       :host(:not(:defined)[error]) .error:empty::before { content: "\\a0"; }
       .error { color: var(--_danger); }
-      :host([error]) .hint { display: none; }
+      :host([error]) .hint, :host([invalid]) .hint { display: none; }
 
       /* The today tag: the chip's neutral tag, as a real button. */
       .today {
@@ -380,6 +386,11 @@
 
       @media (prefers-reduced-motion: reduce) {
         .field, .today { transition: none; }
+      }
+      .required {
+        margin-inline-start: 0.2em;
+        color: var(--kakao-required-color, var(--kakao-color-danger, #dc2626));
+        font-weight: inherit;
       }
     </style>
     <label class="label" part="label" id="label" for="input"></label>
@@ -518,6 +529,8 @@
         shadow.replaceChildren(TEMPLATE.content.cloneNode(true));
       }
       this._internals = typeof this.attachInternals === 'function' ? this.attachInternals() : null;
+      this._showInvalid = false;
+      this.addEventListener('invalid', () => { this._showInvalid = true; this._syncShown(); });
       this._labelEl = shadow.querySelector('.label');
       this._input = shadow.querySelector('input');
       this._hintEl = shadow.querySelector('#hint');
@@ -583,9 +596,11 @@
     }
 
     formResetCallback() {
+      this._showInvalid = false;
       this._dirty = false;
       this._input.value = this._defaultValue || '';
       this._sync();
+      this._syncShown();
     }
 
     formDisabledCallback(disabled) {
@@ -790,6 +805,7 @@
 
       const label = this.getAttribute('label') || '';
       this._labelEl.textContent = label;
+      this._markRequired();
       if (label) input.removeAttribute('aria-label');
       else input.setAttribute('aria-label', this.getAttribute('aria-label') || 'Date');
 
@@ -808,7 +824,7 @@
       this._syncForm();
     }
 
-    _syncForm() {
+    _syncValidity() {
       if (!this._internals) return;
       const value = this.value;
       this._internals.setFormValue(value === '' ? null : value, this._input.value);
@@ -842,6 +858,60 @@
       });
       Array.from(this.attributes).forEach((attr) => {
         if (attr.name.startsWith('data-')) this._input.setAttribute(attr.name, attr.value);
+      });
+    }
+
+    /**
+     * Required fields: a red asterisk after the label. It is aria-hidden; the
+     * control itself says "required" (required / aria-required).
+     */
+    _markRequired() {
+      const labelEl = this._labelEl;
+      if (!labelEl.textContent || !this.hasAttribute('required')) return;
+      const mark = document.createElement('span');
+      mark.className = 'required';
+      mark.setAttribute('part', 'required');
+      mark.setAttribute('aria-hidden', 'true');
+      mark.textContent = '*';
+      labelEl.append(mark);
+    }
+
+    /* ----------------------- Shown validation ----------------------- */
+
+    /**
+     * After a check found the field invalid (a form submit, checkValidity(),
+     * an error summary), it shows the browser's message as its error and the
+     * host gets the `invalid` attribute, until the value is valid again.
+     * An `error` attribute wins; form reset clears it.
+     */
+    _syncForm() {
+      this._syncValidity();
+      this._syncShown();
+    }
+
+    _syncShown() {
+      if (!this._internals) return;
+      const error = this.getAttribute('error') || '';
+      if (this._internals.validity.valid) this._showInvalid = false;
+      const message = !error && this._showInvalid ? this._internals.validationMessage : '';
+      if (this.hasAttribute('invalid') !== !!message) this.toggleAttribute('invalid', !!message);
+      if (error) return; // the error attribute is drawn by _sync
+      this._errorEl.textContent = message;
+      const errorId = this._errorEl.id;
+      const hintId = this._hintEl && this._hintEl.textContent ? this._hintEl.id : '';
+      [this._input].forEach((control) => {
+        let ids = (control.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+        if (message) {
+          ids = ids.filter((id) => id !== hintId && id !== errorId).concat(errorId);
+          control.setAttribute('aria-invalid', 'true');
+        } else {
+          if (!ids.includes(errorId)) return;
+          ids = ids.filter((id) => id !== errorId);
+          if (hintId && !ids.includes(hintId)) ids.unshift(hintId);
+          control.removeAttribute('aria-invalid');
+        }
+        if (ids.length) control.setAttribute('aria-describedby', ids.join(' '));
+        else control.removeAttribute('aria-describedby');
       });
     }
   }

@@ -33,12 +33,18 @@
  * ATTRIBUTES (all observed)
  * ----------------------------------------------------------------------------
  *  label         Visible label next to the box (also its accessible name).
+ *                With required, a red asterisk follows it (aria-hidden, part
+ *                "required", colour --kakao-required-color).
  *  hint          Smaller line under the label.
  *  checked       Checked state; reflected when the user toggles.
  *  indeterminate  Partial state (a dash); cleared as soon as the user clicks.
  *  disabled · required · name · value   Form participation.
  *  size          "sm" | "md" (default) | "lg".
  *  error         Error text under the box (red) - also the validation message.
+ *  invalid       Set by the component (read only) while it shows the browser's
+ *                message after a failed check (a form submit, checkValidity(),
+ *                an error summary): red, like error. Gone once the value is
+ *                valid or the form resets; an error attribute wins.
  *
  * data-* attributes on the host are mirrored onto the inner checkbox.
  *
@@ -171,7 +177,7 @@
       input:checked + .box .check { display: block; }
       input:indeterminate + .box .dash { display: block; }
       input:focus-visible + .box { outline: var(--_focus-width) solid var(--_focus); outline-offset: var(--_focus-offset); }
-      :host([error]) .box { border-color: var(--_danger); }
+      :host([error]) .box, :host([invalid]) .box { border-color: var(--_danger); }
 
       .text { display: grid; gap: 2px; min-width: 0; }
       .label { font-weight: var(--_label-weight); }
@@ -179,10 +185,15 @@
       .hint { font-family: var(--kakao-font-secondary, inherit); font-size: 0.78rem; color: var(--_muted); }
       .hint:empty { display: none; }
       .error { display: none; font-family: var(--kakao-font-secondary, inherit); font-size: 0.78rem; color: var(--_danger); }
-      :host([error]) .error { display: block; }
+      :host([error]) .error, :host([invalid]) .error { display: block; }
 
       @media (prefers-reduced-motion: reduce) {
         .box { transition: none; }
+      }
+      .required {
+        margin-inline-start: 0.2em;
+        color: var(--kakao-required-color, var(--kakao-color-danger, #dc2626));
+        font-weight: inherit;
       }
     </style>
     <label class="wrap" part="wrap">
@@ -196,7 +207,7 @@
       <span class="text">
         <span class="label" part="label"></span>
         <span class="hint" part="hint"></span>
-        <span class="error" part="error"></span>
+        <span class="error" part="error" id="error"></span>
       </span>
     </label>
   `;
@@ -227,6 +238,8 @@
       this._hintEl = shadow.querySelector('.hint');
       this._errorEl = shadow.querySelector('.error');
       this._internals = typeof this.attachInternals === 'function' ? this.attachInternals() : null;
+      this._showInvalid = false;
+      this.addEventListener('invalid', () => { this._showInvalid = true; this._syncShown(); });
       this._connected = false;
       this._pending = [];
       this._reflecting = false;
@@ -278,8 +291,10 @@
 
     /** form.reset(): back to the checked state the element was created with. */
     formResetCallback() {
+      this._showInvalid = false;
       this.indeterminate = false;
       this.checked = !!this._defaultChecked;
+      this._syncShown();
     }
 
     /* -------------------------- Public API -------------------------- */
@@ -360,6 +375,7 @@
       this._input.name = this.getAttribute('name') || '';
       this._input.value = this.value;
       this._labelEl.textContent = this.getAttribute('label') || '';
+      this._markRequired();
       this._hintEl.textContent = this.getAttribute('hint') || '';
       this._errorEl.textContent = this.getAttribute('error') || '';
       this._input.setAttribute('aria-label', this.getAttribute('label') || this.getAttribute('hint') || 'Checkbox');
@@ -367,7 +383,7 @@
       this._mirrorDataAttrs();
     }
 
-    _syncForm() {
+    _syncValidity() {
       if (!this._internals) return;
       this._internals.setFormValue(this._input.checked ? this.value : null);
       const error = this.getAttribute('error');
@@ -389,6 +405,60 @@
       });
       Array.from(this.attributes).forEach((attr) => {
         if (attr.name.startsWith('data-')) this._input.setAttribute(attr.name, attr.value);
+      });
+    }
+
+    /**
+     * Required fields: a red asterisk after the label. It is aria-hidden; the
+     * control itself says "required" (required / aria-required).
+     */
+    _markRequired() {
+      const labelEl = this._labelEl;
+      if (!labelEl.textContent || !this.hasAttribute('required')) return;
+      const mark = document.createElement('span');
+      mark.className = 'required';
+      mark.setAttribute('part', 'required');
+      mark.setAttribute('aria-hidden', 'true');
+      mark.textContent = '*';
+      labelEl.append(mark);
+    }
+
+    /* ----------------------- Shown validation ----------------------- */
+
+    /**
+     * After a check found the field invalid (a form submit, checkValidity(),
+     * an error summary), it shows the browser's message as its error and the
+     * host gets the `invalid` attribute, until the value is valid again.
+     * An `error` attribute wins; form reset clears it.
+     */
+    _syncForm() {
+      this._syncValidity();
+      this._syncShown();
+    }
+
+    _syncShown() {
+      if (!this._internals) return;
+      const error = this.getAttribute('error') || '';
+      if (this._internals.validity.valid) this._showInvalid = false;
+      const message = !error && this._showInvalid ? this._internals.validationMessage : '';
+      if (this.hasAttribute('invalid') !== !!message) this.toggleAttribute('invalid', !!message);
+      if (error) return; // the error attribute is drawn by _sync
+      this._errorEl.textContent = message;
+      const errorId = this._errorEl.id;
+      const hintId = this._hintEl && this._hintEl.textContent ? this._hintEl.id : '';
+      [this._input].forEach((control) => {
+        let ids = (control.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+        if (message) {
+          ids = ids.filter((id) => id !== hintId && id !== errorId).concat(errorId);
+          control.setAttribute('aria-invalid', 'true');
+        } else {
+          if (!ids.includes(errorId)) return;
+          ids = ids.filter((id) => id !== errorId);
+          if (hintId && !ids.includes(hintId)) ids.unshift(hintId);
+          control.removeAttribute('aria-invalid');
+        }
+        if (ids.length) control.setAttribute('aria-describedby', ids.join(' '));
+        else control.removeAttribute('aria-describedby');
       });
     }
   }

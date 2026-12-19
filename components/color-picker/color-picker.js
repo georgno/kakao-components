@@ -37,6 +37,8 @@
  * ----------------------------------------------------------------------------
  *  value      Any CSS colour; normalised to #rrggbb (#rrggbbaa with alpha < 1).
  *  label      Visible label above the field.
+ *             With required, a red asterisk follows it (aria-hidden, part
+ *             "required", colour --kakao-required-color).
  *  alpha      Adds the alpha slider and keeps transparency in the value.
  *  compact    Swatch button only, no hex field (e.g. next to your own input).
  *  list-data  JSON array of preset swatches (never "data"):
@@ -425,6 +427,11 @@
       @media (prefers-reduced-motion: reduce) {
         .popup { animation: none; }
       }
+      .required {
+        margin-inline-start: 0.2em;
+        color: var(--kakao-required-color, var(--kakao-color-danger, #dc2626));
+        font-weight: inherit;
+      }
     </style>
     <span class="label" id="label" part="label"></span>
     <div class="field" part="field">
@@ -551,6 +558,10 @@
           break;
         case 'disabled':
           this._syncDisabled();
+          break;
+        case 'required':
+          this._syncLabel();
+          this._syncForm();
           break;
         default:
           this._syncForm();
@@ -746,6 +757,7 @@
 
     _syncLabel() {
       this._labelEl.textContent = this.getAttribute('label') || '';
+      this._markRequired();
       const name = this.getAttribute('label') || this.getAttribute('aria-label') || 'Colour';
       this._hexInput.setAttribute('aria-label', `${name}, hex value`);
       this._popup.setAttribute('aria-label', `${name} picker`);
@@ -960,6 +972,21 @@
 
     _onDocPointerDown(e) {
       if (!e.composedPath().includes(this)) this.close(true, false);
+    }
+
+    /**
+     * Required fields: a red asterisk after the label. It is aria-hidden; the
+     * control itself says "required" (required / aria-required).
+     */
+    _markRequired() {
+      const labelEl = this._labelEl;
+      if (!labelEl.textContent || !this.hasAttribute('required')) return;
+      const mark = document.createElement('span');
+      mark.className = 'required';
+      mark.setAttribute('part', 'required');
+      mark.setAttribute('aria-hidden', 'true');
+      mark.textContent = '*';
+      labelEl.append(mark);
     }
   }
 

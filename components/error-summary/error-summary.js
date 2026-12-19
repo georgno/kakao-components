@@ -61,6 +61,9 @@
  *             fieldset around a radio group; else placeholder or name.
  *  message    the field's `error` attribute, else its validationMessage (the
  *             browser's or the component's text).
+ * Each listed field is also checked on its own, so the kakao fields mark
+ * themselves (red, the message under them, the `invalid` attribute) until
+ * they are valid again.
  * The errors are a two-column table, field | issue, one row per field; the
  * field name links to the field. On a narrow box (under 22rem) the issue
  * drops below its field. Semantically it stays a list, not a <table>: a
@@ -371,7 +374,7 @@
 
       this._onInvalid = (e) => {
         e.preventDefault();          // no browser bubble; the summary says it
-        if (this._pending) return;
+        if (this._marking || this._pending) return;
         this._pending = true;
         queueMicrotask(() => { this._pending = false; this.validate(); });
       };
@@ -425,6 +428,7 @@
       if (!this._form) this._attach();
       const errors = this._form ? this._collect(this._form) : [];
       if (!errors.length) { this.clear(); return true; }
+      this._markFields(errors);
       this._auto = true;
       this._render(errors, !this.hasAttribute('no-focus'));
       return false;
@@ -486,6 +490,20 @@
       form.removeEventListener('input', this._onEdit, true);
       form.removeEventListener('change', this._onEdit, true);
       this._form = null;
+    }
+
+    /**
+     * Each listed field gets its own check, so it marks itself as a submit
+     * would (kakao fields: red, with the message under them, the `invalid`
+     * attribute). Its invalid event is not a new round of validation here.
+     */
+    _markFields(errors) {
+      this._marking = true;
+      try {
+        errors.forEach(({ field }) => { if (field && typeof field.checkValidity === 'function') field.checkValidity(); });
+      } finally {
+        this._marking = false;
+      }
     }
 
     _collect(form) {

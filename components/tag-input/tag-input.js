@@ -42,10 +42,16 @@
  * ATTRIBUTES (all observed)
  * ----------------------------------------------------------------------------
  *  label             Visible label above the field.
+ *                    With required, a red asterisk follows it (aria-hidden, part
+ *                    "required", colour --kakao-required-color).
  *  aria-label        Accessible name when there is no visible label.
  *  hint              Helper text below the field (hidden while there is an error).
  *  error             Error text: danger border and message, aria-invalid, and
  *                    the validation message.
+ *  invalid           Set by the component (read only) while it shows the browser's
+ *                    message after a failed check (a form submit, checkValidity(),
+ *                    an error summary): red, like error. Gone once the value is
+ *                    valid or the form resets; an error attribute wins.
  *  placeholder       Placeholder of the text field, shown while there are no tags.
  *  value             The tags: a comma-separated list ("a, b, c"; spaces around
  *                    each tag are trimmed), or a JSON array for tags that contain
@@ -279,8 +285,8 @@
         outline: var(--_focus-width) solid var(--_focus);
         outline-offset: var(--_focus-offset);
       }
-      :host([error]) .field { border-color: var(--_danger); }
-      :host([error]) .field:has(input:focus-visible) { outline-color: var(--_danger); }
+      :host([error]) .field, :host([invalid]) .field { border-color: var(--_danger); }
+      :host([error]) .field:has(input:focus-visible), :host([invalid]) .field:has(input:focus-visible) { outline-color: var(--_danger); }
       :host([disabled]) .field { cursor: not-allowed; }
 
       .tags { display: contents; }
@@ -336,7 +342,7 @@
       :host(:not(:defined)[hint]:not([error])) .hint:empty::before,
       :host(:not(:defined)[error]) .error:empty::before { content: "\\a0"; }
       .error { color: var(--_danger); }
-      :host([error]) .hint { display: none; }
+      :host([error]) .hint, :host([invalid]) .hint { display: none; }
 
       .sr {
         position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
@@ -403,6 +409,11 @@
         .row[data-active] { outline: 2px solid Highlight; outline-offset: -2px; }
         .panel { border: 1px solid CanvasText; }
       }
+      .required {
+        margin-inline-start: 0.2em;
+        color: var(--kakao-required-color, var(--kakao-color-danger, #dc2626));
+        font-weight: inherit;
+      }
     </style>
     <label class="label" part="label" id="label" for="input"></label>
     <div class="field" part="field">
@@ -440,6 +451,8 @@
         shadow.replaceChildren(TEMPLATE.content.cloneNode(true));
       }
       this._internals = typeof this.attachInternals === 'function' ? this.attachInternals() : null;
+      this._showInvalid = false;
+      this.addEventListener('invalid', () => { this._showInvalid = true; this._syncShown(); });
       const $ = (sel) => shadow.querySelector(sel);
       this._labelEl = $('.label');
       this._field = $('.field');
@@ -499,10 +512,12 @@
     }
 
     formResetCallback() {
+      this._showInvalid = false;
       this._close();
       this._input.value = '';
       this._setTags(this._parse(this._defaultValue));
       this._sync();
+      this._syncShown();
     }
 
     formDisabledCallback(disabled) {
@@ -763,6 +778,7 @@
       const label = this.getAttribute('label') || '';
       const name = label || this.getAttribute('aria-label') || this.getAttribute('placeholder') || 'Tags';
       this._labelEl.textContent = label;
+      this._markRequired();
       if (label) {
         this._input.setAttribute('aria-labelledby', 'label');
         this._input.removeAttribute('aria-label');
@@ -808,7 +824,7 @@
       chip.toggleAttribute('removable', this._editable());
     }
 
-    _syncForm() {
+    _syncValidity() {
       if (!this._internals) return;
       const name = this.getAttribute('name');
       if (name && this._tags.length && !this._isDisabled()) {
@@ -1192,6 +1208,60 @@
       const init = { bubbles: true, composed: true, cancelable: !!cancelable };
       const ev = detail === undefined ? new Event(name, init) : new CustomEvent(name, { ...init, detail });
       return this.dispatchEvent(ev);
+    }
+
+    /**
+     * Required fields: a red asterisk after the label. It is aria-hidden; the
+     * control itself says "required" (required / aria-required).
+     */
+    _markRequired() {
+      const labelEl = this._labelEl;
+      if (!labelEl.textContent || !this.hasAttribute('required')) return;
+      const mark = document.createElement('span');
+      mark.className = 'required';
+      mark.setAttribute('part', 'required');
+      mark.setAttribute('aria-hidden', 'true');
+      mark.textContent = '*';
+      labelEl.append(mark);
+    }
+
+    /* ----------------------- Shown validation ----------------------- */
+
+    /**
+     * After a check found the field invalid (a form submit, checkValidity(),
+     * an error summary), it shows the browser's message as its error and the
+     * host gets the `invalid` attribute, until the value is valid again.
+     * An `error` attribute wins; form reset clears it.
+     */
+    _syncForm() {
+      this._syncValidity();
+      this._syncShown();
+    }
+
+    _syncShown() {
+      if (!this._internals) return;
+      const error = this.getAttribute('error') || '';
+      if (this._internals.validity.valid) this._showInvalid = false;
+      const message = !error && this._showInvalid ? this._internals.validationMessage : '';
+      if (this.hasAttribute('invalid') !== !!message) this.toggleAttribute('invalid', !!message);
+      if (error) return; // the error attribute is drawn by _sync
+      this._errorEl.textContent = message;
+      const errorId = this._errorEl.id;
+      const hintId = this._hintEl && this._hintEl.textContent ? this._hintEl.id : '';
+      [this._input].forEach((control) => {
+        let ids = (control.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+        if (message) {
+          ids = ids.filter((id) => id !== hintId && id !== errorId).concat(errorId);
+          control.setAttribute('aria-invalid', 'true');
+        } else {
+          if (!ids.includes(errorId)) return;
+          ids = ids.filter((id) => id !== errorId);
+          if (hintId && !ids.includes(hintId)) ids.unshift(hintId);
+          control.removeAttribute('aria-invalid');
+        }
+        if (ids.length) control.setAttribute('aria-describedby', ids.join(' '));
+        else control.removeAttribute('aria-describedby');
+      });
     }
   }
 

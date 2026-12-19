@@ -3219,7 +3219,7 @@
           "attributes": [
             {
               "name": "label",
-              "description": "Visible label next to the box (also its accessible name)."
+              "description": "Visible label next to the box (also its accessible name). With required, a red asterisk follows it (aria-hidden, part \"required\", colour --kakao-required-color)."
             },
             {
               "name": "hint",
@@ -3260,6 +3260,10 @@
             {
               "name": "error",
               "description": "Error text under the box (red) - also the validation message."
+            },
+            {
+              "name": "invalid",
+              "description": "Set by the component (read only) while it shows the browser's message after a failed check (a form submit, checkValidity(), an error summary): red, like error. Gone once the value is valid or the form resets; an error attribute wins."
             }
           ],
           "members": [
@@ -4091,7 +4095,7 @@
             },
             {
               "name": "label",
-              "description": "Visible label above the boxes."
+              "description": "Visible label above the boxes. With required, a red asterisk follows it (aria-hidden, part \"required\", colour --kakao-required-color)."
             },
             {
               "name": "aria-label",
@@ -4104,6 +4108,10 @@
             {
               "name": "error",
               "description": "Error text: danger borders, message, aria-invalid and the validation message."
+            },
+            {
+              "name": "invalid",
+              "description": "Set by the component (read only) while it shows the browser's message after a failed check (a form submit, checkValidity(), an error summary): red, like error. Gone once the value is valid or the form resets; an error attribute wins."
             },
             {
               "name": "value",
@@ -4534,7 +4542,7 @@
             },
             {
               "name": "label",
-              "description": "Visible label above the field."
+              "description": "Visible label above the field. With required, a red asterisk follows it (aria-hidden, part \"required\", colour --kakao-required-color)."
             },
             {
               "name": "alpha",
@@ -4744,7 +4752,7 @@
           "attributes": [
             {
               "name": "label",
-              "description": "Visible label above the field."
+              "description": "Visible label above the field. With required, a red asterisk follows it (aria-hidden, part \"required\", colour --kakao-required-color)."
             },
             {
               "name": "aria-label",
@@ -4757,6 +4765,10 @@
             {
               "name": "error",
               "description": "Error text: danger border and message, aria-invalid, and the validation message."
+            },
+            {
+              "name": "invalid",
+              "description": "Set by the component (read only) while it shows the browser's message after a failed check (a form submit, checkValidity(), an error summary): red, like error. Gone once the value is valid or the form resets; an error attribute wins."
             },
             {
               "name": "placeholder",
@@ -5694,7 +5706,7 @@
             },
             {
               "name": "label",
-              "description": "Visible label above the field."
+              "description": "Visible label above the field. With required, a red asterisk follows it (aria-hidden, part \"required\", colour --kakao-required-color)."
             },
             {
               "name": "aria-label",
@@ -5707,6 +5719,10 @@
             {
               "name": "error",
               "description": "Error text: danger border and message, aria-invalid, and the validation message."
+            },
+            {
+              "name": "invalid",
+              "description": "Set by the component (read only) while it shows the browser's message after a failed check (a form submit, checkValidity(), an error summary): red, like error. Gone once the value is valid or the form resets; an error attribute wins."
             },
             {
               "name": "value",
@@ -9433,7 +9449,7 @@
           "attributes": [
             {
               "name": "label",
-              "description": "Visible label. Default \"Value\".",
+              "description": "Visible label. Default \"Value\". With required, a red asterisk follows it (aria-hidden, part \"required\", colour --kakao-required-color).",
               "default": "'Value'"
             },
             {
@@ -9687,7 +9703,7 @@
             },
             {
               "name": "label",
-              "description": "Visible label above the field: a <label for> tied to the child input (which gets an id if it has none)."
+              "description": "Visible label above the field: a <label for> tied to the child input (which gets an id if it has none). When the input is required, a red asterisk follows it (aria-hidden, .kakao-number-input-required, --kakao-required-color)."
             },
             {
               "name": "hint",
@@ -9696,6 +9712,10 @@
             {
               "name": "error",
               "description": "Error text: red border and message; the input gets aria-invalid, the message its aria-describedby, and the input's custom validity (an error summary lists it). Without label, hint and error the markup is the bare input and steppers, as before; name the input yourself (aria-label or a <label for>)."
+            },
+            {
+              "name": "invalid",
+              "description": "Set by the component (read only) while it shows the browser's message after a failed check (a form submit, checkValidity(), an error summary): red, like error. Gone once the value is valid or the form resets; an error attribute wins."
             },
             {
               "name": "touch-steppers",
@@ -10332,7 +10352,7 @@
           "attributes": [
             {
               "name": "label",
-              "description": "Visible label above the field."
+              "description": "Visible label above the field. With required, a red asterisk follows it (aria-hidden, part \"required\", colour --kakao-required-color)."
             },
             {
               "name": "aria-label",
@@ -10345,6 +10365,10 @@
             {
               "name": "error",
               "description": "Error text: danger border and message, aria-invalid, and the validation message."
+            },
+            {
+              "name": "invalid",
+              "description": "Set by the component (read only) while it shows the browser's message after a failed check (a form submit, checkValidity(), an error summary): red, like error. Gone once the value is valid or the form resets; an error attribute wins."
             },
             {
               "name": "placeholder",
@@ -11286,7 +11310,7 @@
             },
             {
               "name": "label",
-              "description": "Group label (fieldset legend)."
+              "description": "Group label (fieldset legend). With required, a red asterisk follows it (aria-hidden, part \"required\", colour --kakao-required-color)."
             },
             {
               "name": "hint",
@@ -11295,6 +11319,10 @@
             {
               "name": "error",
               "description": "Error text: red, and the validation message."
+            },
+            {
+              "name": "invalid",
+              "description": "Set by the component (read only) while it shows the browser's message after a failed check (a form submit, checkValidity(), an error summary): red, like error. Gone once the value is valid or the form resets; an error attribute wins."
             },
             {
               "name": "value",
@@ -11900,7 +11928,7 @@
             },
             {
               "name": "label",
-              "description": "Visible label above the symbols."
+              "description": "Visible label above the symbols. With required, a red asterisk follows it (aria-hidden, part \"required\", colour --kakao-required-color)."
             },
             {
               "name": "hint",
@@ -11909,6 +11937,10 @@
             {
               "name": "error",
               "description": "Error text: red, and the validation message."
+            },
+            {
+              "name": "invalid",
+              "description": "Set by the component (read only) while it shows the browser's message after a failed check (a form submit, checkValidity(), an error summary): red, like error. Gone once the value is valid or the form resets; an error attribute wins."
             },
             {
               "name": "size",
@@ -12293,7 +12325,7 @@
           "attributes": [
             {
               "name": "label",
-              "description": "Visible label above the field."
+              "description": "Visible label above the field. With required, a red asterisk follows it (aria-hidden, part \"required\", colour --kakao-required-color)."
             },
             {
               "name": "aria-label",
@@ -12306,6 +12338,10 @@
             {
               "name": "error",
               "description": "Error text: danger border and message, aria-invalid, and the validation message."
+            },
+            {
+              "name": "invalid",
+              "description": "Set by the component (read only) while it shows the browser's message after a failed check (a form submit, checkValidity(), an error summary): red, like error. Gone once the value is valid or the form resets; an error attribute wins."
             },
             {
               "name": "placeholder",
@@ -15723,7 +15759,7 @@
           "attributes": [
             {
               "name": "label",
-              "description": "Visible label above the field."
+              "description": "Visible label above the field. With required, a red asterisk follows it (aria-hidden, part \"required\", colour --kakao-required-color)."
             },
             {
               "name": "aria-label",
@@ -15736,6 +15772,10 @@
             {
               "name": "error",
               "description": "Error text: danger border and message, aria-invalid, and the validation message."
+            },
+            {
+              "name": "invalid",
+              "description": "Set by the component (read only) while it shows the browser's message after a failed check (a form submit, checkValidity(), an error summary): red, like error. Gone once the value is valid or the form resets; an error attribute wins."
             },
             {
               "name": "placeholder",
@@ -16103,7 +16143,7 @@
             },
             {
               "name": "label",
-              "description": "Visible label above the field."
+              "description": "Visible label above the field. With required, a red asterisk follows it (aria-hidden, part \"required\", colour --kakao-required-color)."
             },
             {
               "name": "aria-label",
@@ -16116,6 +16156,10 @@
             {
               "name": "error",
               "description": "Error text: red field and message; the field gets aria-invalid and the message aria-describedby."
+            },
+            {
+              "name": "invalid",
+              "description": "Set by the component (read only) while it shows the browser's message after a failed check (a form submit, checkValidity(), an error summary): red, like error. Gone once the value is valid or the form resets; an error attribute wins."
             },
             {
               "name": "placeholder",
@@ -16410,7 +16454,7 @@
           "attributes": [
             {
               "name": "label",
-              "description": "Visible label above the field."
+              "description": "Visible label above the field. With required, a red asterisk follows it (aria-hidden, part \"required\", colour --kakao-required-color)."
             },
             {
               "name": "aria-label",
@@ -16423,6 +16467,10 @@
             {
               "name": "error",
               "description": "Error text: red field and message; aria-invalid, describedby."
+            },
+            {
+              "name": "invalid",
+              "description": "Set by the component (read only) while it shows the browser's message after a failed check (a form submit, checkValidity(), an error summary): red, like error. Gone once the value is valid or the form resets; an error attribute wins."
             },
             {
               "name": "placeholder",
@@ -16892,7 +16940,7 @@
           "attributes": [
             {
               "name": "label",
-              "description": "Visible label above the field."
+              "description": "Visible label above the field. With required, a red asterisk follows it (aria-hidden, part \"required\", colour --kakao-required-color)."
             },
             {
               "name": "aria-label",
@@ -16905,6 +16953,10 @@
             {
               "name": "error",
               "description": "Error text: danger border and message, aria-invalid, and the validation message."
+            },
+            {
+              "name": "invalid",
+              "description": "Set by the component (read only) while it shows the browser's message after a failed check (a form submit, checkValidity(), an error summary): red, like error. Gone once the value is valid or the form resets; an error attribute wins."
             },
             {
               "name": "value",

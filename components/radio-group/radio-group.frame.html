@@ -120,7 +120,7 @@
       input:checked + .dot { background: var(--_dot-checked-bg); border-color: var(--_dot-checked-border); }
       input:checked + .dot::after { transform: scale(1); }
       input:focus-visible + .dot { outline: var(--_focus-width) solid var(--_focus); outline-offset: var(--_focus-offset); }
-      :host([error]) .dot { border-color: var(--_danger); }
+      :host([error]) .dot, :host([invalid]) .dot { border-color: var(--_danger); }
 
       .text { display: grid; gap: 2px; min-width: 0; }
       .option-label { font-weight: 450; }
@@ -135,10 +135,15 @@
       :host(:not(:defined)[hint]:not([error])) .hint:empty::before,
       :host(:not(:defined)[error]) .error:empty::before { content: "\a0"; }
       .error { color: var(--_danger); }
-      :host([error]) .hint { display: none; }
+      :host([error]) .hint, :host([invalid]) .hint { display: none; }
 
       @media (prefers-reduced-motion: reduce) {
         .dot, .dot::after { transition: none; }
+      }
+      .required {
+        margin-inline-start: 0.2em;
+        color: var(--kakao-required-color, var(--kakao-color-danger, #dc2626));
+        font-weight: inherit;
       }
     </style>
     <fieldset>
