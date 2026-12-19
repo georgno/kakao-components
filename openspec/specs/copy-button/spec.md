@@ -43,7 +43,7 @@ With a `label` the component SHALL show the copy icon and the label; without one
 - **THEN** both are the same height
 
 ### Requirement: Confirmation
-After a successful copy the component SHALL show a check in place of the icon and `copied-label` (default "Copied") in place of the label, set its `state` to `copied` (also `data-state="copied"` on the host) and announce the copied label through a polite live region without moving focus. The button SHALL keep its width through the change.
+After a successful copy the component SHALL show a check in place of the icon and `copied-label` (default "Copied") in place of the label, set its `state` to `copied` (also `data-state="copied"` on the host) and announce the copied label through a polite live region without moving focus. The button SHALL keep one width, the widest of its three labels, through every state (copied and failed included).
 
 #### Scenario: Confirmed
 - **WHEN** a labelled copy button is clicked and the copy succeeds

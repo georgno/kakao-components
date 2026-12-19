@@ -18,21 +18,33 @@ upgrade is safe; the entries below them give the detail.
 - Press and ring tokens: `--kakao-press-scale`, `--kakao-press-icon-scale`, `--kakao-press-duration`,
   `--kakao-release-duration`, `--kakao-ease-press`, `--kakao-ease-release` and `--kakao-ring-width`.
   kakao-button, the copy button and the audio player read them, so one change restyles every press.
-- `<kakao-button>`: `progress` (a fill behind the label, a round-capped ring on icon-only buttons),
-  `run((report) => …)` reports progress while loading, `countdown(seconds)` / `cancelCountdown()`
-  and the `countdown` and `countdown-label` attributes (off until the time runs out, then
-  `countdown-end`), and `hold` (hold to confirm, by pointer, Space or Enter).
-- `<kakao-copy-button>`: squashes while pressed and bounces back, like kakao-button.
+- `<kakao-button>`: `progress`, drawn as a border just outside the button (a ring around an
+  icon-only one) from the top centre, clockwise, with round caps: it fades in, eases to each new
+  value and fades out (`--kakao-button-progress-color`, `-progress-track`, `-progress-gap`).
+  `run((report) => …)` reports progress while loading, every `run()` now ends on a check
+  (success) or a cross (failure), and its promise resolves with the task's value. `countdown(seconds)` / `cancelCountdown()` and the `countdown`
+  and `countdown-label` attributes (off until the time runs out, then `countdown-end`; tabular
+  digits, the width glides when it starts and ends), and `hold` (hold to confirm, by pointer,
+  Space or Enter).
+- `<kakao-copy-button>`: squashes while pressed and bounces back, like kakao-button, and keeps one
+  width in every state: "Copy failed" no longer widens it.
+- Visual check: a spacing check flags cards stacked with less than 8px between them.
 
 ### Changed
 - `<kakao-audio-player>`: the progress (bar, thumb, heatmap and the compact widget's ring) moves
   every frame while playing instead of in the media element's quarter-second steps. The play and
   pause glyphs morph into each other (an instant swap in browsers without CSS `d` transitions), and
   the icon gets the kakao buttons' press pulse on every play and pause, from a click or a script.
-  Under reduced motion none of it animates and the bar keeps to the media element's updates.
+  Under reduced motion the morph, pulse and squash are off; the progress still moves every frame
+  (before, it stepped four times a second, which looked stuck). The compact ring's dash is set by
+  the script rather than by `calc()` in an SVG stroke, which not every engine draws.
   The play button squashes while pressed and bounces back on release, as kakao-button does. The
   compact widget's ring is a stroked circle with a round end cap, and the progress no longer runs
   ahead and holds at the start of playback.
+
+### Site only
+- Demo pages: example cards stacked straight in the page (outside a grid) touched; they now have
+  a grid's gap between them (button, pagination, tabs, menu, table and others).
 
 ## [0.17.0] - 2026-12-19
 

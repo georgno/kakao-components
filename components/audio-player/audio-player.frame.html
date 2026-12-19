@@ -58,7 +58,9 @@
       border-radius: var(--kakao-radius-pill, 999px);
     }
     /* The ring: a stroked circle, so the played arc ends in a round cap. Its
-       radius is set from the knob's size; pathLength 100 makes --_pos the dash. */
+       radius is set from the knob's size; pathLength 100 makes the played
+       fraction the dash, which the script sets (not calc() in an SVG stroke
+       property, which not every engine draws). */
     .ring {
       display: none;
       position: absolute;
@@ -74,7 +76,7 @@
     .ring .ring-arc {
       stroke: var(--_accent);
       stroke-linecap: round;
-      stroke-dasharray: calc(var(--_pos, 0) * 100) 200;
+      stroke-dasharray: 0 200;
     }
     /* A round cap draws a dot even at length 0: no arc before anything played. */
     .ring:not(.on) .ring-arc { visibility: hidden; }

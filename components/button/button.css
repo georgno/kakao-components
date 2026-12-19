@@ -73,7 +73,9 @@ kakao-button,
   --_menu-min-width: var(--kakao-button-menu-min-width, 11rem);
   --_menu-item-height: var(--kakao-button-menu-item-height, 36px);
   --_menu-shadow: var(--kakao-button-menu-shadow, 0 8px 24px rgba(0, 0, 0, 0.12));
-  --_progress-bg: var(--kakao-button-progress-bg, color-mix(in srgb, currentColor 22%, transparent));
+  --_progress-color: var(--kakao-button-progress-color, currentColor);
+  --_progress-track: var(--kakao-button-progress-track, color-mix(in srgb, var(--_progress-color) 18%, transparent));
+  --_progress-gap: var(--kakao-button-progress-gap, 2px);
   --_ring-width: var(--kakao-button-ring-width, var(--kakao-ring-width, 3px));
   /* @kakao-settings:end */
 }
@@ -114,6 +116,12 @@ a.kakao-button-inner {
 .kakao-button-inner:focus-visible {
   outline: var(--_focus-width) solid var(--_focus);
   outline-offset: var(--_focus-offset);
+}
+
+/* With a progress border showing, the focus outline goes round it, a step
+   apart, so the two never merge. */
+kakao-button.kakao-button-has-progress .kakao-button-inner:focus-visible {
+  outline-offset: calc(var(--_progress-gap) + var(--_ring-width) + var(--_focus-offset));
 }
 
 /* sizes */
@@ -192,15 +200,6 @@ kakao-button[variant="ghost"] .kakao-button-inner:hover {
   background: var(--_ghost-hover-bg);
 }
 
-/* On a solid colour the fill takes the inverse of the label colour (dark
-   behind a light label, light behind a dark one), so it raises the label's
-   contrast instead of lowering it, in every theme. */
-@supports (color: rgb(from red r g b)) {
-  kakao-button[variant="danger"] {
-    --_progress-bg: var(--kakao-button-progress-bg, rgb(from var(--_danger-text) calc(255 - r) calc(255 - g) calc(255 - b) / 0.26));
-  }
-}
-
 kakao-button[variant="danger"] .kakao-button-inner {
   background: var(--_danger-bg);
   color: var(--_danger-text);
@@ -257,84 +256,56 @@ kakao-button[toggle][pressed] .kakao-button-inner {
   gap: inherit;
 }
 
-/* Progress (progress, run(report), countdown, hold): a fill behind the
-   content; an icon-only button gets a ring at its edge instead, the played
-   arc with a round cap (as the audio player's). The script sets --_p. */
-.kakao-button-progress,
-.kakao-button-ring {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
-  display: none;
+/* Progress (progress, run(report), countdown, hold): a border just outside
+   the button, following its outline (a circle when icon-only), from the top
+   centre, clockwise, the done part with round caps. A solid button draws it in
+   its own colour, the others in the label colour. It fades in when progress
+   starts and out when it ends; the script draws the path and the dash. */
+kakao-button:not([variant]),
+kakao-button[variant="primary"] {
+  --_progress-color: var(--kakao-button-progress-color, var(--_primary-bg));
 }
 
-.kakao-button-progress {
-  border-radius: inherit;
-  overflow: hidden;
-}
-
-.kakao-button-progress-bar {
-  position: absolute;
-  inset: 0;
-  background: var(--_progress-bg);
-  transform-origin: left center;
-  transform: scaleX(var(--_p, 0));
-  transition: transform 200ms var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1));
-}
-
-kakao-button:dir(rtl) .kakao-button-progress-bar {
-  transform-origin: right center;
+kakao-button[variant="danger"] {
+  --_progress-color: var(--kakao-button-progress-color, var(--_danger-bg));
 }
 
 .kakao-button-ring {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   overflow: visible;
-  transform: rotate(-90deg);
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 200ms var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1));
 }
 
-.kakao-button-ring circle {
+.kakao-button-ring.on {
+  opacity: 1;
+}
+
+.kakao-button-ring path {
   fill: none;
   stroke-width: var(--_ring-width);
 }
 
 .kakao-button-ring .kakao-button-ring-track {
-  stroke: var(--_progress-bg);
+  stroke: var(--_progress-track);
 }
 
 .kakao-button-ring .kakao-button-ring-arc {
-  stroke: currentColor;
+  stroke: var(--_progress-color);
   stroke-linecap: round;
-  stroke-dasharray: calc(var(--_p, 0) * 100) 200;
-  transition: stroke-dasharray 200ms var(--kakao-ease-standard, cubic-bezier(.2, 0, 0, 1));
-}
-
-/* A round cap draws a dot at length 0: no arc before anything is done. */
-.kakao-button-ring:not(.on) .kakao-button-ring-arc {
+  stroke-linejoin: round;
+  stroke-dasharray: 0 200;
   visibility: hidden;
 }
 
+/* Right to left: counter-clockwise, still from the top centre. */
 kakao-button:dir(rtl) .kakao-button-ring {
-  transform: rotate(-90deg) scaleY(-1);
-}
-
-kakao-button.kakao-button-has-progress:not([icon-position="only"]) .kakao-button-progress,
-kakao-button.kakao-button-has-progress[icon-position="only"] .kakao-button-ring {
-  display: block;
-}
-
-/* Driven every frame (countdown, hold): no easing behind the pointer. */
-kakao-button.kakao-button-progress-live .kakao-button-progress-bar,
-kakao-button.kakao-button-progress-live .kakao-button-ring-arc {
-  transition: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .kakao-button-progress-bar,
-  .kakao-button-ring .kakao-button-ring-arc {
-    transition: none;
-  }
+  transform: scaleX(-1);
 }
 
 /* The description a screen reader hears after the name ("40%", "Press and hold to confirm"). */
@@ -349,7 +320,8 @@ kakao-button.kakao-button-progress-live .kakao-button-ring-arc {
 
 /* spinner + check, absolutely centered and cross-faded over content */
 .kakao-button-spinner,
-.kakao-button-check {
+.kakao-button-check,
+.kakao-button-fail {
   position: absolute;
   inset: 0;
   display: flex;
@@ -365,7 +337,8 @@ kakao-button.kakao-button-progress-live .kakao-button-ring-arc {
 }
 
 /* The success check: drawn here, the menu check's shape and stroke at the spinner's size. */
-.kakao-button-check svg {
+.kakao-button-check svg,
+.kakao-button-fail svg {
   width: var(--_spinner-size);
   height: var(--_spinner-size);
   fill: none;
@@ -615,4 +588,9 @@ kakao-button[data-menu-end][data-menu-up] .kakao-button-menu {
 /* The hidden attribute wins over the display set above. */
 kakao-button[hidden] {
   display: none;
+}
+
+/* A countdown's digits keep one width, so the button doesn't twitch every second. */
+kakao-button.kakao-button-counting .kakao-button-label {
+  font-variant-numeric: tabular-nums;
 }

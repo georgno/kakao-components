@@ -176,6 +176,9 @@ footer { margin-top: 3rem; color: var(--muted); font-size: 0.85rem; }
    The card's body is a flex column: block content takes the full width (as
    in a plain block), inline components keep their own width. */
 .demo-page .grid:is([data-example], :has(> kakao-card)) { grid-template-columns: 1fr; }
+/* Example cards and grids stacked straight in <main> are spaced as a grid's
+   cards are (its gap): otherwise they touch. */
+.demo-page main > :is(kakao-card, .grid) + :is(kakao-card, .grid) { margin-top: 1rem; }
 :where(.demo-page main kakao-card:not(kakao-card *, [data-example] *)) {
   position: relative;
 }

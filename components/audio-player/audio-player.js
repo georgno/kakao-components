@@ -208,7 +208,9 @@ const AUDIO_PLAYER_FRAME = `
       border-radius: var(--kakao-radius-pill, 999px);
     }
     /* The ring: a stroked circle, so the played arc ends in a round cap. Its
-       radius is set from the knob's size; pathLength 100 makes --_pos the dash. */
+       radius is set from the knob's size; pathLength 100 makes the played
+       fraction the dash, which the script sets (not calc() in an SVG stroke
+       property, which not every engine draws). */
     .ring {
       display: none;
       position: absolute;
@@ -224,7 +226,7 @@ const AUDIO_PLAYER_FRAME = `
     .ring .ring-arc {
       stroke: var(--_accent);
       stroke-linecap: round;
-      stroke-dasharray: calc(var(--_pos, 0) * 100) 200;
+      stroke-dasharray: 0 200;
     }
     /* A round cap draws a dot even at length 0: no arc before anything played. */
     .ring:not(.on) .ring-arc { visibility: hidden; }
@@ -476,7 +478,7 @@ const AUDIO_PLAYER_FRAME = `
 const AUDIO_PLAYER_TEMPLATE = document.createElement('template');
 AUDIO_PLAYER_TEMPLATE.innerHTML = AUDIO_PLAYER_FRAME;
 
-/** True when the user asked for less motion: no icon pulse or morph, the bar keeps to timeupdate. */
+/** True when the user asked for less motion: no icon pulse, morph or bounce (the bar still moves every frame). */
 function reduceAudioMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
@@ -672,6 +674,7 @@ class KakaoAudioPlayer extends HTMLElement {
     this._knob = s.querySelector('.knob');
     this._root = s.querySelector('.root');
     this._ring = s.querySelector('.ring');
+    this._ringArc = s.querySelector('.ring-arc');
     if (!this._compactTime.id) this._compactTime.id = 'time';
     this._btn.setAttribute('aria-describedby', this._compactTime.id);
 
@@ -959,6 +962,7 @@ class KakaoAudioPlayer extends HTMLElement {
   /** The played fraction: one custom property on .root feeds the fill, the ring and the heatmap. */
   _setPos(p) {
     this._root.style.setProperty('--_pos', String(p));
+    this._ringArc.style.strokeDasharray = `${(p * 100).toFixed(3)} 200`;
     this._ring.classList.toggle('on', p > 0);
   }
 
@@ -975,10 +979,11 @@ class KakaoAudioPlayer extends HTMLElement {
    * While playing, the bar, the ring and the thumb follow the audio every frame
    * (timeupdate alone comes about four times a second, which steps). The media
    * clock is read each frame and carried forward between its own updates, never
-   * backwards. Under reduced motion the bar keeps to timeupdate.
+   * backwards. Also under reduced motion: a steady bar is information, not
+   * decoration, and stepping four times a second reads as stuck.
    */
   _startTick() {
-    if (this._raf || reduceAudioMotion()) return;
+    if (this._raf) return;
     const step = (now) => {
       this._raf = requestAnimationFrame(step);
       this._tick(now);

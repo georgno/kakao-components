@@ -134,8 +134,8 @@
 
   <kakao-card>
     <h3 slot="header">Progress · <code>progress</code>, <code>countdown</code>, <code>hold</code></h3>
-    <p>A fill behind the label shows how far something is; an icon-only button gets a ring at its edge. <code>countdown</code> keeps the button off while it counts down, <code>hold</code> wants a press held to the end (let go early and nothing happens), and <code>run()</code> hands its task a <code>report</code> function.</p>
-    <div class="row" data-demo-wrap>
+    <p>A border around the button shows how far something is (a ring around an icon-only one): it fades in, eases to each new value and fades out, and <code>run()</code> ends on a check or, when the task fails, a cross. <code>countdown</code> keeps the button off while it counts down, <code>hold</code> wants a press held to the end (let go early and nothing happens), and <code>run()</code> hands its task a <code>report</code> function.</p>
+    <div class="row" data-demo-wrap style="gap: 0.875rem">
       <kakao-button label="Uploading" progress="0.4"></kakao-button>
       <kakao-button aria-label="Syncing" variant="secondary" progress="0.65"><svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9M18.5 3v4.2h-4.2M5.5 21v-4.2h4.2"/></svg></kakao-button>
       <kakao-button id="resend" label="Resend code" variant="secondary" countdown="30"></kakao-button>

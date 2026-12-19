@@ -2636,11 +2636,11 @@
             },
             {
               "name": "progress",
-              "description": "A number from 0 to 1: how far something is, drawn as a fill behind the label (an icon-only button: a ring at its edge, round-capped). A screen reader hears \"40%\" after the name. Remove it to hide the progress."
+              "description": "A number from 0 to 1: how far something is, drawn as a border around the button (a ring on an icon-only one) from the top centre, clockwise, round-capped. It fades in, eases to each new value and fades out when removed. A screen reader hears \"40%\" after the name."
             },
             {
               "name": "countdown",
-              "description": "Seconds: the button is off and counts down (\"Resend (0:30)\"), the progress filling up; then it is usable again and the attribute is removed (also on cancelCountdown()). Also countdown() from a script."
+              "description": "Seconds: the button is off and counts down (\"Resend (0:30)\"), the border running round; then it is usable again and the attribute is removed (also on cancelCountdown()). Also countdown() from a script."
             },
             {
               "name": "countdown-label",
@@ -2649,7 +2649,7 @@
             },
             {
               "name": "hold",
-              "description": "Press and hold to confirm: seconds to hold (empty: 1). The fill grows while held (pointer, or Space / Enter); letting go early drains it and nothing happens; held to the end, the click goes through. Stays a <button>, like confirm."
+              "description": "Press and hold to confirm: seconds to hold (empty: 1). The border runs round while held (pointer, or Space / Enter); letting go early drains it and nothing happens; held to the end, the click goes through. Stays a <button>, like confirm."
             },
             {
               "name": "list-data",
@@ -2672,7 +2672,7 @@
             {
               "kind": "method",
               "name": "run",
-              "description": "loading → success / fail animation; a factory gets report(fraction) to show progress: run((report) => upload(report))",
+              "description": "loading → a check on success, a cross on failure; a factory gets report(fraction): the border shows how far it is, run((report) => upload(report))",
               "parameters": [
                 {
                   "name": "promiseOrFactory"
@@ -3013,8 +3013,16 @@
               "default": "0 8px 24px rgba(0, 0, 0, 0.12)"
             },
             {
-              "name": "--kakao-button-progress-bg",
-              "default": "color-mix(in srgb, currentColor 22%, transparent)"
+              "name": "--kakao-button-progress-color",
+              "default": "currentColor"
+            },
+            {
+              "name": "--kakao-button-progress-track",
+              "default": "color-mix(in srgb, var(--_progress-color) 18%, transparent)"
+            },
+            {
+              "name": "--kakao-button-progress-gap",
+              "default": "2px"
             },
             {
               "name": "--kakao-button-ring-width",

@@ -41,6 +41,8 @@
  *    responses >= 400, in any of the four.
  *  - Sideways scroll: the page is wider than the viewport, naming the
  *    elements where the overflow starts.
+ *  - Spacing: cards (a <kakao-card>, a .card, a grid of them) stacked one
+ *    under the other with less than 8px between them: they touch.
  *  - Accessibility tree (Chromium's, through the shadow roots): visible
  *    controls and images without an accessible name; <html lang>, <title>
  *    and the viewport meta tag.
@@ -263,6 +265,29 @@ function overflow(page) {
   }, DESCRIBE);
 }
 
+/** Cards stacked with (almost) nothing between them: [description]. */
+function spacing(page) {
+  return page.evaluate((src) => {
+    const describe = (0, eval)(src);
+    const cardish = (el) => el.matches('kakao-card, .card') || (el.matches('.grid, .stack') && !!el.querySelector(':scope > :is(kakao-card, .card)'));
+    const found = [];
+    for (const parent of document.querySelectorAll('main, main section')) {
+      const kids = [...parent.children].filter((el) => el.getClientRects().length && getComputedStyle(el).position !== 'absolute');
+      for (let i = 1; i < kids.length; i++) {
+        const a = kids[i - 1];
+        const b = kids[i];
+        if (!cardish(a) || !cardish(b)) continue;
+        const ra = a.getBoundingClientRect();
+        const rb = b.getBoundingClientRect();
+        const stacked = rb.top >= ra.top + ra.height / 2 && rb.left < ra.right && rb.right > ra.left;
+        const gap = Math.round(rb.top - ra.bottom);
+        if (stacked && gap < 8) found.push(`${describe(a)} and ${describe(b)} touch (${gap}px apart)`);
+      }
+    }
+    return found.slice(0, 8);
+  }, DESCRIBE);
+}
+
 /** Visible controls and images without a name, from Chromium's accessibility tree. */
 async function accessibility(page) {
   const findings = [];
@@ -431,11 +456,16 @@ async function checkPage(browser, url, dir, opts) {
   fs.mkdirSync(dir, { recursive: true });
   // Shots of an earlier run (more screens, other states) would mix in.
   for (const f of fs.readdirSync(dir)) if (f.endsWith('.png')) fs.rmSync(path.join(dir, f));
-  const report = { shots: [], errors: new Set(), overflow: [], a11y: [], keyboard: null, motion: [], busy: [], notes: [] };
+  const report = { shots: [], errors: new Set(), overflow: [], spacing: [], a11y: [], keyboard: null, motion: [], busy: [], notes: [] };
   const watch = (page) => {
     page.on('console', (m) => { if (m.type() === 'error') report.errors.add(`console: ${m.text()}`); });
     page.on('pageerror', (e) => report.errors.add(`exception: ${e.message}`));
-    page.on('requestfailed', (r) => report.errors.add(`request failed: ${r.url()} (${r.failure() && r.failure().errorText})`));
+    page.on('requestfailed', (r) => {
+      const why = r.failure() && r.failure().errorText;
+      // A media element stops its preload once it has what it wanted (preload="metadata"): not a failure.
+      if (r.resourceType() === 'media' && why === 'net::ERR_ABORTED') return;
+      report.errors.add(`request failed: ${r.url()} (${why})`);
+    });
     page.on('response', (r) => { if (r.status() >= 400) report.errors.add(`HTTP ${r.status()}: ${r.url()}`); });
   };
   const open = async (options, wait) => {
@@ -467,7 +497,10 @@ async function checkPage(browser, url, dir, opts) {
       if (cut) report.notes.push(`${label}: shots stop after ${MAX_SCREENS} screens`);
       const o = await overflow(page);
       if (o) report.overflow.push(`${label}: the page scrolls sideways (${o.width}px wide in ${o.viewport}px)${o.offenders.map((d) => '\n            ' + d).join('')}`);
-      if (v.name === 'desktop-light' && !state.name) report.a11y = await accessibility(page);
+      if (v.name === 'desktop-light' && !state.name) {
+        report.a11y = await accessibility(page);
+        report.spacing = await spacing(page);
+      }
     }
     await context.close();
   }
@@ -494,6 +527,7 @@ function print(name, r) {
   for (const s of r.shots) lines.push(`  shot      ${s}`);
   section('errors', [...r.errors]);
   section('overflow', r.overflow);
+  section('spacing', r.spacing || []);
   section('a11y', r.a11y);
   lines.push(`  keyboard  ${r.keyboard.stops} Tab stops`);
   section('focus', r.keyboard.findings);

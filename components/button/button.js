@@ -76,18 +76,20 @@
  *                  tooltip shows it (also on focus and touch long-press) and no
  *                  native one; a data-tooltip of your own on the host wins. The
  *                  button reacts to the tooltip's "tooltip-ready" trigger.
- *  progress        A number from 0 to 1: how far something is, drawn as a fill
- *                  behind the label (an icon-only button: a ring at its edge,
- *                  round-capped). A screen reader hears "40%" after the name.
- *                  Remove it to hide the progress.
+ *  progress        A number from 0 to 1: how far something is, drawn as a border
+ *                  around the button (a ring on an icon-only one) from the top
+ *                  centre, clockwise, round-capped. It fades in, eases to each
+ *                  new value and fades out when removed. A screen reader hears
+ *                  "40%" after the name.
  *  countdown       Seconds: the button is off and counts down ("Resend (0:30)"),
- *                  the progress filling up; then it is usable again and the
- *                  attribute is removed (also on cancelCountdown()). Also countdown() from a script.
+ *                  the border running round; then it is usable again and the
+ *                  attribute is removed (also on cancelCountdown()). Also
+ *                  countdown() from a script.
  *  countdown-label  The countdown's label: {label} and {time} are filled in.
  *                  Default "{label} ({time})".
  *  hold            Press and hold to confirm: seconds to hold (empty: 1). The
- *                  fill grows while held (pointer, or Space / Enter); letting go
- *                  early drains it and nothing happens; held to the end, the
+ *                  border runs round while held (pointer, or Space / Enter);
+ *                  letting go early drains it and nothing happens; held to the end, the
  *                  click goes through. Stays a <button>, like confirm.
  *  list-data       JSON array of items (never "data"):
  *                  [{ "value": "light", "label": "Light", "disabled"?: true }, …]
@@ -149,9 +151,10 @@
  * ----------------------------------------------------------------------------
  * METHODS
  * ----------------------------------------------------------------------------
- *  run(promiseOrFactory, { successHold? })   loading → success / fail animation;
- *                                            a factory gets report(fraction) to
- *                                            show progress: run((report) => upload(report))
+ *  run(promiseOrFactory, { successHold? })   loading → a check on success, a cross
+ *                                            on failure; a factory gets
+ *                                            report(fraction): the border shows how
+ *                                            far it is, run((report) => upload(report))
  *  countdown(seconds, { label? })            the countdown from a script; resolves
  *                                            true when it ran out, false when cancelled
  *  cancelCountdown()                         ends it at once
@@ -238,12 +241,14 @@
   };
 
   const CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>';
-  // The icon-only progress ring: sized in pixels by _sizeRing() (radius = half the
-  // button less half the stroke); pathLength 100 makes the progress the dash.
+  // The progress border: one path along the button's own outline (its rounded
+  // rectangle, a circle when icon-only), drawn by _sizeRing() in pixels from the
+  // top centre, clockwise; pathLength 100 makes the progress the dash.
   const RING = '<svg class="kakao-button-ring" aria-hidden="true" focusable="false">'
-    + '<circle class="kakao-button-ring-track" cx="50%" cy="50%" r="16" pathLength="100"/>'
-    + '<circle class="kakao-button-ring-arc" cx="50%" cy="50%" r="16" pathLength="100"/></svg>';
+    + '<path class="kakao-button-ring-track"/>'
+    + '<path class="kakao-button-ring-arc" pathLength="100"/></svg>';
   const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17"/></svg>';
   let menuSeq = 0;
 
   /** Host attributes mirrored onto the native button for forms / a11y. */
@@ -355,6 +360,11 @@
       }
       this._eventsWired = false;
       this._stopHold(true);
+      if (this._progRaf) cancelAnimationFrame(this._progRaf);
+      this._progRaf = 0;
+      if (this._ringObserver) this._ringObserver.disconnect();
+      this._ringObserver = null;
+      this._ringKey = '';
       if (this._countdown) cancelAnimationFrame(this._countdown.raf);
       this._countdown = null;
       this.classList.remove('kakao-button-counting');
@@ -445,9 +455,10 @@
       const chevron = part('kakao-button-chevron') || make('kakao-button-chevron');
       if (!chevron.firstElementChild) chevron.innerHTML = CHEVRON;
 
-      const progress = part('kakao-button-progress') || make('kakao-button-progress');
-      progress.setAttribute('aria-hidden', 'true');
-      if (!progress.firstElementChild) progress.innerHTML = '<span class="kakao-button-progress-bar"></span>';
+      const fail = part('kakao-button-fail') || make('kakao-button-fail');
+      fail.setAttribute('aria-hidden', 'true');
+      if (!fail.firstElementChild) fail.innerHTML = CROSS;
+
       let ring = own ? own.querySelector(':scope > svg.kakao-button-ring') : null;
       if (!ring) {
         const holder = document.createElement('span');
@@ -461,8 +472,8 @@
       content.after(chevron);
       chevron.after(spinner);
       spinner.after(check);
+      check.after(fail);
       btn.prepend(ring);
-      btn.prepend(progress);
       btn.append(desc);
       if (!own) this.appendChild(btn);
 
@@ -484,8 +495,11 @@
       this._iconRightGlyph = iconRightGlyph;
       this._spinner = spinner;
       this._check = check;
-      this._progress = progress;
+      this._fail = fail;
       this._ring = ring;
+      this._ringArc = ring.querySelector('.kakao-button-ring-arc');
+      this._progShown = 0;
+      this._progTarget = 0;
       this._desc = desc;
 
       // A child given as slot="icon" (there before the upgrade). It is placed by
@@ -833,16 +847,13 @@
       return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : null;
     }
 
-    /** Draws the progress (fill, or the icon-only ring) and its description. */
+    /** Shows the progress border (or hides it) and its description. */
     _syncProgress() {
-      if (!this._btn || !this._progress) return;
+      if (!this._btn || !this._ring) return;
       const p = this._progressValue();
       const on = p !== null;
       this.classList.toggle('kakao-button-has-progress', on);
-      if (on) this._btn.style.setProperty('--_p', String(p));
-      else this._btn.style.removeProperty('--_p');
-      this._ring.classList.toggle('on', on && p > 0);
-      if (on && this._iconPosition() === 'only') this._sizeRing();
+      this._showProgress(p, this._progressLive);
       let text = '';
       if (this.hasAttribute('hold') && !this._countdown) text = texts.hold;
       else if (on && !this._countdown) text = `${Math.round(p * 100)}%`;
@@ -851,18 +862,101 @@
       else if (this._btn.getAttribute('aria-describedby') === this._desc.id) this._btn.removeAttribute('aria-describedby');
     }
 
+    /**
+     * The border fades in when progress starts and out when it ends. In between
+     * it follows the value: driven every frame (countdown, hold) it is drawn as
+     * it comes; a value that jumps (the attribute, run()'s report) is eased to
+     * over a few frames, so the border never jumps.
+     */
+    _showProgress(p, live) {
+      clearTimeout(this._ringFade);
+      if (p === null) {
+        if (!this._ring.classList.contains('on')) return;
+        this._ring.classList.remove('on');
+        // Keep the arc while it fades, then start from nothing next time.
+        this._ringFade = setTimeout(() => {
+          if (this._ring.classList.contains('on')) return;
+          if (this._progRaf) cancelAnimationFrame(this._progRaf);
+          this._progRaf = 0;
+          this._progShown = this._progTarget = 0;
+          this._drawProgress(0);
+        }, 240);
+        return;
+      }
+      if (!this._ring.classList.contains('on')) {
+        this._sizeRing();
+        this._watchRing();
+        this._ring.classList.add('on');
+      }
+      this._progTarget = p;
+      if (live) {
+        if (this._progRaf) cancelAnimationFrame(this._progRaf);
+        this._progRaf = 0;
+        this._progShown = p;
+        this._drawProgress(p);
+        return;
+      }
+      if (this._progRaf) return;
+      let last = 0;
+      const step = (now) => {
+        const dt = last ? Math.min(64, now - last) : 16;
+        last = now;
+        const gap = this._progTarget - this._progShown;
+        this._progShown = Math.abs(gap) < 0.002 ? this._progTarget : this._progShown + gap * (1 - Math.exp(-dt / 90));
+        this._drawProgress(this._progShown);
+        this._progRaf = this._progShown === this._progTarget ? 0 : requestAnimationFrame(step);
+      };
+      this._progRaf = requestAnimationFrame(step);
+    }
+
+    _drawProgress(v) {
+      const arc = this._ringArc;
+      arc.style.strokeDasharray = `${(v * 100).toFixed(3)} 200`;
+      // A round cap draws a dot at length 0: nothing before anything is done.
+      arc.style.visibility = v > 0.001 ? 'visible' : 'hidden';
+    }
+
+    /** The border's path: the button's outline grown by the gap, from the top centre clockwise. */
     _sizeRing() {
-      const size = this._btn.offsetWidth;
-      if (!size || size === this._ringSize) return;
-      this._ringSize = size;
-      const width = parseFloat(getComputedStyle(this).getPropertyValue('--_ring-width')) || 3;
-      const r = String(Math.max(0, size / 2 - width / 2));
-      this._ring.querySelectorAll('circle').forEach((c) => c.setAttribute('r', r));
+      const btn = this._btn;
+      const w = btn.offsetWidth;
+      const h = btn.offsetHeight;
+      if (!w || !h) return;
+      const cs = getComputedStyle(btn);
+      const host = getComputedStyle(this);
+      const sw = parseFloat(host.getPropertyValue('--_ring-width')) || 3;
+      const gap = parseFloat(host.getPropertyValue('--_progress-gap')) || 0;
+      const raw = cs.borderTopLeftRadius;
+      let radius = parseFloat(raw) || 0;
+      if (raw.endsWith('%')) radius = (radius / 100) * Math.min(w, h);
+      const key = `${w} ${h} ${radius} ${sw} ${gap}`;
+      if (key === this._ringKey) return;
+      this._ringKey = key;
+      // The stroke's middle line: outside the edge by the gap and half the stroke.
+      const out = gap + sw / 2;
+      const x = -out;
+      const W = w + 2 * out;
+      const H = h + 2 * out;
+      const r = Math.max(0, Math.min(radius + out, W / 2, H / 2));
+      const f = (n) => +n.toFixed(2);
+      const d = `M${f(x + W / 2)} ${f(x)}H${f(x + W - r)}`
+        + `A${f(r)} ${f(r)} 0 0 1 ${f(x + W)} ${f(x + r)}V${f(x + H - r)}`
+        + `A${f(r)} ${f(r)} 0 0 1 ${f(x + W - r)} ${f(x + H)}H${f(x + r)}`
+        + `A${f(r)} ${f(r)} 0 0 1 ${f(x)} ${f(x + H - r)}V${f(x + r)}`
+        + `A${f(r)} ${f(r)} 0 0 1 ${f(x + r)} ${f(x)}Z`;
+      this._ring.querySelectorAll('path').forEach((path) => path.setAttribute('d', d));
+    }
+
+    /** Redraws the border when the button changes size (a label, a font, a container). */
+    _watchRing() {
+      if (this._ringObserver || typeof ResizeObserver === 'undefined') return;
+      this._ringObserver = new ResizeObserver(() => this._sizeRing());
+      this._ringObserver.observe(this._btn);
     }
 
     _setOwnProgress(p, live) {
       this._progressOwn = p;
-      this.classList.toggle('kakao-button-progress-live', !!live);
+      this._progressLive = !!live;
       this._syncProgress();
     }
 
@@ -900,15 +994,18 @@
           const left = Math.max(0, (state.end - now) / 1000);
           const second = Math.ceil(left);
           if (second !== state.shownSecond) {
+            const first = state.shownSecond === -1;
             state.shownSecond = second;
+            const from = first ? this._btn.offsetWidth : 0;
             state.text = state.template
               .replace(/\{label\}/g, this.getAttribute('label') || '')
               .replace(/\{time\}/g, `${Math.floor(second / 60)}:${String(second % 60).padStart(2, '0')}`)
               .trim();
             this._syncFromAttributes();
-            if (reduceMotion()) this._setOwnProgress(1 - second / total, false);
+            if (first) this._glideWidth(from);
           }
-          if (!reduceMotion()) this._setOwnProgress(1 - left / total, true);
+          // Every frame, also under reduced motion: a steady fill is information, not decoration.
+          this._setOwnProgress(1 - left / total, true);
           if (left <= 0) {
             this._endCountdown(true);
             return;
@@ -917,6 +1014,13 @@
         };
         state.raf = requestAnimationFrame(step);
       });
+    }
+
+    /** The label just changed its width (a countdown starts or ends): glide there instead of jumping. */
+    _glideWidth(from) {
+      const to = this._btn.offsetWidth;
+      if (!from || Math.abs(to - from) < 1 || reduceMotion() || this._loading) return;
+      this._btn.animate([{ width: `${from}px` }, { width: `${to}px` }], { duration: 240, easing: SOFT });
     }
 
     /** Stops a running countdown at once; its promise resolves false. */
@@ -932,7 +1036,9 @@
       this._countdown = null;
       this.classList.remove('kakao-button-counting');
       this._setOwnProgress(null, false);
+      const from = this._btn.offsetWidth;
       this._syncFromAttributes();
+      this._glideWidth(from);
       this._mirrorButtonAttrs();
       if (this.hasAttribute('countdown')) this.removeAttribute('countdown'); // it ran its course
       state.resolve(done);
@@ -972,7 +1078,7 @@
       this._holdRaf = requestAnimationFrame(step);
     }
 
-    /** Let go early: the fill drains back (its transition), then the progress goes. */
+    /** Let go early: the border eases back to nothing, then fades. */
     _stopHold(now) {
       if (!this._holding) return;
       this._holding = false;
@@ -983,7 +1089,7 @@
       }
       this._setOwnProgress(0, false);
       clearTimeout(this._holdDrain);
-      this._holdDrain = setTimeout(() => { if (!this._holding) this._setOwnProgress(null, false); }, 220);
+      this._holdDrain = setTimeout(() => { if (!this._holding) this._setOwnProgress(null, false); }, 320);
     }
 
     _isMenu() {
@@ -1355,11 +1461,20 @@
     run(promiseOrFactory, opts) {
       opts = opts || {};
       const successHold = opts.successHold ?? 900;
-      // A factory gets report(fraction): the button shows how far it is.
+      // A factory gets report(fraction): the first report swaps the spinner for
+      // the progress border (the label comes back), later ones move it.
       const report = (v) => {
-        if (!this._loading) return;
+        if (!this._loading || this._finishing) return;
         const n = Number(v);
-        this._setOwnProgress(Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : null, false);
+        if (!Number.isFinite(n)) return;
+        if (!this._determinate) {
+          this._determinate = true;
+          const dur = reduceMotion() ? 1 : 160;
+          this._spinner.animate([{ opacity: 0, transform: 'scale(0.85)' }], { duration: dur, easing: SOFT, fill: 'forwards' });
+          if (this._contentAnim) this._contentAnim.cancel();
+          this._contentAnim = this._content.animate([{ opacity: 1, transform: 'scale(1)' }], { duration: 220, easing: BOUNCE, fill: 'forwards' });
+        }
+        this._setOwnProgress(Math.max(0, Math.min(1, n)), false);
       };
 
       this._startLoading();
@@ -1369,11 +1484,12 @@
       } catch (err) {
         p = Promise.reject(err);
       }
-      const settle = () => this._setOwnProgress(null, false);
       return Promise.resolve(p)
-        .then(() => { settle(); return this._finishLoading(true, successHold); })
+        .then((value) => {
+          this._finishLoading(true, successHold);
+          return value;
+        })
         .catch((err) => {
-          settle();
           this._finishLoading(false, successHold);
           throw err;
         });
@@ -1384,6 +1500,7 @@
         return;
       }
       this._loading = true;
+      this._determinate = false;
       const btn = this._btn;
 
       // Lock the layout width so the label swap can't resize the button. Read the
@@ -1416,27 +1533,49 @@
       );
     }
 
+    /**
+     * The outcome: with a progress border, it first runs to the end (success)
+     * and fades; then the spinner or label gives way to the check (success) or
+     * the cross (failure), which holds a moment before the label comes back.
+     * Resolves when the button is usable again (run() itself resolves as soon
+     * as the task does, with its value).
+     */
     _finishLoading(success, hold) {
       const btn = this._btn;
-      const dur = reduceMotion() ? 1 : 160;
+      const quick = reduceMotion();
+      const dur = quick ? 1 : 160;
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      this._finishing = true;
+      const hadBorder = this._progressOwn !== null && this._progressOwn !== undefined;
 
-      this._spinner.animate(
-        [
-          { opacity: 1, transform: 'scale(1)' },
-          { opacity: 0, transform: 'scale(0.85)' },
-        ],
-        { duration: dur, easing: SOFT, fill: 'forwards' }
-      );
+      const out = (el) => el.animate([{ opacity: 0, transform: 'scale(0.85)' }], { duration: dur, easing: SOFT, fill: 'forwards' });
+      const glyph = success ? this._check : this._fail;
 
-      const showBack = () => {
-        this._check.animate(
+      return (async () => {
+        if (hadBorder && success) {
+          this._setOwnProgress(1, false);
+          await wait(quick ? 0 : 280);
+        }
+        if (hadBorder) this._setOwnProgress(null, false);
+        out(this._spinner);
+        if (this._contentAnim) this._contentAnim.cancel();
+        this._contentAnim = this._content.animate([{ opacity: 0, transform: 'scale(0.9)' }], { duration: dur, easing: SOFT, fill: 'forwards' });
+        glyph.animate(
           [
+            { opacity: 0, transform: 'scale(0.7)' },
             { opacity: 1, transform: 'scale(1)' },
-            { opacity: 0, transform: 'scale(0.85)' },
           ],
-          { duration: dur, easing: SOFT, fill: 'forwards' }
+          { duration: dur, delay: dur * 0.3, easing: BOUNCE, fill: 'forwards' }
         );
-        this._content.animate(
+        if (!success && !quick) {
+          glyph.animate(
+            [{ translate: '0' }, { translate: '-3px' }, { translate: '3px' }, { translate: '-2px' }, { translate: '0' }],
+            { duration: 320, delay: dur, easing: 'ease-out', composite: 'add' }
+          );
+        }
+        await wait(hold);
+        out(glyph);
+        this._contentAnim = this._content.animate(
           [
             { opacity: 0, transform: 'scale(0.9)' },
             { opacity: 1, transform: 'scale(1)' },
@@ -1445,32 +1584,11 @@
         );
         btn.removeAttribute('data-loading');
         this._loading = false;
+        this._finishing = false;
+        this._determinate = false;
         this._setOff(this._wantOff());
         btn.style.width = '';
-      };
-
-      if (success) {
-        this._check.animate(
-          [
-            { opacity: 0, transform: 'scale(0.7)' },
-            { opacity: 1, transform: 'scale(1)' },
-          ],
-          { duration: dur, delay: dur * 0.3, easing: BOUNCE, fill: 'forwards' }
-        );
-        setTimeout(showBack, hold);
-      } else {
-        this._content.animate(
-          [
-            { opacity: 0, transform: 'scale(0.9)' },
-            { opacity: 1, transform: 'scale(1)' },
-          ],
-          { duration: 220, delay: dur, easing: BOUNCE, fill: 'forwards' }
-        );
-        btn.removeAttribute('data-loading');
-        this._loading = false;
-        this._setOff(this._wantOff());
-        btn.style.width = '';
-      }
+      })();
     }
   }
 

@@ -22,3 +22,10 @@ Playwright SHALL NOT be a dependency of the repo. The tool SHALL require it lazi
 #### Scenario: No Playwright
 - **WHEN** the tool runs where Playwright cannot be found
 - **THEN** it prints the install command and exits 2 without a stack trace
+
+### Requirement: Spacing
+The check SHALL report cards (a `<kakao-card>`, a `.card`, a grid or stack of them) that are siblings in `<main>` or a section of it, stacked one under the other with less than 8px between them.
+
+#### Scenario: Touching cards
+- **WHEN** two example cards sit straight in `<main>` with no gap
+- **THEN** the report lists them under "spacing" as touching
