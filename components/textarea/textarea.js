@@ -121,6 +121,7 @@
         --_message-gap: var(--kakao-textarea-message-gap, 5px);
         --_label-weight: var(--kakao-textarea-label-weight, 600);
         --_focus-width: var(--kakao-textarea-focus-width, 2px);
+        --_focus-halo: var(--kakao-textarea-focus-halo, 20%);
         --_disabled-opacity: var(--kakao-textarea-disabled-opacity, 0.55);
         --_focus-offset: var(--kakao-textarea-focus-offset, 2px);
         --_sm-padding: var(--kakao-textarea-sm-padding, 7px 10px);
@@ -159,10 +160,11 @@
       :host([error]) .field, :host([invalid]) .field { border-color: var(--_danger); }
       .field:has(textarea:focus-visible) {
         border-color: var(--_focus);
-        outline: var(--_focus-width) solid var(--_focus);
+        outline: var(--_focus-width) solid transparent;
+        box-shadow: 0 0 0 var(--_focus-width) color-mix(in srgb, var(--_focus) var(--_focus-halo), transparent);
         outline-offset: var(--_focus-offset);
       }
-      :host([error]) .field:has(textarea:focus-visible), :host([invalid]) .field:has(textarea:focus-visible) { border-color: var(--_danger); outline-color: var(--_danger); }
+      :host([error]) .field:has(textarea:focus-visible), :host([invalid]) .field:has(textarea:focus-visible) { border-color: var(--_danger); box-shadow: 0 0 0 var(--_focus-width) color-mix(in srgb, var(--_danger) var(--_focus-halo), transparent); }
 
       textarea {
         box-sizing: border-box;

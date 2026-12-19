@@ -4326,6 +4326,10 @@
               "default": "2px"
             },
             {
+              "name": "--kakao-code-input-focus-halo",
+              "default": "20%"
+            },
+            {
               "name": "--kakao-code-input-focus-offset",
               "default": "2px"
             },
@@ -5029,6 +5033,10 @@
             {
               "name": "--kakao-combobox-focus-width",
               "default": "2px"
+            },
+            {
+              "name": "--kakao-combobox-focus-halo",
+              "default": "20%"
             },
             {
               "name": "--kakao-combobox-focus-offset",
@@ -5925,6 +5933,10 @@
             {
               "name": "--kakao-date-input-focus-width",
               "default": "2px"
+            },
+            {
+              "name": "--kakao-date-input-focus-halo",
+              "default": "20%"
             },
             {
               "name": "--kakao-date-input-focus-offset",
@@ -9669,6 +9681,10 @@
               "default": "2px"
             },
             {
+              "name": "--kakao-multi-dropdown-focus-halo",
+              "default": "20%"
+            },
+            {
               "name": "--kakao-multi-dropdown-focus-offset",
               "default": "2px"
             }
@@ -9864,6 +9880,10 @@
             {
               "name": "--kakao-number-input-focus-width",
               "default": "2px"
+            },
+            {
+              "name": "--kakao-number-input-focus-halo",
+              "default": "20%"
             },
             {
               "name": "--kakao-number-input-focus-offset",
@@ -10664,6 +10684,10 @@
             {
               "name": "--kakao-password-input-focus-width",
               "default": "2px"
+            },
+            {
+              "name": "--kakao-password-input-focus-halo",
+              "default": "20%"
             },
             {
               "name": "--kakao-password-input-focus-offset",
@@ -12591,6 +12615,10 @@
             {
               "name": "--kakao-select-focus-width",
               "default": "2px"
+            },
+            {
+              "name": "--kakao-select-focus-halo",
+              "default": "20%"
             },
             {
               "name": "--kakao-select-focus-offset",
@@ -16039,6 +16067,10 @@
               "default": "2px"
             },
             {
+              "name": "--kakao-tag-input-focus-halo",
+              "default": "20%"
+            },
+            {
               "name": "--kakao-tag-input-focus-offset",
               "default": "2px"
             },
@@ -16408,6 +16440,10 @@
               "default": "2px"
             },
             {
+              "name": "--kakao-text-input-focus-halo",
+              "default": "20%"
+            },
+            {
               "name": "--kakao-text-input-focus-offset",
               "default": "2px"
             },
@@ -16685,6 +16721,10 @@
             {
               "name": "--kakao-textarea-focus-width",
               "default": "2px"
+            },
+            {
+              "name": "--kakao-textarea-focus-halo",
+              "default": "20%"
             },
             {
               "name": "--kakao-textarea-disabled-opacity",
@@ -17203,6 +17243,10 @@
             {
               "name": "--kakao-time-input-focus-width",
               "default": "2px"
+            },
+            {
+              "name": "--kakao-time-input-focus-halo",
+              "default": "20%"
             },
             {
               "name": "--kakao-time-input-focus-offset",

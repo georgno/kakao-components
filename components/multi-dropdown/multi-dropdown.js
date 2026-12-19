@@ -122,8 +122,10 @@
  *  follow the main variables in shared/tokens.css).
  *
  *  --kakao-multi-dropdown-accent        #4f46e5   open box, selected option
- *  --kakao-multi-dropdown-focus         #2563eb   focus outline (--kakao-color-focus)
- *  --kakao-multi-dropdown-focus-width / -focus-offset   2px / 2px
+ *  --kakao-multi-dropdown-focus         #2563eb   focus border (--kakao-color-focus)
+ *  --kakao-multi-dropdown-focus-width / -focus-halo   2px / 20%  halo around the
+ *                                       focused box: width and strength
+ *  --kakao-multi-dropdown-focus-offset  2px   forced-colours outline gap
  *  --kakao-multi-dropdown-bg            #ffffff
  *  --kakao-multi-dropdown-border        #d1d5db
  *  --kakao-multi-dropdown-radius        10px
@@ -206,6 +208,7 @@
         --_option-radius: var(--kakao-multi-dropdown-option-radius, var(--kakao-radius-sm, 6px));
         --_focus: var(--kakao-multi-dropdown-focus, var(--kakao-color-focus, #2563eb));
         --_focus-width: var(--kakao-multi-dropdown-focus-width, 2px);
+        --_focus-halo: var(--kakao-multi-dropdown-focus-halo, 20%);
         --_focus-offset: var(--kakao-multi-dropdown-focus-offset, 2px);
         /* @kakao-settings:end */
         display: inline-block;
@@ -270,7 +273,7 @@
       .trigger:hover { background: var(--_hover-bg); }
 
       /* The open box draws its full accent border above its neighbours; the
-         keyboard-focused one draws the focus outline (2px, 2px away) and border. */
+         keyboard-focused one draws the focus border and a 2px halo around it. */
       .trigger:focus-visible,
       .trigger[aria-expanded="true"] {
         z-index: 1;
@@ -278,7 +281,8 @@
       }
       .trigger:focus-visible {
         border-color: var(--_focus);
-        outline: var(--_focus-width) solid var(--_focus);
+        outline: var(--_focus-width) solid transparent;
+        box-shadow: 0 0 0 var(--_focus-width) color-mix(in srgb, var(--_focus) var(--_focus-halo), transparent);
         outline-offset: var(--_focus-offset);
       }
 

@@ -206,6 +206,7 @@
         --_message-gap: var(--kakao-tag-input-message-gap, 5px);
         --_radius: var(--kakao-tag-input-radius, var(--kakao-radius-md, 10px));
         --_focus-width: var(--kakao-tag-input-focus-width, 2px);
+        --_focus-halo: var(--kakao-tag-input-focus-halo, 20%);
         --_focus-offset: var(--kakao-tag-input-focus-offset, 2px);
         --_disabled-opacity: var(--kakao-tag-input-disabled-opacity, 0.55);
         --_panel-radius: var(--kakao-tag-input-panel-radius, var(--kakao-radius-md, 10px));
@@ -282,11 +283,12 @@
       .field[data-open] { border-color: var(--_focus); }
       .field:has(input:focus-visible) {
         border-color: var(--_focus);
-        outline: var(--_focus-width) solid var(--_focus);
+        outline: var(--_focus-width) solid transparent;
+        box-shadow: 0 0 0 var(--_focus-width) color-mix(in srgb, var(--_focus) var(--_focus-halo), transparent);
         outline-offset: var(--_focus-offset);
       }
       :host([error]) .field, :host([invalid]) .field { border-color: var(--_danger); }
-      :host([error]) .field:has(input:focus-visible), :host([invalid]) .field:has(input:focus-visible) { outline-color: var(--_danger); }
+      :host([error]) .field:has(input:focus-visible), :host([invalid]) .field:has(input:focus-visible) { box-shadow: 0 0 0 var(--_focus-width) color-mix(in srgb, var(--_danger) var(--_focus-halo), transparent); }
       :host([disabled]) .field { cursor: not-allowed; }
 
       .tags { display: contents; }

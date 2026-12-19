@@ -208,6 +208,7 @@
         --_chevron-size: var(--kakao-combobox-chevron-size, 0.9em);
         --_radius: var(--kakao-combobox-radius, var(--kakao-radius-md, 10px));
         --_focus-width: var(--kakao-combobox-focus-width, 2px);
+        --_focus-halo: var(--kakao-combobox-focus-halo, 20%);
         --_focus-offset: var(--kakao-combobox-focus-offset, 2px);
         --_disabled-opacity: var(--kakao-combobox-disabled-opacity, 0.55);
         --_panel-radius: var(--kakao-combobox-panel-radius, var(--kakao-radius-md, 10px));
@@ -264,11 +265,12 @@
       .field[data-open] { border-color: var(--_focus); }
       .field:has(input:focus-visible) {
         border-color: var(--_focus);
-        outline: var(--_focus-width) solid var(--_focus);
+        outline: var(--_focus-width) solid transparent;
+        box-shadow: 0 0 0 var(--_focus-width) color-mix(in srgb, var(--_focus) var(--_focus-halo), transparent);
         outline-offset: var(--_focus-offset);
       }
       :host([error]) .field, :host([invalid]) .field { border-color: var(--_danger); }
-      :host([error]) .field:has(input:focus-visible), :host([invalid]) .field:has(input:focus-visible) { outline-color: var(--_danger); }
+      :host([error]) .field:has(input:focus-visible), :host([invalid]) .field:has(input:focus-visible) { box-shadow: 0 0 0 var(--_focus-width) color-mix(in srgb, var(--_danger) var(--_focus-halo), transparent); }
 
       input {
         flex: 1;

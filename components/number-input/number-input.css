@@ -34,6 +34,7 @@ kakao-number-input {
   --_touch-radius: var(--kakao-number-input-touch-radius, var(--kakao-radius-lg, 14px));
   --_touch-glyph-size: var(--kakao-number-input-touch-glyph-size, 20px);
   --_focus-width: var(--kakao-number-input-focus-width, 2px);
+  --_focus-halo: var(--kakao-number-input-focus-halo, 20%);
   --_focus-offset: var(--kakao-number-input-focus-offset, 2px);
   --_label-color: var(--kakao-number-input-label-color, var(--kakao-color-text, #18181b));
   --_label-weight: var(--kakao-number-input-label-weight, 600);
@@ -74,7 +75,8 @@ kakao-number-input input[type="number"] {
 /* Base input look (previously supplied by the host app's form styles) */
 kakao-number-input input[type="number"]:focus-visible {
   border-color: var(--_focus-color);
-  outline: var(--_focus-width) solid var(--_focus-color);
+  outline: var(--_focus-width) solid transparent;
+  box-shadow: 0 0 0 var(--_focus-width) color-mix(in srgb, var(--_focus-color) var(--_focus-halo), transparent);
   outline-offset: var(--_focus-offset);
 }
 
@@ -270,7 +272,7 @@ kakao-number-input[invalid] input[type="number"] { border-color: var(--_danger);
 kakao-number-input[error] input[type="number"]:focus-visible,
 kakao-number-input[invalid] input[type="number"]:focus-visible {
   border-color: var(--_danger);
-  outline-color: var(--_danger);
+  box-shadow: 0 0 0 var(--_focus-width) color-mix(in srgb, var(--_danger) var(--_focus-halo), transparent);
 }
 
 kakao-number-input .kakao-number-input-required {

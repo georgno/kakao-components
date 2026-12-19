@@ -138,8 +138,8 @@
  *  - A real <label> names the field; hint, error and "6 digits" (or
  *    characters) describe it; the error sets aria-invalid.
  *  - The drawn boxes are aria-hidden; the field carries the value.
- *  - Focus: the current box gets the shared 2px outline with 2px offset and
- *    the focus border; an empty current box shows a caret (it blinks unless
+ *  - Focus: the current box gets the focus border with the shared 2px
+ *    halo around it; an empty current box shows a caret (it blinks unless
  *    reduced motion is asked for).
  *  - Forced colours: the boxes keep system colours, the current box the
  *    Highlight outline; the transparent field opts out so it stays invisible.
@@ -193,6 +193,7 @@
         --_label-gap: var(--kakao-code-input-label-gap, 6px);
         --_message-gap: var(--kakao-code-input-message-gap, 5px);
         --_focus-width: var(--kakao-code-input-focus-width, 2px);
+        --_focus-halo: var(--kakao-code-input-focus-halo, 20%);
         --_focus-offset: var(--kakao-code-input-focus-offset, 2px);
         --_disabled-opacity: var(--kakao-code-input-disabled-opacity, 0.55);
         --_duration: var(--kakao-code-input-duration, 150ms);
@@ -274,10 +275,11 @@
       :host([error]) .box, :host([invalid]) .box { border-color: var(--_danger); }
       .box.active {
         border-color: var(--_focus);
-        outline: var(--_focus-width) solid var(--_focus);
+        outline: var(--_focus-width) solid transparent;
+        box-shadow: 0 0 0 var(--_focus-width) color-mix(in srgb, var(--_focus) var(--_focus-halo), transparent);
         outline-offset: var(--_focus-offset);
       }
-      :host([error]) .box.active, :host([invalid]) .box.active { border-color: var(--_danger); outline-color: var(--_danger); }
+      :host([error]) .box.active, :host([invalid]) .box.active { border-color: var(--_danger); box-shadow: 0 0 0 var(--_focus-width) color-mix(in srgb, var(--_danger) var(--_focus-halo), transparent); }
       /* The mask dot. */
       .box.dot::after {
         content: "";

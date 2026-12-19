@@ -15,6 +15,9 @@ upgrade is safe; the entries below them give the detail.
 **Upgrade:**
 - Required fields now draw a red asterisk after their label by themselves: drop an asterisk
   your labels already carry (`label="Name *"`), or it shows twice.
+- Fields draw focus as a halo (`box-shadow`) instead of an outline. Page CSS that restyled the
+  focus outline on a field's `field` part should set `box-shadow` instead; to keep the old ring,
+  set `outline` back in that rule.
 
 ### Added
 - Form fields mark themselves after a failed check. When a submit, `checkValidity()` or an
@@ -55,6 +58,12 @@ upgrade is safe; the entries below them give the detail.
 - Visual check: a spacing check flags cards stacked with less than 8px between them.
 
 ### Changed
+- Field focus is a soft halo instead of the outline ring: the border keeps its width and turns the
+  focus colour (danger on an error), with a 2px halo of that colour around the box and no gap.
+  Text input, textarea, password input, select (trigger and search), combobox, tag input, date
+  input, time input, multi dropdown, code input and number input. `-focus-width` is now the halo's
+  width (2px), the new `-focus-halo` its strength (20%); the outline stays only as a transparent
+  one for forced-colours mode, so `-focus-offset` no longer moves anything visible.
 - `<kakao-audio-player>`: the progress (bar, thumb, heatmap and the compact widget's ring) moves
   every frame while playing instead of in the media element's quarter-second steps. The play and
   pause glyphs morph into each other (an instant swap in browsers without CSS `d` transitions), and
@@ -67,9 +76,9 @@ upgrade is safe; the entries below them give the detail.
   ahead and holds at the start of playback.
 
 ### Site only
-- Text input demo: a proposal card with six focus ring variants beside the current one (soft
-  halo, inset, ink, tint, lift, underline), each page CSS on the fields' `field` part, with a
-  picker that tries one on every field type.
+- Text input demo: a focus ring card that sets the soft halo beside the old outline ring and five
+  other variants (inset, ink, tint, lift, underline), each page CSS on the fields' `field` part,
+  with a picker that tries one on every field type.
 - Onboarding wizard: each step's error summary wraps its buttons, so it opens above Continue.
 - Examples: a new Onboarding wizard page (`onboarding.html`): a clickable stepper drives five
   steps, each its own form with an error summary (password requirements, an address suggested

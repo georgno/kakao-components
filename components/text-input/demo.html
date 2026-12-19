@@ -141,10 +141,10 @@
     <div class="log" id="log" role="log" aria-label="Event log"></div>
   </kakao-card>
 
-  <h2>Proposal</h2>
+  <h2>Focus ring</h2>
   <kakao-card id="ring-proposal" data-no-code>
-    <h3 slot="header">Proposal · focus ring variants</h3>
-    <p class="ring-intro">The current ring is a 2px outline in the focus colour, 2px outside the field. Six alternatives, all page CSS on the fields' <code>field</code> part, so they reach every field type without changing a component. In each tile the first field is drawn focused for comparison; tab into the second to see it live. Errors keep the danger colour in every variant. One difference to the real thing: page CSS cannot see keyboard focus inside a field, so here a mouse click on the select also shows the ring.</p>
+    <h3 slot="header">Focus ring variants</h3>
+    <p class="ring-intro">Fields now draw a <strong>soft halo</strong> on focus: the border keeps its width and turns the focus colour, with a 2px halo of it around the box. Here it is beside the old outline ring and five other variants for comparison, all page CSS on the fields' <code>field</code> part, so they reach every field type without changing a component. In each tile the first field is drawn focused for comparison; tab into the second to see it live. Errors keep the danger colour in every variant. One difference to the real thing: page CSS cannot see keyboard focus inside a field, so here a mouse click on the select also shows the ring.</p>
     <style>
       /* Focus ring variants for every kakao field, from the page: the
          field's box is its part "field". --ring is the colour; an error or
@@ -157,20 +157,22 @@
       [data-ring]:not([data-ring="current"]) :is(kakao-text-input, kakao-textarea, kakao-password-input, kakao-select, kakao-combobox, kakao-tag-input, kakao-date-input, kakao-time-input)::part(field) {
         transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
       }
-      [data-ring]:not([data-ring="current"]) :is(kakao-text-input, kakao-textarea, kakao-password-input, kakao-select, kakao-combobox, kakao-tag-input, kakao-date-input, kakao-time-input):is(:focus-within, [data-show-focus])::part(field) {
+      [data-ring]:not([data-ring="current"], [data-ring="outline"]) :is(kakao-text-input, kakao-textarea, kakao-password-input, kakao-select, kakao-combobox, kakao-tag-input, kakao-date-input, kakao-time-input):is(:focus-within, [data-show-focus])::part(field) {
         outline: none;
         border-color: var(--ring);
       }
-      /* Current: what the fields draw themselves on focus; drawn here for the
-         sample that only looks focused. */
+      /* Current, the soft halo: what the fields draw themselves on focus;
+         drawn here for the sample that only looks focused. */
       [data-ring="current"] [data-show-focus]::part(field) {
         border-color: var(--ring);
+        box-shadow: 0 0 0 var(--kakao-text-input-focus-width, 2px) color-mix(in srgb, var(--ring) var(--kakao-text-input-focus-halo, 20%), transparent);
+      }
+      /* Outline: the ring the fields drew before, 2px and 2px away. */
+      [data-ring="outline"] :is(kakao-text-input, kakao-textarea, kakao-password-input, kakao-select, kakao-combobox, kakao-tag-input, kakao-date-input, kakao-time-input):is(:focus-within, [data-show-focus])::part(field) {
+        border-color: var(--ring);
+        box-shadow: none;
         outline: 2px solid var(--ring);
         outline-offset: 2px;
-      }
-      /* Soft halo: a 2px edge and a light halo around it. */
-      [data-ring="halo"] :is(kakao-text-input, kakao-textarea, kakao-password-input, kakao-select, kakao-combobox, kakao-tag-input, kakao-date-input, kakao-time-input):is(:focus-within, [data-show-focus])::part(field) {
-        box-shadow: 0 0 0 1px var(--ring), 0 0 0 5px color-mix(in srgb, var(--ring) 20%, transparent);
       }
       /* Inset: 2px inside the box; nothing grows outside it. */
       [data-ring="inset"] :is(kakao-text-input, kakao-textarea, kakao-password-input, kakao-select, kakao-combobox, kakao-tag-input, kakao-date-input, kakao-time-input):is(:focus-within, [data-show-focus])::part(field) {
@@ -201,14 +203,14 @@
     </style>
     <div class="ring-tiles" data-demo-wrap>
       <section class="ring-tile" data-ring="current">
-        <h4>Current · outline ring</h4>
-        <p class="ring-note">2px outline, 2px away from the box. Clear on any background, but it reads as a second box and can be cut off by a card or table edge. Meets WCAG 2.4.13 (AAA).</p>
+        <h4>Current · soft halo</h4>
+        <p class="ring-note">The border keeps its 1px and turns the focus colour, with a 2px halo of it around the box and no gap. One element rather than two. The coloured border carries the contrast (AA, 2.4.7); the halo helps it be seen.</p>
         <kakao-text-input label="Focused" value="ada@example.com" data-show-focus tabindex="-1"></kakao-text-input>
         <kakao-text-input label="Tab here" placeholder="Try it"></kakao-text-input>
       </section>
-      <section class="ring-tile" data-ring="halo">
-        <h4>Soft halo</h4>
-        <p class="ring-note">A 2px edge in the focus colour, with a light halo around it and no gap. Feels like one element rather than two. The solid edge carries the contrast (AAA); the halo is decoration.</p>
+      <section class="ring-tile" data-ring="outline">
+        <h4>Before · outline ring</h4>
+        <p class="ring-note">2px outline, 2px away from the box. Clear on any background, but it reads as a second box and can be cut off by a card or table edge. Meets WCAG 2.4.13 (AAA).</p>
         <kakao-text-input label="Focused" value="ada@example.com" data-show-focus tabindex="-1"></kakao-text-input>
         <kakao-text-input label="Tab here" placeholder="Try it"></kakao-text-input>
       </section>
@@ -245,16 +247,16 @@
     </div>
 
     <div class="ring-try" data-demo-only>
-      <kakao-select id="ring-pick" label="Try one on every field" value="halo" list-data='[
-        {"value": "current", "label": "Current · outline ring"},
-        {"value": "halo", "label": "Soft halo"},
+      <kakao-select id="ring-pick" label="Try one on every field" value="current" list-data='[
+        {"value": "current", "label": "Current · soft halo"},
+        {"value": "outline", "label": "Before · outline ring"},
         {"value": "inset", "label": "Inset"},
         {"value": "ink", "label": "Ink"},
         {"value": "tint", "label": "Tint"},
         {"value": "lift", "label": "Lift"},
         {"value": "underline", "label": "Underline"}
       ]'></kakao-select>
-      <div class="ring-fields" id="ring-fields" data-ring="halo">
+      <div class="ring-fields" id="ring-fields" data-ring="current">
         <kakao-text-input label="Text input" placeholder="Name"></kakao-text-input>
         <kakao-password-input label="Password input"></kakao-password-input>
         <kakao-select label="Select" list-data='["Design", "Engineering", "Support"]'></kakao-select>
@@ -266,7 +268,7 @@
         <kakao-textarea label="Textarea" rows="2"></kakao-textarea>
       </div>
     </div>
-    <p class="ring-intro">My pick: <strong>Soft halo</strong> as the default (one element, still AAA), with <strong>Inset</strong> for dense forms and tables, where an outer ring gets clipped. Adopting one means moving its rule into each field's own focus style and settings, so every page gets it.</p>
+    <p class="ring-intro">The halo's width and strength are settings on each field (<code>--kakao-text-input-focus-width</code>, 2px, and <code>--kakao-text-input-focus-halo</code>, 20%; likewise for the other fields). <strong>Inset</strong> remains a good page-level choice for dense forms and tables, where an outer halo can be clipped.</p>
   </kakao-card>
 
   <footer>Full reference in the header of <code>text-input.js</code>.</footer>
@@ -283,7 +285,7 @@
     if (t1.hasAttribute('error')) t1.removeAttribute('error');
     else t1.setAttribute('error', 'Something is wrong.');
   });
-  // Proposal: the picked focus ring on every field type.
+  // The picked focus ring on every field type.
   document.getElementById('ring-pick').addEventListener('select-change', (e) => {
     document.getElementById('ring-fields').dataset.ring = e.detail.value || 'current';
   });

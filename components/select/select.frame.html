@@ -24,6 +24,7 @@
         --_chevron-size: var(--kakao-select-chevron-size, 0.9em);
         --_radius: var(--kakao-select-radius, var(--kakao-radius-md, 10px));
         --_focus-width: var(--kakao-select-focus-width, 2px);
+        --_focus-halo: var(--kakao-select-focus-halo, 20%);
         --_focus-offset: var(--kakao-select-focus-offset, 2px);
         --_disabled-opacity: var(--kakao-select-disabled-opacity, 0.55);
         --_panel-radius: var(--kakao-select-panel-radius, var(--kakao-radius-md, 10px));
@@ -92,9 +93,9 @@
       .trigger:disabled { cursor: not-allowed; }
       .trigger:focus-visible,
       .trigger[aria-expanded="true"] { border-color: var(--_focus); }
-      .trigger:focus-visible { outline: var(--_focus-width) solid var(--_focus); outline-offset: var(--_focus-offset); }
+      .trigger:focus-visible { outline: var(--_focus-width) solid transparent; box-shadow: 0 0 0 var(--_focus-width) color-mix(in srgb, var(--_focus) var(--_focus-halo), transparent); outline-offset: var(--_focus-offset); }
       :host([error]) .trigger, :host([invalid]) .trigger { border-color: var(--_danger); }
-      :host([error]) .trigger:focus-visible, :host([invalid]) .trigger:focus-visible { outline-color: var(--_danger); }
+      :host([error]) .trigger:focus-visible, :host([invalid]) .trigger:focus-visible { box-shadow: 0 0 0 var(--_focus-width) color-mix(in srgb, var(--_danger) var(--_focus-halo), transparent); }
 
       .text { display: flex; flex: 1; min-width: 0; align-items: baseline; gap: 0.4em; }
       .current { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -173,7 +174,8 @@
       }
       .search:has(input:focus-visible) {
         border-color: var(--_focus);
-        outline: var(--_focus-width) solid var(--_focus);
+        outline: var(--_focus-width) solid transparent;
+        box-shadow: 0 0 0 var(--_focus-width) color-mix(in srgb, var(--_focus) var(--_focus-halo), transparent);
         outline-offset: var(--_focus-offset);
       }
       .search svg {

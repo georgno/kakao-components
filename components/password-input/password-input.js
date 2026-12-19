@@ -154,7 +154,8 @@
  * ----------------------------------------------------------------------------
  *  Field: --kakao-password-input-bg / -text / -muted / -border / -focus /
  *  -danger / -font / -label-weight / -height / -padding-x / -radius /
- *  -label-gap / -message-gap / -focus-width / -focus-offset / -disabled-opacity
+ *  -label-gap / -message-gap / -focus-width / -focus-halo / -focus-offset /
+ *  -disabled-opacity
  *  Toggle: -toggle-size / -toggle-radius / -toggle-hover-bg / -icon-size
  *  Caps Lock and list: -warning / -success / -strength-gap / -list-offset / -list-gap /
  *  -list-min-column
@@ -231,6 +232,7 @@
         --_radius: var(--kakao-password-input-radius, var(--kakao-radius-md, 10px));
         --_toggle-radius: var(--kakao-password-input-toggle-radius, var(--kakao-radius-sm, 6px));
         --_focus-width: var(--kakao-password-input-focus-width, 2px);
+        --_focus-halo: var(--kakao-password-input-focus-halo, 20%);
         --_focus-offset: var(--kakao-password-input-focus-offset, 2px);
         --_disabled-opacity: var(--kakao-password-input-disabled-opacity, 0.55);
         --_duration: var(--kakao-password-input-duration, 150ms);
@@ -281,11 +283,12 @@
       }
       .field:has(input:focus-visible) {
         border-color: var(--_focus);
-        outline: var(--_focus-width) solid var(--_focus);
+        outline: var(--_focus-width) solid transparent;
+        box-shadow: 0 0 0 var(--_focus-width) color-mix(in srgb, var(--_focus) var(--_focus-halo), transparent);
         outline-offset: var(--_focus-offset);
       }
       :host([error]) .field, :host([invalid]) .field { border-color: var(--_danger); }
-      :host([error]) .field:has(input:focus-visible), :host([invalid]) .field:has(input:focus-visible) { outline-color: var(--_danger); }
+      :host([error]) .field:has(input:focus-visible), :host([invalid]) .field:has(input:focus-visible) { box-shadow: 0 0 0 var(--_focus-width) color-mix(in srgb, var(--_danger) var(--_focus-halo), transparent); }
 
       /* width 0: the field never asks for the input's intrinsic width (a grid
          or flex parent would otherwise let it overflow). flex: 1 fills it. */

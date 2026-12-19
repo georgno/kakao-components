@@ -19,6 +19,7 @@
         --_message-gap: var(--kakao-text-input-message-gap, 5px);
         --_label-weight: var(--kakao-text-input-label-weight, 600);
         --_focus-width: var(--kakao-text-input-focus-width, 2px);
+        --_focus-halo: var(--kakao-text-input-focus-halo, 20%);
         --_focus-offset: var(--kakao-text-input-focus-offset, 2px);
         --_disabled-opacity: var(--kakao-text-input-disabled-opacity, 0.55);
         --_sm-height: var(--kakao-text-input-sm-height, 36px);
@@ -83,10 +84,11 @@
 
       .field:has(input:focus-visible) {
         border-color: var(--_focus);
-        outline: var(--_focus-width) solid var(--_focus);
+        outline: var(--_focus-width) solid transparent;
+        box-shadow: 0 0 0 var(--_focus-width) color-mix(in srgb, var(--_focus) var(--_focus-halo), transparent);
         outline-offset: var(--_focus-offset);
       }
-      :host([error]) .field:has(input:focus-visible), :host([invalid]) .field:has(input:focus-visible) { border-color: var(--_danger); outline-color: var(--_danger); }
+      :host([error]) .field:has(input:focus-visible), :host([invalid]) .field:has(input:focus-visible) { border-color: var(--_danger); box-shadow: 0 0 0 var(--_focus-width) color-mix(in srgb, var(--_danger) var(--_focus-halo), transparent); }
 
       .icon {
         flex: none;

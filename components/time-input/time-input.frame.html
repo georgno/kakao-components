@@ -17,6 +17,7 @@
         --_moz-nudge: var(--kakao-time-input-moz-nudge, -0.36em);
         --_radius: var(--kakao-time-input-radius, var(--kakao-radius-md, 10px));
         --_focus-width: var(--kakao-time-input-focus-width, 2px);
+        --_focus-halo: var(--kakao-time-input-focus-halo, 20%);
         --_focus-offset: var(--kakao-time-input-focus-offset, 2px);
         --_disabled-opacity: var(--kakao-time-input-disabled-opacity, 0.55);
         --_duration: var(--kakao-time-input-duration, 150ms);
@@ -72,11 +73,12 @@
          and the input itself is not :focus while it has focus. */
       .field:has(input:focus-visible, input:focus-within) {
         border-color: var(--_focus);
-        outline: var(--_focus-width) solid var(--_focus);
+        outline: var(--_focus-width) solid transparent;
+        box-shadow: 0 0 0 var(--_focus-width) color-mix(in srgb, var(--_focus) var(--_focus-halo), transparent);
         outline-offset: var(--_focus-offset);
       }
       :host([error]) .field, :host([invalid]) .field { border-color: var(--_danger); }
-      :host([error]) .field:has(input:focus-visible, input:focus-within), :host([invalid]) .field:has(input:focus-visible, input:focus-within) { outline-color: var(--_danger); }
+      :host([error]) .field:has(input:focus-visible, input:focus-within), :host([invalid]) .field:has(input:focus-visible, input:focus-within) { box-shadow: 0 0 0 var(--_focus-width) color-mix(in srgb, var(--_danger) var(--_focus-halo), transparent); }
       /* Font size on the field, so the icon (em) matches the select's chevron at every size. */
       :host([size="sm"]) .field { font-size: 0.875rem; }
       :host([size="lg"]) .field { font-size: 1rem; }

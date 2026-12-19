@@ -618,14 +618,15 @@
   <!-- ================================================================ -->
   <section id="focus">
     <h2>Focus &amp; states</h2>
-    <p>Two focus styles shipped: a soft translucent halo and a solid 2px outline. The halo looks nicer but fails the 3:1 rule, so fields and buttons now all draw the outline.</p>
+    <p>Two focus styles: fields draw a soft halo around a border in the focus colour; buttons and the other controls draw a solid 2px outline. A halo on its own fails the 3:1 rule, so on fields the coloured border carries the contrast and the halo only helps it be seen.</p>
 
     <div class="card">
       <h3>Focus indicator <kakao-badge tone="ink">Rule</kakao-badge></h3>
-      <p class="small">Every focusable part shows <code>outline: 2px solid var(--kakao-color-focus)</code> with a 2px offset on <code>:focus-visible</code>. Fields (text input, textarea, number input, select, multi dropdown, combobox, date, time, password, code and tag input, color picker) draw it around the whole field box and turn their border the focus colour too; on fields with an error state, outline and border are danger. No soft halo on fields. Fields expose the colour as a <code>-focus</code> setting and, all but the color picker, <code>-focus-width</code> and <code>-focus-offset</code> (2px / 2px). Buttons draw it too (every variant and segment item), with <code>-focus</code>, <code>-focus-width</code> and <code>-focus-offset</code> settings. Tab through these to compare:</p>
+      <p class="small">Every focusable part shows <code>outline: 2px solid var(--kakao-color-focus)</code> with a 2px offset on <code>:focus-visible</code>. Fields (text input, textarea, number input, select, multi dropdown, combobox, date, time, password, code and tag input) instead keep their border width, turn the border the focus colour and draw a 2px halo of that colour at 20% around the box, with no gap; on fields with an error state, border and halo are danger. The outline stays on them as a transparent one, so it shows in forced-colours mode. Fields expose the colour as a <code>-focus</code> setting, the halo as <code>-focus-width</code> and <code>-focus-halo</code> (2px / 20%), and <code>-focus-offset</code> (2px) for the forced-colours outline. The color picker keeps the outline. Buttons draw it too (every variant and segment item), with <code>-focus</code>, <code>-focus-width</code> and <code>-focus-offset</code> settings. Tab through these to compare:</p>
       <div class="focus-row" style="margin-top:1rem">
         <div><span class="focus-sample soft" tabindex="0">Halo only</span><span class="focus-label">The old button halo · 1.4:1 ✗</span></div>
-        <div><span class="focus-sample solid" tabindex="0">Outline</span><span class="focus-label">The rule · 5.2:1 ✓</span></div>
+        <div><span class="focus-sample solid" tabindex="0">Outline</span><span class="focus-label">Buttons and controls · 5.2:1 ✓</span></div>
+        <div><kakao-text-input label="Field" placeholder="Tab here"></kakao-text-input><span class="focus-label">Fields: border and halo ✓</span></div>
       </div>
     </div>
 
@@ -925,7 +926,7 @@ KakaoComponents.meta('kakao-card');</pre>
     <h3 class="sub">Suggested order</h3>
     <div class="card">
       <ol class="small" style="margin:0;padding-left:1.2rem;display:grid;gap:.35rem">
-        <li><b>Accessibility first:</b> focus outline everywhere (fields done, button next), plus the contrast fixes in the table above. Small changes with a big effect.</li>
+        <li><b>Accessibility first:</b> a visible focus everywhere (fields: coloured border and halo; buttons: outline), plus the contrast fixes in the table above. Small changes with a big effect.</li>
         <li><b>Neutrals:</b> <kakao-badge tone="success">Done</kakao-badge> colour roles and themes; every component's colours follow them.</li>
         <li><b>Shape &amp; elevation:</b> radius and shadow tokens; restyle list, popover and slider.</li>
         <li><b>Sizes:</b> align fields to the 36/44/52 control heights.</li>
