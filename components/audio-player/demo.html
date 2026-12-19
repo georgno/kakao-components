@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>kakao-audio-player - Demo</title>
+<link rel="stylesheet" href="../../shared/tokens.css" />
+<link rel="stylesheet" href="../../shared/font.css" />
+<link rel="stylesheet" href="../../shared/themes.css" />
+<script src="../../shared/component-api.js"></script>
+<script src="../../shared/page-cloak.js"></script>
+<script src="../../components/theme-switch/theme-switch.js"></script>
+<link rel="stylesheet" href="../../shared/demo.css" />
+<link rel="stylesheet" href="../button/button.css" />
+<link rel="stylesheet" href="../table/table.css" />
+<script src="../../shared/demo.js"></script>
+<script src="../button/button.js" defer></script>
+<script src="../table/table.js" defer></script>
+<script src="audio-player.js" defer></script>
+<script src="../card/card.js" defer></script>
+<script src="../accordion/accordion.js" defer></script>
+<script src="../breadcrumb/breadcrumb.js" defer></script>
+<script src="../header-bar/header-bar.js" defer></script>
+</head>
+<body class="demo-page">
+<kakao-header-bar>
+  <kakao-theme-switch slot="end"></kakao-theme-switch>
+</kakao-header-bar>
+<main>
+  <header>
+    <div class="demo-nav">
+      <kakao-breadcrumb start-text="Home" start-url="../../index.html" list-data='[["Components", "../../components.html"], ["Audio player"]]'></kakao-breadcrumb>
+      <a class="back" href="construction.html">Construction page →</a>
+    </div>
+    <h1>Audio player</h1>
+    <p><code>&lt;kakao-audio-player&gt;</code> - a compact player for one clip: play/pause, elapsed time, seek bar and total time in one row that shrinks with its container. Starting one player pauses the others.</p>
+  </header>
+
+  <h2>Variants</h2>
+  <p>Give it a <code>src</code> and, for screen readers, a <code>label</code> saying what the clip is.</p>
+  <div class="grid">
+    <kakao-card>
+      <h3 slot="header">One clip</h3>
+      <kakao-audio-player src="sample.mp3" label="Sample chord"></kakao-audio-player>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">Duration up front · <code>preload="metadata"</code></h3>
+      <p>The default, <code>none</code>, downloads nothing until play is pressed, so the total time shows "-:--" until then.</p>
+      <kakao-audio-player src="sample.mp3" label="Sample chord, metadata" preload="metadata"></kakao-audio-player>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">In a table</h3>
+      <p>The player fits its cell; on a phone the seek bar gets shorter and the page doesn't scroll sideways.</p>
+      <kakao-table dense label="Clips">
+        <table>
+          <thead><tr><th>Clip</th><th>Listen</th></tr></thead>
+          <tbody>
+            <tr><td>Chord, take 1</td><td><kakao-audio-player src="sample.mp3" label="Chord, take 1"></kakao-audio-player></td></tr>
+            <tr><td>Chord, take 2</td><td><kakao-audio-player src="sample.mp3" label="Chord, take 2"></kakao-audio-player></td></tr>
+          </tbody>
+        </table>
+      </kakao-table>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">Narrow</h3>
+      <p>When the row gets too short for everything, the total time steps aside.</p>
+      <div data-demo-wrap style="max-width: 200px">
+        <kakao-audio-player src="sample.mp3" label="Sample chord, narrow"></kakao-audio-player>
+      </div>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">Loop</h3>
+      <kakao-audio-player src="sample.mp3" label="Sample chord, looping" loop></kakao-audio-player>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">Disabled</h3>
+      <kakao-audio-player src="sample.mp3" label="Sample chord, disabled" disabled></kakao-audio-player>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">File can't be played</h3>
+      <p>Press play: the button shows the error and a screen reader hears "Can't play".</p>
+      <kakao-audio-player src="data:audio/mpeg;base64,AAAA" label="Broken clip"></kakao-audio-player>
+    </kakao-card>
+    <kakao-card>
+      <h3 slot="header">From a script</h3>
+      <kakao-audio-player id="scripted" src="sample.mp3" label="Sample chord, scripted"></kakao-audio-player>
+      <div class="toolbar" data-demo-only>
+        <kakao-button id="btn-toggle" label="Play / pause" variant="secondary" size="sm"></kakao-button>
+        <kakao-button id="btn-seek" label="Jump to 0:04" variant="secondary" size="sm"></kakao-button>
+      </div>
+      <p class="log" id="log" data-demo-only>Events appear here.</p>
+      <template data-code>
+        <script>
+          const player = document.querySelector('kakao-audio-player');
+          player.toggle();
+          player.seek(4);
+          player.addEventListener('audio-seek', (e) => console.log(e.detail.time, e.detail.previous));
+        </script>
+      </template>
+    </kakao-card>
+  </div>
+</main>
+<script>
+  window.addEventListener('DOMContentLoaded', () => {
+    const p = document.getElementById('scripted');
+    const log = document.getElementById('log');
+    document.getElementById('btn-toggle').addEventListener('kakao-button-action', () => p.toggle());
+    document.getElementById('btn-seek').addEventListener('kakao-button-action', () => p.seek(4));
+    for (const t of ['audio-play', 'audio-pause', 'audio-ended', 'audio-seek', 'audio-error'])
+      p.addEventListener(t, (e) => { log.textContent = `${t} ${JSON.stringify(e.detail)}`; });
+  });
+</script>
+</body>
+</html>

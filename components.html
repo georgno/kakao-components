@@ -272,6 +272,27 @@
       </kakao-aside-sheet>
     </article>
 
+    <!-- ============================== Audio player ============================== -->
+    <article class="card">
+      <div class="component-head">
+        <h2>Audio player</h2>
+        <code>&lt;kakao-audio-player&gt;</code>
+        <a href="components/audio-player/construction.html">Construction</a>
+        <a href="components/audio-player/demo.html">Open demo →</a>
+      </div>
+      <p class="component-desc">A compact player for one clip: play/pause, elapsed time, seek bar and total time in one row that shrinks with its container, unlike the browser's own control. <code>preload="none"</code> by default; starting one player pauses the others.</p>
+      <div class="examples wide">
+        <div class="example">
+          <h3>One clip · <code>label</code></h3>
+          <kakao-audio-player src="components/audio-player/sample.mp3" label="Sample chord"></kakao-audio-player>
+        </div>
+        <div class="example">
+          <h3>Narrow · the total time steps aside</h3>
+          <div style="max-width: 200px"><kakao-audio-player src="components/audio-player/sample.mp3" label="Sample chord, narrow"></kakao-audio-player></div>
+        </div>
+      </div>
+    </article>
+
     <!-- ============================== Avatar ============================== -->
     <article class="card">
       <div class="component-head">

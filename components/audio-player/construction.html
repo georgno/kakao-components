@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>kakao-audio-player - Construction</title>
+<link rel="stylesheet" href="../../shared/tokens.css" />
+<link rel="stylesheet" href="../../shared/font.css" />
+<link rel="stylesheet" href="../../shared/themes.css" />
+<script src="../../shared/component-api.js"></script>
+<script src="../../shared/page-cloak.js"></script>
+<script src="../../components/theme-switch/theme-switch.js"></script>
+<link rel="stylesheet" href="../../shared/construction.css" />
+<link rel="stylesheet" href="../button/button.css" />
+<script src="../button/button.js" defer></script>
+<script src="audio-player.js" defer></script>
+<script src="../../shared/construction.js" defer></script>
+<script src="../header-bar/header-bar.js" defer></script>
+</head>
+<body>
+<kakao-header-bar>
+  <kakao-theme-switch slot="end"></kakao-theme-switch>
+</kakao-header-bar>
+<main data-construction data-target="audio-player" data-source="audio-player.js" data-title="Audio player">
+  <div class="construction-preview">
+    <figure>
+      <figcaption>One clip</figcaption>
+      <kakao-audio-player src="sample.mp3" label="Sample chord" preload="metadata"></kakao-audio-player>
+    </figure>
+    <figure>
+      <figcaption>Narrow (200px)</figcaption>
+      <div style="max-width: 200px"><kakao-audio-player src="sample.mp3" label="Sample chord, narrow" preload="metadata"></kakao-audio-player></div>
+    </figure>
+    <figure>
+      <figcaption>Disabled</figcaption>
+      <kakao-audio-player src="sample.mp3" label="Sample chord, disabled" disabled></kakao-audio-player>
+    </figure>
+  </div>
+
+  <script type="application/json" class="construction-manifest">
+  [
+    { "property": "--kakao-audio-player-button-bg", "label": "Button", "group": "Colour", "type": "color" },
+    { "property": "--kakao-audio-player-button-color", "label": "Button icon", "group": "Colour", "type": "color" },
+    { "property": "--kakao-audio-player-button-hover-bg", "label": "Button hover", "group": "Colour", "type": "color" },
+    { "property": "--kakao-audio-player-accent", "label": "Played part", "group": "Colour", "type": "color", "hint": "seek bar fill" },
+    { "property": "--kakao-audio-player-track-bg", "label": "Track", "group": "Colour", "type": "color" },
+    { "property": "--kakao-audio-player-thumb-bg", "label": "Thumb", "group": "Colour", "type": "color" },
+    { "property": "--kakao-audio-player-time-color", "label": "Times", "group": "Colour", "type": "color" },
+    { "property": "--kakao-audio-player-error-color", "label": "Error", "group": "Colour", "type": "color" },
+
+    { "property": "--kakao-audio-player-button-size", "label": "Button", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-audio-player-touch-button-size", "label": "Button on touch screens", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-audio-player-track-height", "label": "Track height", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-audio-player-thumb-size", "label": "Thumb", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-audio-player-touch-thumb-size", "label": "Thumb on touch screens", "group": "Size & spacing", "type": "length" },
+    { "property": "--kakao-audio-player-seek-min-width", "label": "Shortest seek bar", "group": "Size & spacing", "type": "length", "hint": "the player's narrowest width is this plus the button and one time" },
+    { "property": "--kakao-audio-player-gap", "label": "Gap", "group": "Size & spacing", "type": "length" },
+
+    { "property": "--kakao-audio-player-font-family", "label": "Font family", "group": "Typography", "type": "font-family" },
+    { "property": "--kakao-audio-player-time-font-size", "label": "Times", "group": "Typography", "type": "length" },
+
+    { "property": "--kakao-audio-player-disabled-opacity", "label": "Disabled opacity", "group": "Effects", "type": "number", "min": 0, "max": 1 }
+  ]
+  </script>
+</main>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<template shadowrootmode="open"><style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :host([hidden]) { display: none; }
+    :host {
+      /* @kakao-settings:start prefix=--kakao-audio-player- (written by construction.html, edit there) */
+      --_font-family: var(--kakao-audio-player-font-family, var(--kakao-font-family, system-ui, -apple-system, BlinkMacSystemFont, sans-serif));
+      --_time-font-size: var(--kakao-audio-player-time-font-size, 13px);
+      --_time-color: var(--kakao-audio-player-time-color, var(--kakao-color-text-soft, #555));
+      --_button-size: var(--kakao-audio-player-button-size, 36px);
+      --_touch-button-size: var(--kakao-audio-player-touch-button-size, 44px);
+      --_button-bg: var(--kakao-audio-player-button-bg, var(--kakao-color-ink, #111));
+      --_button-color: var(--kakao-audio-player-button-color, var(--kakao-color-on-ink, #fff));
+      --_button-hover-bg: var(--kakao-audio-player-button-hover-bg, var(--kakao-color-ink-hover, #333));
+      --_accent: var(--kakao-audio-player-accent, var(--kakao-color-ink, #111));
+      --_track-bg: var(--kakao-audio-player-track-bg, var(--kakao-color-subtle-strong, #e0e0e0));
+      --_track-height: var(--kakao-audio-player-track-height, 4px);
+      --_thumb-size: var(--kakao-audio-player-thumb-size, 14px);
+      --_touch-thumb-size: var(--kakao-audio-player-touch-thumb-size, 22px);
+      --_thumb-bg: var(--kakao-audio-player-thumb-bg, var(--kakao-color-ink, #111));
+      --_seek-min-width: var(--kakao-audio-player-seek-min-width, 64px);
+      --_gap: var(--kakao-audio-player-gap, 10px);
+      --_disabled-opacity: var(--kakao-audio-player-disabled-opacity, 0.45);
+      --_error-color: var(--kakao-audio-player-error-color, var(--kakao-color-danger, #c62828));
+      /* @kakao-settings:end */
+      display: block;
+      min-width: 0;
+      max-width: 100%;
+      font-family: var(--_font-family);
+      color: var(--_time-color);
+    }
+
+    :host([disabled]) { opacity: var(--_disabled-opacity); }
+
+    .root {
+      display: flex;
+      align-items: center;
+      gap: var(--_gap);
+      min-width: 0;
+    }
+
+    /* ── Play / pause ── */
+    .play {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: var(--_button-size);
+      height: var(--_button-size);
+      border: 0;
+      border-radius: var(--kakao-radius-pill, 999px);
+      background: var(--_button-bg);
+      color: var(--_button-color);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .play:hover { background: var(--_button-hover-bg); }
+    .play:focus-visible {
+      outline: 2px solid var(--kakao-color-focus, #2563eb);
+      outline-offset: 2px;
+    }
+    .play:disabled { cursor: default; background: var(--_button-bg); }
+    .play svg { width: 45%; height: 45%; fill: currentColor; }
+    .play .i-pause, .play .i-error { display: none; }
+    :host([data-state="playing"]) .play .i-play { display: none; }
+    :host([data-state="playing"]) .play .i-pause { display: block; }
+    :host([data-state="error"]) .play .i-play { display: none; }
+    :host([data-state="error"]) .play .i-error { display: block; }
+    :host([data-state="error"]) .play { background: transparent; color: var(--_error-color); box-shadow: inset 0 0 0 2px currentColor; }
+
+    /* ── Times ── */
+    .time {
+      flex: 0 0 auto;
+      font-size: var(--_time-font-size);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      white-space: nowrap;
+      color: var(--_time-color);
+    }
+    :host([data-narrow]) .total { display: none; }
+
+    /* ── Seek bar: a native range over a drawn track ── */
+    .seek {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: var(--_seek-min-width);
+      height: max(var(--_thumb-size), 24px);
+      display: flex;
+      align-items: center;
+    }
+    .track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: var(--_track-height);
+      border-radius: var(--kakao-radius-pill, 999px);
+      background: var(--_track-bg);
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .fill {
+      height: 100%;
+      width: calc(var(--_pos, 0) * 100%);
+      background: var(--_accent);
+    }
+    .range {
+      position: relative;
+      width: 100%;
+      min-width: 0;
+      height: 100%;
+      margin: 0;
+      background: transparent;
+      -webkit-appearance: none;
+      appearance: none;
+      cursor: pointer;
+      touch-action: none;
+    }
+    .range:disabled { cursor: default; }
+    .range:focus { outline: none; }
+    .range:focus-visible {
+      outline: 2px solid var(--kakao-color-focus, #2563eb);
+      outline-offset: 2px;
+      border-radius: var(--kakao-radius-xs, 4px);
+    }
+    .range::-webkit-slider-runnable-track { background: transparent; height: 100%; }
+    .range::-moz-range-track { background: transparent; }
+    .range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: var(--_thumb-size);
+      height: var(--_thumb-size);
+      margin-top: calc((max(var(--_thumb-size), 24px) - var(--_thumb-size)) / 2);
+      border: 0;
+      border-radius: 50%;
+      background: var(--_thumb-bg);
+    }
+    .range::-moz-range-thumb {
+      width: var(--_thumb-size);
+      height: var(--_thumb-size);
+      border: 0;
+      border-radius: 50%;
+      background: var(--_thumb-bg);
+    }
+    :host([data-state="error"]) .range::-webkit-slider-thumb { visibility: hidden; }
+    :host([data-state="error"]) .range::-moz-range-thumb { visibility: hidden; }
+
+    @media (pointer: coarse) {
+      .play { width: var(--_touch-button-size); height: var(--_touch-button-size); }
+      .seek { height: max(var(--_touch-thumb-size), 44px); }
+      .range::-webkit-slider-thumb {
+        width: var(--_touch-thumb-size);
+        height: var(--_touch-thumb-size);
+        margin-top: calc((max(var(--_touch-thumb-size), 44px) - var(--_touch-thumb-size)) / 2);
+      }
+      .range::-moz-range-thumb { width: var(--_touch-thumb-size); height: var(--_touch-thumb-size); }
+    }
+
+    .sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  </style>
+  <div class="root" part="root">
+    <button class="play" part="button" type="button" aria-label="Play">
+      <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>
+      <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4" width="5" height="16" rx="1.2"/><rect x="14" y="4" width="5" height="16" rx="1.2"/></svg>
+      <svg class="i-error" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="10.5" y="5" width="3" height="10" rx="1.5"/><circle cx="12" cy="18.5" r="1.8"/></svg>
+    </button>
+    <span class="time elapsed" part="time" aria-hidden="true">0:00</span>
+    <div class="seek" part="seek">
+      <div class="track"><div class="fill"></div></div>
+      <input class="range" type="range" min="0" max="1" step="any" value="0" aria-label="Position" aria-valuetext="0:00">
+    </div>
+    <span class="time total" part="time" aria-hidden="true">-:--</span>
+  </div>
+  <span class="sr" role="status" aria-live="polite"></span></template>
