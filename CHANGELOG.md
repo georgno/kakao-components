@@ -19,6 +19,11 @@ upgrade is safe; the entries below them give the detail.
   rested on the text baseline); it is now exactly centred, with or without the error tag.
 - date-input, time-input: with the error tag in the field, only the date / time text moves up;
   the picker icon stays centred in the field (on Android it moved up with the text).
+- All fields with an in-field error tag: the tag now reaches over the field's border, so no
+  light seam can show between the tag and the border at any zoom or device pixel ratio
+  (seen on the time input on a phone).
+- text-input: a leading icon stays centred in the field while the error tag shows; the tag
+  starts after the icon, under the text, with its two top corners rounded.
 
 ## [0.18.0] - 2026-12-19
 

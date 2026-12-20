@@ -308,14 +308,17 @@
       }
       .error {
         position: absolute;
-        inset-inline-start: 1px;
-        bottom: 1px;
+        /* Over the field's border (same red), so no sub-pixel seam can open
+           between the two at any zoom or device pixel ratio. */
+        inset-inline-start: 0;
+        bottom: 0;
         z-index: 1;
         margin: 0;
         max-width: calc(100% - var(--_padding-x) * 2 - 1.2rem);
-        padding: 1px 8px 2px;
+        padding-block: 1px 3px;
+        padding-inline: 9px 8px;
         border-start-end-radius: var(--kakao-radius-sm, 6px);
-        border-end-start-radius: calc(var(--_radius) - 1px);
+        border-end-start-radius: var(--_radius);
         background: var(--_danger);
         color: var(--kakao-color-on-danger, #ffffff);
         font-family: var(--kakao-font-secondary, inherit);
