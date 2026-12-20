@@ -323,10 +323,9 @@
         align-items: center;
         justify-content: center;
         box-sizing: border-box;
-        --_tg: var(--_toggle-size);
-        width: var(--_tg);
-        height: var(--_tg);
-        margin-inline-end: calc((var(--_padding-x) - (var(--_height) - var(--_tg)) / 2) * -1);
+        width: var(--_toggle-size);
+        height: var(--_toggle-size);
+        margin-inline-end: calc((var(--_padding-x) - (var(--_height) - var(--_toggle-size)) / 2) * -1);
         padding: 0;
         border: 0;
         border-radius: var(--_toggle-radius);
@@ -336,13 +335,7 @@
         transition: background-color var(--_duration) var(--_ease), color var(--_duration) var(--_ease);
       }
       .toggle[hidden] { display: none; }
-      .toggle svg { display: block; width: min(var(--_icon-size), calc(var(--_tg) - 4px)); height: min(var(--_icon-size), calc(var(--_tg) - 4px)); }
-      /* With the error tag in the field the text sits in the room above it:
-         the button shrinks to fit there and centres on the text line. */
-      :host([error]) .toggle, :host([invalid]) .toggle {
-        --_tg: min(var(--_toggle-size), calc(max(var(--_height), 39px) - 21px));
-        margin-bottom: 15px;
-      }
+      .toggle svg { display: block; width: var(--_icon-size); height: var(--_icon-size); }
       .toggle .off, .toggle[aria-pressed="true"] .on { display: none; }
       .toggle[aria-pressed="true"] .off { display: block; }
       .toggle:hover:not(:disabled) { background: var(--_toggle-hover-bg); color: var(--_text); }

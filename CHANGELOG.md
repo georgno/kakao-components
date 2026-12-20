@@ -15,9 +15,8 @@ upgrade is safe; the entries below them give the detail.
 **Upgrade:** none.
 
 ### Fixed
-- password-input, combobox, select, text-input: while the error tag sits in the field, the
-  trailing icon (show / hide button, chevron, clear button) centres on the text line above the
-  tag instead of on the whole field; the password toggle shrinks to fit that room.
+- password-input: the show / hide icon sat 1.5px above the field's centre (the inline SVG
+  rested on the text baseline); it is now exactly centred, with or without the error tag.
 
 ## [0.18.0] - 2026-12-19
 
