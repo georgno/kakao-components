@@ -14,6 +14,11 @@ upgrade is safe; the entries below them give the detail.
 
 **Upgrade:** none.
 
+### Fixed
+- password-input, combobox, select, text-input: while the error tag sits in the field, the
+  trailing icon (show / hide button, chevron, clear button) centres on the text line above the
+  tag instead of on the whole field; the password toggle shrinks to fit that room.
+
 ## [0.18.0] - 2026-12-19
 
 **Upgrade:**

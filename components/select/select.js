@@ -277,6 +277,7 @@
 
       .text { display: flex; flex: 1; min-width: 0; align-items: baseline; gap: 0.4em; }
       :host([error]) .text, :host([invalid]) .text { padding-bottom: 15px; }
+      :host([error]) .chevron, :host([invalid]) .chevron { margin-bottom: 15px; }
       .current { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .trigger[data-empty] .current { color: var(--_muted); }
       .more { flex: none; color: var(--_muted); font-variant-numeric: tabular-nums; }

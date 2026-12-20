@@ -310,6 +310,8 @@
         cursor: pointer;
       }
       .toggle:disabled { cursor: not-allowed; }
+      /* The chevron centres on the text line above the error tag. */
+      :host([error]) .toggle, :host([invalid]) .toggle { padding-bottom: 15px; }
       .toggle svg {
         width: var(--_chevron-size);
         height: var(--_chevron-size);
