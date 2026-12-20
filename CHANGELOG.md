@@ -17,6 +17,8 @@ upgrade is safe; the entries below them give the detail.
 ### Fixed
 - password-input: the show / hide icon sat 1.5px above the field's centre (the inline SVG
   rested on the text baseline); it is now exactly centred, with or without the error tag.
+- date-input, time-input: with the error tag in the field, only the date / time text moves up;
+  the picker icon stays centred in the field (on Android it moved up with the text).
 
 ## [0.18.0] - 2026-12-19
 
